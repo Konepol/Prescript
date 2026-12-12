@@ -24,6 +24,8 @@ namespace Prescript
         [SerializeField] GoldThread thread;
         [SerializeField] BlindfoldVision blindfold;
         [SerializeField] Weather weather;
+        [SerializeField] TimeOfDay timeOfDay;
+        [SerializeField] PlayerInteractor interactor;
 
         [Tooltip("Index of the slot where the rain starts even on a clean night (4 = P5).")]
         public int rainStartsAtSlot = 4;
@@ -32,7 +34,7 @@ namespace Prescript
         [Tooltip("Controls hint shown at the start of the night, until the first prompt replaces it.")]
         public string controlsHint = "[WASD] Move   [Mouse] Look   [Shift] Walk slowly   [Tab] Reread the slip";
         public float controlsHintSeconds = 14f;
-        [TextArea] public string endNote = "Day 1 build: the night ends after the first Prescript.";
+        [TextArea] public string endNote = "Day 2 build: the run ends after the third Prescript.";
 
         public Phase CurrentPhase { get; private set; } = Phase.Idle;
         public PrescriptStep Current { get; private set; }
@@ -63,7 +65,9 @@ namespace Prescript
 
             for (SlotIndex = 0; SlotIndex < slots.Length; SlotIndex++)
             {
-                var step = slots[SlotIndex].Pick(run.FailCount);
+                var slot = slots[SlotIndex];
+                var step = slot.Pick(run.FailCount);
+                if (timeOfDay) timeOfDay.GoTo(slot.phase);
                 if (weather && SlotIndex >= rainStartsAtSlot) weather.AtLeast(1);
                 if (step == null) continue;
                 yield return RunStep(step);
@@ -72,6 +76,12 @@ namespace Prescript
 
             CurrentPhase = Phase.Done;
             run.EndRun("THE NIGHT ENDS", endNote);
+        }
+
+        /// <summary>Plays lines on the subtitle without blocking the caller (conditions use this).</summary>
+        public void Say(DialogueLine[] lines)
+        {
+            shell.Say(lines);
         }
 
         IEnumerator ControlsHint()
@@ -93,10 +103,11 @@ namespace Prescript
             slip.Show(step.data, SlotIndex + 1);
             yield return new WaitForSeconds(1.1f);
 
-            if (step.deliverLines.Length > 0) StartCoroutine(shell.PlayLines(step.deliverLines));
-            step.condition.Begin(new PrescriptContext(player, arms, this));
+            shell.Say(step.deliverLines);
+            step.condition.Begin(new PrescriptContext(player, arms, this, interactor));
             step.onBegin.Invoke();
-            thread.SetTarget(step.threadTarget);
+            Transform threadTarget = step.condition.ThreadTarget(step.threadTarget);
+            thread.SetTarget(threadTarget);
             CurrentPhase = Phase.Active;
 
             float deadline = Mathf.Max(1f, step.data.deadlineSeconds);
@@ -112,8 +123,17 @@ namespace Prescript
                     status = step.condition.OnDeadline();
                     if (status == ConditionStatus.Running) status = ConditionStatus.Fail;
                 }
+                slip.SetDeadline(TimeRemaining / deadline);
+                var wanted = step.condition.ThreadTarget(step.threadTarget);
+                if (wanted != threadTarget)
+                {
+                    threadTarget = wanted;
+                    if (wanted) thread.SetTarget(wanted);
+                    else thread.Clear();
+                }
                 nightClock += dt;
-                shell.SetPrompt(step.condition.Prompt ?? (nightClock < controlsHintSeconds ? controlsHint : null));
+                string focusPrompt = interactor && interactor.Focus ? interactor.Focus.prompt : null;
+                shell.SetPrompt(step.condition.Prompt ?? focusPrompt ?? (nightClock < controlsHintSeconds ? controlsHint : null));
                 yield return null;
             }
 
@@ -124,13 +144,13 @@ namespace Prescript
             CurrentPhase = Phase.Resolved;
 
             run.RecordResult(success, success && step.condition.Perfect);
-            // No verdict on the slip: carried out, it is put away; voided, it simply goes.
-            slip.Dismiss(success);
+            // No verdict: carried out or voided, the slip crumbles away the same way.
+            slip.Crumble();
             if (!success && weather) weather.Worsen();
             if (success) step.onSuccess.Invoke();
             else step.onFail.Invoke();
             StepResolved?.Invoke(step, success);
-            StartCoroutine(shell.PlayLines(success ? step.successLines : step.failLines));
+            shell.Say(success ? step.successLines : step.failLines);
 
             yield return new WaitForSeconds(resolveHoldSeconds);
             Current = null;

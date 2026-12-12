@@ -166,5 +166,94 @@ namespace Prescript
             Normalize(d, 0.4f);
             return Make("Whoosh", d);
         }
+        /// <summary>A slip crumbling away: crackling paper, a soft tear in the middle.</summary>
+        public static AudioClip Tear()
+        {
+            int n = (int)(Rate * 0.7f);
+            var d = new float[n];
+            var rng = new System.Random(41);
+            float lp = 0f, crackle = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float w = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (w - lp) * 0.45f;
+                float hp = w - lp;
+                if (rng.NextDouble() < 0.004) crackle = 1f;
+                crackle *= 0.993f;
+                float tear = Mathf.Exp(-Mathf.Pow((t - 0.45f) / 0.12f, 2f)) * 0.9f;
+                float env = Mathf.Pow(1f - t, 1.5f) * 0.5f;
+                d[i] = hp * (env + tear) + hp * crackle * 0.6f;
+            }
+            Normalize(d, 0.45f);
+            return Make("Tear", d);
+        }
+
+        /// <summary>One toll of the scrapyard bell: bronze partials with a long decay.</summary>
+        public static AudioClip Bell(float seconds = 4.5f)
+        {
+            int n = (int)(Rate * seconds);
+            var d = new float[n];
+            float[] partials = { 0.5f, 1f, 1.19f, 1.5f, 2f, 2.52f, 3.01f };
+            float[] amps = { 0.6f, 1f, 0.55f, 0.35f, 0.4f, 0.22f, 0.15f };
+            const float f0 = 220f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float v = 0f;
+                for (int k = 0; k < partials.Length; k++)
+                {
+                    float decay = Mathf.Exp(-t * (0.6f + k * 0.45f));
+                    v += Mathf.Sin(2f * Mathf.PI * f0 * partials[k] * t + k) * amps[k] * decay;
+                }
+                float strike = Mathf.Min(1f, t / 0.004f);
+                d[i] = v * strike;
+            }
+            Normalize(d, 0.8f);
+            return Make("Bell", d);
+        }
+
+        /// <summary>Coins set down on a wooden counter.</summary>
+        public static AudioClip Coins()
+        {
+            int n = (int)(Rate * 0.4f);
+            var d = new float[n];
+            float[] starts = { 0f, 0.07f, 0.12f, 0.2f };
+            float[] freqs = { 3150f, 3720f, 2890f, 4100f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float v = 0f;
+                for (int k = 0; k < starts.Length; k++)
+                {
+                    float u = t - starts[k];
+                    if (u < 0f) continue;
+                    v += (Mathf.Sin(2f * Mathf.PI * freqs[k] * u) + 0.5f * Mathf.Sin(2f * Mathf.PI * freqs[k] * 2.76f * u)) * Mathf.Exp(-u * 38f);
+                }
+                d[i] = v;
+            }
+            Normalize(d, 0.35f);
+            return Make("Coins", d);
+        }
+
+        /// <summary>A stray dog's soft huff.</summary>
+        public static AudioClip Huff()
+        {
+            int n = (int)(Rate * 0.32f);
+            var d = new float[n];
+            var rng = new System.Random(17);
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float w = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (w - lp) * 0.12f;
+                float voice = Mathf.Sin(2f * Mathf.PI * Mathf.Lerp(330f, 240f, t) * i / Rate) * 0.25f;
+                d[i] = (lp * 2.5f + voice * 0.5f) * Mathf.Sin(t * Mathf.PI) * Mathf.Exp(-t * 2f);
+            }
+            Normalize(d, 0.4f);
+            return Make("Huff", d);
+        }
     }
 }
+

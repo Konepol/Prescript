@@ -58,27 +58,34 @@ namespace Prescript.EditorTools
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             CreateMaterials();
-            SetupLighting();
+            var sun = SetupLighting();
 
             var env = new GameObject("Environment").transform;
             BuildGround(env);
             BuildBlocks(env);
             BuildAlley(env);
             var intersection = BuildIntersection(env);
-            BuildBakery(env);
-            BuildScrapyard(env);
+            var bakery = BuildBakery(env);
+            var yard = BuildScrapyard(env);
             BuildThumbStreet(env);
             BuildUnderpass(env);
             BuildStreetLights(env);
 
-            var player = BuildPlayer(out var cam, out var arms, out var input);
+            var player = BuildPlayer(out var cam, out var arms, out var input, out var interactor);
             var familia = BuildFamilia();
+            var walkers = BuildBreadStreet(env);
             var volumes = BuildVolumes(cam, out var blindfold);
+            var timeOfDay = BuildTimeOfDay(env, sun, cam);
             var rain = BuildRain(player.transform);
-            var weather = BuildWeather(env, rain);
+            var weather = BuildWeather(env, rain, timeOfDay);
             var thread = BuildThread(cam.transform);
             var ui = BuildUI(input, out var slip, out var shell);
-            var night = BuildNight(player, arms, input, slip, shell, thread, blindfold, weather, intersection);
+            var night = BuildNight(new NightRefs
+            {
+                player = player, arms = arms, input = input, interactor = interactor, slip = slip, shell = shell,
+                thread = thread, blindfold = blindfold, weather = weather, timeOfDay = timeOfDay,
+                intersection = intersection, bakery = bakery, walkers = walkers, yard = yard,
+            });
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -200,10 +207,12 @@ namespace Prescript.EditorTools
             Mat("M_Bread", Palette.Bread, 0.3f);
             Mat("M_Bronze", Palette.Bronze, 0.5f, null, 0.8f);
             Mat("M_Wood", Palette.Rust, 0.3f);
+            Mat("M_Dog", Palette.DogCoat, 0.15f);
+            Mat("M_Shawl", Palette.Shawl, 0.15f);
             UnlitMat("M_GoldThread", Palette.HDR(Palette.Gold, 2.2f));
         }
 
-        static void SetupLighting()
+        static Light SetupLighting()
         {
             string lsPath = SettingsDir + "/HubLighting.lighting";
             var ls = AssetDatabase.LoadAssetAtPath<LightingSettings>(lsPath);
@@ -218,22 +227,80 @@ namespace Prescript.EditorTools
 
             RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = Palette.AmbientSky;
-            RenderSettings.ambientEquatorColor = Palette.AmbientEquator;
-            RenderSettings.ambientGroundColor = Palette.AmbientGround;
+            // Afternoon values for the editor view; TimeOfDay owns these at runtime.
+            var day = AfternoonPreset();
+            RenderSettings.ambientSkyColor = day.ambientSky;
+            RenderSettings.ambientEquatorColor = day.ambientEquator;
+            RenderSettings.ambientGroundColor = day.ambientGround;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
-            RenderSettings.fogColor = Palette.Fog;
-            RenderSettings.fogDensity = 0.02f; // dry start; Weather thickens it as the night turns
+            RenderSettings.fogColor = day.fogColor;
+            RenderSettings.fogDensity = day.fogDensity;
 
-            var moonGo = new GameObject("Moonlight");
-            var moon = moonGo.AddComponent<Light>();
-            moon.type = LightType.Directional;
-            moon.color = Palette.Moon;
-            moon.intensity = 0.42f;
-            moon.shadows = LightShadows.Soft;
-            moonGo.transform.rotation = Quaternion.Euler(50f, -35f, 0f);
-            RenderSettings.sun = moon;
+            var sunGo = new GameObject("Sun");
+            var sun = sunGo.AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = day.sunColor;
+            sun.intensity = day.sunIntensity;
+            sun.shadows = LightShadows.Soft;
+            sunGo.transform.rotation = Quaternion.Euler(day.sunAngles.x, day.sunAngles.y, 0f);
+            RenderSettings.sun = sun;
+            return sun;
+        }
+
+        static TimeOfDay.Preset AfternoonPreset() => new TimeOfDay.Preset
+        {
+            phase = DayPhase.Afternoon, sunColor = Palette.SunAfternoon, sunIntensity = 2.1f, sunAngles = new Vector2(48f, -40f),
+            ambientSky = Palette.AmbientSkyDay, ambientEquator = Palette.AmbientEquatorDay, ambientGround = Palette.AmbientGroundDay,
+            fogColor = Palette.FogAfternoon, fogDensity = 0.010f, sky = Palette.SkyAfternoon, lamps = 0f, windows = 0.08f,
+        };
+
+        static TimeOfDay.Preset[] DayPresets() => new[]
+        {
+            AfternoonPreset(),
+            new TimeOfDay.Preset
+            {
+                phase = DayPhase.GoldenHour, sunColor = Palette.SunGolden, sunIntensity = 1.8f, sunAngles = new Vector2(15f, -72f),
+                ambientSky = Palette.AmbientSkyGolden, ambientEquator = Palette.AmbientEquatorGolden, ambientGround = Palette.AmbientGroundGolden,
+                fogColor = Palette.FogGolden, fogDensity = 0.012f, sky = Palette.SkyGolden, lamps = 0f, windows = 0.3f,
+            },
+            new TimeOfDay.Preset
+            {
+                phase = DayPhase.Dusk, sunColor = Palette.SunDusk, sunIntensity = 0.4f, sunAngles = new Vector2(5f, -95f),
+                ambientSky = Palette.AmbientSkyDusk, ambientEquator = Palette.AmbientEquatorDusk, ambientGround = Palette.AmbientGroundDusk,
+                fogColor = Palette.FogDusk, fogDensity = 0.02f, sky = Palette.SkyDusk, lamps = 0.75f, windows = 0.8f,
+            },
+            new TimeOfDay.Preset
+            {
+                phase = DayPhase.Night, sunColor = Palette.Moon, sunIntensity = 0.42f, sunAngles = new Vector2(50f, -35f),
+                ambientSky = Palette.AmbientSky, ambientEquator = Palette.AmbientEquator, ambientGround = Palette.AmbientGround,
+                fogColor = Palette.Fog, fogDensity = 0.02f, sky = Palette.NightSky, lamps = 1f, windows = 1f,
+            },
+        };
+
+        static TimeOfDay BuildTimeOfDay(Transform env, Light sun, Camera cam)
+        {
+            var go = new GameObject("TimeOfDay");
+            var tod = go.AddComponent<TimeOfDay>();
+            tod.presets = DayPresets();
+            var lamps = new List<Light>();
+            foreach (var l in env.GetComponentsInChildren<Light>(true))
+                if (l.name == "Sodium" || l.name == "WallLampLight") lamps.Add(l);
+            tod.lamps = lamps.ToArray();
+            var lampMats = new HashSet<Material> { M("M_Sodium") };
+            var windowMats = new HashSet<Material> { M("M_WindowWarm"), M("M_WindowTeal"), M("M_NeonTeal"), M("M_NeonRose") };
+            var lampGlows = new List<Renderer>();
+            var windowGlows = new List<Renderer>();
+            foreach (var r in env.GetComponentsInChildren<Renderer>(true))
+            {
+                if (lampMats.Contains(r.sharedMaterial)) lampGlows.Add(r);
+                else if (windowMats.Contains(r.sharedMaterial)) windowGlows.Add(r);
+            }
+            tod.lampGlows = lampGlows.ToArray();
+            tod.windowGlows = windowGlows.ToArray();
+            Wire(tod, "sun", sun);
+            Wire(tod, "cam", cam);
+            return tod;
         }
 
         // ---------------------------------------------------------------- geometry helpers
@@ -407,7 +474,7 @@ namespace Prescript.EditorTools
 
         static void BuildAlley(Transform env)
         {
-            var a = Group("Area_RainAlley", env);
+            var a = Group("Area_BackAlley", env);
             Rect("DeadEnd", a, 22, 28, -14, -12, 0, 14, M("M_ConcreteDark"));
             Box("ShutteredDoor", a, new Vector3(25, 1.3f, -11.94f), new Vector3(2.2f, 2.6f, 0.1f), M("M_Shutter"), false);
             // Pipes along both walls.
@@ -501,7 +568,41 @@ namespace Prescript.EditorTools
             return refs;
         }
 
-        static void BuildBakery(Transform env)
+        /// <summary>A faint gold ring on the ground that a Prescript turns on to mark its target.</summary>
+        static PrescriptZone MarkerZone(string name, Transform parent, Vector3 localPos, float radius)
+        {
+            var spot = new GameObject(name).transform;
+            spot.SetParent(parent, false);
+            spot.localPosition = localPos;
+            var zone = spot.gameObject.AddComponent<PrescriptZone>();
+            zone.radius = radius;
+            var ringGo = new GameObject("Ring");
+            ringGo.transform.SetParent(spot, false);
+            ringGo.transform.localRotation = Quaternion.Euler(90, 0, 0);
+            var ring = ringGo.AddComponent<LineRenderer>();
+            ring.useWorldSpace = false;
+            ring.loop = true;
+            ring.positionCount = 40;
+            ring.alignment = LineAlignment.TransformZ;
+            for (int i = 0; i < 40; i++)
+            {
+                float ang = i / 40f * Mathf.PI * 2f;
+                ring.SetPosition(i, new Vector3(Mathf.Cos(ang) * radius, Mathf.Sin(ang) * radius, -0.03f));
+            }
+            ring.widthMultiplier = 0.04f;
+            ring.sharedMaterial = M("M_GoldThread");
+            ring.shadowCastingMode = ShadowCastingMode.Off;
+            ring.receiveShadows = false;
+            Wire(zone, "ring", ring);
+            return zone;
+        }
+
+        class BakeryRefs
+        {
+            public Interactable hwan;
+        }
+
+        static BakeryRefs BuildBakery(Transform env)
         {
             var a = Group("Area_HwansBakery", env);
             Rect("BakeryBack", a, -14, -4, 34, 46, 0, 9, M("M_Brick"));
@@ -522,10 +623,59 @@ namespace Prescript.EditorTools
             Box("Awning", a, new Vector3(5.0f, 3.3f, 40f), new Vector3(2.4f, 0.1f, 11f), M("M_ThumbUniform"), false, new Vector3(0, 0, -14));
             Box("Sign", a, new Vector3(4.12f, 4.4f, 40f), new Vector3(0.12f, 0.7f, 5.5f), M("M_BakerySign"), false);
             AddLight(a, "InteriorWarm", new Vector3(-0.8f, 3.4f, 40f), Palette.BakeryWarm, 10f, 11f, LightType.Point);
-            Figure("Hwan", a, new Vector3(-2.2f, 0.15f, 40f), 90f, FigureKind.Baker, out _);
+            var hwan = Figure("Hwan", a, new Vector3(-2.2f, 0.15f, 40f), 90f, FigureKind.Baker, out _);
+            var it = hwan.AddComponent<Interactable>();
+            it.focusOffset = new Vector3(0f, 1.3f, 0f);
+            it.reach = 3.2f;
+            return new BakeryRefs { hwan = it };
         }
 
-        static void BuildScrapyard(Transform env)
+        /// <summary>
+        /// Locals who walk the bakery street in a set pattern once the loaf is bought. The old woman is the third
+        /// to pass the bakery door if the player waits there; the player still has to count for themselves.
+        /// </summary>
+        static Walker[] BuildBreadStreet(Transform env)
+        {
+            var a = Group("BreadStreetLocals", env);
+            var specs = new (string name, FigureKind kind, Vector3[] path, float speed, float delay)[]
+            {
+                ("Local_Man", FigureKind.Local, new[] { new Vector3(9f, 0f, 47f), new Vector3(9f, 0f, 20f) }, 1.2f, 0f),
+                ("Local_Porter", FigureKind.LocalAlt, new[] { new Vector3(11f, 0f, 24f), new Vector3(11f, 0f, 60f) }, 1.3f, 1.5f),
+                ("Old_Woman", FigureKind.OldWoman, new[] { new Vector3(9.5f, 0f, 55f), new Vector3(9.5f, 0f, 22f) }, 0.85f, 2.5f),
+                ("Local_Clerk", FigureKind.Local, new[] { new Vector3(10.5f, 0f, 12f), new Vector3(10.5f, 0f, 60f) }, 1.25f, 7f),
+            };
+            var walkers = new List<Walker>();
+            foreach (var sp in specs)
+            {
+                Vector3 dir = sp.path[1] - sp.path[0];
+                float yaw = Quaternion.LookRotation(dir).eulerAngles.y;
+                var fig = Figure(sp.name, a, sp.path[0], yaw, sp.kind, out var torso);
+                var loaf = Prim(PrimitiveType.Capsule, "HeldLoaf", torso, new Vector3(0f, 0.95f, 0.3f), new Vector3(0.13f, 0.17f, 0.13f),
+                    M("M_Bread"), new Vector3(0f, 0f, 90f), collider: false, isStatic: false);
+                var it = fig.AddComponent<Interactable>();
+                it.focusOffset = new Vector3(0f, 1.2f, 0f);
+                var person = fig.AddComponent<Person>();
+                Wire(person, "torso", torso);
+                Wire(person, "heldLoaf", loaf.transform);
+                var w = fig.AddComponent<Walker>();
+                w.path = sp.path;
+                w.speed = sp.speed;
+                w.startDelay = sp.delay;
+                Wire(w, "torso", torso);
+                walkers.Add(w);
+            }
+            return walkers.ToArray();
+        }
+
+        class YardRefs
+        {
+            public Dog dog;
+            public Interactable dogInteract;
+            public PrescriptZone dogMarker;
+            public BellTower bell;
+        }
+
+        static YardRefs BuildScrapyard(Transform env)
         {
             var a = Group("Area_Scrapyard", env);
             Rect("YardWall_W", a, 18, 20, 76, 104, 0, 3.6f, M("M_Rust"));
@@ -561,7 +711,69 @@ namespace Prescript.EditorTools
             foreach (var (x, z) in new[] { (54.1f, 97.1f), (57.9f, 97.1f), (54.1f, 100.9f), (57.9f, 100.9f) })
                 Box("Post", tower, new Vector3(x, 26, z), new Vector3(0.35f, 4f, 0.35f), M("M_Trim"), false);
             Rect("Roof", tower, 53.4f, 58.6f, 96.4f, 101.6f, 28, 28.6f, M("M_Trim"), false);
-            Prim(PrimitiveType.Cylinder, "Bell", tower, new Vector3(56, 26.4f, 99), new Vector3(1.6f, 0.9f, 1.6f), M("M_Bronze"), collider: false);
+            var bell = Prim(PrimitiveType.Cylinder, "Bell", tower, new Vector3(56, 26.4f, 99), new Vector3(1.6f, 0.9f, 1.6f), M("M_Bronze"), collider: false, isStatic: false);
+            var bellTower = tower.gameObject.AddComponent<BellTower>();
+            var src = tower.gameObject.AddComponent<AudioSource>();
+            src.playOnAwake = false;
+            src.spatialBlend = 0.6f;
+            src.rolloffMode = AudioRolloffMode.Linear;
+            src.minDistance = 25f;
+            src.maxDistance = 220f;
+            Wire(bellTower, "bell", bell.transform);
+            Wire(bellTower, "source", src);
+
+            var refs = new YardRefs { bell = bellTower };
+            refs.dog = BuildDog(a, new Vector3(36f, 0f, 83f), out refs.dogInteract);
+            refs.dog.gate = new Vector3(35f, 0f, 74.5f);
+            refs.dog.leavePoint = new Vector3(47f, 0f, 100f);
+            refs.dogMarker = MarkerZone("DogMarker", refs.dog.transform, Vector3.up * 0.02f, 0.85f);
+            return refs;
+        }
+
+        /// <summary>Placeholder stray: body, head with snout and ears, four legs, a tail. Pivots for the procedural gait.</summary>
+        static Dog BuildDog(Transform parent, Vector3 pos, out Interactable interact)
+        {
+            var root = new GameObject("StrayDog");
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = pos;
+            var body = new GameObject("Body").transform;
+            body.SetParent(root.transform, false);
+            body.localPosition = new Vector3(0f, 0.36f, 0f);
+            Prim(PrimitiveType.Capsule, "Torso", body, new Vector3(0f, 0.08f, 0f), new Vector3(0.3f, 0.36f, 0.3f), M("M_Dog"), new Vector3(90f, 0f, 0f), collider: false, isStatic: false);
+            var head = new GameObject("Head").transform;
+            head.SetParent(body, false);
+            head.localPosition = new Vector3(0f, 0.24f, 0.36f);
+            Prim(PrimitiveType.Sphere, "Skull", head, Vector3.zero, new Vector3(0.22f, 0.2f, 0.24f), M("M_Dog"), collider: false, isStatic: false);
+            Box("Snout", head, new Vector3(0f, -0.04f, 0.14f), new Vector3(0.1f, 0.08f, 0.14f), M("M_Dog"), false, isStatic: false);
+            Box("Nose", head, new Vector3(0f, -0.02f, 0.215f), new Vector3(0.04f, 0.03f, 0.02f), M("M_Formal"), false, isStatic: false);
+            Box("Ear_L", head, new Vector3(-0.07f, 0.11f, -0.02f), new Vector3(0.05f, 0.09f, 0.03f), M("M_Formal"), false, new Vector3(0f, 0f, 18f), isStatic: false);
+            Box("Ear_R", head, new Vector3(0.07f, 0.11f, -0.02f), new Vector3(0.05f, 0.09f, 0.03f), M("M_Formal"), false, new Vector3(0f, 0f, -18f), isStatic: false);
+            var tail = new GameObject("Tail").transform;
+            tail.SetParent(body, false);
+            tail.localPosition = new Vector3(0f, 0.12f, -0.34f);
+            Prim(PrimitiveType.Capsule, "TailMesh", tail, new Vector3(0f, 0f, -0.12f), new Vector3(0.05f, 0.13f, 0.05f), M("M_Dog"), new Vector3(90f, 0f, 0f), collider: false, isStatic: false);
+            var legs = new List<Transform>();
+            foreach (var (x, z) in new[] { (-0.09f, 0.22f), (0.09f, 0.22f), (-0.09f, -0.22f), (0.09f, -0.22f) })
+            {
+                var leg = new GameObject("Leg").transform;
+                leg.SetParent(body, false);
+                leg.localPosition = new Vector3(x, 0f, z);
+                Prim(PrimitiveType.Cylinder, "LegMesh", leg, new Vector3(0f, -0.18f, 0f), new Vector3(0.07f, 0.18f, 0.07f), M("M_Dog"), collider: false, isStatic: false);
+                legs.Add(leg);
+            }
+            var dog = root.AddComponent<Dog>();
+            Wire(dog, "body", body);
+            Wire(dog, "head", head);
+            Wire(dog, "tail", tail);
+            var so = new SerializedObject(dog);
+            var legsProp = so.FindProperty("legs");
+            legsProp.arraySize = legs.Count;
+            for (int i = 0; i < legs.Count; i++) legsProp.GetArrayElementAtIndex(i).objectReferenceValue = legs[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            interact = root.AddComponent<Interactable>();
+            interact.focusOffset = new Vector3(0f, 0.45f, 0f);
+            interact.reach = 2.1f;
+            return dog;
         }
 
         static void BuildThumbStreet(Transform env)
@@ -637,7 +849,7 @@ namespace Prescript.EditorTools
 
         // ---------------------------------------------------------------- figures
 
-        enum FigureKind { Proselyte, Pip, Proxy, Local, LocalAlt, Baker, Soldier }
+        enum FigureKind { Proselyte, Pip, Proxy, Local, LocalAlt, Baker, Soldier, OldWoman }
 
         /// <summary>Primitive placeholder person: silhouette first, two tones minimum, breathing.</summary>
         static GameObject Figure(string name, Transform parent, Vector3 pos, float yaw, FigureKind kind, out Transform torso)
@@ -651,12 +863,12 @@ namespace Prescript.EditorTools
             torso.gameObject.AddComponent<IdleBreathe>();
 
             bool index = kind == FigureKind.Proselyte || kind == FigureKind.Pip || kind == FigureKind.Proxy;
-            float h = kind switch { FigureKind.Proxy => 1.1f, FigureKind.Pip => 0.95f, FigureKind.Soldier => 1.08f, _ => 1f };
+            float h = kind switch { FigureKind.Proxy => 1.1f, FigureKind.Pip => 0.95f, FigureKind.Soldier => 1.08f, FigureKind.OldWoman => 0.86f, _ => 1f };
             Material coat = kind switch
             {
                 FigureKind.Proselyte or FigureKind.Pip or FigureKind.Proxy => M("M_Formal"),
                 FigureKind.Soldier => M("M_ThumbUniform"),
-                FigureKind.LocalAlt or FigureKind.Baker => M("M_LocalCoatAlt"),
+                FigureKind.LocalAlt or FigureKind.Baker or FigureKind.OldWoman => M("M_LocalCoatAlt"),
                 _ => M("M_LocalCoat"),
             };
 
@@ -678,6 +890,13 @@ namespace Prescript.EditorTools
             else if (kind == FigureKind.Baker)
             {
                 Box("Apron", torso, new Vector3(0, 0.72f, 0.2f), new Vector3(0.46f, 0.8f, 0.04f), M("M_Apron"), false, isStatic: false);
+            }
+            else if (kind == FigureKind.OldWoman)
+            {
+                // Bent a little, a shawl over the shoulders and a head scarf.
+                torso.localRotation = Quaternion.Euler(10f, 0f, 0f);
+                Box("Shawl", torso, new Vector3(0, 1.08f * h, -0.02f), new Vector3(0.58f, 0.34f, 0.44f), M("M_Shawl"), false, isStatic: false);
+                Prim(PrimitiveType.Sphere, "Scarf", torso, new Vector3(0, 1.6f * h, -0.04f), new Vector3(0.33f, 0.31f, 0.34f), M("M_Shawl"), collider: false, isStatic: false);
             }
             else if (kind == FigureKind.Soldier)
             {
@@ -705,7 +924,7 @@ namespace Prescript.EditorTools
 
         // ---------------------------------------------------------------- player, camera, effects
 
-        static FirstPersonController BuildPlayer(out Camera cam, out ViewArms arms, out ProselyteInput input)
+        static FirstPersonController BuildPlayer(out Camera cam, out ViewArms arms, out ProselyteInput input, out PlayerInteractor interactor)
         {
             var player = new GameObject("Proselyte");
             player.tag = "Player";
@@ -723,13 +942,16 @@ namespace Prescript.EditorTools
             cameraRoot.localPosition = new Vector3(0, 1.62f, 0);
             Wire(fpc, "cameraRoot", cameraRoot);
             Wire(fpc, "input", input);
+            interactor = player.AddComponent<PlayerInteractor>();
+            Wire(interactor, "view", cameraRoot);
+            Wire(interactor, "input", input);
 
             // Main camera driven by a first-person Cinemachine camera (impulse listener ready for P4's hits).
             var camGo = new GameObject("Main Camera");
             camGo.tag = "MainCamera";
             cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = Palette.NightSky;
+            cam.backgroundColor = Palette.SkyAfternoon;
             cam.nearClipPlane = 0.05f;
             cam.farClipPlane = 220f;
             camGo.AddComponent<AudioListener>();
@@ -765,8 +987,19 @@ namespace Prescript.EditorTools
             ArmPart("Cuff", right, new Vector3(0, 0, 0.38f), new Vector3(0.125f, 0.125f, 0.1f), M("M_Cloak"));
             ArmPart("Trim", right, new Vector3(0, 0, 0.435f), new Vector3(0.13f, 0.13f, 0.022f), M("M_GoldTrim"));
             ArmPart("Hand", right, new Vector3(0, -0.005f, 0.49f), new Vector3(0.075f, 0.095f, 0.11f), M("M_Skin"));
+            // Left hand, seen only while carrying the loaf.
+            var held = new GameObject("HeldLoaf").transform;
+            held.SetParent(armsGo.transform, false);
+            held.localPosition = new Vector3(-0.22f, -0.3f, 0.5f);
+            held.localRotation = Quaternion.Euler(8f, 14f, 0f);
+            ArmPart("Cuff", held, new Vector3(0.02f, -0.06f, -0.12f), new Vector3(0.12f, 0.12f, 0.1f), M("M_Cloak"));
+            ArmPart("Hand", held, new Vector3(0.02f, -0.06f, -0.04f), new Vector3(0.075f, 0.09f, 0.1f), M("M_Skin"));
+            var loaf = Prim(PrimitiveType.Capsule, "Loaf", held, new Vector3(0f, -0.01f, 0.02f), new Vector3(0.07f, 0.11f, 0.07f), M("M_Bread"),
+                new Vector3(0f, 70f, 90f), collider: false, isStatic: false);
+            loaf.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
             Wire(arms, "rightArm", right);
             Wire(arms, "player", fpc);
+            Wire(arms, "heldLoaf", held.gameObject);
             return fpc;
         }
 
@@ -882,7 +1115,7 @@ namespace Prescript.EditorTools
         }
 
         /// <summary>Weather object: rain + city hum sources, the wet street surfaces and the puddles it grows.</summary>
-        static Weather BuildWeather(Transform env, ParticleSystem rain)
+        static Weather BuildWeather(Transform env, ParticleSystem rain, TimeOfDay timeOfDay)
         {
             var go = new GameObject("Weather");
             var weather = go.AddComponent<Weather>();
@@ -903,6 +1136,7 @@ namespace Prescript.EditorTools
             Wire(weather, "rain", rain);
             Wire(weather, "rainAudio", rainAudio);
             Wire(weather, "humAudio", humAudio);
+            Wire(weather, "timeOfDay", timeOfDay);
             return weather;
         }
 
@@ -950,19 +1184,31 @@ namespace Prescript.EditorTools
             Stretch(paper.rectTransform, Vector2.zero, Vector2.zero);
             var band = Panel("GoldBand", paper.transform, Palette.Gold);
             Anchor(band.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -10), new Vector2(0, 0));
+            // The Index seal printed at the top: a gold lozenge with a point at its heart (our own mark, not Project Moon's).
+            var seal = Rect("Seal", paper.transform, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0.5f, 0.5f), new Vector2(42, -39), new Vector2(22, 22));
+            seal.localRotation = Quaternion.Euler(0, 0, 45);
+            Stretch(Panel("Outer", seal, Palette.Gold).rectTransform, Vector2.zero, Vector2.zero);
+            Stretch(Panel("Inner", seal, Palette.Paper).rectTransform, new Vector2(4, 4), new Vector2(-4, -4));
+            Stretch(Panel("Heart", seal, Palette.Gold).rectTransform, new Vector2(8, 8), new Vector2(-8, -8));
             var header = Label("Header", paper.transform, "PRESCRIPT", 18, Palette.WithAlpha(Palette.Ink, 0.6f), TextAlignmentOptions.Left);
             header.characterSpacing = 18;
             header.fontStyle = FontStyles.Bold;
-            Anchor(header.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(30, -56), new Vector2(-30, -22));
+            Anchor(header.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(66, -56), new Vector2(-30, -22));
             var body = Label("Body", paper.transform, "", 34, Palette.Ink, TextAlignmentOptions.TopLeft);
             body.fontStyle = FontStyles.Bold;
             body.lineSpacing = -6;
-            Anchor(body.rectTransform, Vector2.zero, Vector2.one, new Vector2(30, 30), new Vector2(-30, -64));
+            Anchor(body.rectTransform, Vector2.zero, Vector2.one, new Vector2(30, 40), new Vector2(-30, -64));
+            // Deadline: a bare ink bar that shortens. No numbers.
+            var barBg = Panel("DeadlineBar", paper.transform, Palette.WithAlpha(Palette.Ink, 0.12f));
+            Anchor(barBg.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(30, 16), new Vector2(-30, 21));
+            var barFill = Panel("Fill", barBg.transform, Palette.WithAlpha(Palette.Ink, 0.8f));
+            Anchor(barFill.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             slip = canvasGo.AddComponent<SlipUI>();
             Wire(slip, "paper", slipRoot);
             Wire(slip, "header", header);
             Wire(slip, "body", body);
             Wire(slip, "group", slipRoot.gameObject.AddComponent<CanvasGroup>());
+            Wire(slip, "deadlineFill", barFill.rectTransform);
             Wire(slip, "input", input);
 
             // --- Title
@@ -997,7 +1243,7 @@ namespace Prescript.EditorTools
             // --- End card
             var end = Group("EndCard", root, out var endGroup);
             Stretch(Panel("Scrim", end, Palette.WithAlpha(Palette.Shadow, 0.82f)).rectTransform, Vector2.zero, Vector2.zero);
-            var endTitle = Label("EndingTitle", end, "FULFILLED", 96, Palette.Gold, TextAlignmentOptions.Center,
+            var endTitle = Label("EndingTitle", end, "", 96, Palette.CloakWhite, TextAlignmentOptions.Center,
                 new Vector2(0.5f, 0.62f), new Vector2(0.5f, 0.62f), Vector2.zero, new Vector2(1600, 130));
             endTitle.characterSpacing = 30;
             endTitle.fontStyle = FontStyles.Bold;
@@ -1007,7 +1253,7 @@ namespace Prescript.EditorTools
             var endNote = Label("Note", end, "", 20, Palette.WithAlpha(Palette.CloakWhite, 0.6f), TextAlignmentOptions.Center,
                 new Vector2(0.5f, 0.43f), new Vector2(0.5f, 0.43f), Vector2.zero, new Vector2(1400, 50));
             endNote.fontStyle = FontStyles.Italic;
-            var endPrompt = Label("Restart", end, "[ENTER] BEGIN THE NIGHT AGAIN", 24, Palette.CloakWhite, TextAlignmentOptions.Center,
+            var endPrompt = Label("Restart", end, "[ENTER] BEGIN AGAIN", 24, Palette.CloakWhite, TextAlignmentOptions.Center,
                 new Vector2(0.5f, 0.25f), new Vector2(0.5f, 0.25f), Vector2.zero, new Vector2(1000, 50));
             endPrompt.characterSpacing = 14;
 
@@ -1102,16 +1348,44 @@ namespace Prescript.EditorTools
 
         // ---------------------------------------------------------------- the night
 
-        static GameObject BuildNight(FirstPersonController player, ViewArms arms, ProselyteInput input, SlipUI slip, ShellUI shell,
-            GoldThread thread, BlindfoldVision blindfold, Weather weather, IntersectionRefs intersection)
+        class NightRefs
+        {
+            public FirstPersonController player;
+            public ViewArms arms;
+            public ProselyteInput input;
+            public PlayerInteractor interactor;
+            public SlipUI slip;
+            public ShellUI shell;
+            public GoldThread thread;
+            public BlindfoldVision blindfold;
+            public Weather weather;
+            public TimeOfDay timeOfDay;
+            public IntersectionRefs intersection;
+            public BakeryRefs bakery;
+            public Walker[] walkers;
+            public YardRefs yard;
+        }
+
+        static PrescriptStep Step(Transform parent, string name, PrescriptData data, Transform threadTarget, out GameObject go)
+        {
+            go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var step = go.AddComponent<PrescriptStep>();
+            step.data = data;
+            step.threadTarget = threadTarget;
+            return step;
+        }
+
+        static GameObject BuildNight(NightRefs r)
         {
             var go = new GameObject("Night");
             var run = go.AddComponent<NightRun>();
-            Wire(run, "input", input);
-            Wire(shell, "run", run);
-            Wire(intersection.bystanders, "player", player.transform);
+            Wire(run, "input", r.input);
+            Wire(r.shell, "run", run);
+            Wire(r.intersection.bystanders, "player", r.player.transform);
 
-            var data = Data("P1_Wave", d =>
+            // --- P1: wave seven times at the three-way intersection (Odd)
+            var p1 = Step(go.transform, "P1_Wave", Data("P1_Wave", d =>
             {
                 d.id = "P1";
                 d.slipTextEn = "Wave seven times at the three-way intersection.";
@@ -1119,27 +1393,78 @@ namespace Prescript.EditorTools
                 d.type = PrescriptType.Odd;
                 d.deadlineSeconds = 60f;
                 d.tearable = false;
-            });
+            }), r.intersection.zone.transform, out var p1Go);
+            var wave = p1Go.AddComponent<GestureCountCondition>();
+            wave.target = 7;
+            wave.zone = r.intersection.zone;
+            wave.settleSeconds = 2f;
+            p1.condition = wave;
+            p1.deliverLines = new[] { new DialogueLine("Pip", "(whispering) The intersection is east of here. Follow the thread.", 3.5f) };
+            p1.successLines = new[] { new DialogueLine("Pip", "(whispering) Good.", 2.5f) };
+            p1.failLines = new[] { new DialogueLine("", "[The locals have stopped walking. They are looking at you.]", 3.5f) };
+            UnityEventTools.AddPersistentListener(p1.onSuccess, new UnityAction(r.intersection.trafficLight.FlickerGreen));
+            UnityEventTools.AddPersistentListener(p1.onSuccess, new UnityAction(r.intersection.bystanders.Release));
+            UnityEventTools.AddPersistentListener(p1.onFail, new UnityAction(r.intersection.bystanders.StareAtPlayer));
 
-            var stepGo = new GameObject("P1_Wave");
-            stepGo.transform.SetParent(go.transform, false);
-            var cond = stepGo.AddComponent<GestureCountCondition>();
-            cond.target = 7;
-            cond.zone = intersection.zone;
-            cond.settleSeconds = 2f;
-            var step = stepGo.AddComponent<PrescriptStep>();
-            step.data = data;
-            step.condition = cond;
-            step.threadTarget = intersection.zone.transform;
-            step.deliverLines = new[] { new DialogueLine("Pip", "(whispering) The intersection is east of here. Follow the thread.", 3.5f) };
-            step.successLines = new[] { new DialogueLine("Pip", "(whispering) Good.", 2.5f) };
-            step.failLines = new[] { new DialogueLine("", "The locals have stopped walking. They are looking at you.", 3.5f) };
-            UnityEventTools.AddPersistentListener(step.onSuccess, new UnityAction(intersection.trafficLight.FlickerGreen));
-            UnityEventTools.AddPersistentListener(step.onSuccess, new UnityAction(intersection.bystanders.Release));
-            UnityEventTools.AddPersistentListener(step.onFail, new UnityAction(intersection.bystanders.StareAtPlayer));
+            // --- P2: buy one loaf, give it to the third person you meet (Normal)
+            var p2 = Step(go.transform, "P2_Bread", Data("P2_Bread", d =>
+            {
+                d.id = "P2";
+                d.slipTextEn = "Buy one loaf of bread. Give it to the third person you meet.";
+                d.slipTextTh = "ซื้อขนมปังหนึ่งก้อน แล้วมอบให้คนที่สามที่คุณพบ";
+                d.type = PrescriptType.Normal;
+                d.deadlineSeconds = 90f;
+                d.tearable = false;
+            }), r.bakery.hwan.transform, out var p2Go);
+            var give = p2Go.AddComponent<GiveItemToNthCondition>();
+            give.seller = r.bakery.hwan;
+            var people = new List<Person>();
+            foreach (var w in r.walkers) people.Add(w.GetComponent<Person>());
+            give.people = people.ToArray();
+            give.nth = 3;
+            give.meetDistance = 3f;
+            give.perfectSeconds = 60f;
+            give.sellerLines = new[]
+            {
+                new DialogueLine("Hwan", "One loaf? Here. Still warm.", 2.6f),
+                new DialogueLine("Hwan", "(quietly) Busy day for your people. I got a slip of my own this week.", 3.6f),
+                new DialogueLine("Hwan", "I can't speak to customers after dark. Easy enough. I close early.", 3.8f),
+            };
+            foreach (var w in r.walkers) UnityEventTools.AddPersistentListener(give.onBought, new UnityAction(w.Begin));
+            p2.condition = give;
+            p2.successLines = new[] { new DialogueLine("Old woman", "(taking it with both hands) Bless you, child.", 3f) };
+            p2.failLines = new[] { new DialogueLine("", "[The bread drops into a puddle.]", 3f) };
+
+            // --- P3: pet a four-legged animal five times before the bell (Odd + deadline)
+            var p3 = Step(go.transform, "P3_Dog", Data("P3_Dog", d =>
+            {
+                d.id = "P3";
+                d.slipTextEn = "Pet a four-legged animal five times before the bell.";
+                d.slipTextTh = "ลูบสัตว์สี่ขาห้าครั้งก่อนระฆังดัง";
+                d.type = PrescriptType.Odd;
+                d.deadlineSeconds = 45f;
+                d.tearable = false;
+            }), r.yard.dog.transform, out var p3Go);
+            var pet = p3Go.AddComponent<InteractCountCondition>();
+            pet.target = r.yard.dogInteract;
+            pet.count = 5;
+            pet.prompt = "[E] Pet";
+            pet.perfectSeconds = 20f;
+            pet.marker = r.yard.dogMarker;
+            UnityEventTools.AddPersistentListener(pet.onEach, new UnityAction(r.yard.dog.Pet));
+            p3.condition = pet;
+            UnityEventTools.AddPersistentListener(p3.onSuccess, new UnityAction(r.yard.bell.Toll));
+            UnityEventTools.AddPersistentListener(p3.onSuccess, new UnityAction(r.yard.dog.FollowToGate));
+            UnityEventTools.AddPersistentListener(p3.onFail, new UnityAction(r.yard.bell.TollHanging));
+            UnityEventTools.AddPersistentListener(p3.onFail, new UnityAction(r.yard.dog.WanderOff));
 
             var manager = go.AddComponent<PrescriptManager>();
-            manager.slots = new[] { new PrescriptSlot { label = "P1 Wave", variantsByFailTier = new[] { step } } };
+            manager.slots = new[]
+            {
+                new PrescriptSlot { label = "P1 Wave", phase = DayPhase.Afternoon, variantsByFailTier = new[] { p1 } },
+                new PrescriptSlot { label = "P2 Bread", phase = DayPhase.Afternoon, variantsByFailTier = new[] { p2 } },
+                new PrescriptSlot { label = "P3 Dog", phase = DayPhase.GoldenHour, variantsByFailTier = new[] { p3 } },
+            };
             manager.introLines = new[]
             {
                 new DialogueLine("Celine", "Hold still.", 2.2f),
@@ -1147,13 +1472,15 @@ namespace Prescript.EditorTools
                 new DialogueLine("Celine", "Your Prescript.", 2f),
             };
             Wire(manager, "run", run);
-            Wire(manager, "player", player);
-            Wire(manager, "arms", arms);
-            Wire(manager, "slip", slip);
-            Wire(manager, "shell", shell);
-            Wire(manager, "thread", thread);
-            Wire(manager, "blindfold", blindfold);
-            Wire(manager, "weather", weather);
+            Wire(manager, "player", r.player);
+            Wire(manager, "arms", r.arms);
+            Wire(manager, "slip", r.slip);
+            Wire(manager, "shell", r.shell);
+            Wire(manager, "thread", r.thread);
+            Wire(manager, "blindfold", r.blindfold);
+            Wire(manager, "weather", r.weather);
+            Wire(manager, "timeOfDay", r.timeOfDay);
+            Wire(manager, "interactor", r.interactor);
             return go;
         }
 

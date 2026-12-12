@@ -5,12 +5,14 @@ namespace Prescript
 {
     /// <summary>
     /// The only body the player sees: a sleeve, the white cloak cuff with gold trim, a hand.
-    /// Procedural motion only (no rig yet): idle sway, walk bob, and the wave gesture.
+    /// Procedural motion only (no rig yet): idle sway, walk bob, the wave gesture, a reach (pet, hand over)
+    /// and a held loaf in the other hand.
     /// </summary>
     public class ViewArms : MonoBehaviour
     {
         [SerializeField] Transform rightArm;
         [SerializeField] FirstPersonController player;
+        [SerializeField] GameObject heldLoaf;
 
         public float waveDuration = 0.55f;
         public float waveCooldown = 0.1f;
@@ -22,6 +24,23 @@ namespace Prescript
         public bool Locked { get; set; }
         public bool IsWaving => waving;
 
+        /// <summary>Shows or hides the loaf carried in the left hand.</summary>
+        public bool HoldingLoaf
+        {
+            get => heldLoaf && heldLoaf.activeSelf;
+            set { if (heldLoaf) heldLoaf.SetActive(value); }
+        }
+
+        public float reachDuration = 0.45f;
+        float reachT = 1f;
+
+        /// <summary>A short reach forward and down: petting, giving. Purely visual.</summary>
+        public void Reach()
+        {
+            reachT = 0f;
+            Sfx.Play(Sfx.Whoosh, 0.2f);
+        }
+
         Quaternion restRot;
         Vector3 restPos;
         bool waving, firedThisWave;
@@ -31,6 +50,7 @@ namespace Prescript
         {
             restRot = rightArm.localRotation;
             restPos = rightArm.localPosition;
+            HoldingLoaf = false;
         }
 
         void Update()
@@ -63,11 +83,18 @@ namespace Prescript
                 }
             }
 
+            float reach = 0f;
+            if (reachT < 1f)
+            {
+                reachT = Mathf.MoveTowards(reachT, 1f, Time.deltaTime / reachDuration);
+                reach = Mathf.Sin(reachT * Mathf.PI);
+            }
+
             float speed = player.NormalizedSpeed;
             float walk = Mathf.Sin(Time.time * Mathf.PI * 2f * 1.7f) * 0.012f * speed;
             float idle = Mathf.Sin(Time.time * Mathf.PI * 2f * 0.22f) * 0.004f;
-            rightArm.localPosition = restPos + new Vector3(0f, walk + idle + raise * 0.12f, raise * -0.05f);
-            rightArm.localRotation = restRot * Quaternion.Euler(-raiseDegrees * raise, wiggle * wiggleDegrees, wiggle * wiggleDegrees * 0.5f);
+            rightArm.localPosition = restPos + new Vector3(-0.08f * reach, walk + idle + raise * 0.12f - 0.1f * reach, raise * -0.05f + 0.16f * reach);
+            rightArm.localRotation = restRot * Quaternion.Euler(-raiseDegrees * raise + 28f * reach, wiggle * wiggleDegrees, wiggle * wiggleDegrees * 0.5f);
         }
     }
 }

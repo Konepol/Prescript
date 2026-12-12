@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Prescript
 {
     /// <summary>
-    /// The night's weather follows the Prescripts. It starts dry with only the city's hum.
+    /// The weather follows the Prescripts. It starts dry with only the city's hum; on a clean run the rain comes at P5.
     /// Level 1 = rain, level 2 = heavy rain and thicker fog. It only ever gets worse within a night.
     /// Wet streets, puddles, rain sound and fog all ease toward the current level.
     /// </summary>
@@ -12,19 +12,24 @@ namespace Prescript
         [SerializeField] ParticleSystem rain;
         [SerializeField] AudioSource rainAudio;
         [SerializeField] AudioSource humAudio;
+        [Tooltip("Base fog comes from the time of day; rain adds to it.")]
+        [SerializeField] TimeOfDay timeOfDay;
         public Renderer[] wetSurfaces = new Renderer[0];
         public Transform[] puddles = new Transform[0];
 
         [Header("Per level: dry, rain, heavy rain")]
         public float[] rainRate = { 0f, 2200f, 3800f };
         public float[] rainVolume = { 0f, 0.55f, 0.8f };
-        public float[] fogDensity = { 0.02f, 0.032f, 0.045f };
+        [Tooltip("Fog the rain adds on top of the time of day's own.")]
+        public float[] rainFog = { 0f, 0.012f, 0.025f };
         public float[] wetness = { 0f, 1f, 1f };
 
         [Tooltip("Seconds for the weather to roll in to a new level.")]
         public float transitionSeconds = 9f;
         [Range(0f, 1f)] public float dryGloss = 0.4f;
         public float humVolume = 0.22f;
+        [Tooltip("Puddle size on dry streets: old puddles shrink but never quite go.")]
+        [Range(0f, 1f)] public float dryPuddle = 0.45f;
 
         public int Level { get; private set; }
 
@@ -48,7 +53,7 @@ namespace Prescript
 
             rate = rainRate[0];
             volume = rainVolume[0];
-            fog = fogDensity[0];
+            fog = rainFog[0];
             wet = wetness[0];
             Apply();
         }
@@ -78,7 +83,7 @@ namespace Prescript
             float k = Time.deltaTime / Mathf.Max(0.01f, transitionSeconds);
             rate = Mathf.MoveTowards(rate, rainRate[Level], k * rainRate[rainRate.Length - 1]);
             volume = Mathf.MoveTowards(volume, rainVolume[Level], k);
-            fog = Mathf.MoveTowards(fog, fogDensity[Level], k * fogDensity[fogDensity.Length - 1]);
+            fog = Mathf.MoveTowards(fog, rainFog[Level], k * rainFog[rainFog.Length - 1]);
             // Streets lag the rain a little: they darken and shine as it keeps coming down.
             wet = Mathf.MoveTowards(wet, wetness[Level], k * 0.7f);
             Apply();
@@ -89,7 +94,7 @@ namespace Prescript
             var em = rain.emission;
             em.rateOverTime = rate;
             rainAudio.volume = volume;
-            RenderSettings.fogDensity = fog;
+            RenderSettings.fogDensity = (timeOfDay ? timeOfDay.FogDensity : 0.02f) + fog;
 
             for (int i = 0; i < wetSurfaces.Length; i++)
             {
@@ -102,8 +107,7 @@ namespace Prescript
             for (int i = 0; i < puddles.Length; i++)
             {
                 if (!puddles[i]) continue;
-                puddles[i].localScale = puddleScale[i] * Mathf.Max(0.001f, wet);
-                puddles[i].gameObject.SetActive(wet > 0.02f);
+                puddles[i].localScale = Vector3.Scale(puddleScale[i], new Vector3(Mathf.Lerp(dryPuddle, 1f, wet), 1f, Mathf.Lerp(dryPuddle, 1f, wet)));
             }
         }
     }

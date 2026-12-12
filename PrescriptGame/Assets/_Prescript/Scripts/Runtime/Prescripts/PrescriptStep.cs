@@ -38,6 +38,8 @@ namespace Prescript
     public class PrescriptSlot
     {
         public string label;
+        [Tooltip("The light while this Prescript is out: the clock is told by the sky.")]
+        public DayPhase phase = DayPhase.Afternoon;
         public PrescriptStep[] variantsByFailTier = Array.Empty<PrescriptStep>();
 
         public PrescriptStep Pick(int failCount)

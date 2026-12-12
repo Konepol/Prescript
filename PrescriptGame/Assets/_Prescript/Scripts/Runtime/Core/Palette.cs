@@ -4,7 +4,7 @@ namespace Prescript
 {
     /// <summary>
     /// The art bible's palette: the single source for every color in the project.
-    /// Style: grimy rain-soaked Backstreets at night. Desaturated blue-gray city, black, white and gold
+    /// Style: grimy Backstreets from afternoon sun to rain-soaked night. Desaturated blue-gray city, black, white and gold
     /// Index figures. Gold appears only where a Prescript points (slips, the thread, cloak trim).
     /// Mood: dim cool moonlight through overcast, warm sodium pools, fog that cuts sight short.
     /// </summary>
@@ -33,6 +33,26 @@ namespace Prescript
         public static readonly Color AmbientSky = Hex("#3B4862");
         public static readonly Color AmbientEquator = Hex("#283040");
         public static readonly Color AmbientGround = Hex("#15171C");
+
+        // Time of day: afternoon sun, golden hour, dusk under a heavy sky (night uses the colors above)
+        public static readonly Color SunAfternoon = Hex("#FFF0DA");
+        public static readonly Color SkyAfternoon = Hex("#A7B3C1");
+        public static readonly Color FogAfternoon = Hex("#97A3B1");
+        public static readonly Color AmbientSkyDay = Hex("#8C9CB2");
+        public static readonly Color AmbientEquatorDay = Hex("#6A717C");
+        public static readonly Color AmbientGroundDay = Hex("#2C2B2A");
+        public static readonly Color SunGolden = Hex("#FFAE63");
+        public static readonly Color SkyGolden = Hex("#D3A577");
+        public static readonly Color FogGolden = Hex("#B9967A");
+        public static readonly Color AmbientSkyGolden = Hex("#9C8B7C");
+        public static readonly Color AmbientEquatorGolden = Hex("#77645A");
+        public static readonly Color AmbientGroundGolden = Hex("#2E2622");
+        public static readonly Color SunDusk = Hex("#7C6C96");
+        public static readonly Color SkyDusk = Hex("#383B4E");
+        public static readonly Color FogDusk = Hex("#3A3C4E");
+        public static readonly Color AmbientSkyDusk = Hex("#4A4E66");
+        public static readonly Color AmbientEquatorDusk = Hex("#383646");
+        public static readonly Color AmbientGroundDusk = Hex("#19191F");
 
         // The Index: black, white, gold
         public static readonly Color CloakWhite = Hex("#E4E2DB");
@@ -64,6 +84,8 @@ namespace Prescript
         public static readonly Color Apron = Hex("#8C7F6A");
         public static readonly Color Bread = Hex("#A8814F");
         public static readonly Color Bronze = Hex("#5E4A2E");
+        public static readonly Color DogCoat = Hex("#6B5A47");
+        public static readonly Color Shawl = Hex("#5D5148");
 
         public static readonly Color None = new Color(0f, 0f, 0f, 0f);
         public static readonly Color Unlit = new Color(0f, 0f, 0f, 1f);

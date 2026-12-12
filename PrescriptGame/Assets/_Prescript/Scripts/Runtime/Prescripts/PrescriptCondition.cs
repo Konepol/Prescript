@@ -10,13 +10,18 @@ namespace Prescript
         public readonly FirstPersonController Player;
         public readonly ViewArms Arms;
         public readonly PrescriptManager Manager;
+        public readonly PlayerInteractor Interactor;
 
-        public PrescriptContext(FirstPersonController player, ViewArms arms, PrescriptManager manager)
+        public PrescriptContext(FirstPersonController player, ViewArms arms, PrescriptManager manager, PlayerInteractor interactor)
         {
             Player = player;
             Arms = arms;
             Manager = manager;
+            Interactor = interactor;
         }
+
+        /// <summary>The player's eyes (camera root): for "in view" checks.</summary>
+        public Transform Eye => Interactor ? Interactor.View : Player.CameraRoot;
 
         public Vector3 PlayerPosition => Player.transform.position;
     }
@@ -34,6 +39,9 @@ namespace Prescript
 
         /// <summary>Small interaction prompt at the bottom of the screen. Null for none.</summary>
         public virtual string Prompt => null;
+
+        /// <summary>Where the gold thread points now. Default: the step's own target. Null hides the thread.</summary>
+        public virtual Transform ThreadTarget(Transform stepTarget) => stepTarget;
 
         /// <summary>Carried out perfectly (adds 1 Grace on success).</summary>
         public virtual bool Perfect => true;

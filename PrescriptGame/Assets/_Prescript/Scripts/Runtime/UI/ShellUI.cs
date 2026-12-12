@@ -51,8 +51,9 @@ namespace Prescript
         {
             int secs = Mathf.FloorToInt(run.PlayTime);
             endTitle.text = run.EndingTitle;
-            endTitle.color = run.FailCount == 0 ? Palette.Gold : Palette.CloakWhite;
-            endStats.text = $"GRACE {run.Grace} / 6      CARRIED OUT {run.Fulfilled}      VOIDED {run.FailCount}      TIME {secs / 60}:{secs % 60:00}";
+            // Ending name, Grace and playtime only: never how many Prescripts were carried out.
+            endTitle.color = Palette.CloakWhite;
+            endStats.text = $"GRACE {run.Grace} / 6      TIME {secs / 60}:{secs % 60:00}";
             endNote.text = run.EndingNote;
         }
 
@@ -60,6 +61,16 @@ namespace Prescript
         {
             promptTarget = string.IsNullOrEmpty(text) ? 0f : 1f;
             if (!string.IsNullOrEmpty(text)) prompt.text = text;
+        }
+
+        Coroutine saying;
+
+        /// <summary>Plays lines without blocking; a newer call cuts off the one still playing.</summary>
+        public void Say(DialogueLine[] lines)
+        {
+            if (lines == null || lines.Length == 0) return;
+            if (saying != null) StopCoroutine(saying);
+            saying = StartCoroutine(PlayLines(lines));
         }
 
         public IEnumerator PlayLines(DialogueLine[] lines)

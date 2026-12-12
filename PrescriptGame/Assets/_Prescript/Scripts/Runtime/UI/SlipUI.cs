@@ -1,13 +1,13 @@
-using System.Collections;
 using TMPro;
 using UnityEngine;
 
 namespace Prescript
 {
     /// <summary>
-    /// The Prescript slip: just paper with the order on it. No counter, no timer, no verdict.
-    /// It slides in with a rustle and a stamp, tucks away after a few seconds (Tab takes it out again),
-    /// and when the Prescript resolves it simply goes: put away when carried out, gone in place when voided.
+    /// The Prescript slip (top right): cream paper, the gold Index seal, the order, and a deadline bar.
+    /// No counter, no progress, no result. It slides in with a rustle, tucks up after a few seconds so only
+    /// the deadline strip shows (Tab takes it out again), and when the Prescript ends, carried out or not,
+    /// it crumbles away the same way, so the player is never told which.
     /// </summary>
     public class SlipUI : MonoBehaviour
     {
@@ -15,64 +15,72 @@ namespace Prescript
         [SerializeField] CanvasGroup group;
         [SerializeField] TextMeshProUGUI header;
         [SerializeField] TextMeshProUGUI body;
+        [SerializeField] RectTransform deadlineFill;
         [SerializeField] ProselyteInput input;
 
         public Vector2 shownPosition = new Vector2(-40f, -40f);
         public float hiddenOffsetX = 720f;
+        [Tooltip("Paper height for a one- or two-line order; longer orders grow the paper.")]
+        public float minHeight = 180f;
+        [Tooltip("Paper height outside the order text: seal and header above, deadline bar below.")]
+        public float textMargin = 108f;
+        [Tooltip("How much of the paper's bottom (the deadline strip) stays on screen when tucked.")]
+        public float tuckedVisible = 34f;
         public float readSeconds = 6f;
         public float rereadSeconds = 5f;
-        public float voidFadeSeconds = 1.2f;
+        public float crumbleSeconds = 0.9f;
 
-        enum Mode { Hidden, Open, Tucked, Voiding }
+        enum Mode { Hidden, Open, Tucked, Crumbling }
 
         Mode mode = Mode.Hidden;
-        float openUntil;
+        float openUntil, crumbleT;
+        Quaternion restRotation;
         bool hasSlip;
 
         public bool IsOpen => mode == Mode.Open;
         public bool HasSlip => hasSlip;
 
         Vector2 HiddenPosition => shownPosition + new Vector2(hiddenOffsetX, 0f);
+        Vector2 TuckedPosition => new Vector2(shownPosition.x, paper.sizeDelta.y - tuckedVisible);
 
         void Awake()
         {
+            restRotation = paper.localRotation;
             paper.anchoredPosition = HiddenPosition;
             group.alpha = 1f;
+            SetDeadline(1f);
         }
 
         public void Show(PrescriptData data, int number)
         {
             header.text = $"PRESCRIPT  ·  NO. {number}";
             body.text = data.slipTextEn;
+            float textHeight = body.GetPreferredValues(body.text, paper.sizeDelta.x - 60f, 0f).y;
+            paper.sizeDelta = new Vector2(paper.sizeDelta.x, Mathf.Max(minHeight, textHeight + textMargin));
             group.alpha = 1f;
+            paper.localScale = Vector3.one;
+            paper.localRotation = restRotation;
             paper.anchoredPosition = HiddenPosition;
+            SetDeadline(1f);
             hasSlip = true;
             Open(readSeconds);
             Sfx.Play(Sfx.Rustle, 0.8f);
-            StartCoroutine(DelayedStampSound(0.35f, 0.55f));
         }
 
-        IEnumerator DelayedStampSound(float delay, float volume)
+        /// <summary>Fraction of the deadline left, 1 → 0. Shown only as the bar's length.</summary>
+        public void SetDeadline(float fraction)
         {
-            yield return new WaitForSeconds(delay);
-            Sfx.Play(Sfx.Stamp, volume);
+            if (deadlineFill) deadlineFill.anchorMax = new Vector2(Mathf.Clamp01(fraction), 1f);
         }
 
-        /// <summary>The Prescript is over. Carried out: the slip is put away. Voided: it fades where it is.</summary>
-        public void Dismiss(bool carriedOut)
+        /// <summary>The Prescript is over. Same for carried out and voided: the paper crumbles away.</summary>
+        public void Crumble()
         {
             if (!hasSlip) return;
             hasSlip = false;
-            if (carriedOut)
-            {
-                mode = Mode.Hidden;
-                Sfx.Play(Sfx.Rustle, 0.5f);
-            }
-            else
-            {
-                mode = Mode.Voiding;
-                Sfx.Play(Sfx.Pager, 0.8f);
-            }
+            mode = Mode.Crumbling;
+            crumbleT = 0f;
+            Sfx.Play(Sfx.Tear, 0.75f);
         }
 
         void Open(float seconds)
@@ -95,10 +103,17 @@ namespace Prescript
                 Sfx.Play(Sfx.Rustle, 0.35f);
             }
 
-            if (mode == Mode.Voiding)
+            if (mode == Mode.Crumbling)
             {
-                group.alpha = Mathf.MoveTowards(group.alpha, 0f, Time.unscaledDeltaTime / voidFadeSeconds);
-                if (group.alpha <= 0f)
+                // Crushed and torn: it shrinks, twists and falls a little as it fades.
+                crumbleT += Time.unscaledDeltaTime / crumbleSeconds;
+                float t = Mathf.Clamp01(crumbleT);
+                float ease = t * t;
+                paper.localScale = new Vector3(1f - 0.55f * ease, 1f - 0.75f * ease, 1f);
+                paper.localRotation = restRotation * Quaternion.Euler(0f, 0f, -24f * ease + Mathf.Sin(t * 40f) * 3f * (1f - t));
+                paper.anchoredPosition += new Vector2(0f, -140f * Time.unscaledDeltaTime * t);
+                group.alpha = 1f - Mathf.SmoothStep(0.25f, 1f, t);
+                if (t >= 1f)
                 {
                     mode = Mode.Hidden;
                     paper.anchoredPosition = HiddenPosition;
@@ -106,7 +121,12 @@ namespace Prescript
                 return;
             }
 
-            Vector2 goal = mode == Mode.Open ? shownPosition : HiddenPosition;
+            Vector2 goal = mode switch
+            {
+                Mode.Open => shownPosition,
+                Mode.Tucked => TuckedPosition,
+                _ => HiddenPosition,
+            };
             float k = 1f - Mathf.Exp(-10f * Time.unscaledDeltaTime);
             paper.anchoredPosition = Vector2.Lerp(paper.anchoredPosition, goal, k);
         }
