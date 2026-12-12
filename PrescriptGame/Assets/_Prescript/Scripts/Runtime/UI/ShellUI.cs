@@ -52,7 +52,7 @@ namespace Prescript
             int secs = Mathf.FloorToInt(run.PlayTime);
             endTitle.text = run.EndingTitle;
             endTitle.color = run.FailCount == 0 ? Palette.Gold : Palette.CloakWhite;
-            endStats.text = $"GRACE {run.Grace} / 6      FULFILLED {run.Fulfilled}      FAILS {run.FailCount}      TIME {secs / 60}:{secs % 60:00}";
+            endStats.text = $"GRACE {run.Grace} / 6      CARRIED OUT {run.Fulfilled}      VOIDED {run.FailCount}      TIME {secs / 60}:{secs % 60:00}";
             endNote.text = run.EndingNote;
         }
 

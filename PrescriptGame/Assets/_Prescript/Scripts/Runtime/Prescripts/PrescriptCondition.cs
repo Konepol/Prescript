@@ -29,11 +29,8 @@ namespace Prescript
     {
         protected PrescriptContext Ctx { get; private set; }
 
-        /// <summary>Why the Prescript was not fulfilled, shown under the stamp.</summary>
+        /// <summary>Why the Prescript was voided. For logs and tests only; the player is never told.</summary>
         public string FailReason { get; protected set; } = "";
-
-        /// <summary>Counter shown on the slip, e.g. "Waves: 3/7". Null for none.</summary>
-        public virtual string Progress => null;
 
         /// <summary>Small interaction prompt at the bottom of the screen. Null for none.</summary>
         public virtual string Prompt => null;

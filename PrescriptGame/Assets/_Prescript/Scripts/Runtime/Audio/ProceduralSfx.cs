@@ -56,6 +56,35 @@ namespace Prescript
             return Make("Rain", looped);
         }
 
+        /// <summary>Distant city hum for dry hours: low rumble with a slow swell, crossfaded to loop.</summary>
+        public static AudioClip CityHum(float seconds = 10f)
+        {
+            int fade = Rate;
+            int n = (int)(Rate * seconds) + fade;
+            var d = new float[n];
+            var rng = new System.Random(31);
+            float lp = 0f, lp2 = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float w = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (w - lp) * 0.02f;
+                lp2 += (lp - lp2) * 0.05f;
+                float swell = 0.75f + 0.25f * Mathf.Sin(t * 0.7f) * Mathf.Sin(t * 0.23f + 1f);
+                float mains = Mathf.Sin(2f * Mathf.PI * 60f * t) * 0.04f + Mathf.Sin(2f * Mathf.PI * 120f * t) * 0.02f;
+                d[i] = (lp2 * 6f + mains) * swell;
+            }
+            var looped = new float[n - fade];
+            for (int i = 0; i < looped.Length; i++) looped[i] = d[i];
+            for (int k = 0; k < fade; k++)
+            {
+                float t = k / (float)fade;
+                looped[k] = d[k] * t + d[n - fade + k] * (1f - t);
+            }
+            Normalize(looped, 0.5f);
+            return Make("CityHum", looped);
+        }
+
         /// <summary>The gold stamp landing: a low thump with a paper slap on top.</summary>
         public static AudioClip Stamp()
         {

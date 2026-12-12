@@ -22,6 +22,7 @@ namespace Prescript
 
         /// <summary>Hidden score, one point per Prescript carried out perfectly (0–6).</summary>
         public int Grace { get; private set; }
+        /// <summary>Prescripts voided this night (not carried out). Drives the replacement tiers and the weather.</summary>
         public int FailCount { get; private set; }
         public int Fulfilled { get; private set; }
         public float PlayTime { get; private set; }

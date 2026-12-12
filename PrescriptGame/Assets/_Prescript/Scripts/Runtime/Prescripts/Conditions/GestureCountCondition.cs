@@ -19,7 +19,6 @@ namespace Prescript
         bool overCount;
 
         public int Count => count;
-        public override string Progress => $"Waves: {count}/{target}";
         public override string Prompt => zone.Contains(Ctx.PlayerPosition) ? "[Q] Wave" : null;
 
         public override void Begin(PrescriptContext ctx)

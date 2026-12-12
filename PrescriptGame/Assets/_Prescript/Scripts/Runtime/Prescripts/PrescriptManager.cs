@@ -6,7 +6,8 @@ namespace Prescript
 {
     /// <summary>
     /// Walks the night's ordered slots: Idle → Delivering → Active → Resolved, once per Prescript.
-    /// Picks each slot's variant by the run's fail count, so a fail swaps the next slip, not the current one.
+    /// Picks each slot's variant by the run's void count, so a voided Prescript swaps the next slip, not the current one.
+    /// The weather follows the results: a clean night stays dry until the rain slot; every void makes it worse.
     /// </summary>
     public class PrescriptManager : MonoBehaviour
     {
@@ -22,6 +23,10 @@ namespace Prescript
         [SerializeField] ShellUI shell;
         [SerializeField] GoldThread thread;
         [SerializeField] BlindfoldVision blindfold;
+        [SerializeField] Weather weather;
+
+        [Tooltip("Index of the slot where the rain starts even on a clean night (4 = P5).")]
+        public int rainStartsAtSlot = 4;
 
         public float resolveHoldSeconds = 3.5f;
         [Tooltip("Controls hint shown at the start of the night, until the first prompt replaces it.")]
@@ -59,13 +64,14 @@ namespace Prescript
             for (SlotIndex = 0; SlotIndex < slots.Length; SlotIndex++)
             {
                 var step = slots[SlotIndex].Pick(run.FailCount);
+                if (weather && SlotIndex >= rainStartsAtSlot) weather.AtLeast(1);
                 if (step == null) continue;
                 yield return RunStep(step);
                 if (run.State == RunState.Ended) yield break;
             }
 
             CurrentPhase = Phase.Done;
-            run.EndRun(run.FailCount == 0 ? "FULFILLED" : "UNFULFILLED", endNote);
+            run.EndRun("THE NIGHT ENDS", endNote);
         }
 
         IEnumerator ControlsHint()
@@ -106,7 +112,6 @@ namespace Prescript
                     status = step.condition.OnDeadline();
                     if (status == ConditionStatus.Running) status = ConditionStatus.Fail;
                 }
-                slip.SetLive(TimeRemaining / deadline, step.condition.Progress);
                 nightClock += dt;
                 shell.SetPrompt(step.condition.Prompt ?? (nightClock < controlsHintSeconds ? controlsHint : null));
                 yield return null;
@@ -119,15 +124,15 @@ namespace Prescript
             CurrentPhase = Phase.Resolved;
 
             run.RecordResult(success, success && step.condition.Perfect);
-            slip.Stamp(success, success ? null : step.condition.FailReason);
+            // No verdict on the slip: carried out, it is put away; voided, it simply goes.
+            slip.Dismiss(success);
+            if (!success && weather) weather.Worsen();
             if (success) step.onSuccess.Invoke();
             else step.onFail.Invoke();
             StepResolved?.Invoke(step, success);
             StartCoroutine(shell.PlayLines(success ? step.successLines : step.failLines));
 
             yield return new WaitForSeconds(resolveHoldSeconds);
-            slip.Hide();
-            yield return new WaitForSeconds(0.6f);
             Current = null;
         }
     }

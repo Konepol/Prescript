@@ -1,61 +1,51 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace Prescript
 {
     /// <summary>
-    /// The Prescript slip, top right: cream paper, the order, a counter, a deadline bar and the gold stamp.
-    /// It slides in with a rustle and a stamp, folds up to its counter after a few seconds, and Tab reopens it.
+    /// The Prescript slip: just paper with the order on it. No counter, no timer, no verdict.
+    /// It slides in with a rustle and a stamp, tucks away after a few seconds (Tab takes it out again),
+    /// and when the Prescript resolves it simply goes: put away when carried out, gone in place when voided.
     /// </summary>
     public class SlipUI : MonoBehaviour
     {
         [SerializeField] RectTransform paper;
+        [SerializeField] CanvasGroup group;
         [SerializeField] TextMeshProUGUI header;
         [SerializeField] TextMeshProUGUI body;
-        [SerializeField] TextMeshProUGUI counter;
-        [SerializeField] TextMeshProUGUI stamp;
-        [SerializeField] TextMeshProUGUI reason;
-        [SerializeField] TextMeshProUGUI hint;
-        [SerializeField] RectTransform barFill;
-        [SerializeField] Image barFillImage;
         [SerializeField] ProselyteInput input;
 
         public Vector2 shownPosition = new Vector2(-40f, -40f);
-        [Tooltip("How far the slip rises when folded, leaving only the counter and deadline bar on screen.")]
-        public float foldedRise = 225f;
         public float hiddenOffsetX = 720f;
         public float readSeconds = 6f;
         public float rereadSeconds = 5f;
+        public float voidFadeSeconds = 1.2f;
 
-        enum Mode { Hidden, Open, Folded }
+        enum Mode { Hidden, Open, Tucked, Voiding }
 
         Mode mode = Mode.Hidden;
         float openUntil;
-        float stampTime = -1f;
         bool hasSlip;
 
         public bool IsOpen => mode == Mode.Open;
+        public bool HasSlip => hasSlip;
 
         Vector2 HiddenPosition => shownPosition + new Vector2(hiddenOffsetX, 0f);
 
         void Awake()
         {
             paper.anchoredPosition = HiddenPosition;
-            stamp.alpha = 0f;
+            group.alpha = 1f;
         }
 
         public void Show(PrescriptData data, int number)
         {
             header.text = $"PRESCRIPT  ·  NO. {number}";
             body.text = data.slipTextEn;
-            counter.text = "";
-            reason.text = "";
-            hint.alpha = 0.55f;
-            stamp.alpha = 0f;
-            stampTime = -1f;
-            SetBar(1f);
+            group.alpha = 1f;
+            paper.anchoredPosition = HiddenPosition;
             hasSlip = true;
             Open(readSeconds);
             Sfx.Play(Sfx.Rustle, 0.8f);
@@ -68,27 +58,21 @@ namespace Prescript
             Sfx.Play(Sfx.Stamp, volume);
         }
 
-        public void SetLive(float fraction, string progress)
+        /// <summary>The Prescript is over. Carried out: the slip is put away. Voided: it fades where it is.</summary>
+        public void Dismiss(bool carriedOut)
         {
-            SetBar(fraction);
-            counter.text = progress ?? "";
-        }
-
-        public void Stamp(bool success, string why)
-        {
-            stamp.text = success ? "FULFILLED" : "UNFULFILLED";
-            stamp.color = success ? Palette.Gold : Palette.InkRed;
-            reason.text = why ?? "";
-            hint.alpha = 0f;
-            stampTime = 0f;
-            Open(999f);
-            Sfx.Play(success ? Sfx.Stamp : Sfx.Pager, 1f);
-        }
-
-        public void Hide()
-        {
-            mode = Mode.Hidden;
+            if (!hasSlip) return;
             hasSlip = false;
+            if (carriedOut)
+            {
+                mode = Mode.Hidden;
+                Sfx.Play(Sfx.Rustle, 0.5f);
+            }
+            else
+            {
+                mode = Mode.Voiding;
+                Sfx.Play(Sfx.Pager, 0.8f);
+            }
         }
 
         void Open(float seconds)
@@ -97,40 +81,34 @@ namespace Prescript
             openUntil = Time.time + seconds;
         }
 
-        void SetBar(float fraction)
-        {
-            fraction = Mathf.Clamp01(fraction);
-            barFill.anchorMax = new Vector2(fraction, 1f);
-            barFillImage.color = fraction < 0.25f ? Palette.InkRed : Palette.WithAlpha(Palette.Ink, 0.85f);
-        }
-
         void Update()
         {
             bool playing = NightRun.Instance == null || NightRun.Instance.State == RunState.Playing;
-            if (playing && hasSlip && input.Reread.WasPressedThisFrame())
+            if (playing && hasSlip && mode == Mode.Tucked && input.Reread.WasPressedThisFrame())
             {
                 Open(rereadSeconds);
                 Sfx.Play(Sfx.Rustle, 0.6f);
             }
-            if (mode == Mode.Open && Time.time > openUntil) mode = Mode.Folded;
-
-            Vector2 goal = mode switch
+            if (mode == Mode.Open && Time.time > openUntil)
             {
-                Mode.Open => shownPosition,
-                Mode.Folded => shownPosition + new Vector2(0f, foldedRise),
-                _ => HiddenPosition,
-            };
+                mode = Mode.Tucked;
+                Sfx.Play(Sfx.Rustle, 0.35f);
+            }
+
+            if (mode == Mode.Voiding)
+            {
+                group.alpha = Mathf.MoveTowards(group.alpha, 0f, Time.unscaledDeltaTime / voidFadeSeconds);
+                if (group.alpha <= 0f)
+                {
+                    mode = Mode.Hidden;
+                    paper.anchoredPosition = HiddenPosition;
+                }
+                return;
+            }
+
+            Vector2 goal = mode == Mode.Open ? shownPosition : HiddenPosition;
             float k = 1f - Mathf.Exp(-10f * Time.unscaledDeltaTime);
             paper.anchoredPosition = Vector2.Lerp(paper.anchoredPosition, goal, k);
-
-            if (stampTime >= 0f)
-            {
-                stampTime += Time.unscaledDeltaTime;
-                float t = Mathf.Clamp01(stampTime / 0.16f);
-                float ease = 1f - (1f - t) * (1f - t) * (1f - t);
-                stamp.rectTransform.localScale = Vector3.one * Mathf.Lerp(2.4f, 1f, ease);
-                stamp.alpha = t;
-            }
         }
     }
 }

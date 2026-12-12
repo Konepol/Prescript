@@ -74,10 +74,11 @@ namespace Prescript.EditorTools
             var player = BuildPlayer(out var cam, out var arms, out var input);
             var familia = BuildFamilia();
             var volumes = BuildVolumes(cam, out var blindfold);
-            BuildRain(player.transform);
+            var rain = BuildRain(player.transform);
+            var weather = BuildWeather(env, rain);
             var thread = BuildThread(cam.transform);
             var ui = BuildUI(input, out var slip, out var shell);
-            var night = BuildNight(player, arms, input, slip, shell, thread, blindfold, intersection);
+            var night = BuildNight(player, arms, input, slip, shell, thread, blindfold, weather, intersection);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -223,7 +224,7 @@ namespace Prescript.EditorTools
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Exponential;
             RenderSettings.fogColor = Palette.Fog;
-            RenderSettings.fogDensity = 0.032f;
+            RenderSettings.fogDensity = 0.02f; // dry start; Weather thickens it as the night turns
 
             var moonGo = new GameObject("Moonlight");
             var moon = moonGo.AddComponent<Light>();
@@ -734,8 +735,6 @@ namespace Prescript.EditorTools
             camGo.AddComponent<AudioListener>();
             var lowPass = camGo.AddComponent<AudioLowPassFilter>();
             lowPass.cutoffFrequency = 2400f;
-            camGo.AddComponent<AudioSource>();
-            camGo.AddComponent<RainAmbience>();
             var camData = cam.GetUniversalAdditionalCameraData();
             camData.renderPostProcessing = true;
             camData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
@@ -848,7 +847,7 @@ namespace Prescript.EditorTools
             return p;
         }
 
-        static void BuildRain(Transform player)
+        static ParticleSystem BuildRain(Transform player)
         {
             var go = new GameObject("Rain");
             go.transform.rotation = Quaternion.Euler(90, 0, 0);
@@ -866,7 +865,7 @@ namespace Prescript.EditorTools
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.startColor = Palette.WithAlpha(Palette.CloakWhite, 0.35f);
             var emission = ps.emission;
-            emission.rateOverTime = 2200f;
+            emission.rateOverTime = 0f; // Weather drives the rate
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = new Vector3(36f, 36f, 0.5f);
@@ -879,6 +878,32 @@ namespace Prescript.EditorTools
             r.sharedMaterial = RainMat();
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = false;
+            return ps;
+        }
+
+        /// <summary>Weather object: rain + city hum sources, the wet street surfaces and the puddles it grows.</summary>
+        static Weather BuildWeather(Transform env, ParticleSystem rain)
+        {
+            var go = new GameObject("Weather");
+            var weather = go.AddComponent<Weather>();
+            var rainAudio = go.AddComponent<AudioSource>();
+            var humAudio = go.AddComponent<AudioSource>();
+            rainAudio.playOnAwake = humAudio.playOnAwake = false;
+
+            var wetMats = new HashSet<Material> { M("M_Asphalt"), M("M_AsphaltWorn"), M("M_Sidewalk") };
+            var wet = new List<Renderer>();
+            var puddles = new List<Transform>();
+            foreach (var r in env.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r.name.StartsWith("Puddle")) puddles.Add(r.transform);
+                else if (wetMats.Contains(r.sharedMaterial)) wet.Add(r);
+            }
+            weather.wetSurfaces = wet.ToArray();
+            weather.puddles = puddles.ToArray();
+            Wire(weather, "rain", rain);
+            Wire(weather, "rainAudio", rainAudio);
+            Wire(weather, "humAudio", humAudio);
+            return weather;
         }
 
         static GoldThread BuildThread(Transform cam)
@@ -917,7 +942,7 @@ namespace Prescript.EditorTools
                 new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(1400, 90));
 
             // --- The slip
-            var slipRoot = Rect("Slip", root, new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-40, -40), new Vector2(560, 320));
+            var slipRoot = Rect("Slip", root, new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-40, -40), new Vector2(560, 180));
             slipRoot.localRotation = Quaternion.Euler(0, 0, -1.5f);
             var shadow = Panel("Shadow", slipRoot, Palette.WithAlpha(Palette.Shadow, 0.55f));
             Stretch(shadow.rectTransform, new Vector2(10, -10), new Vector2(10, -10));
@@ -932,37 +957,12 @@ namespace Prescript.EditorTools
             var body = Label("Body", paper.transform, "", 34, Palette.Ink, TextAlignmentOptions.TopLeft);
             body.fontStyle = FontStyles.Bold;
             body.lineSpacing = -6;
-            Anchor(body.rectTransform, Vector2.zero, Vector2.one, new Vector2(30, 100), new Vector2(-30, -64));
-            var reason = Label("Reason", paper.transform, "", 20, Palette.InkRed, TextAlignmentOptions.BottomLeft);
-            reason.fontStyle = FontStyles.Italic;
-            Anchor(reason.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(30, 66), new Vector2(-30, 100));
-            var counter = Label("Counter", paper.transform, "", 24, Palette.Ink, TextAlignmentOptions.BottomLeft);
-            counter.fontStyle = FontStyles.Bold;
-            counter.characterSpacing = 4;
-            Anchor(counter.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(30, 34), new Vector2(-30, 64));
-            var hint = Label("Hint", paper.transform, "[TAB] REREAD", 16, Palette.WithAlpha(Palette.Ink, 0.55f), TextAlignmentOptions.BottomRight);
-            hint.characterSpacing = 8;
-            Anchor(hint.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(30, 34), new Vector2(-30, 64));
-            var barBg = Panel("DeadlineBar", paper.transform, Palette.WithAlpha(Palette.Ink, 0.14f));
-            Anchor(barBg.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(30, 20), new Vector2(-30, 28));
-            var barFill = Panel("Fill", barBg.transform, Palette.WithAlpha(Palette.Ink, 0.85f));
-            Anchor(barFill.rectTransform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            var stamp = Label("Stamp", paper.transform, "FULFILLED", 66, Palette.Gold, TextAlignmentOptions.Center);
-            stamp.fontStyle = FontStyles.Bold;
-            stamp.characterSpacing = 12;
-            Anchor(stamp.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-260, -78), new Vector2(260, 12));
-            stamp.rectTransform.localRotation = Quaternion.Euler(0, 0, 11);
-
+            Anchor(body.rectTransform, Vector2.zero, Vector2.one, new Vector2(30, 30), new Vector2(-30, -64));
             slip = canvasGo.AddComponent<SlipUI>();
             Wire(slip, "paper", slipRoot);
             Wire(slip, "header", header);
             Wire(slip, "body", body);
-            Wire(slip, "counter", counter);
-            Wire(slip, "stamp", stamp);
-            Wire(slip, "reason", reason);
-            Wire(slip, "hint", hint);
-            Wire(slip, "barFill", barFill.rectTransform);
-            Wire(slip, "barFillImage", barFill);
+            Wire(slip, "group", slipRoot.gameObject.AddComponent<CanvasGroup>());
             Wire(slip, "input", input);
 
             // --- Title
@@ -1103,7 +1103,7 @@ namespace Prescript.EditorTools
         // ---------------------------------------------------------------- the night
 
         static GameObject BuildNight(FirstPersonController player, ViewArms arms, ProselyteInput input, SlipUI slip, ShellUI shell,
-            GoldThread thread, BlindfoldVision blindfold, IntersectionRefs intersection)
+            GoldThread thread, BlindfoldVision blindfold, Weather weather, IntersectionRefs intersection)
         {
             var go = new GameObject("Night");
             var run = go.AddComponent<NightRun>();
@@ -1153,6 +1153,7 @@ namespace Prescript.EditorTools
             Wire(manager, "shell", shell);
             Wire(manager, "thread", thread);
             Wire(manager, "blindfold", blindfold);
+            Wire(manager, "weather", weather);
             return go;
         }
 
