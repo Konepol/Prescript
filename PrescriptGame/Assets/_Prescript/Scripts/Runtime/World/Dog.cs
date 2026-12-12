@@ -8,7 +8,7 @@ namespace Prescript
     /// </summary>
     public class Dog : MonoBehaviour
     {
-        public enum Mode { Idle, Follow, Leave, Sit }
+        public enum Mode { Idle, Follow, Leave, Sit, Roam, Carried }
 
         [SerializeField] Transform body;
         [SerializeField] Transform head;
@@ -20,6 +20,9 @@ namespace Prescript
         public float trotSpeed = 3.2f;
         public Vector3 gate;
         public Vector3 leavePoint;
+        [Tooltip("Corners of the area the dog roams in P3 Tier 1.")]
+        public Vector3 roamMin, roamMax;
+        public float roamSpeed = 1.7f;
 
         public Mode Current { get; private set; } = Mode.Idle;
 
@@ -47,6 +50,51 @@ namespace Prescript
         public void FollowToGate() => Current = Mode.Follow;
         public void WanderOff() => Current = Mode.Leave;
 
+        /// <summary>P3 Tier 1: noses all over the yard without stopping for long.</summary>
+        /// <summary>A roam point the dog can trot to in a straight line without passing through scrap.</summary>
+        Vector3 PickClearWanderGoal()
+        {
+            Vector3 from = transform.position + Vector3.up * 0.4f;
+            for (int i = 0; i < 12; i++)
+            {
+                var g = new Vector3(Random.Range(roamMin.x, roamMax.x), 0f, Random.Range(roamMin.z, roamMax.z));
+                Vector3 to = g + Vector3.up * 0.4f - from;
+                if (to.magnitude < 3f) continue;
+                bool blocked = false;
+                foreach (var hit in Physics.SphereCastAll(from, 0.35f, to.normalized, to.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                {
+                    if (hit.transform.IsChildOf(transform) || (player && hit.transform.IsChildOf(player))) continue;
+                    blocked = true;
+                    break;
+                }
+                if (!blocked) return g;
+            }
+            return transform.position; // boxed in for now: wait a beat and try again
+
+        }
+
+        public void Roam()
+        {
+            Current = Mode.Roam;
+            nextWander = 0f;
+        }
+
+        /// <summary>P3 Tier 2: lifted into the Proselyte's arms. The dog in the world hides; the arms show it.</summary>
+        public void PickUp()
+        {
+            Current = Mode.Carried;
+            gameObject.SetActive(false);
+        }
+
+        /// <summary>Set down where the player stands, then it sits.</summary>
+        public void PutDown(Vector3 at)
+        {
+            gameObject.SetActive(true);
+            transform.position = new Vector3(at.x, 0f, at.z);
+            Current = Mode.Sit;
+            wagExcite = 1f;
+        }
+
         void Update()
         {
             Vector3 goal = transform.position;
@@ -63,13 +111,23 @@ namespace Prescript
                     goal = wanderGoal;
                     break;
                 case Mode.Follow:
-                    // Trot just behind the player until the gate, then sit there.
-                    goal = player ? player.position - player.forward * 1.2f : gate;
+                    // Trot just behind the player while they are in the yard; once they leave, wait at the gate.
+                    bool inYard = player && player.position.z > gate.z - 1f;
+                    goal = inYard ? player.position - player.forward * 1.2f : gate;
                     speed = trotSpeed;
                     if (Flat(transform.position - gate).magnitude < 1.5f) Current = Mode.Sit;
                     break;
                 case Mode.Leave:
                     goal = leavePoint;
+                    break;
+                case Mode.Roam:
+                    if (Time.time > nextWander || Flat(transform.position - wanderGoal).magnitude < 0.5f)
+                    {
+                        wanderGoal = PickClearWanderGoal();
+                        nextWander = Time.time + Random.Range(4f, 8f);
+                    }
+                    goal = wanderGoal;
+                    speed = roamSpeed;
                     break;
                 case Mode.Sit:
                     if (player) Face(player.position - transform.position, 180f);

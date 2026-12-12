@@ -1,0 +1,246 @@
+using System.Collections;
+using UnityEngine;
+
+namespace Prescript
+{
+    /// <summary>
+    /// "Punish the one who spoke after dark." (P5, One-sided: punish) and its replacements.
+    /// Strike (base): every step toward Hwan is a held press while he pleads; reach him and hold Attack.
+    /// Find (Tier 1): he hides in the bakery; search the marked spots, then strike.
+    /// Deliver (Tier 2): take him to the Proxy, who carries it out as shadows on a wall.
+    /// The hit is never shown: white gauze, a muffled thud, his voice cut off mid-word, the warm light dying.
+    /// </summary>
+    public class PunishCondition : PrescriptCondition
+    {
+        public enum Mode { Strike, Find, Deliver }
+
+        public Mode mode = Mode.Strike;
+        public Actor target;
+        public Interactable targetInteract;
+        [Tooltip("Where he cowers when the slip arrives (Strike, Deliver).")]
+        public Transform cowerMark;
+        [Tooltip("Find: marked places he may be hiding.")]
+        public Interactable[] hidingSpots = new Interactable[0];
+        public PrescriptZone[] hidingMarkers = new PrescriptZone[0];
+        [Tooltip("Deliver: the Proxy and where she waits.")]
+        public Actor proxy;
+        public PrescriptZone proxyZone;
+        public ShadowStage stage;
+        [Tooltip("The bakery's warm light: it flickers out after the hit.")]
+        public Light warmLight;
+        [Tooltip("Left on the floor after the hit (treatment H).")]
+        public GameObject aftermath;
+
+        public float strikeRange = 1.9f;
+        public float raiseSeconds = 1f;
+        public float perfectSeconds = 20f;
+        public float pleadInterval = 3.4f;
+        public DialogueLine[] pleading = new DialogueLine[0];
+        public string strikePrompt = "[Hold Mouse] Raise the blade";
+        public string searchPrompt = "[E] Search";
+        public string takePrompt = "[E] Take him";
+
+        readonly AttackHold hold = new AttackHold();
+        float elapsed, nextPlea, struckAt;
+        int plea;
+        bool found, taken, done, inRange;
+        Interactable hiddenIn;
+
+        public override bool Perfect => struckAt <= perfectSeconds;
+
+        public override string Prompt
+        {
+            get
+            {
+                if (done) return null;
+                if (mode != Mode.Deliver && found && inRange) return strikePrompt;
+                return null;
+            }
+        }
+
+        public override Transform ThreadTarget(Transform stepTarget)
+        {
+            if (mode == Mode.Deliver && taken) return proxyZone.transform;
+            if (mode == Mode.Find && !found) return stepTarget;
+            return target.transform;
+        }
+
+        public override void Begin(PrescriptContext ctx)
+        {
+            base.Begin(ctx);
+            hold.Reset();
+            elapsed = 0f;
+            struckAt = 999f;
+            plea = 0;
+            nextPlea = 1.5f;
+            found = mode != Mode.Find;
+            taken = done = inRange = false;
+            ctx.Arms.BladeOut = true;
+
+            if (mode == Mode.Find)
+            {
+                hiddenIn = hidingSpots[Random.Range(0, hidingSpots.Length)];
+                target.Hide();
+                foreach (var spot in hidingSpots)
+                {
+                    spot.prompt = searchPrompt;
+                    spot.Available = true;
+                    spot.Interacted += OnSearch;
+                }
+                foreach (var m in hidingMarkers) if (m) m.SetHighlighted(true);
+            }
+            else
+            {
+                target.Show();
+                target.Place(cowerMark);
+                target.Face(ctx.Player.transform);
+                target.Cower();
+            }
+
+            if (mode == Mode.Strike) ctx.Player.Style = FirstPersonController.MoveStyle.Heavy;
+            if (mode == Mode.Deliver)
+            {
+                targetInteract.prompt = takePrompt;
+                targetInteract.Available = true;
+                targetInteract.Interacted += OnTake;
+                proxyZone.SetHighlighted(true);
+            }
+        }
+
+        void OnSearch(Interactable spot)
+        {
+            spot.Available = false;
+            int i = System.Array.IndexOf(hidingSpots, spot);
+            if (i >= 0 && i < hidingMarkers.Length && hidingMarkers[i]) hidingMarkers[i].SetHighlighted(false);
+            Ctx.Arms.Reach();
+            if (spot != hiddenIn)
+            {
+                Sfx.Play(Sfx.Rustle, 0.5f);
+                return;
+            }
+            found = true;
+            foreach (var s in hidingSpots)
+            {
+                s.Available = false;
+                s.Interacted -= OnSearch;
+            }
+            foreach (var m in hidingMarkers) if (m) m.SetHighlighted(false);
+            target.Show();
+            // Found, he scrambles out of the hiding place toward the searcher, within reach of the blade.
+            Vector3 outOfHiding = Vector3.Lerp(Flat(spot.transform.position), Flat(Ctx.PlayerPosition), 0.45f);
+            outOfHiding.y = spot.transform.position.y;
+            target.Place(outOfHiding, spot.transform.eulerAngles.y);
+            target.Face(Ctx.Player.transform);
+            target.Cower();
+            Sfx.Play(Sfx.Huff, 0.5f);
+            nextPlea = elapsed;
+        }
+
+        void OnTake(Interactable _)
+        {
+            taken = true;
+            targetInteract.Available = false;
+            targetInteract.Interacted -= OnTake;
+            target.Stand();
+            target.Face(null);
+            target.Follow(Ctx.Player.transform, new Vector3(0.9f, 0f, -1.3f), 3.8f);
+            Ctx.Arms.Reach();
+        }
+
+        public override ConditionStatus Tick(float dt)
+        {
+            elapsed += dt;
+            if (found && !taken && elapsed >= nextPlea && pleading.Length > 0)
+            {
+                Ctx.Manager.Say(new[] { pleading[plea % pleading.Length] });
+                plea++;
+                nextPlea = elapsed + pleadInterval;
+            }
+
+            if (mode == Mode.Deliver)
+            {
+                if (taken && proxyZone.Contains(Ctx.PlayerPosition)
+                          && Vector3.Distance(target.transform.position, Ctx.PlayerPosition) < 4.5f)
+                {
+                    struckAt = elapsed;
+                    done = true;
+                    return ConditionStatus.Success;
+                }
+                return ConditionStatus.Running;
+            }
+
+            inRange = found && Vector3.Distance(Flat(target.transform.position), Flat(Ctx.PlayerPosition)) <= strikeRange;
+            float raise = hold.Update(Ctx, raiseSeconds, inRange ? dt : 0f);
+            if (!inRange) Ctx.Arms.BladeRaise = 0f;
+            if (inRange && raise >= 1f)
+            {
+                struckAt = elapsed;
+                done = true;
+                return ConditionStatus.Success;
+            }
+            return ConditionStatus.Running;
+        }
+
+        public override void End(bool success)
+        {
+            Ctx.Arms.BladeRaise = 0f;
+            Ctx.Player.Style = FirstPersonController.MoveStyle.Free;
+            foreach (var s in hidingSpots)
+            {
+                s.Available = false;
+                s.Interacted -= OnSearch;
+            }
+            foreach (var m in hidingMarkers) if (m) m.SetHighlighted(false);
+            targetInteract.Available = false;
+            targetInteract.Interacted -= OnTake;
+            if (proxyZone) proxyZone.SetHighlighted(false);
+            target.StopMoving();
+        }
+
+        public override IEnumerator Aftermath(bool success)
+        {
+            if (success && mode != Mode.Deliver)
+            {
+                // A + C: the blade comes down into white gauze; his voice stops mid-word.
+                Ctx.Arms.Strike();
+                if (Ctx.Shell) Ctx.Shell.CutOff();
+                yield return new WaitForSeconds(0.18f);
+                if (Ctx.Fx) StartCoroutine(Ctx.Fx.Gauze(1.3f, 0.08f, 1.8f));
+                yield return new WaitForSeconds(0.4f);
+                if (aftermath)
+                {
+                    aftermath.transform.position = new Vector3(target.transform.position.x, target.transform.position.y + 0.02f, target.transform.position.z);
+                    aftermath.SetActive(true);
+                }
+                target.Hide();
+                yield return new WaitForSeconds(1.2f);
+                if (warmLight) yield return FlickerOut(warmLight);
+                yield break;
+            }
+
+            // D: the Proxy carries it out. Seen only as shadows on the wall.
+            if (!target.gameObject.activeSelf)
+            {
+                target.Show();
+                target.Place(cowerMark);
+            }
+            target.Stand();
+            yield return new WaitForSeconds(success ? 0.6f : 1.8f);
+            yield return stage.Play(proxy, target);
+            if (warmLight) yield return FlickerOut(warmLight);
+        }
+
+        static IEnumerator FlickerOut(Light l)
+        {
+            float base_ = l.intensity;
+            foreach (float f in new[] { 0.6f, 1f, 0.2f, 0.7f, 0.05f, 0.3f, 0f })
+            {
+                l.intensity = base_ * f;
+                yield return new WaitForSeconds(0.08f);
+            }
+            l.enabled = false;
+        }
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+    }
+}

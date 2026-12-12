@@ -1,0 +1,122 @@
+using System.Collections;
+using UnityEngine;
+
+namespace Prescript
+{
+    /// <summary>
+    /// Where the familia and the Proxy stand as the night moves: Celine watching past the Thumb barricade (P4),
+    /// everyone outside the bakery while Hwan is overheard after dark (P5), and the walk back to the alley
+    /// with Pip on the Proselyte's left (P6). Placements happen while the player is elsewhere.
+    /// </summary>
+    public class NightStaging : MonoBehaviour
+    {
+        [SerializeField] FirstPersonController player;
+        public Actor celine;
+        public Actor pip;
+        public Actor[] familia = new Actor[0];
+        public Actor customer;
+
+        [Header("P4: Thumb street")]
+        public Transform celineThumb;
+
+        [Header("P5: bakery")]
+        public Transform celineBakery;
+        public Transform celineDeliver;
+        public Transform pipBakery;
+        public Transform[] familiaBakery = new Transform[0];
+        public Transform customerCounter;
+        public Transform customerExit;
+
+        [Header("P6: back to the alley")]
+        public Transform celineAlley;
+        public Vector3[] celineAlleyPath = new Vector3[0];
+        public Vector3 pipOffset = new Vector3(-1.15f, 0f, 0.15f);
+        public Vector3[] familiaOffsets = { new Vector3(-0.5f, 0f, -2.2f), new Vector3(0.7f, 0f, -3.1f), new Vector3(-0.2f, 0f, -4.1f) };
+
+        void Awake()
+        {
+            if (customer) customer.Hide();
+        }
+
+        public void ToThumbStreet()
+        {
+            celine.Place(celineThumb);
+            celine.Face(null);
+        }
+
+        public void ToBakery() => StageBakery(celineBakery);
+        public void ToDeliverSpot() => StageBakery(celineDeliver);
+
+        void StageBakery(Transform celineMark)
+        {
+            celine.Place(celineMark);
+            pip.Place(pipBakery);
+            for (int i = 0; i < familia.Length && i < familiaBakery.Length; i++) familia[i].Place(familiaBakery[i]);
+            if (customer && customerCounter)
+            {
+                customer.Show();
+                customer.Place(customerCounter);
+            }
+        }
+
+        /// <summary>The slip arrives: the customer hurries out into the rain.</summary>
+        public void CustomerLeaves()
+        {
+            if (customer && customer.gameObject.activeSelf) StartCoroutine(Leave());
+        }
+
+        IEnumerator Leave()
+        {
+            yield return customer.WalkAndWait(customerExit.position, 2.6f, 12f);
+            customer.Hide();
+        }
+
+        /// <summary>The familia walks back with the Proselyte. Pip keeps to the left.</summary>
+        public void WalkBackToAlley()
+        {
+            pip.Stand();
+            pip.Face(null);
+            pip.Follow(player.transform, pipOffset, 5f);
+            for (int i = 0; i < familia.Length && i < familiaOffsets.Length; i++)
+            {
+                familia[i].Face(null);
+                familia[i].Follow(player.transform, familiaOffsets[i], 5f);
+            }
+            StartCoroutine(WalkPath(celine, celineAlleyPath, celineAlley, 3.4f));
+        }
+
+        /// <summary>The standoff: everyone stops where they are and turns to the Proselyte.</summary>
+        public void StandOff()
+        {
+            // Anyone who fell behind on the walk back comes up to their place, then everyone turns to the Proselyte.
+            Quaternion yaw = Quaternion.Euler(0f, player.transform.eulerAngles.y, 0f);
+            for (int i = 0; i < familia.Length; i++)
+            {
+                var f = familia[i];
+                Vector3 slot = player.transform.position + yaw * (i < familiaOffsets.Length ? familiaOffsets[i] : Vector3.back * 3f);
+                float far = Vector3.Distance(f.transform.position, slot);
+                if (far > 9f) f.Place(slot, player.transform.eulerAngles.y); // lagged far behind out of view: just be there
+                else if (far > 3f) f.WalkTo(slot, 3.2f);
+                else f.StopMoving();
+                f.Face(player.transform);
+            }
+            Vector3 pipSlot = player.transform.position + yaw * pipOffset;
+            float pipFar = Vector3.Distance(pip.transform.position, pipSlot);
+            if (pipFar > 9f) pip.Place(pipSlot, player.transform.eulerAngles.y);
+            else if (pipFar > 0.6f) pip.WalkTo(pipSlot, 3.2f);
+            else pip.StopMoving();
+            pip.Face(player.transform);
+            celine.Face(player.transform);
+        }
+
+        static IEnumerator WalkPath(Actor a, Vector3[] path, Transform end, float speed)
+        {
+            foreach (var p in path) yield return a.WalkAndWait(p, speed, 30f);
+            if (end)
+            {
+                yield return a.WalkAndWait(end.position, speed, 10f);
+                a.transform.rotation = end.rotation;
+            }
+        }
+    }
+}

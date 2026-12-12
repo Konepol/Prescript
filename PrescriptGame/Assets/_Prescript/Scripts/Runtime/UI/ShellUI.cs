@@ -22,11 +22,34 @@ namespace Prescript
         [SerializeField] TextMeshProUGUI endTitle;
         [SerializeField] TextMeshProUGUI endStats;
         [SerializeField] TextMeshProUGUI endNote;
+        [Tooltip("The 'ATTACK' temptation that flashes in the corner during P4.")]
+        [SerializeField] TextMeshProUGUI temptation;
 
         public float groupFadeSeconds = 0.3f;
 
         float titleTarget, pauseTarget, endTarget, promptTarget, subtitleTarget, fadeTarget;
         float fadeAlpha = 1f;
+        bool tempting;
+
+        /// <summary>Flashes the ATTACK prompt in the corner. Giving in to it is the fail.</summary>
+        public void SetTemptation(bool on) => tempting = on;
+
+        /// <summary>Stops any line still playing on the subtitle.</summary>
+        public void StopLines()
+        {
+            if (saying != null) StopCoroutine(saying);
+            saying = null;
+            subtitleTarget = 0f;
+        }
+
+        /// <summary>Cuts the subtitle off mid-word (treatment C): the rest of the line never comes.</summary>
+        public void CutOff()
+        {
+            if (saying != null) StopCoroutine(saying);
+            saying = null;
+            subtitle.alpha = 0f;
+            subtitleTarget = 0f;
+        }
 
         void OnEnable() => run.StateChanged += OnState;
         void OnDisable() => run.StateChanged -= OnState;
@@ -35,6 +58,7 @@ namespace Prescript
         {
             titleGroup.alpha = pauseGroup.alpha = endGroup.alpha = 0f;
             prompt.alpha = subtitle.alpha = 0f;
+            if (temptation) temptation.alpha = 0f;
             fadeAlpha = 1f;
             ApplyFade();
         }
@@ -97,6 +121,14 @@ namespace Prescript
             endGroup.alpha = Mathf.MoveTowards(endGroup.alpha, endTarget, step * 0.5f);
             prompt.alpha = Mathf.MoveTowards(prompt.alpha, promptTarget * 0.85f, step);
             subtitle.alpha = Mathf.MoveTowards(subtitle.alpha, subtitleTarget, step);
+
+            if (temptation)
+            {
+                // Irregular flicker, like a thought that keeps coming back.
+                float flick = Mathf.PerlinNoise(Time.unscaledTime * 3.1f, 0.37f);
+                float goal = tempting && run.State == RunState.Playing ? (flick > 0.42f ? 0.95f : 0.15f) : 0f;
+                temptation.alpha = Mathf.MoveTowards(temptation.alpha, goal, dt * 9f);
+            }
 
             float pulse = 0.5f + 0.5f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f / 1.6f));
             titlePrompt.alpha = pulse;

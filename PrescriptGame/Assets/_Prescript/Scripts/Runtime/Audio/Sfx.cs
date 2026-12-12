@@ -6,7 +6,7 @@ namespace Prescript
     public static class Sfx
     {
         static AudioSource source;
-        static AudioClip stamp, rustle, pager, whoosh, tear, bell, coins, huff;
+        static AudioClip stamp, rustle, pager, whoosh, tear, bell, coins, huff, footstep, thud, ring, draw;
 
         // Unity-null checks: scene reloads may unload runtime clips and destroy the source.
         public static AudioClip Stamp => stamp ? stamp : (stamp = ProceduralSfx.Stamp());
@@ -17,6 +17,10 @@ namespace Prescript
         public static AudioClip Bell => bell ? bell : (bell = ProceduralSfx.Bell());
         public static AudioClip Coins => coins ? coins : (coins = ProceduralSfx.Coins());
         public static AudioClip Huff => huff ? huff : (huff = ProceduralSfx.Huff());
+        public static AudioClip Footstep => footstep ? footstep : (footstep = ProceduralSfx.Footstep());
+        public static AudioClip Thud => thud ? thud : (thud = ProceduralSfx.Thud());
+        public static AudioClip Ring => ring ? ring : (ring = ProceduralSfx.Ring());
+        public static AudioClip Draw => draw ? draw : (draw = ProceduralSfx.Draw());
 
         public static void Play(AudioClip clip, float volume = 1f)
         {

@@ -82,6 +82,9 @@ namespace Prescript
             }
         }
 
+        /// <summary>An extra fail with no Prescript of its own: tearing the slip at P4 counts as two.</summary>
+        public void AddFail() => FailCount++;
+
         /// <summary>Title → Playing. The Prescript manager starts the intro on this transition.</summary>
         public void BeginNight()
         {

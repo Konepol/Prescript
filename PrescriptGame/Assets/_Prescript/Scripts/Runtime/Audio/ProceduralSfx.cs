@@ -254,6 +254,78 @@ namespace Prescript
             Normalize(d, 0.4f);
             return Make("Huff", d);
         }
+        /// <summary>A heavy footfall on wet concrete.</summary>
+        public static AudioClip Footstep()
+        {
+            int n = (int)(Rate * 0.25f);
+            var d = new float[n];
+            var rng = new System.Random(3);
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float w = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (w - lp) * 0.08f;
+                float body = Mathf.Sin(2f * Mathf.PI * 70f * t) * Mathf.Exp(-t * 30f);
+                d[i] = lp * 3f * Mathf.Exp(-t * 18f) + body * 0.6f;
+            }
+            Normalize(d, 0.6f);
+            return Make("Footstep", d);
+        }
+
+        /// <summary>A blow landing: muffled body thud.</summary>
+        public static AudioClip Thud()
+        {
+            int n = (int)(Rate * 0.4f);
+            var d = new float[n];
+            var rng = new System.Random(29);
+            float lp = 0f, phase = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float w = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (w - lp) * 0.05f;
+                phase += 2f * Mathf.PI * Mathf.Lerp(95f, 45f, Mathf.Clamp01(t / 0.2f)) / Rate;
+                d[i] = (Mathf.Sin(phase) + lp * 2f) * Mathf.Exp(-t * 11f);
+            }
+            Normalize(d, 0.95f);
+            return Make("Thud", d);
+        }
+
+        /// <summary>Ringing ears after a hit.</summary>
+        public static AudioClip Ring(float seconds = 2.2f)
+        {
+            int n = (int)(Rate * seconds);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float env = Mathf.Min(1f, t / 0.05f) * Mathf.Exp(-t * 1.6f);
+                d[i] = (Mathf.Sin(2f * Mathf.PI * 3520f * t) + 0.3f * Mathf.Sin(2f * Mathf.PI * 3561f * t)) * env;
+            }
+            Normalize(d, 0.18f);
+            return Make("Ring", d);
+        }
+
+        /// <summary>Steel drawn from a scabbard.</summary>
+        public static AudioClip Draw()
+        {
+            int n = (int)(Rate * 0.9f);
+            var d = new float[n];
+            var rng = new System.Random(61);
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float w = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (w - lp) * 0.7f;
+                float scrape = (w - lp) * Mathf.Sin(Mathf.Clamp01(t / 0.55f) * Mathf.PI) * 0.5f;
+                float u = (i / (float)Rate) - 0.5f;
+                float ring = u > 0f ? (Mathf.Sin(2f * Mathf.PI * 2650f * u) + 0.6f * Mathf.Sin(2f * Mathf.PI * 4120f * u)) * Mathf.Exp(-u * 7f) : 0f;
+                d[i] = scrape + ring * 0.5f;
+            }
+            Normalize(d, 0.5f);
+            return Make("Draw", d);
+        }
     }
 }
-

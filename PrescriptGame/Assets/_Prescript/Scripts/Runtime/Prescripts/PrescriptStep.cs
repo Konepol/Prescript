@@ -10,11 +10,32 @@ namespace Prescript
     /// </summary>
     public class PrescriptStep : MonoBehaviour
     {
+        /// <summary>What tearing this slip does (P4–P6 only).</summary>
+        public enum TearOutcome { None, CountsAsTwoFails, Hunted, Refusal }
+
         public PrescriptData data;
         public PrescriptCondition condition;
         [Tooltip("Where the gold thread leads while this Prescript is active.")]
         public Transform threadTarget;
 
+        [Header("Before the slip")]
+        [Tooltip("Optional: the thread leads here first, and the slip arrives only once the player is close (P5, P6).")]
+        public Transform approachTarget;
+        public float approachRadius = 8f;
+        [Tooltip("Within this distance the approach lines play (P5: Hwan overheard after dark).")]
+        public float overhearRadius = 22f;
+        public DialogueLine[] approachLines = Array.Empty<DialogueLine>();
+        public UnityEvent onApproach = new UnityEvent();
+
+        [Header("Ending")]
+        public TearOutcome tearOutcome = TearOutcome.None;
+        public DialogueLine[] tearLines = Array.Empty<DialogueLine>();
+        [Tooltip("The last Prescript: success leads to ending A, anything else to ending B.")]
+        public bool isFinal;
+        [Tooltip("On success the slip crumbles in the middle of the view (treatment B: the paper sound replaces the hit).")]
+        public bool crumbleInView;
+
+        [Header("Lines")]
         public DialogueLine[] deliverLines = Array.Empty<DialogueLine>();
         public DialogueLine[] successLines = Array.Empty<DialogueLine>();
         public DialogueLine[] failLines = Array.Empty<DialogueLine>();
