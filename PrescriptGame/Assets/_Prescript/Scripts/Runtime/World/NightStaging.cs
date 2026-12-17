@@ -27,6 +27,19 @@ namespace Prescript
         public Transform customerCounter;
         public Transform customerExit;
 
+        [Header("Dusk: Pip warns the baker")]
+        public Actor hwan;
+        [SerializeField] ShellUI shell;
+        [Tooltip("Outside the bakery door, where Pip whispers.")]
+        public Transform pipWarn;
+        [Tooltip("In the doorway, where Hwan listens.")]
+        public Transform hwanWarn;
+        [Tooltip("The Proselyte sees it from this far, walking back toward the bakery.")]
+        public float witnessRadius = 40f;
+        public DialogueLine[] warnLines = new DialogueLine[0];
+        /// <summary>Pip has warned the baker and torn their slip (seen by the Proselyte, or at least begun).</summary>
+        public bool Warned { get; private set; }
+
         [Header("P6: back to the alley")]
         public Transform celineAlley;
         public Vector3[] celineAlleyPath = new Vector3[0];
@@ -50,7 +63,12 @@ namespace Prescript
         void StageBakery(Transform celineMark)
         {
             celine.Place(celineMark);
-            pip.Place(pipBakery);
+            if (!Warned && hwan && pipWarn && hwanWarn) StartCoroutine(Warn());
+            else
+            {
+                pip.Show();
+                pip.Place(pipBakery);
+            }
             for (int i = 0; i < familia.Length && i < familiaBakery.Length; i++) familia[i].Place(familiaBakery[i]);
             if (customer && customerCounter)
             {
@@ -58,6 +76,56 @@ namespace Prescript
                 customer.Place(customerCounter);
             }
         }
+
+        /// <summary>
+        /// Dusk. Pip's slip said to keep the baker in his shop until night. Pip whispers to him at the door instead,
+        /// tears the slip and steps back into line. The Proselyte watches it from down the street.
+        /// </summary>
+        IEnumerator Warn()
+        {
+            Warned = true;
+            Vector3 hwanHome = hwan.transform.position;
+            Quaternion hwanYaw = hwan.transform.rotation;
+            pip.Show();
+            pip.Stand();
+            pip.Place(pipWarn);
+            hwan.Place(hwanWarn);
+            pip.Face(hwan.Torso ? hwan.Torso : hwan.transform);
+            hwan.Face(pip.Torso ? pip.Torso : pip.transform);
+
+            float waited = 0f;
+            while (Flat(player.transform.position - pipWarn.position).magnitude > witnessRadius && waited < 120f)
+            {
+                waited += Time.deltaTime;
+                yield return null;
+            }
+            float total = 0f;
+            foreach (var l in warnLines) total += l.seconds;
+            if (shell) shell.Say(warnLines);
+            // Cut short if the Proselyte is already at the door: Pip must not stand in the doorway.
+            float said = 0f;
+            while (said < total - 0.6f && Flat(player.transform.position - pipWarn.position).magnitude > 6f)
+            {
+                said += Time.deltaTime;
+                yield return null;
+            }
+            Sfx.Play(Sfx.Tear, 0.45f);
+            pip.Nod();
+            yield return new WaitForSeconds(0.8f);
+            hwan.Face(null);
+            pip.Face(null);
+            StartCoroutine(ReturnHome(hwan, hwanHome, hwanYaw));
+            yield return pip.WalkAndWait(pipBakery.position, 2.4f, 8f);
+            pip.transform.rotation = pipBakery.rotation;
+        }
+
+        static IEnumerator ReturnHome(Actor a, Vector3 home, Quaternion yaw)
+        {
+            yield return a.WalkAndWait(home, 2.2f, 5f);
+            a.transform.rotation = yaw;
+        }
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
 
         /// <summary>The slip arrives: the customer hurries out into the rain.</summary>
         public void CustomerLeaves()

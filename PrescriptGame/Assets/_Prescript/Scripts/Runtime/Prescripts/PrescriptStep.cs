@@ -48,6 +48,8 @@ namespace Prescript
         [Tooltip("Said instead of the success lines when a clever literal reading carried it out.")]
         public DialogueLine[] loopholeLines = Array.Empty<DialogueLine>();
         public DialogueLine[] failLines = Array.Empty<DialogueLine>();
+        [Tooltip("Celine's narrower reading, if the player pages her (once per Prescript; it costs this Prescript's Grace). Empty: she does not answer.")]
+        public DialogueLine[] interpretLines = Array.Empty<DialogueLine>();
 
         public UnityEvent onBegin = new UnityEvent();
         public UnityEvent onSuccess = new UnityEvent();

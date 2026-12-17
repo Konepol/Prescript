@@ -44,7 +44,23 @@ namespace Prescript
         [Tooltip("Getting this much closer to the area counts as progress.")]
         public float progressStep = 2f;
         [Tooltip("Controls hint shown at the start of the night, until the first prompt replaces it.")]
-        public string controlsHint = "[WASD] Move   [Mouse] Look   [Shift] Walk slowly   [Tab] Reread the slip";
+        public string controlsHint = "[WASD] Move   [Mouse] Look   [Shift] Walk slowly   [Tab] Reread the slip   [F] Ask Celine";
+        [Header("Celine's remarks")]
+        [Tooltip("After a perfect Prescript, by Grace so far (1, 2, 3...). Warmer as the promotion draws closer.")]
+        public string[] warmRemarks = new string[0];
+        [Tooltip("Carried out, but not perfectly.")]
+        public string plainRemark = "";
+        [Tooltip("Carried out after paging her for a reading.")]
+        public string askedRemark = "";
+        [Tooltip("After a void, by voids so far (1, 2...).")]
+        public string[] voidRemarks = new string[0];
+
+        [Header("Asking Celine")]
+        [Tooltip("Seconds between the page and her reply.")]
+        public float askReplySeconds = 1.3f;
+        [Tooltip("This far into a Prescript, the prompt offers to ask her.")]
+        public float askOfferSeconds = 22f;
+        public string askPrompt = "[F] Ask Celine what it means";
         public float controlsHintSeconds = 14f;
 
         public Phase CurrentPhase { get; private set; } = Phase.Idle;
@@ -55,6 +71,8 @@ namespace Prescript
         public string LastOutcome { get; private set; } = "";
         /// <summary>For tests: was the last Prescript carried out through its loophole.</summary>
         public bool LastLoophole { get; private set; }
+        /// <summary>Did the player page Celine during the current (or last) Prescript. It costs that Prescript's Grace.</summary>
+        public bool AskedCeline { get; private set; }
 
         public event Action<PrescriptStep> StepStarted;
         public event Action<PrescriptStep, bool> StepResolved;
@@ -283,9 +301,17 @@ namespace Prescript
             TimeRemaining = deadline;
             var status = ConditionStatus.Running;
             bool torn = false;
+            AskedCeline = false;
+            float elapsed = 0f;
             while (status == ConditionStatus.Running)
             {
                 float dt = Time.deltaTime;
+                elapsed += dt;
+                if (!AskedCeline && step.interpretLines.Length > 0 && player.Input.AskCeline.WasPressedThisFrame())
+                {
+                    AskedCeline = true;
+                    StartCoroutine(Interpret(step));
+                }
                 TimeRemaining = Mathf.Max(0f, TimeRemaining - dt);
                 if (step.data.tearable && slip.Torn)
                 {
@@ -303,7 +329,8 @@ namespace Prescript
                 TickGuide(dt);
                 nightClock += dt;
                 string focusPrompt = interactor && interactor.Focus ? interactor.Focus.prompt : null;
-                shell.SetPrompt(step.condition.Prompt ?? focusPrompt ?? (nightClock < controlsHintSeconds ? controlsHint : null));
+                string offer = !AskedCeline && step.interpretLines.Length > 0 && elapsed >= askOfferSeconds ? askPrompt : null;
+                shell.SetPrompt(step.condition.Prompt ?? focusPrompt ?? (nightClock < controlsHintSeconds ? controlsHint : offer));
                 yield return null;
             }
 
@@ -319,7 +346,8 @@ namespace Prescript
 
             // Refusing the final Prescript is a choice, not a failure. Obeying it is carried out in full (Grace 6 possible).
             bool refusal = torn && step.tearOutcome == PrescriptStep.TearOutcome.Refusal;
-            if (!step.isFinal) run.RecordResult(success && !refusal, success && step.condition.Perfect);
+            bool perfect = success && step.condition.Perfect && !AskedCeline;
+            if (!step.isFinal) run.RecordResult(success && !refusal, perfect);
             else if (success) run.RecordResult(true, true);
             if (torn && step.tearOutcome == PrescriptStep.TearOutcome.CountsAsTwoFails)
             {
@@ -333,15 +361,46 @@ namespace Prescript
             else step.onFail.Invoke();
             StepResolved?.Invoke(step, success);
             string why = success ? "" : torn ? ": the slip was torn" : ": " + step.condition.FailReason;
-            Debug.Log($"[Prescript] {step.data.id} {LastOutcome}{why}{(success && step.condition.Loophole ? " (loophole)" : "")} fails={run.FailCount} grace={run.Grace}");
+            Debug.Log($"[Prescript] {step.data.id} {LastOutcome}{why}{(success && step.condition.Loophole ? " (loophole)" : "")}{(AskedCeline ? " (asked Celine)" : "")} fails={run.FailCount} grace={run.Grace}");
 
-            if (torn) shell.Say(step.tearLines);
-            else if (success && step.condition.Loophole && step.loopholeLines.Length > 0) shell.Say(step.loopholeLines);
-            else shell.Say(success ? step.successLines : step.failLines);
+            if (arms) arms.SetFabric(run.Grace);
+            var said = torn ? step.tearLines
+                : success && step.condition.Loophole && step.loopholeLines.Length > 0 ? step.loopholeLines
+                : success ? step.successLines : step.failLines;
+            shell.Say(step.isFinal || refusal ? said : WithRemark(said, Remark(success, perfect)));
             if (!torn) yield return step.condition.Aftermath(success);
 
             if (!step.isFinal) yield return new WaitForSeconds(resolveHoldSeconds);
             Current = null;
+        }
+
+        /// <summary>Celine's one-line verdict: the only measure of how close the promotion is.</summary>
+        string Remark(bool success, bool perfect)
+        {
+            if (!success) return voidRemarks.Length > 0 ? voidRemarks[Mathf.Clamp(run.FailCount - 1, 0, voidRemarks.Length - 1)] : null;
+            if (AskedCeline) return askedRemark;
+            if (!perfect) return plainRemark;
+            return warmRemarks.Length > 0 ? warmRemarks[Mathf.Clamp(run.Grace - 1, 0, warmRemarks.Length - 1)] : null;
+        }
+
+        static DialogueLine[] WithRemark(DialogueLine[] lines, string remark)
+        {
+            if (string.IsNullOrEmpty(remark)) return lines;
+            var all = new DialogueLine[lines.Length + 1];
+            lines.CopyTo(all, 0);
+            all[lines.Length] = new DialogueLine("Celine", remark, 2.8f);
+            return all;
+        }
+
+        /// <summary>The page goes out; a moment later Celine's narrower reading comes back, and the guide shows the area at once.</summary>
+        IEnumerator Interpret(PrescriptStep step)
+        {
+            Sfx.Play(Sfx.Pager, 0.55f);
+            yield return new WaitForSeconds(askReplySeconds);
+            if (Current != step || CurrentPhase != Phase.Active) yield break;
+            Sfx.Play(Sfx.Pager, 0.4f);
+            shell.Say(step.interpretLines);
+            guideStuck = lostAfterSeconds;
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);

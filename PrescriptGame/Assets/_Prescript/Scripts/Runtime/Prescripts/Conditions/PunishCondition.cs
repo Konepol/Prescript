@@ -30,6 +30,13 @@ namespace Prescript
         public Light warmLight;
         [Tooltip("Left on the floor after the hit (treatment H).")]
         public GameObject aftermath;
+        [Header("After the strike: cut outside")]
+        [Tooltip("Where the Proselyte stands in the rain after the cut to black, facing the bakery.")]
+        public Transform outsideMark;
+        [Tooltip("The familia, filing out past the Proselyte without a word.")]
+        public Actor[] filePast = new Actor[0];
+        public Vector3[] filePastTo = new Vector3[0];
+        public float blackSeconds = 1.6f;
 
         public float strikeRange = 1.9f;
         public float raiseSeconds = 1f;
@@ -227,8 +234,33 @@ namespace Prescript
                     aftermath.SetActive(true);
                 }
                 target.Hide();
-                yield return new WaitForSeconds(1.2f);
+                if (!outsideMark || !Ctx.Fx)
+                {
+                    yield return new WaitForSeconds(1.2f);
+                    if (warmLight) yield return FlickerOut(warmLight);
+                    yield break;
+                }
+
+                // Cut to black. Then the Proselyte is outside in the rain, the light dies, and the familia files past.
+                Ctx.Fx.SetBlack(1f, 0.3f);
+                yield return new WaitForSeconds(0.45f);
+                Ctx.Player.MoveLocked = true;
+                Ctx.Player.Teleport(outsideMark.position, outsideMark.eulerAngles.y);
+                yield return new WaitForSeconds(blackSeconds);
+                Ctx.Fx.SetBlack(0f, 1.4f);
+                yield return new WaitForSeconds(1.8f);
                 if (warmLight) yield return FlickerOut(warmLight);
+                yield return new WaitForSeconds(0.6f);
+                for (int i = 0; i < filePast.Length && i < filePastTo.Length; i++)
+                {
+                    if (!filePast[i] || !filePast[i].gameObject.activeInHierarchy) continue;
+                    filePast[i].Face(null);
+                    filePast[i].Stand();
+                    filePast[i].WalkTo(filePastTo[i], 1.3f);
+                    yield return new WaitForSeconds(0.7f);
+                }
+                yield return new WaitForSeconds(1.2f);
+                Ctx.Player.MoveLocked = false;
                 yield break;
             }
 

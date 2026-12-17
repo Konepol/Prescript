@@ -15,6 +15,15 @@ namespace Prescript
         [SerializeField] GameObject heldLoaf;
         [SerializeField] GameObject blade;
         [SerializeField] GameObject heldDog;
+        [Tooltip("Strips of cloak fabric on the sleeve, one per perfect Prescript.")]
+        [SerializeField] GameObject[] fabric = new GameObject[0];
+
+        /// <summary>Shows the first <paramref name="count"/> fabric strips on the sleeve.</summary>
+        public void SetFabric(int count)
+        {
+            for (int i = 0; i < fabric.Length; i++)
+                if (fabric[i]) fabric[i].SetActive(i < count);
+        }
 
         public float waveDuration = 0.75f;
         public float waveCooldown = 0.12f;

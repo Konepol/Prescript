@@ -18,6 +18,7 @@ namespace Prescript
         public InputAction Wave { get; private set; }
         public InputAction Reread { get; private set; }
         public InputAction Tear { get; private set; }
+        public InputAction AskCeline { get; private set; }
         public InputAction Pause { get; private set; }
         public InputAction Confirm { get; private set; }
 
@@ -43,6 +44,7 @@ namespace Prescript
             Wave = Button("Wave", "<Keyboard>/q", "<Gamepad>/buttonWest");
             Reread = Button("Reread", "<Keyboard>/tab", "<Gamepad>/buttonNorth");
             Tear = Button("Tear", "<Keyboard>/r", "<Gamepad>/rightShoulder");
+            AskCeline = Button("AskCeline", "<Keyboard>/f", "<Gamepad>/leftShoulder");
             Pause = Button("Pause", "<Keyboard>/escape", "<Gamepad>/start");
             Confirm = Button("Confirm", "<Keyboard>/enter", "<Keyboard>/numpadEnter", "<Gamepad>/buttonSouth");
         }

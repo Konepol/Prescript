@@ -1422,6 +1422,24 @@ namespace Prescript.EditorTools
             ArmPart("Cuff", right, new Vector3(0, 0, 0.38f), new Vector3(0.125f, 0.125f, 0.1f), M("M_Cloak"));
             ArmPart("Trim", right, new Vector3(0, 0, 0.435f), new Vector3(0.13f, 0.13f, 0.022f), M("M_GoldTrim"));
             ArmPart("Hand", right, new Vector3(0, -0.005f, 0.49f), new Vector3(0.075f, 0.095f, 0.11f), M("M_Skin"));
+            // Canon: a Proselyte's standing shows as extra cloak fabric. One white strip, gold-tipped, per perfect Prescript.
+            var fabric = new GameObject[5];
+            for (int i = 0; i < fabric.Length; i++)
+            {
+                var strip = new GameObject("Fabric_" + i).transform;
+                strip.SetParent(right, false);
+                strip.localPosition = new Vector3(-0.05f + i * 0.025f, -0.062f, 0.345f + (i % 2) * 0.03f);
+                strip.localRotation = Quaternion.Euler(-14f + i * 3f, 0f, -8f + i * 4f);
+                ArmPart("Cloth", strip, new Vector3(0f, -0.04f, 0f), new Vector3(0.02f, 0.08f, 0.008f), M("M_Cloak"));
+                ArmPart("Tip", strip, new Vector3(0f, -0.085f, 0f), new Vector3(0.021f, 0.012f, 0.009f), M("M_GoldTrim"));
+                strip.gameObject.SetActive(false);
+                fabric[i] = strip.gameObject;
+            }
+            var fso = new SerializedObject(arms);
+            var farr = fso.FindProperty("fabric");
+            farr.arraySize = fabric.Length;
+            for (int i = 0; i < fabric.Length; i++) farr.GetArrayElementAtIndex(i).objectReferenceValue = fabric[i];
+            fso.ApplyModifiedPropertiesWithoutUndo();
             // Left hand, seen only while carrying the loaf.
             var held = new GameObject("HeldLoaf").transform;
             held.SetParent(armsGo.transform, false);
@@ -2215,6 +2233,8 @@ namespace Prescript.EditorTools
             };
             var p5Arrival = new[] { new DialogueLine("", "[The bakery's mailbox flag is raised.]", 3f) };
             var bakeryDoor = Mark("BakeryDoor", go.transform, new Vector3(6.5f, 0f, 40f), 270f);
+            // After the strike: across the street in the rain, facing the bakery door.
+            var afterOutside = Mark("AfterStrikeOutside", go.transform, new Vector3(13.2f, 0.1f, 36.2f), 290f);
             PrescriptStep Punish(string name, string id, string en, string th, PunishCondition.Mode mode)
             {
                 var step = Step(go.transform, name, Data(name, d =>
@@ -2240,12 +2260,21 @@ namespace Prescript.EditorTools
                 c.stage = r.bakery.stage;
                 c.warmLight = r.bakery.warmLight;
                 c.aftermath = r.bakery.apron;
+                if (mode != PunishCondition.Mode.Deliver)
+                {
+                    c.outsideMark = afterOutside;
+                    c.filePast = new[] { r.familia.others[0], r.familia.pip, r.familia.others[1], r.familia.others[2] };
+                    c.filePastTo = new[]
+                    {
+                        new Vector3(13.6f, 0f, 27.5f), new Vector3(12.6f, 0f, 25.8f), new Vector3(13.9f, 0f, 24.2f), new Vector3(12.9f, 0f, 22.6f),
+                    };
+                }
                 c.pleading = pleading;
                 c.perfectSeconds = mode == PunishCondition.Mode.Deliver ? 30f : 20f;
                 step.condition = c;
                 step.approachTarget = bakeryDoor;
                 step.approachRadius = 9f;
-                step.overhearRadius = 26f;
+                step.overhearRadius = 15f;   // after Pip's warning at the door, which is seen from 40 m
                 step.approachLines = overheard;
                 step.tearOutcome = PrescriptStep.TearOutcome.Hunted;
                 step.crumbleInView = mode != PunishCondition.Mode.Deliver;
@@ -2263,6 +2292,22 @@ namespace Prescript.EditorTools
                 "ส่งมือที่นวดขนมปังของเจ้าไปให้มือที่อยู่เหนือเจ้า", PunishCondition.Mode.Deliver);
             p5t2.successLines = new[] { new DialogueLine("Celine", "Stand back.", 2f) };
 
+            // Asking Celine: her narrower reading, once per Prescript, at the cost of its Grace. None for P6.
+            DialogueLine[] Read(string text) => new[] { new DialogueLine("Celine (pager)", text, 4f) };
+            p1.interpretLines = Read("The light at the crossing has not changed in years. Seven greetings. Do not page me twice.");
+            p2.interpretLines = Read("The baker opens before dawn. Of everyone on that street, find the one carrying nothing.");
+            p2t1.interpretLines = Read("Bakery to the scrapyard gate. The loaf stays in shadow the whole way.");
+            p2t2.interpretLines = Read("Eat it in front of the baker. If he speaks, you do not.");
+            p3.interpretLines = Read("The stray in the scrapyard. Count its legs, then add one.");
+            p3t1.interpretLines = Read("Follow the stray. Keep it in sight until the bell.");
+            p3t2.interpretLines = Read("Carry the stray to the scrapyard gate. Gently.");
+            p4.interpretLines = Read("Walk to the barricade at the end of Thumb street. Whatever they do, your hand stays down.");
+            p4t1.interpretLines = Read("Cross Thumb street walking backwards.");
+            p4t2.interpretLines = Read("Kneel lower than the Thumb's banner and stay down until the bell.");
+            p5.interpretLines = Read("The baker. You know where he lives.");
+            p5t1.interpretLines = Read("The baker is hiding in his own shop. Open what can be opened.");
+            p5t2.interpretLines = Read("Bring the baker to me.");
+
             // --- P6: cut the thread that warned the baker (Final). The Index's answer to Pip's void. Tearing it is refusal.
             var alley = Mark("AlleyReturn", go.transform, new Vector3(25f, 0f, 1.5f), 180f);
             var pipTalk = new[]
@@ -2270,7 +2315,7 @@ namespace Prescript.EditorTools
                 new[]
                 {
                     new DialogueLine("Pip", "What does it say? You've gone quiet.", 3f),
-                    new DialogueLine("Pip", "Mine was blank this morning. Just the seal. Isn't that strange?", 3.6f),
+                    new DialogueLine("Pip", "I tore mine at dusk. You saw, didn't you. ...Of course you saw.", 3.6f),
                     new DialogueLine("Pip", "We should get noodles after. The place by the underpass. My treat.", 3.6f),
                     new DialogueLine("Pip", "...You're holding it very tight.", 3f),
                 },
@@ -2333,6 +2378,17 @@ namespace Prescript.EditorTools
                 new PrescriptSlot { label = "P5 Punish", phase = DayPhase.Night, variantsByFailTier = new[] { p5, p5t1, p5t2 } },
                 new PrescriptSlot { label = "P6 Final", phase = DayPhase.Night, variantsByFailTier = new[] { p6, p6t1, p6t2 } },
             };
+            manager.warmRemarks = new[]
+            {
+                "Adequate.",
+                "Twice, without a fault. Keep counting.",
+                "The Index noticed that.",
+                "The Index will say a name tonight. Keep it yours.",
+                "...Do not stop now.",
+            };
+            manager.plainRemark = "It is done. Not well, but done.";
+            manager.askedRemark = "Done. Next time, read it yourself.";
+            manager.voidRemarks = new[] { "...The Index saw that.", "Again. The Index does not forget." };
             manager.introLines = new[]
             {
                 new DialogueLine("Celine", "Hold still.", 2.2f),
@@ -2351,6 +2407,57 @@ namespace Prescript.EditorTools
             Wire(manager, "interactor", r.interactor);
             Wire(manager, "fx", r.fx);
             Wire(manager, "endings", endings);
+            // --- Pip has Prescripts too: read aloud beside you, carried out nearby. At dusk Pip goes to the baker.
+            var pc = go.AddComponent<PipCompanion>();
+            Wire(pc, "manager", manager);
+            Wire(pc, "player", r.player);
+            Wire(pc, "shell", r.shell);
+            pc.pip = r.familia.pip;
+            DialogueLine Pip(string text, float seconds) => new DialogueLine("Pip", text, seconds);
+            pc.slips = new[]
+            {
+                new PipCompanion.PipSlip
+                {
+                    delay = 9f,
+                    lines = new[] { Pip("Mine was in my coat pocket. 'Count the lit windows at the crossing. Tell no one the number.'", 4.4f) },
+                    spot = Mark("PipCounts", go.transform, new Vector3(56.5f, 0f, 9.4f), 35f), act = PipCompanion.Act.Count, linger = 60f, goWithin = 18f,
+                },
+                new PipCompanion.PipSlip
+                {
+                    delay = 6f,
+                    lines = new[] { Pip("Mine says: 'Stand beneath the baker's sign until his bread is warm in someone else's hands.'", 4.4f) },
+                    spot = Mark("PipUnderSign", go.transform, new Vector3(7.6f, 0f, 44.6f), 250f), act = PipCompanion.Act.Stand, linger = 90f, goWithin = 16f,
+                },
+                new PipCompanion.PipSlip
+                {
+                    delay = 6f,
+                    lines = new[] { Pip("Mine: 'Kneel before the empty house until the bell.' ...Which empty house?", 4f) },
+                    spot = Mark("PipKneels", go.transform, new Vector3(25.0f, 0f, 78.5f), 300f), act = PipCompanion.Act.Kneel, linger = 90f, goWithin = 18f,
+                },
+                new PipCompanion.PipSlip
+                {
+                    delay = 5f,
+                    lines = new[]
+                    {
+                        Pip("Mine says: 'Keep the baker in his shop until night.'", 3.2f),
+                        Pip("(quietly) ...Why the baker? I'll see you after.", 3f),
+                    },
+                    leaveTo = Mark("PipLeaves", go.transform, new Vector3(35f, 0f, 66f), 180f),
+                },
+            };
+
+            // --- Dusk: Pip warns the baker at his door and tears the slip, seen from down the street.
+            var st = r.staging;
+            st.hwan = r.bakery.hwanActor;
+            Wire(st, "shell", r.shell);
+            st.pipWarn = Mark("PipWarns", st.transform, new Vector3(5.5f, 0f, 40.3f), 270f);
+            st.hwanWarn = Mark("HwanAtDoor", st.transform, new Vector3(4.1f, 0.15f, 40.3f), 90f);
+            st.warnLines = new[]
+            {
+                Pip("(whispering) Hwan. Close the shutters tonight. Don't open for anyone.", 3.4f),
+                new DialogueLine("Hwan", "Pip? What is this about?", 2.2f),
+                Pip("(whispering) Please. Just tonight. Don't ask me why.", 3f),
+            };
             return go;
         }
 

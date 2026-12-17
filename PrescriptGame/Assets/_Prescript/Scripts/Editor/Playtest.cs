@@ -208,6 +208,13 @@ namespace Prescript.EditorTools
                 yield return new WaitForSeconds(0.4f);
                 Log("after third Tab reading=" + slip.IsReading);
             }
+            if (loophole)
+            {
+                // Page Celine once: her reading arrives, the guide shows, and this Prescript can no longer earn Grace.
+                yield return Tap(Key.F);
+                yield return new WaitForSeconds(mgr.askReplySeconds + 0.4f);
+                Log($"P1 asked Celine={mgr.AskedCeline} guide={mgr.GuideShown}");
+            }
             var wave = (GestureCountCondition)mgr.Current.condition;
             var tgt = wave.targets.First(t => t.loophole == loophole).point;
             Vector3 centre = new Vector3(60f, 0f, 10f);

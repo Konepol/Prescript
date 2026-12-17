@@ -124,6 +124,15 @@ namespace Prescript
             player.LookTarget = celine.HeadTransform;
             yield return new WaitForSeconds(0.8f);
 
+            // The promotion, by Prescript as the Index does it: the blindfold is gone, and a blade of your own.
+            yield return shell.PlayLines(new[]
+            {
+                new DialogueLine("Celine", "A Prescript came for you tonight. It names you Proxy.", 3.4f),
+            });
+            Sfx.Play(Sfx.Draw, 0.8f);
+            arms.BladeOut = true;
+            arms.BladeRaise = 0.55f;
+
             // Grace changes only the Proxy's comment and how long the cloak gets.
             arms.SetTrimLength(grace);
             string comment = grace >= 5 ? "The Index has seen you. Your cloak will reach the ground."
