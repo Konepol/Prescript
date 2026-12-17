@@ -273,7 +273,7 @@ namespace Prescript.EditorTools
         /// </summary>
         public static Material Paint(Material src)
         {
-            if (!src) return src;
+            if (!src || src.shader.name == "ToonShade/Stylized") return src;
             EnsureFolder(PaintDir);
             string path = $"{PaintDir}/{src.name}_Paint.mat";
             var shader = Shader.Find("ToonShade/Stylized");
