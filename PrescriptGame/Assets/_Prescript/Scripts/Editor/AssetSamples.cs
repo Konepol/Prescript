@@ -80,6 +80,7 @@ namespace Prescript.EditorTools
             foreach (var arm in new[] { body.armL, body.armR })
                 arm.Find("Fore").GetComponent<MeshRenderer>().sharedMaterial = PMat("M_Skin");
             Part("Cap", body.head, Prism(8, 0.15f, 0.17f, 0.1f), PMat("M_Paper"), new Vector3(0f, 0.1f, -0.01f), new Vector3(-8f, 0f, 0f));
+            MergeBody(root, "Hwan");
         }
 
         /// <summary>A Proselyte: black formal clothes, the short white hooded cloak, the blindfold and the short
@@ -103,6 +104,7 @@ namespace Prescript.EditorTools
             ProselyteCostume(body);
             SheathedSword(body);
             var drawn = Longsword("DrawnSword", body.armR);
+            MergeBody(root, "Proselyte", drawn, root.Find("Torso/Sheath/SheathedSword"));
             drawn.gameObject.SetActive(false);
         }
 
@@ -306,7 +308,7 @@ namespace Prescript.EditorTools
             var go = new GameObject("BakedCloak", typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetPositionAndRotation(skin.transform.position, skin.transform.rotation);
             go.GetComponent<MeshFilter>().sharedMesh = baked;
-            go.GetComponent<MeshRenderer>().sharedMaterial = skin.sharedMaterial;
+            go.GetComponent<MeshRenderer>().sharedMaterials = skin.sharedMaterials;
             skin.enabled = false;
             Shot(name, from, to, fov);
             skin.enabled = true;

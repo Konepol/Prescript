@@ -364,11 +364,12 @@ namespace Prescript.EditorTools
                 if (look.bangs)
                     for (int i = 0; i < 5; i++)
                     {
-                        // Broad strands, overlapping, the middle ones longest so the fringe dips over the blindfold.
-                        float a = -50f + i * 25f, len = i == 2 ? 0.115f : i % 2 == 1 ? 0.1f : 0.08f;
+                        // Broad strands rooted in the hair and lying on the forehead (or the blindfold): the root sits
+                        // inside the hair cap and the tip rests on the head's surface, so nothing floats off it.
+                        float a = -50f + i * 25f, len = i == 2 ? 0.1f : i % 2 == 1 ? 0.09f : 0.075f;
                         float rad = a * Mathf.Deg2Rad;
                         Part("Bang", b.head, Lathe(6, 0.3f, 30f, false, V(-len, 0.018f), V(-len * 0.6f, 0.036f), V(-len * 0.2f, 0.044f), V(0f, 0.044f)), look.hair,
-                            new Vector3(Mathf.Sin(rad) * 0.168f, 0.105f, Mathf.Cos(rad) * 0.166f), new Vector3(-12f, a, 0f));
+                            new Vector3(Mathf.Sin(rad) * 0.143f, 0.12f, Mathf.Cos(rad) * 0.146f), new Vector3(-18f, a, 0f));
                     }
             }
             b.lookPoint = new GameObject("LookPoint").transform;
@@ -405,6 +406,113 @@ namespace Prescript.EditorTools
         /// <summary>Waist up to the chest, from the hips.</summary>
         static Vector2[] Chest(float h) => new[] { V(0f, 0.186f), V(0.12f * h, 0.18f), V(0.3f * h, 0.214f), V(0.44f * h, 0.24f), V(0.48f * h, 0.238f) };
 
+        /// <summary>
+        /// Joins every mesh part of a character into one skinned model, one submesh per material. Each part rides the
+        /// transform it hung from (Torso, Head, the arms, the sheath), which become its bones, so poses still work;
+        /// the cloak keeps its own swinging bones. Face images and anything under keepApart (a sword that is drawn
+        /// and sheathed) stay separate. Saved as Meshes/Bodies/{id}.asset.
+        /// </summary>
+        public static SkinnedMeshRenderer MergeBody(Transform root, string id, params Transform[] keepApart)
+        {
+            var bodyGo = new GameObject("Body");
+            bodyGo.transform.SetParent(root, false);
+            var body = bodyGo.transform;
+            Matrix4x4 toBody = body.worldToLocalMatrix;
+
+            var bones = new List<Transform>();
+            int BoneOf(Transform t)
+            {
+                int i = bones.IndexOf(t);
+                if (i < 0) { bones.Add(t); i = bones.Count - 1; }
+                return i;
+            }
+            bool Apart(Transform t)
+            {
+                foreach (var k in keepApart)
+                    if (k && (t == k || t.IsChildOf(k))) return true;
+                return t.name == "Eyes" || t.name == "Mouth";
+            }
+
+            var verts = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var weights = new List<BoneWeight>();
+            var byMat = new Dictionary<Material, List<int>>();
+            void Add(Mesh mesh, Matrix4x4 m, Material[] mats, Func<int, BoneWeight> weightOf)
+            {
+                int start = verts.Count;
+                var nm = m.inverse.transpose;
+                var mv = mesh.vertices;
+                var mn = mesh.normals;
+                for (int i = 0; i < mv.Length; i++)
+                {
+                    verts.Add(m.MultiplyPoint3x4(mv[i]));
+                    normals.Add(nm.MultiplyVector(mn[i]).normalized);
+                    weights.Add(weightOf(i));
+                }
+                for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                {
+                    var mat = mats[Mathf.Min(sub, mats.Length - 1)];
+                    if (!byMat.TryGetValue(mat, out var tris)) byMat[mat] = tris = new List<int>();
+                    foreach (int i in mesh.GetTriangles(sub)) tris.Add(start + i);
+                }
+            }
+
+            var dead = new List<GameObject>();
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (Apart(mf.transform) || !mf.sharedMesh) continue;
+                var r = mf.GetComponent<MeshRenderer>();
+                int bone = BoneOf(mf.transform.parent);
+                Add(mf.sharedMesh, toBody * mf.transform.localToWorldMatrix, r.sharedMaterials, _ => new BoneWeight { boneIndex0 = bone, weight0 = 1f });
+                dead.Add(mf.gameObject);
+            }
+            foreach (var smr in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (Apart(smr.transform) || smr.transform == body) continue;
+                var map = new int[smr.bones.Length];
+                for (int i = 0; i < map.Length; i++) map[i] = BoneOf(smr.bones[i]);
+                var bw = smr.sharedMesh.boneWeights;
+                Add(smr.sharedMesh, toBody * smr.transform.localToWorldMatrix, smr.sharedMaterials, i => new BoneWeight
+                {
+                    boneIndex0 = map[bw[i].boneIndex0], weight0 = bw[i].weight0,
+                    boneIndex1 = map[bw[i].boneIndex1], weight1 = bw[i].weight1,
+                });
+                Object.DestroyImmediate(smr);
+            }
+            foreach (var go in dead) Object.DestroyImmediate(go);
+
+            EnsureFolder(MeshDir + "/Bodies");
+            string path = $"{MeshDir}/Bodies/{id}.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            bool fresh = !mesh;
+            if (fresh) mesh = new Mesh { name = id };
+            mesh.Clear();
+            mesh.indexFormat = verts.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+            mesh.SetVertices(verts);
+            mesh.SetNormals(normals);
+            var mats = new List<Material>(byMat.Keys);
+            mesh.subMeshCount = mats.Count;
+            for (int i = 0; i < mats.Count; i++) mesh.SetTriangles(byMat[mats[i]], i);
+            mesh.boneWeights = weights.ToArray();
+            var binds = new Matrix4x4[bones.Count];
+            for (int i = 0; i < bones.Count; i++) binds[i] = bones[i].worldToLocalMatrix * body.localToWorldMatrix;
+            mesh.bindposes = binds;
+            mesh.RecalculateBounds();
+            SmoothOutlineNormals(mesh);
+            if (fresh) AssetDatabase.CreateAsset(mesh, path);
+            else EditorUtility.SetDirty(mesh);
+
+            var skin = bodyGo.AddComponent<SkinnedMeshRenderer>();
+            skin.sharedMesh = mesh;
+            skin.sharedMaterials = mats.ToArray();
+            skin.bones = bones.ToArray();
+            skin.quality = SkinQuality.Bone2;
+            var bounds = mesh.bounds;
+            bounds.Expand(0.8f);
+            skin.localBounds = bounds;
+            return skin;
+        }
+
         // ---------------------------------------------------------------- the Index
 
         /// <summary>
@@ -423,7 +531,7 @@ namespace Prescript.EditorTools
             // Brooch on the right breast where the collar meets the cloak: a gold disc, a black ring, a gold boss.
             var brooch = new GameObject("Brooch").transform;
             brooch.SetParent(t, false);
-            brooch.localPosition = new Vector3(0.085f, 1.46f * h, 0.14f);
+            brooch.localPosition = new Vector3(0.085f, 1.46f * h, 0.16f);
             brooch.localRotation = Quaternion.Euler(62f, 14f, 0f);
             Part("Disc", brooch, Lathe(10, 1f, false, V(0f, 0.032f), V(0.01f, 0.032f)), gold, Vector3.zero);
             Part("Ring", brooch, Lathe(10, 1f, false, V(0f, 0.021f), V(0.004f, 0.021f)), black, new Vector3(0f, 0.009f, 0f));
