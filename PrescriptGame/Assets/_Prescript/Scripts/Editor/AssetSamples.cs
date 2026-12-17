@@ -1,0 +1,256 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using static Prescript.EditorTools.LowPoly;
+
+namespace Prescript.EditorTools
+{
+    /// <summary>
+    /// One sample of each art group, in a scene of its own, for sign-off before the hub is rebuilt with them:
+    /// a person (Hwan), a Backstreets building and a street lamp. The hub is not touched.
+    /// </summary>
+    public static class AssetSamples
+    {
+        const string ScenePath = "Assets/_Prescript/Scenes/AssetSamples.unity";
+        const string ShotDir = "Temp/AssetSamples";
+
+        [MenuItem("Prescript/Build Asset Samples")]
+        public static string Build()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+
+            var ground = Cube("Ground", null, Mat("M_Sidewalk"), new Vector3(0f, -0.05f, 0f), new Vector3(30f, 0.1f, 20f));
+            Cube("Road", null, Mat("M_Asphalt"), new Vector3(0f, -0.04f, -6f), new Vector3(30f, 0.1f, 6f));
+            Cube("Curb", null, Mat("M_ConcreteDark"), new Vector3(0f, 0.02f, -3f), new Vector3(30f, 0.14f, 0.25f));
+            ground.gameObject.isStatic = true;
+
+            BuildHwan(new Vector3(-1.2f, 0f, -1.4f), 200f);
+            BuildBuilding(new Vector3(1.5f, 0f, 3.2f));
+            BuildLamp(new Vector3(-3.6f, 0f, -2.5f));
+
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(40f, 25f, 0f);
+            var vol = new GameObject("Volume").AddComponent<Volume>();
+            vol.isGlobal = true;
+            vol.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/_Prescript/Settings/VP_Base.asset");
+            Afternoon(sun);
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            AssetDatabase.SaveAssets();
+            return "Built " + ScenePath;
+        }
+
+        static void Afternoon(Light sun)
+        {
+            sun.color = Palette.SunAfternoon;
+            sun.intensity = 1.7f;
+            RenderSettings.ambientMode = AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = Palette.AmbientSkyDay;
+            RenderSettings.ambientEquatorColor = Palette.AmbientEquatorDay;
+            RenderSettings.ambientGroundColor = Palette.AmbientGroundDay;
+            RenderSettings.fog = false;
+        }
+
+        // ---------------------------------------------------------------- person
+
+        static void BuildHwan(Vector3 pos, float yaw)
+        {
+            var root = new GameObject("Hwan").transform;
+            root.position = pos;
+            root.rotation = Quaternion.Euler(0f, yaw, 0f);
+            var body = Person(root, new Look
+            {
+                height = 1f,
+                legs = Mat("M_Trim"),
+                shoes = Mat("M_Formal"),
+                top = Mat("M_LocalCoatAlt"),
+                skin = Mat("M_Skin"),
+                hair = Mat("M_Formal"),
+            });
+            // Baker: apron front and bib, rolled sleeves (bare forearms), a flour-pale cap.
+            var t = body.torso;
+            Part("Apron", t, Prism(4, 0.2f, 0.17f, 0.62f, 0.16f), Mat("M_Apron"), new Vector3(0f, 0.6f, 0.15f));
+            Part("Bib", t, Prism(4, 0.15f, 0.13f, 0.32f, 0.2f), Mat("M_Apron"), new Vector3(0f, 1.1f, 0.155f));
+            foreach (var arm in new[] { body.armL, body.armR })
+                arm.Find("Fore").GetComponent<MeshRenderer>().sharedMaterial = Mat("M_Skin");
+            Part("Cap", body.head, Prism(8, 0.15f, 0.17f, 0.1f), Mat("M_Paper"), new Vector3(0f, 0.1f, -0.01f), new Vector3(-8f, 0f, 0f));
+        }
+
+        // ---------------------------------------------------------------- building
+
+        /// <summary>Three storeys of Backstreets: a shuttered shop, lit and dark windows, a balcony with laundry,
+        /// AC units, a drainpipe, a hanging sign and a water tank. Chunky, every detail a separate shape.</summary>
+        static void BuildBuilding(Vector3 pos)
+        {
+            var b = new GameObject("Building").transform;
+            b.position = pos;
+            const float W = 7f, D = 5f, H = 9.6f;
+            Material concrete = Mat("M_Concrete"), dark = Mat("M_ConcreteDark"), trim = Mat("M_Trim"), metal = Mat("M_Metal");
+
+            Cube("Block", b, concrete, new Vector3(0f, H * 0.5f, 0f), new Vector3(W, H, D));
+            Cube("Plinth", b, dark, new Vector3(0f, 0.3f, 0f), new Vector3(W + 0.1f, 0.6f, D + 0.1f));
+            foreach (float y in new[] { 3.2f, 6.4f })
+                Cube("Ledge", b, trim, new Vector3(0f, y, 0f), new Vector3(W + 0.3f, 0.18f, D + 0.3f));
+            Cube("Parapet", b, dark, new Vector3(0f, H + 0.25f, 0f), new Vector3(W + 0.2f, 0.5f, D + 0.2f));
+
+            float front = -D * 0.5f;
+            // Shop: roller shutter with ribs, a slanted awning, a lit doorway.
+            Cube("Shutter", b, Mat("M_Shutter"), new Vector3(-1.2f, 1.35f, front - 0.02f), new Vector3(3.4f, 2.4f, 0.08f));
+            for (int i = 0; i < 8; i++)
+                Cube("Rib", b, metal, new Vector3(-1.2f, 0.35f + i * 0.3f, front - 0.07f), new Vector3(3.4f, 0.05f, 0.04f));
+            Cube("ShutterBox", b, metal, new Vector3(-1.2f, 2.68f, front - 0.15f), new Vector3(3.6f, 0.3f, 0.3f));
+            Cube("Awning", b, Mat("M_ThumbCrimson"), new Vector3(-1.2f, 2.95f, front - 0.6f), new Vector3(3.9f, 0.08f, 1.2f), new Vector3(-16f, 0f, 0f));
+            Cube("Door", b, Mat("M_WindowWarm"), new Vector3(2.2f, 1.2f, front - 0.01f), new Vector3(1.1f, 2.2f, 0.06f));
+            Cube("DoorFrame", b, trim, new Vector3(2.2f, 2.38f, front - 0.06f), new Vector3(1.35f, 0.16f, 0.12f));
+
+            // Upper floors: framed windows, two lit, one with a teal TV glow, the rest dark.
+            string[] glass = { "M_WindowWarm", "M_Shutter", "M_Shutter", "M_WindowTeal", "M_Shutter", "M_WindowWarm" };
+            int n = 0;
+            foreach (float y in new[] { 4.7f, 7.9f })
+            foreach (float x in new[] { -2.3f, 0f, 2.3f })
+            {
+                Cube("Window", b, Mat(glass[n++]), new Vector3(x, y, front - 0.01f), new Vector3(1.1f, 1.5f, 0.05f));
+                Cube("Sill", b, trim, new Vector3(x, y - 0.82f, front - 0.1f), new Vector3(1.35f, 0.1f, 0.22f));
+                Cube("Lintel", b, trim, new Vector3(x, y + 0.82f, front - 0.06f), new Vector3(1.3f, 0.12f, 0.14f));
+                Cube("Mullion", b, trim, new Vector3(x, y, front - 0.04f), new Vector3(0.06f, 1.5f, 0.05f));
+            }
+
+            // Balcony on the second floor with railings and a laundry line.
+            Cube("Balcony", b, dark, new Vector3(2.3f, 3.75f, front - 0.55f), new Vector3(2.2f, 0.16f, 1.1f));
+            for (int i = 0; i <= 8; i++)
+                Cube("Rail", b, metal, new Vector3(1.25f + i * 0.26f, 4.15f, front - 1.07f), new Vector3(0.035f, 0.8f, 0.035f));
+            Cube("RailTop", b, metal, new Vector3(2.3f, 4.56f, front - 1.07f), new Vector3(2.2f, 0.06f, 0.06f));
+            Cube("Line", b, trim, new Vector3(2.3f, 5.5f, front - 1.0f), new Vector3(2.1f, 0.02f, 0.02f));
+            string[] cloth = { "M_Shawl", "M_Paper", "M_LocalCoat" };
+            for (int i = 0; i < 3; i++)
+                Cube("Laundry", b, Mat(cloth[i]), new Vector3(1.6f + i * 0.65f, 5.18f - i * 0.05f, front - 1.0f), new Vector3(0.45f, 0.62f + i * 0.08f, 0.03f), new Vector3(0f, 0f, i * 3f - 3f));
+
+            // AC units bolted under windows, a drainpipe, cables over the roof edge.
+            foreach (var p in new[] { new Vector3(-2.3f, 6.85f, 0f), new Vector3(0f, 3.75f, 0f) })
+            {
+                Cube("AC", b, metal, new Vector3(p.x, p.y, front - 0.3f), new Vector3(0.9f, 0.55f, 0.55f));
+                Part("Fan", b, Prism(8, 0.2f, 0.2f, 0.03f), dark, new Vector3(p.x, p.y, front - 0.58f), new Vector3(90f, 0f, 0f));
+            }
+            Part("Drainpipe", b, Prism(6, 0.07f, 0.07f, H + 0.2f), metal, new Vector3(-W * 0.5f + 0.2f, 0f, front - 0.1f));
+            for (int i = 0; i < 3; i++)
+                Cube("Cable", b, Mat("M_Formal"), new Vector3(1.0f + i * 0.4f, H - 0.6f - i * 0.25f, front - 0.08f), new Vector3(0.025f, 1.6f + i * 0.5f, 0.025f), new Vector3(0f, 0f, 8f - i * 6f));
+
+            // Hanging sign: dark board with a teal neon strip; and a roof water tank on legs.
+            Cube("SignArm", b, metal, new Vector3(-3.0f, 5.6f, front - 0.5f), new Vector3(0.06f, 0.06f, 1.0f));
+            Cube("Sign", b, trim, new Vector3(-3.0f, 4.9f, front - 0.95f), new Vector3(0.12f, 1.4f, 0.6f));
+            Cube("Neon", b, Mat("M_NeonTeal"), new Vector3(-3.0f, 4.9f, front - 0.95f), new Vector3(0.14f, 1.2f, 0.12f));
+            var tank = new Vector3(1.8f, H + 0.5f, 0.8f);
+            for (int i = 0; i < 4; i++)
+                Cube("TankLeg", b, metal, tank + new Vector3(i % 2 == 0 ? -0.45f : 0.45f, 0.35f, i < 2 ? -0.45f : 0.45f), new Vector3(0.08f, 0.7f, 0.08f));
+            Part("Tank", b, Prism(8, 0.75f, 0.75f, 1.2f), Mat("M_Rust"), tank + new Vector3(0f, 0.7f, 0f));
+            Part("TankLid", b, Prism(8, 0.75f, 0.2f, 0.3f), Mat("M_Rust"), tank + new Vector3(0f, 1.9f, 0f));
+        }
+
+        // ---------------------------------------------------------------- street prop
+
+        static Light lampLight;
+
+        static void BuildLamp(Vector3 pos)
+        {
+            var l = new GameObject("StreetLamp").transform;
+            l.position = pos;
+            Material metal = Mat("M_Metal"), dark = Mat("M_Trim");
+            Part("Base", l, Prism(6, 0.16f, 0.12f, 0.35f), dark, Vector3.zero);
+            Part("Pole", l, Prism(6, 0.07f, 0.055f, 4.3f), metal, new Vector3(0f, 0.35f, 0f));
+            Cube("Arm", l, metal, new Vector3(0f, 4.55f, -0.45f), new Vector3(0.07f, 0.07f, 1.0f), new Vector3(-10f, 0f, 0f));
+            Part("Head", l, Prism(6, 0.26f, 0.09f, 0.2f), dark, new Vector3(0f, 4.25f, -0.95f));
+            Part("Bulb", l, Ball(3, 6, 0.11f), Mat("M_Sodium"), new Vector3(0f, 4.24f, -0.95f));
+            Cube("JunctionBox", l, metal, new Vector3(0f, 1.5f, -0.1f), new Vector3(0.22f, 0.34f, 0.12f));
+            Cube("Flyer", l, Mat("M_Paper"), new Vector3(0f, 1.95f, -0.075f), new Vector3(0.18f, 0.24f, 0.01f), new Vector3(0f, 0f, 4f));
+            Cube("Flyer", l, Mat("M_Paper"), new Vector3(0.05f, 2.2f, -0.072f), new Vector3(0.14f, 0.2f, 0.01f), new Vector3(0f, 0f, -7f));
+            Cube("Cable", l, Mat("M_Formal"), new Vector3(0f, 4.4f, 1.6f), new Vector3(0.025f, 0.025f, 3.4f), new Vector3(8f, 0f, 0f));
+
+            lampLight = new GameObject("LampLight").AddComponent<Light>();
+            lampLight.transform.SetParent(l, false);
+            lampLight.transform.localPosition = new Vector3(0f, 4.05f, -0.95f);
+            lampLight.type = LightType.Point;
+            lampLight.color = Palette.Sodium;
+            lampLight.range = 9f;
+            lampLight.intensity = 16f;
+            lampLight.shadows = LightShadows.Soft;
+            lampLight.enabled = false;
+        }
+
+        // ---------------------------------------------------------------- shots
+
+        /// <summary>Renders the sign-off shots to Temp/AssetSamples: overview, the person's four moods, building, lamp at night.</summary>
+        public static string Shots()
+        {
+            if (!File.Exists(ScenePath)) Build();
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Directory.CreateDirectory(ShotDir);
+            var sun = GameObject.Find("Sun").GetComponent<Light>();
+            lampLight = GameObject.Find("LampLight").GetComponent<Light>();
+            var face = GameObject.Find("Hwan").GetComponentInChildren<FaceDecal>();
+            Afternoon(sun);
+            lampLight.enabled = false;
+
+            Shot("warmup", new Vector3(0f, 2f, -8f), Vector3.zero, 50f); // the first render after opening comes out blank
+            File.Delete($"{ShotDir}/warmup.png");
+            Shot("overview", new Vector3(-6.5f, 2.6f, -9.5f), new Vector3(0f, 3.2f, 1f), 50f);
+            Shot("building", new Vector3(5.5f, 3.2f, -9f), new Vector3(1.2f, 4.8f, 1f), 50f);
+            string[] moods = { "neutral", "smile", "scared", "sad" };
+            var hwan = GameObject.Find("Hwan").transform;
+            var headPos = hwan.position + Vector3.up * 1.64f;
+            var front = hwan.forward;
+            for (int i = 0; i < 4; i++)
+            {
+                face.SetMood((FaceMood)i);
+                Shot("person_" + moods[i], headPos + front * 1.4f + hwan.right * 0.45f + Vector3.up * 0.05f, headPos + Vector3.down * 0.12f, 35f);
+            }
+            face.SetMood(FaceMood.Neutral);
+            Shot("person_full", hwan.position + front * 3.2f + hwan.right * 1.2f + Vector3.up * 1.2f, hwan.position + Vector3.up * 0.95f, 40f);
+
+            sun.intensity = 0.05f;
+            sun.color = Palette.Moon;
+            RenderSettings.ambientSkyColor = Palette.AmbientSky;
+            RenderSettings.ambientEquatorColor = Palette.AmbientEquator;
+            RenderSettings.ambientGroundColor = Palette.AmbientGround;
+            lampLight.enabled = true;
+            Shot("lamp_night", new Vector3(-7f, 1.8f, -8f), new Vector3(-2.5f, 2.3f, -1f), 50f);
+            Afternoon(sun);
+            lampLight.enabled = false;
+            return "Shots in " + ShotDir;
+        }
+
+        static void Shot(string name, Vector3 from, Vector3 to, float fov)
+        {
+            var go = new GameObject("ShotCamera");
+            var cam = go.AddComponent<Camera>();
+            var data = go.AddComponent<UniversalAdditionalCameraData>();
+            data.renderPostProcessing = true;
+            data.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+            cam.fieldOfView = fov;
+            cam.nearClipPlane = 0.05f;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = Palette.SkyAfternoon;
+            if (RenderSettings.ambientSkyColor == Palette.AmbientSky) cam.backgroundColor = Palette.NightSky;
+            go.transform.position = from;
+            go.transform.LookAt(to);
+            var rt = new RenderTexture(1600, 900, 24, RenderTextureFormat.ARGB32);
+            cam.targetTexture = rt;
+            cam.Render();
+            var prev = RenderTexture.active;
+            RenderTexture.active = rt;
+            var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+            tex.Apply();
+            RenderTexture.active = prev;
+            File.WriteAllBytes($"{ShotDir}/{name}.png", tex.EncodeToPNG());
+            cam.targetTexture = null;
+            Object.DestroyImmediate(rt);
+            Object.DestroyImmediate(tex);
+            Object.DestroyImmediate(go);
+        }
+    }
+}
