@@ -1784,13 +1784,27 @@ namespace Prescript.EditorTools
 
             // --- Title
             var title = Group("Title", root, out var titleGroup);
-            Stretch(Panel("Scrim", title, Palette.WithAlpha(Palette.Shadow, 0.45f)).rectTransform, Vector2.zero, Vector2.zero);
-            var name = Label("Name", title, "PRESCRIPT", 132, Palette.CloakWhite, TextAlignmentOptions.Center,
-                new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.6f), Vector2.zero, new Vector2(1600, 170));
-            name.characterSpacing = 40;
-            name.fontStyle = FontStyles.Bold;
-            var sub = Label("Sub", title, "INDEX PROSELYTE", 28, Palette.Gold, TextAlignmentOptions.Center,
-                new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.6f), new Vector2(0, -105), new Vector2(1000, 50));
+            Stretch(Panel("Scrim", title, Palette.Shadow).rectTransform, Vector2.zero, Vector2.zero);
+            // A single slip on black, the same paper the night's Prescripts arrive on.
+            var card = Rect("Card", title, new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1060, 330));
+            card.localRotation = Quaternion.Euler(0, 0, -1.5f);
+            Stretch(Panel("Shadow", card, Palette.WithAlpha(Palette.FormalBlack, 0.8f)).rectTransform, new Vector2(14, -14), new Vector2(14, -14));
+            var cardPaper = Panel("Paper", card, Palette.Paper);
+            Stretch(cardPaper.rectTransform, Vector2.zero, Vector2.zero);
+            Anchor(Panel("GoldBand", cardPaper.transform, Palette.Gold).rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -12), Vector2.zero);
+            var cardSeal = Rect("Seal", cardPaper.transform, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 0.5f), new Vector2(0, -62), new Vector2(30, 30));
+            cardSeal.localRotation = Quaternion.Euler(0, 0, 45);
+            Stretch(Panel("Outer", cardSeal, Palette.Gold).rectTransform, Vector2.zero, Vector2.zero);
+            Stretch(Panel("Inner", cardSeal, Palette.Paper).rectTransform, new Vector2(5, 5), new Vector2(-5, -5));
+            Stretch(Panel("Heart", cardSeal, Palette.Gold).rectTransform, new Vector2(10, 10), new Vector2(-10, -10));
+            var name = Label("Name", cardPaper.transform, "PRESCRIPT", 120, Palette.Ink, TextAlignmentOptions.Center,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(18, -10), new Vector2(1000, 150));
+            name.font = Serif();
+            name.characterSpacing = 30;
+            var sub = Label("Sub", cardPaper.transform, "INDEX PROSELYTE", 26, Palette.Gold, TextAlignmentOptions.Center,
+                new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(13, 52), new Vector2(900, 44));
+            sub.font = Serif();
+            sub.fontStyle = FontStyles.Bold;
             sub.characterSpacing = 26;
             var titlePrompt = Label("PressAnyKey", title, "PRESS ANY KEY", 24, Palette.CloakWhite, TextAlignmentOptions.Center,
                 new Vector2(0.5f, 0.25f), new Vector2(0.5f, 0.25f), Vector2.zero, new Vector2(900, 50));
