@@ -57,6 +57,7 @@ namespace Prescript.EditorTools
             EnsureFolder(SettingsDir);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            EnsureOutline();
             CreateMaterials();
             var sun = SetupLighting();
 
@@ -100,6 +101,51 @@ namespace Prescript.EditorTools
 
         /// <summary>Every opaque surface is cel shaded (art bible). It takes URP Lit's properties, so weather still wets the streets.</summary>
         static Shader LitShader => FindShader("Prescript/Toon");
+
+        /// <summary>
+        /// Thin ink outlines over the whole frame: a Full Screen Pass on the PC renderer, before post-processing,
+        /// reading depth and normals. Added once and kept; rebuilding the hub only refreshes its material.
+        /// </summary>
+        static void EnsureOutline()
+        {
+            const string rendererPath = "Assets/Settings/PC_Renderer.asset";
+            var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
+            if (!renderer) throw new InvalidOperationException("Renderer not found: " + rendererPath);
+
+            string matPath = $"{MatDir}/M_Outline.mat";
+            var shader = FindShader("Prescript/Outline");
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (!mat)
+            {
+                mat = new Material(shader);
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+            mat.shader = shader;
+            EditorUtility.SetDirty(mat);
+
+            var feature = renderer.rendererFeatures.Find(f => f is FullScreenPassRendererFeature && f.name == "Outline") as FullScreenPassRendererFeature;
+            if (!feature)
+            {
+                feature = ScriptableObject.CreateInstance<FullScreenPassRendererFeature>();
+                feature.name = "Outline";
+                AssetDatabase.AddObjectToAsset(feature, renderer);
+                renderer.rendererFeatures.Add(feature);
+                var so = new SerializedObject(renderer);
+                so.FindProperty("m_RendererFeatureMap").arraySize = renderer.rendererFeatures.Count;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                long localId = AssetDatabase.TryGetGUIDAndLocalFileIdentifier(feature, out string _, out long id) ? id : 0;
+                so.Update();
+                so.FindProperty("m_RendererFeatureMap").GetArrayElementAtIndex(renderer.rendererFeatures.Count - 1).longValue = localId;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            feature.passMaterial = mat;
+            feature.injectionPoint = FullScreenPassRendererFeature.InjectionPoint.BeforeRenderingPostProcessing;
+            feature.requirements = ScriptableRenderPassInput.Depth | ScriptableRenderPassInput.Normal | ScriptableRenderPassInput.Color;
+            feature.fetchColorBuffer = true;
+            feature.SetActive(true);
+            EditorUtility.SetDirty(feature);
+            EditorUtility.SetDirty(renderer);
+        }
 
         static Shader FindShader(string name)
         {
