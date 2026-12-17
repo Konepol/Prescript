@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
-using Unity.AI.Navigation;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.Events;
@@ -71,7 +70,6 @@ namespace Prescript.EditorTools
             var thumb = BuildThumbStreet(env);
             BuildUnderpass(env);
             BuildStreetLights(env);
-            BakeNavMesh(env);
 
             var player = BuildPlayer(out var cam, out var arms, out var input, out var interactor);
             var familia = BuildFamilia();
@@ -221,6 +219,7 @@ namespace Prescript.EditorTools
             Mat("M_Dog", Palette.DogCoat, 0.15f);
             Mat("M_Shawl", Palette.Shawl, 0.15f);
             Mat("M_Paper", Palette.Paper, 0.2f);
+            Mat("M_SlipPaper", Palette.Paper, 0.2f, Palette.Unlit);
             UnlitMat("M_GoldThread", Palette.HDR(Palette.Gold, 2.2f));
         }
 
@@ -527,12 +526,17 @@ namespace Prescript.EditorTools
             tl.SetParent(a, false);
             tl.localPosition = new Vector3(64.8f, 0.15f, 15.2f);
             tl.localRotation = Quaternion.Euler(0, 225, 0);
-            Prim(PrimitiveType.Cylinder, "Pole", tl, new Vector3(0, 2.25f, 0), new Vector3(0.16f, 2.25f, 0.16f), M("M_Metal"));
-            Box("Housing", tl, new Vector3(0, 5.1f, 0.15f), new Vector3(0.45f, 1.35f, 0.4f), M("M_Trim"), false, isStatic: false);
-            var red = Prim(PrimitiveType.Sphere, "Red", tl, new Vector3(0, 5.55f, 0.36f), Vector3.one * 0.28f, M("M_Lamp"), collider: false, isStatic: false);
-            var amber = Prim(PrimitiveType.Sphere, "Amber", tl, new Vector3(0, 5.1f, 0.36f), Vector3.one * 0.28f, M("M_Lamp"), collider: false, isStatic: false);
-            var green = Prim(PrimitiveType.Sphere, "Green", tl, new Vector3(0, 4.65f, 0.36f), Vector3.one * 0.28f, M("M_Lamp"), collider: false, isStatic: false);
-            var glow = AddLight(tl, "Glow", new Vector3(0, 5.1f, 0.8f), Palette.SignalAmber, 3f, 8f, LightType.Point);
+            // Low enough to read at a glance, with a pale-bordered backplate so the lamps stand out at night.
+            Prim(PrimitiveType.Cylinder, "Pole", tl, new Vector3(0, 1.8f, 0), new Vector3(0.16f, 1.8f, 0.16f), M("M_Metal"));
+            Box("Backplate_Border", tl, new Vector3(0, 4.0f, 0.02f), new Vector3(0.86f, 1.78f, 0.03f), M("M_Cloak"), false, isStatic: false);
+            Box("Backplate", tl, new Vector3(0, 4.0f, 0.04f), new Vector3(0.76f, 1.68f, 0.03f), M("M_Formal"), false, isStatic: false);
+            Box("Housing", tl, new Vector3(0, 4.0f, 0.2f), new Vector3(0.5f, 1.45f, 0.34f), M("M_Trim"), false, isStatic: false);
+            var red = Prim(PrimitiveType.Sphere, "Red", tl, new Vector3(0, 4.45f, 0.38f), Vector3.one * 0.34f, M("M_Lamp"), collider: false, isStatic: false);
+            var amber = Prim(PrimitiveType.Sphere, "Amber", tl, new Vector3(0, 4.0f, 0.38f), Vector3.one * 0.34f, M("M_Lamp"), collider: false, isStatic: false);
+            var green = Prim(PrimitiveType.Sphere, "Green", tl, new Vector3(0, 3.55f, 0.38f), Vector3.one * 0.34f, M("M_Lamp"), collider: false, isStatic: false);
+            foreach (float y in new[] { 4.45f, 4.0f, 3.55f })
+                Box("Visor", tl, new Vector3(0, y + 0.2f, 0.5f), new Vector3(0.42f, 0.03f, 0.26f), M("M_Trim"), false, new Vector3(10, 0, 0), isStatic: false);
+            var glow = AddLight(tl, "Glow", new Vector3(0, 4.0f, 0.9f), Palette.SignalRed, 6f, 11f, LightType.Point);
             refs.trafficLight = tl.gameObject.AddComponent<TrafficLight>();
             Wire(refs.trafficLight, "redLamp", red.GetComponent<Renderer>());
             Wire(refs.trafficLight, "amberLamp", amber.GetComponent<Renderer>());
@@ -542,7 +546,7 @@ namespace Prescript.EditorTools
             // P1's answer: the light that cannot change (stuck on red). The point a wave must be aimed at.
             refs.lightPoint = new GameObject("GreetPoint").transform;
             refs.lightPoint.SetParent(tl, false);
-            refs.lightPoint.localPosition = new Vector3(0f, 5.1f, 0.3f);
+            refs.lightPoint.localPosition = new Vector3(0f, 4.0f, 0.3f);
 
             // P1's loophole: a street mural on the south wall, a painted paper lantern that glows forever and
             // can never change. Facade at z = 4 faces north, over the crossing.
@@ -609,7 +613,10 @@ namespace Prescript.EditorTools
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
-            var paper = Box("Paper", go.transform, Vector3.zero, paperScale, M("M_Paper"), false, paperEuler, isStatic: false);
+            var paper = Box("Paper", go.transform, Vector3.zero, paperScale, M("M_SlipPaper"), false, paperEuler, isStatic: false);
+            var glow = AddLight(go.transform, "Glow", new Vector3(0f, 0.15f, 0f), Palette.Gold, 0f, 2.6f, LightType.Point);
+            glow.shadows = LightShadows.None;
+            var marker = Prim(PrimitiveType.Cube, "Marker", go.transform, new Vector3(0f, 0.42f, 0f), new Vector3(0.09f, 0.09f, 0.02f), M("M_GoldThread"), collider: false, isStatic: false);
             var it = go.AddComponent<Interactable>();
             it.focusOffset = Vector3.zero;
             it.reach = reach;
@@ -618,6 +625,9 @@ namespace Prescript.EditorTools
             pick.area = area;
             pick.areaRadius = areaRadius;
             Wire(pick, "visual", paper);
+            Wire(pick, "paper", paper.GetComponent<Renderer>());
+            Wire(pick, "glow", glow);
+            Wire(pick, "marker", marker.transform);
             return pick;
         }
 
@@ -1603,34 +1613,29 @@ namespace Prescript.EditorTools
             return weather;
         }
 
-        /// <summary>
-        /// The walkable streets, baked from the environment's colliders. The gold thread finds its way along it,
-        /// bending round corners, scrap piles and barricades.
-        /// </summary>
-        static void BakeNavMesh(Transform env)
-        {
-            var surface = env.gameObject.AddComponent<NavMeshSurface>();
-            surface.collectObjects = CollectObjects.Children;
-            surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
-            surface.BuildNavMesh();
-            string path = DataDir + "/HubNavMesh.asset";
-            AssetDatabase.DeleteAsset(path);
-            AssetDatabase.CreateAsset(surface.navMeshData, path);
-        }
-
         static GoldThread BuildThread(Transform cam)
         {
             var go = new GameObject("GoldThread");
             var line = go.AddComponent<LineRenderer>();
             line.sharedMaterial = M("M_GoldThread");
-            line.widthCurve = new AnimationCurve(new Keyframe(0f, 0.012f), new Keyframe(0.08f, 0.06f), new Keyframe(1f, 0.045f));
+            line.widthCurve = AnimationCurve.Constant(0f, 1f, 0.03f);
             line.numCapVertices = 2;
-            line.numCornerVertices = 2;
             line.alignment = LineAlignment.View;
             line.shadowCastingMode = ShadowCastingMode.Off;
             line.receiveShadows = false;
             var thread = go.AddComponent<GoldThread>();
             Wire(thread, "origin", cam);
+            // The ring drawn around the target area.
+            var ringGo = new GameObject("AreaRing");
+            ringGo.transform.SetParent(go.transform, false);
+            var ring = ringGo.AddComponent<LineRenderer>();
+            ring.sharedMaterial = M("M_GoldThread");
+            ring.widthMultiplier = 0.07f;
+            ring.alignment = LineAlignment.View;
+            ring.shadowCastingMode = ShadowCastingMode.Off;
+            ring.receiveShadows = false;
+            ring.enabled = false;
+            Wire(thread, "ring", ring);
             // Guiding motes drift along the thread.
             var motes = new Transform[7];
             for (int i = 0; i < motes.Length; i++)
@@ -1684,6 +1689,22 @@ namespace Prescript.EditorTools
                 new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(900, 180));
             announce.characterSpacing = 40;
             announce.fontStyle = FontStyles.Bold;
+
+            // --- "Find the next Prescript", top right where the slip will land
+            var seekRoot = Rect("SeekCue", root, new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-48, -52), new Vector2(520, 40));
+            var seekGroup = seekRoot.gameObject.AddComponent<CanvasGroup>();
+            seekGroup.alpha = 0f;
+            seekGroup.blocksRaycasts = false;
+            seekGroup.interactable = false;
+            var seekSeal = Rect("Seal", seekRoot, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-12, 0), new Vector2(18, 18));
+            seekSeal.localRotation = Quaternion.Euler(0, 0, 45);
+            Stretch(Panel("Outer", seekSeal, Palette.Gold).rectTransform, Vector2.zero, Vector2.zero);
+            Stretch(Panel("Inner", seekSeal, Palette.FormalBlack).rectTransform, new Vector2(3, 3), new Vector2(-3, -3));
+            Stretch(Panel("Heart", seekSeal, Palette.Gold).rectTransform, new Vector2(6, 6), new Vector2(-6, -6));
+            var seekText = Label("Text", seekRoot, "FIND THE NEXT PRESCRIPT", 20, Palette.CloakWhite, TextAlignmentOptions.Right);
+            seekText.characterSpacing = 18;
+            seekText.fontStyle = FontStyles.Bold;
+            Anchor(seekText.rectTransform, Vector2.zero, Vector2.one, new Vector2(0, 0), new Vector2(-38, 0));
 
             // --- The slip
             var slipRoot = Rect("Slip", root, new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-40, -40), new Vector2(560, 180));
@@ -1804,6 +1825,7 @@ namespace Prescript.EditorTools
             Wire(shell, "endNote", endNote);
             Wire(shell, "temptation", temptation);
             Wire(shell, "announce", announce);
+            Wire(shell, "seekCue", seekGroup);
             return canvasGo;
         }
 

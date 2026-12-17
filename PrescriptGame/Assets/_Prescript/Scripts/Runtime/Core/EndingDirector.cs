@@ -241,8 +241,8 @@ namespace Prescript
                 t += dt;
                 Vector3 p = player.transform.position;
 
-                // The thread finds its own way along the streets to the edge.
-                k = route.Count - 1;
+                // The thread points straight at the next turn of the route, then the one after.
+                while (k < route.Count - 1 && Flat(route[k] - p).magnitude < 4f) k++;
                 routeMark.position = route[k];
                 if (Flat(route[route.Count - 1] - p).magnitude < reachEdgeRadius) break;
 

@@ -117,7 +117,7 @@ namespace Prescript
             if (!guideShown && guideStuck >= lostAfterSeconds)
             {
                 guideShown = true;
-                thread.SetTarget(guideArea);
+                thread.SetTarget(guideArea, guideRadius);
             }
         }
 
@@ -214,6 +214,7 @@ namespace Prescript
             Current = step;
             step.onApproach.Invoke();
             SetGuide(step.approachTarget, step.approachRadius);
+            shell.SetSeeking(true);
             bool spoke = false;
             while (true)
             {
@@ -228,6 +229,7 @@ namespace Prescript
                 yield return null;
             }
             if (!spoke) shell.Say(step.approachLines);
+            shell.SetSeeking(false);
             ClearGuide();
             yield return new WaitForSeconds(step.approachLines.Length > 0 ? 1.2f : 0.2f);
         }
@@ -246,6 +248,7 @@ namespace Prescript
             step.pickup.Arm();
             shell.Say(step.arrivalLines);
             SetGuide(step.pickup.area ? step.pickup.area : step.area, step.pickup.areaRadius);
+            shell.SetSeeking(true);
             while (!step.pickup.Taken)
             {
                 float dt = Time.deltaTime;
@@ -255,6 +258,7 @@ namespace Prescript
                 shell.SetPrompt(focusPrompt ?? (nightClock < controlsHintSeconds ? controlsHint : null));
                 yield return null;
             }
+            shell.SetSeeking(false);
             ClearGuide();
             shell.SetPrompt(null);
         }

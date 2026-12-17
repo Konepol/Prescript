@@ -27,6 +27,22 @@ namespace Prescript
         [Tooltip("A single word in the middle of the screen (RUN).")]
         [SerializeField] TextMeshProUGUI announce;
         float announceUntil;
+        [Tooltip("\"Find the next Prescript\": shown while a slip waits somewhere in the city.")]
+        [SerializeField] CanvasGroup seekCue;
+        bool seeking;
+
+        [Header("Turning to the speaker")]
+        [SerializeField] FirstPersonController player;
+        [SerializeField] PrescriptManager manager;
+        [Tooltip("People whose story lines turn the view toward them, matched by name to the line's speaker.")]
+        [SerializeField] Actor[] speakers = new Actor[0];
+        public float turnRange = 14f;
+        public float turnHold = 1.5f;
+        Coroutine turning;
+        Transform turnedTo;
+
+        /// <summary>Shows or hides the cue that a Prescript is waiting to be found.</summary>
+        public void SetSeeking(bool on) => seeking = on;
 
         /// <summary>One word, large and centred, for a few seconds.</summary>
         public void Announce(string text, float seconds)
@@ -72,6 +88,7 @@ namespace Prescript
             prompt.alpha = subtitle.alpha = 0f;
             if (temptation) temptation.alpha = 0f;
             if (announce) announce.alpha = 0f;
+            if (seekCue) seekCue.alpha = 0f;
             fadeAlpha = 1f;
             ApplyFade();
         }
@@ -141,6 +158,13 @@ namespace Prescript
                 float flick = Mathf.PerlinNoise(Time.unscaledTime * 3.1f, 0.37f);
                 float goal = tempting && run.State == RunState.Playing ? (flick > 0.42f ? 0.95f : 0.15f) : 0f;
                 temptation.alpha = Mathf.MoveTowards(temptation.alpha, goal, dt * 9f);
+            }
+
+            if (seekCue)
+            {
+                float breathe = 0.78f + 0.22f * Mathf.Sin(Time.unscaledTime * 2.2f);
+                float goal = seeking && run.State == RunState.Playing ? breathe : 0f;
+                seekCue.alpha = Mathf.MoveTowards(seekCue.alpha, goal, dt * 2.5f);
             }
 
             if (announce && Time.unscaledTime > announceUntil)

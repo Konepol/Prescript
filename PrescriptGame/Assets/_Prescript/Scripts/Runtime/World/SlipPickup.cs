@@ -18,6 +18,20 @@ namespace Prescript
         public Transform area;
         public float areaRadius = 12f;
 
+        [Header("Highlight when near")]
+        [SerializeField] Renderer paper;
+        [SerializeField] Light glow;
+        [Tooltip("A small gold lozenge that turns above the slip.")]
+        [SerializeField] Transform marker;
+        public float highlightRadius = 8f;
+        public float glowIntensity = 2.2f;
+
+        static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
+        MaterialPropertyBlock block;
+        Transform viewer;
+        float shine;
+        Vector3 markerScale;
+
         public Interactable Interactable { get; private set; }
         public bool Armed { get; private set; }
         public bool Taken { get; private set; }
@@ -30,6 +44,52 @@ namespace Prescript
         {
             Interactable = GetComponent<Interactable>();
             if (visual) visual.SetActive(false);
+            block = new MaterialPropertyBlock();
+            // Unity strips the emission keyword from materials whose emission is black, so turn it back on here.
+            if (paper) paper.material.EnableKeyword("_EMISSION");
+            if (marker)
+            {
+                // Free of the holder's scale (a dog's body, a passerby), so the lozenge never stretches.
+                marker.SetParent(null, true);
+                markerScale = new Vector3(0.09f, 0.09f, 0.02f);
+                marker.gameObject.SetActive(false);
+            }
+            if (glow) glow.enabled = false;
+        }
+
+        void Update()
+        {
+            if (!viewer && Camera.main) viewer = Camera.main.transform;
+            float goal = 0f;
+            if (Armed && viewer)
+            {
+                float d = Vector3.Distance(viewer.position, transform.position);
+                goal = Mathf.InverseLerp(highlightRadius, highlightRadius * 0.45f, d);
+            }
+            shine = Mathf.MoveTowards(shine, goal, Time.deltaTime * 2f);
+            float pulse = 0.7f + 0.3f * Mathf.Sin(Time.time * 3.2f);
+            if (paper)
+            {
+                paper.GetPropertyBlock(block);
+                block.SetColor(EmissionId, Palette.HDR(Palette.Gold, 1.4f * shine * pulse));
+                paper.SetPropertyBlock(block);
+            }
+            if (glow)
+            {
+                glow.enabled = shine > 0.01f;
+                glow.intensity = glowIntensity * shine * pulse;
+            }
+            if (marker)
+            {
+                bool show = shine > 0.01f;
+                if (marker.gameObject.activeSelf != show) marker.gameObject.SetActive(show);
+                if (show)
+                {
+                    marker.localScale = markerScale * shine;
+                    marker.position = transform.position + Vector3.up * (0.42f + 0.05f * Mathf.Sin(Time.time * 2f));
+                    marker.rotation = Quaternion.Euler(0f, Time.time * 90f, 45f);
+                }
+            }
         }
 
         public void Arm()
@@ -42,6 +102,11 @@ namespace Prescript
             Interactable.Interacted += OnTake;
             if (visual) visual.SetActive(true);
             onArmed.Invoke();
+        }
+
+        void OnDestroy()
+        {
+            if (marker) Destroy(marker.gameObject);
         }
 
         void OnTake(Interactable _)
