@@ -450,11 +450,17 @@ namespace Prescript.EditorTools
             Keys();
             Log($"P5 heavy approach took {t:0.0}s");
             Shot("p5_close");
-            MouseDown(true);
-            yield return new WaitForSeconds(1.3f);
-            MouseDown(false);
-            yield return new WaitForSeconds(0.45f);
-            Shot("p5_gauze");
+            // A player whose strike doesn't land simply strikes again.
+            for (int attempt = 0; attempt < 3 && mgr.CurrentPhase == PrescriptManager.Phase.Active; attempt++)
+            {
+                if (attempt > 0) Log($"P5 strike retry {attempt}");
+                MouseDown(true);
+                yield return new WaitForSeconds(1.3f);
+                MouseDown(false);
+                yield return new WaitForSeconds(0.45f);
+                if (attempt == 0) Shot("p5_gauze");
+                yield return new WaitForSeconds(1.2f);
+            }
             yield return WaitResolved("P5");
             yield return new WaitForSeconds(1f);
             Shot("p5_after");
