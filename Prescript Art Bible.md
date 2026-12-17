@@ -35,21 +35,25 @@ Weather follows results: rain starts at P5 on a run with no voids, and each void
 
 ## Shading
 
-- Cel shading frame-wide: characters, buildings, props and ground all use the same toon ramp (2 to 3 bands) and the same thin dark outline. Nothing is left on the default lit look.
+- Painted cel shading frame-wide, from the developer's own ToonShade shader (Painterly preset): shadow edges broken up like brush paint, cool blue-gray shadows, faint brush streaks. Characters also get a swelling ink hull outline; buildings and props use a broader brush, no highlights, and the screen outline. Only the wet ground (asphalt, sidewalks, puddles) keeps the plain toon shader, so the rain can make it shine.
 - Blindfold view: mostly clear but muted. Colours wash toward gray-blue, the edges darken, far things blur, and sound is muffled. Gold stays bright through the filter. In ending A the filter blends away.
 
 ## World
 
 - **Low-poly, built in Unity by Claude to match the characters.** Free realistic PBR asset packs are not used.
 - **Cramped and cluttered:** narrow streets, stacked buildings, overhanging signs and cables, pipes, crates, laundry lines, puddles.
+- **Facades** (the approved sample building): plinth, ledges at every floor, framed windows with sills and lintels (mostly dark, some warm, the odd teal TV), shopfronts with ribbed roller shutters and coloured awnings, AC units, balconies with laundry, drainpipes, cables, hanging neon signs, rusty roof tanks. Each street face is one merged mesh.
+- **Props** are faceted: no smooth cylinders or spheres anywhere; eight-sided shapes instead.
 
 ## People
 
 - **Low-poly, built in Unity by Claude** (the developer can swap any one for a Maya model later). Stylized adult proportions, about 6 heads tall, with a slightly big head and hands.
-- **Faces:** separate eye and mouth images that float just in front of the head (like Roblox face decals). They swap per mood (neutral, smile, scared, eyes closed, and so on) and blink.
+- **One model each:** body, clothes, hair and cloak are merged into a single skinned mesh; only swords and the face images stay separate. Parts must not poke through each other.
+- **Faces:** separate eye and mouth images that float just in front of the head (like Roblox face decals). Moods: neutral, smile, scared, sad, eyes closed, stern, worried; they blink. Faces follow the story: cowering is scared, kneeling sad, a sale or a bow ends in a smile, staring locals look worried, the Thumb glare, Pip smiles until P6, Hwan worries from the dusk warning on, Celine turns stern when she draws.
 - **Proselytes** (player, Pip, the familia): no hood. A short white cloak to the elbows with a stand-up collar up to the chin, a gold collar edge and a gold brooch, over black formal clothes, and a black blindfold with gold trim (canon). The cloak hangs on bones and swings with movement.
 - **Celine (Proxy):** a long white coat with more gold, no hood, a longsword at the hip, also with no blindfold, since promotion removes it (canon). Tall and clearly in charge.
-- **Hwan, locals, Thumb soldiers, the dog:** the same low-poly style. The soldiers share one uniform look.
+- **Hwan, locals, Thumb soldiers, the dog:** the same low-poly style. Hwan wears an apron, rolled sleeves and a pale cap; locals have collars and varied hair; the old woman a shawl and headscarf; Thumb soldiers a capped uniform with a crimson band and armband.
+- **Walking:** legs swing from the hips and arms against them; wider at a run.
 
 ## Player view
 
