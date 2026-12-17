@@ -27,9 +27,15 @@ namespace Prescript.EditorTools
             ("soldier", new Vector3(108.4f, 1.75f, 55.3f), new Vector3(106.6f, 1.6f, 55f)),
         };
 
-        public static string Shots(string only = null)
+        public static string Shots(string only = null, string phase = null)
         {
             EditorSceneManager.OpenScene("Assets/_Prescript/Scenes/Hub.unity", OpenSceneMode.Single);
+            string suffix = "";
+            if (phase != null && System.Enum.TryParse<DayPhase>(phase, out var ph))
+            {
+                Object.FindAnyObjectByType<TimeOfDay>().Preview(ph);
+                suffix = "_" + phase.ToLowerInvariant();
+            }
             Directory.CreateDirectory(ShotDir);
             var go = new GameObject("ShotCam");
             var cam = go.AddComponent<Camera>();
@@ -61,7 +67,7 @@ namespace Prescript.EditorTools
                     var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
                     tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
                     RenderTexture.active = null;
-                    File.WriteAllBytes($"{ShotDir}/{v.name}.png", tex.EncodeToPNG());
+                    File.WriteAllBytes($"{ShotDir}/{v.name}{suffix}.png", tex.EncodeToPNG());
                     Object.DestroyImmediate(tex);
                     n++;
                 }

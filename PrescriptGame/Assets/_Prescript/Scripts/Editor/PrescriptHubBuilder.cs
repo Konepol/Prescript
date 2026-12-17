@@ -1376,7 +1376,7 @@ namespace Prescript.EditorTools
                 poleCol.center = new Vector3(0f, 3f, 0f);
                 poleCol.radius = 0.12f;
                 poleCol.height = 6f;
-                var l = AddLight(root, "Sodium", new Vector3(0, 5.6f, 1.4f), Palette.Sodium, 34f, 18f, LightType.Spot);
+                var l = AddLight(root, "Sodium", new Vector3(0, 5.38f, 1.4f), Palette.Sodium, 52f, 22f, LightType.Spot);
                 l.transform.localRotation = Quaternion.Euler(90, 0, 0);
                 l.spotAngle = 125f;
                 l.innerSpotAngle = 50f;

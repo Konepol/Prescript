@@ -241,9 +241,10 @@ Shader "ToonShade/Stylized"
                 half bounceMask = saturate(-n.y * 0.5 + 0.5) * (1.0 - core * 0.6) * (1.0 - toLit);
                 darkSide += _BounceColor.rgb * albedo * bounceMask * _BounceStrength;
 
-                // The shadow side is lit by the sky and some sun spill: dark at night, full in daylight.
+                // The shadow side is lit by the sky and some sun spill: darker at night, full in daylight.
+                // Never below 60%, so night walls stay deep blue beside the ground (which takes the full sky light).
                 half3 sky = SampleSH(n);
-                darkSide *= saturate(Luma(sky) * 1.6 + Luma(l.color) * 0.45);
+                darkSide *= lerp(0.6, 1.0, saturate(Luma(sky) * 1.6 + Luma(l.color) * 0.45));
 
                 half3 litCol = albedo * lerp(half3(1, 1, 1), _LightWarmth.rgb, 0.8) * (l.color * 0.9 + 0.1);
                 half3 col = lerp(darkSide, litCol, toLit);

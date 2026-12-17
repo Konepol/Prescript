@@ -86,6 +86,16 @@ namespace Prescript
             if (instant) from = current;
         }
 
+        /// <summary>Show a phase at once, also outside Play mode (editor stills).</summary>
+        public void Preview(DayPhase p)
+        {
+            if (block == null) Awake();
+            current = from = Find(p);
+            Phase = p;
+            blend = 1f;
+            Apply(current);
+        }
+
         void Update()
         {
             if (blend >= 1f) return;
