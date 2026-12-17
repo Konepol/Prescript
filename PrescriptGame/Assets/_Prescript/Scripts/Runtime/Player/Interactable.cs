@@ -18,6 +18,15 @@ namespace Prescript
 
         public event Action<Interactable> Interacted;
 
+        [Tooltip("0: a press acts at once. Above 0: Interact must be held this long (holding a loaf out).")]
+        public float holdSeconds;
+        /// <summary>Interact started being held on this (only when <see cref="holdSeconds"/> &gt; 0).</summary>
+        public event Action<Interactable> HoldBegan;
+        /// <summary>The hold was let go or broken off before it finished.</summary>
+        public event Action<Interactable> HoldCancelled;
+        public void BeginHold() => HoldBegan?.Invoke(this);
+        public void CancelHold() => HoldCancelled?.Invoke(this);
+
         static readonly List<Interactable> all = new List<Interactable>();
         public static IReadOnlyList<Interactable> All => all;
 

@@ -16,10 +16,10 @@ namespace Prescript
         [SerializeField] GameObject blade;
         [SerializeField] GameObject heldDog;
 
-        public float waveDuration = 0.55f;
-        public float waveCooldown = 0.1f;
-        public float raiseDegrees = 80f;
-        public float wiggleDegrees = 22f;
+        public float waveDuration = 0.75f;
+        public float waveCooldown = 0.12f;
+        public float raiseDegrees = 105f;
+        public float wiggleDegrees = 30f;
 
         /// <summary>Fires once per wave, at the top of the gesture.</summary>
         public event Action Waved;
@@ -33,14 +33,21 @@ namespace Prescript
             set { if (heldLoaf) heldLoaf.SetActive(value); }
         }
 
-        /// <summary>The standard-issue blade with no name, in the right hand from P4 on.</summary>
-        public bool BladeOut
-        {
-            get => blade && blade.activeSelf;
-            set { if (blade) blade.SetActive(value); }
-        }
+        /// <summary>
+        /// The standard-issue blade with no name may be drawn (from P4 on). It stays sheathed at the hip until
+        /// Attack is held: holding draws and readies it, letting go sheathes it again.
+        /// </summary>
+        public bool BladeOut { get; set; }
+        /// <summary>True while the blade is actually out of its sheath.</summary>
+        public bool BladeDrawn => blade && blade.activeSelf;
+        Vector3 bladeRest;
 
         /// <summary>Shows the stray dog held against the chest (P3 Tier 2).</summary>
+        /// <summary>0–1: how hard the carried dog is wriggling.</summary>
+        public float DogSquirm { get; set; }
+        Vector3 heldDogRest;
+        Quaternion heldDogRot;
+
         public bool HoldingDog
         {
             get => heldDog && heldDog.activeSelf;
@@ -69,6 +76,10 @@ namespace Prescript
             Sfx.Play(Sfx.Whoosh, 0.6f);
         }
 
+        /// <summary>Held out at arm's length (offering the loaf) until set false.</summary>
+        public bool Offering { get; set; }
+        float offer;
+
         public float reachDuration = 0.45f;
         float reachT = 1f;
 
@@ -81,7 +92,7 @@ namespace Prescript
 
         Quaternion restRot;
         Vector3 restPos;
-        bool waving, firedThisWave;
+        bool waving, firedThisWave, waveQueued;
         float bladeRaiseShown;
         float waveT, cooldownUntil;
 
@@ -89,22 +100,52 @@ namespace Prescript
         {
             restRot = rightArm.localRotation;
             restPos = rightArm.localPosition;
+            if (blade) bladeRest = blade.transform.localPosition;
+            if (heldDog)
+            {
+                heldDogRest = heldDog.transform.localPosition;
+                heldDogRot = heldDog.transform.localRotation;
+            }
             HoldingLoaf = false;
             BladeOut = false;
+            if (blade) blade.SetActive(false);
             HoldingDog = false;
+        }
+
+        float drawn;
+
+        /// <summary>Draws the blade up from the hip while Attack is held (or a strike lands); sheathes it after.</summary>
+        void UpdateSheath()
+        {
+            if (!blade) return;
+            bool want = BladeOut && (BladeRaise > 0.01f || strikeT < 1f);
+            float before = drawn;
+            drawn = Mathf.MoveTowards(drawn, want ? 1f : 0f, Time.deltaTime / (want ? 0.22f : 0.35f));
+            if (before <= 0f && drawn > 0f) Sfx.Play(Sfx.Draw, 0.55f);
+            if (before >= 1f && drawn < 1f) Sfx.Play(Sfx.Whoosh, 0.15f);
+            blade.SetActive(drawn > 0f);
+            float k = Mathf.SmoothStep(0f, 1f, drawn);
+            blade.transform.localPosition = bladeRest + new Vector3(0f, -0.45f, -0.35f) * (1f - k);
         }
 
         void Update()
         {
             bool playing = NightRun.Instance == null || NightRun.Instance.State == RunState.Playing;
-            if (playing && !Locked && !waving && Time.time >= cooldownUntil && player.Input.Wave.WasPressedThisFrame())
+            // A press during a wave is kept for the next one, so a steady rhythm never loses a wave.
+            if (playing && !Locked && player.Input.Wave.WasPressedThisFrame() && (waving || Time.time < cooldownUntil)) waveQueued = true;
+            bool start = playing && !Locked && !waving && Time.time >= cooldownUntil
+                         && (player.Input.Wave.WasPressedThisFrame() || waveQueued);
+            if (start)
             {
+                waveQueued = false;
                 waving = true;
                 firedThisWave = false;
                 waveT = 0f;
                 Sfx.Play(Sfx.Whoosh, 0.35f);
             }
 
+            // Waving is done standing still, facing what you greet.
+            player.GestureSlow = Mathf.MoveTowards(player.GestureSlow, waving ? 0f : 1f, Time.deltaTime * (waving ? 12f : 3f));
             float raise = 0f, wiggle = 0f;
             if (waving)
             {
@@ -130,6 +171,8 @@ namespace Prescript
                 reachT = Mathf.MoveTowards(reachT, 1f, Time.deltaTime / reachDuration);
                 reach = Mathf.Sin(reachT * Mathf.PI);
             }
+            offer = Mathf.MoveTowards(offer, Offering ? 1f : 0f, Time.deltaTime * 3.5f);
+            reach = Mathf.Max(reach, Mathf.SmoothStep(0f, 1f, offer) * 0.9f);
 
             float strike = 0f;
             if (strikeT < 1f)
@@ -139,6 +182,13 @@ namespace Prescript
             }
             bladeRaiseShown = Mathf.MoveTowards(bladeRaiseShown, strikeT < 1f ? 0f : BladeRaise, Time.deltaTime * 4f);
             float lift = bladeRaiseShown;
+            UpdateSheath();
+            if (heldDog && heldDog.activeSelf)
+            {
+                float w = DogSquirm;
+                heldDog.transform.localPosition = heldDogRest + new Vector3(Mathf.Sin(Time.time * 23f) * 0.03f, Mathf.Abs(Mathf.Sin(Time.time * 17f)) * 0.03f, 0f) * w;
+                heldDog.transform.localRotation = heldDogRot * Quaternion.Euler(Mathf.Sin(Time.time * 19f) * 14f * w, 0f, Mathf.Sin(Time.time * 27f) * 10f * w);
+            }
 
             float speed = player.NormalizedSpeed;
             float walk = Mathf.Sin(Time.time * Mathf.PI * 2f * 1.7f) * 0.012f * speed;

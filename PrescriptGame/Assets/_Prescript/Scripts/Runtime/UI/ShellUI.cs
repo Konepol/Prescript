@@ -24,6 +24,18 @@ namespace Prescript
         [SerializeField] TextMeshProUGUI endNote;
         [Tooltip("The 'ATTACK' temptation that flashes in the corner during P4.")]
         [SerializeField] TextMeshProUGUI temptation;
+        [Tooltip("A single word in the middle of the screen (RUN).")]
+        [SerializeField] TextMeshProUGUI announce;
+        float announceUntil;
+
+        /// <summary>One word, large and centred, for a few seconds.</summary>
+        public void Announce(string text, float seconds)
+        {
+            if (!announce) return;
+            announce.text = text;
+            announce.alpha = 1f;
+            announceUntil = Time.unscaledTime + seconds;
+        }
 
         public float groupFadeSeconds = 0.3f;
 
@@ -59,6 +71,7 @@ namespace Prescript
             titleGroup.alpha = pauseGroup.alpha = endGroup.alpha = 0f;
             prompt.alpha = subtitle.alpha = 0f;
             if (temptation) temptation.alpha = 0f;
+            if (announce) announce.alpha = 0f;
             fadeAlpha = 1f;
             ApplyFade();
         }
@@ -129,6 +142,9 @@ namespace Prescript
                 float goal = tempting && run.State == RunState.Playing ? (flick > 0.42f ? 0.95f : 0.15f) : 0f;
                 temptation.alpha = Mathf.MoveTowards(temptation.alpha, goal, dt * 9f);
             }
+
+            if (announce && Time.unscaledTime > announceUntil)
+                announce.alpha = Mathf.MoveTowards(announce.alpha, 0f, dt * 1.5f);
 
             float pulse = 0.5f + 0.5f * (0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 2f / 1.6f));
             titlePrompt.alpha = pulse;

@@ -36,8 +36,13 @@ namespace Prescript
         public float perfectSeconds = 20f;
         public float pleadInterval = 3.4f;
         public DialogueLine[] pleading = new DialogueLine[0];
-        public string strikePrompt = "[Hold Mouse] Raise the blade";
+        public string strikePrompt = "[Hold Mouse] Draw, release to strike";
         public string searchPrompt = "[E] Search";
+        [Tooltip("Found, he runs this far before the bakery's walls stop him.")]
+        public float boltDistance = 3f;
+        public Vector2 boltMin = new Vector2(-3.6f, 34.2f);
+        public Vector2 boltMax = new Vector2(3.4f, 45.8f);
+        bool bolting;
         public string takePrompt = "[E] Take him";
 
         readonly AttackHold hold = new AttackHold();
@@ -58,13 +63,6 @@ namespace Prescript
             }
         }
 
-        public override Transform ThreadTarget(Transform stepTarget)
-        {
-            if (mode == Mode.Deliver && taken) return proxyZone.transform;
-            if (mode == Mode.Find && !found) return stepTarget;
-            return target.transform;
-        }
-
         public override void Begin(PrescriptContext ctx)
         {
             base.Begin(ctx);
@@ -83,7 +81,7 @@ namespace Prescript
                 target.Hide();
                 foreach (var spot in hidingSpots)
                 {
-                    spot.prompt = searchPrompt;
+                    if (string.IsNullOrEmpty(spot.prompt) || spot.prompt == "[E] Interact") spot.prompt = searchPrompt;
                     spot.Available = true;
                     spot.Interacted += OnSearch;
                 }
@@ -113,6 +111,8 @@ namespace Prescript
             int i = System.Array.IndexOf(hidingSpots, spot);
             if (i >= 0 && i < hidingMarkers.Length && hidingMarkers[i]) hidingMarkers[i].SetHighlighted(false);
             Ctx.Arms.Reach();
+            var furniture = spot.GetComponent<SearchSpot>();
+            if (furniture) furniture.Open();
             if (spot != hiddenIn)
             {
                 Sfx.Play(Sfx.Rustle, 0.5f);
@@ -130,9 +130,17 @@ namespace Prescript
             Vector3 outOfHiding = Vector3.Lerp(Flat(spot.transform.position), Flat(Ctx.PlayerPosition), 0.45f);
             outOfHiding.y = spot.transform.position.y;
             target.Place(outOfHiding, spot.transform.eulerAngles.y);
-            target.Face(Ctx.Player.transform);
-            target.Cower();
+            // He bolts: a few desperate steps away from the cloak, until the wall stops him.
+            Vector3 away = Flat(outOfHiding - Ctx.PlayerPosition);
+            if (away.sqrMagnitude < 0.01f) away = -Ctx.Player.transform.forward;
+            Vector3 bolt = outOfHiding + away.normalized * boltDistance;
+            bolt.x = Mathf.Clamp(bolt.x, boltMin.x, boltMax.x);
+            bolt.z = Mathf.Clamp(bolt.z, boltMin.y, boltMax.y);
+            target.Face(null);
+            target.WalkTo(bolt, 3.4f);
+            bolting = true;
             Sfx.Play(Sfx.Huff, 0.5f);
+            Sfx.Play(Sfx.Footstep, 0.7f);
             nextPlea = elapsed;
         }
 
@@ -169,10 +177,16 @@ namespace Prescript
                 return ConditionStatus.Running;
             }
 
+            if (bolting && !target.Moving)
+            {
+                bolting = false;
+                target.Face(Ctx.Player.transform);
+                target.Cower();
+            }
             inRange = found && Vector3.Distance(Flat(target.transform.position), Flat(Ctx.PlayerPosition)) <= strikeRange;
             float raise = hold.Update(Ctx, raiseSeconds, inRange ? dt : 0f);
             if (!inRange) Ctx.Arms.BladeRaise = 0f;
-            if (inRange && raise >= 1f)
+            if (inRange && hold.Struck)
             {
                 struckAt = elapsed;
                 done = true;

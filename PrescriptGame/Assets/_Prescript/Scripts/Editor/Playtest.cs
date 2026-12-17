@@ -37,6 +37,7 @@ namespace Prescript.EditorTools
                 "Hunted" => Hunted(),
                 "TierOne" => TierOne(),
                 "TierTwo" => TierTwo(),
+                "Loopholes" => Loopholes(),
                 _ => null,
             };
             if (body == null) return "Unknown scenario " + scenario;
@@ -74,13 +75,37 @@ namespace Prescript.EditorTools
         static IEnumerator Clean()
         {
             yield return P1(7);
-            yield return P2Give();
-            yield return P3Pet();
+            yield return P2Give(loophole: false);
+            yield return P3Pet(loophole: false);
             yield return P4Walk(false);
+            yield return CheckLostGuide();
             yield return P5Strike();
             yield return P6(obey: true);
             yield return WaitEnded(80f);
             Shot("end_card");
+        }
+
+        /// <summary>Every base riddle carried out through its loophole: the neon sign, the dog, the statue, walking backwards.</summary>
+        static IEnumerator Loopholes()
+        {
+            yield return P1(7, loophole: true);
+            yield return P2Give(loophole: true);
+            yield return P3Pet(loophole: true);
+            yield return P4Walk(true, "P4");
+            yield return P5Strike();
+            yield return P6(obey: true);
+            yield return WaitEnded(80f);
+            Shot("end_card");
+        }
+
+        /// <summary>Stands still far from the bakery when P5 starts: the thread should appear, pointing to the area.</summary>
+        static IEnumerator CheckLostGuide()
+        {
+            yield return WaitPhase(PrescriptManager.Phase.Approach, 40f);
+            Log("lost guide at approach start=" + mgr.GuideShown);
+            yield return new WaitForSeconds(mgr.lostAfterSeconds + 1.5f);
+            Log("lost guide after standing still=" + mgr.GuideShown);
+            Shot("lost_thread");
         }
 
         static IEnumerator Hunted()
@@ -97,7 +122,7 @@ namespace Prescript.EditorTools
         static IEnumerator TierOne()
         {
             yield return P1(6, checkRecall: true);    // miscount: void 1
-            yield return P2ShadeCarry();              // Tier 1: walk the loaf through the shade
+            yield return P2BagCarry();                // Tier 1: the paper-bag loophole, through the sun
             yield return P3Follow();                  // Tier 1: keep the dog in sight
             yield return P4Walk(true);                // Tier 1: backwards
             yield return P5Find();                    // Tier 1: search, then strike
@@ -123,9 +148,12 @@ namespace Prescript.EditorTools
         {
             yield return WaitActive("P4-T2");
             player.Teleport(new Vector3(110.5f, 0.05f, 48.6f), 180f);
-            yield return new WaitForSeconds(5f);
+            yield return new WaitForSeconds(0.5f);
+            Keys(Key.E); // hold to kneel, and keep holding
+            yield return new WaitForSeconds(4.5f);
             Shot("p4t2_kneel");
             yield return WaitResolved("P4-T2");
+            Keys();
         }
 
         static IEnumerator P5Deliver()
@@ -153,7 +181,7 @@ namespace Prescript.EditorTools
 
         // ------------------------------------------------------------------ Prescripts
 
-        static IEnumerator P1(int waves, bool checkRecall = false)
+        static IEnumerator P1(int waves, bool checkRecall = false, bool loophole = false)
         {
             yield return WaitActive("P1");
             if (checkRecall)
@@ -180,14 +208,19 @@ namespace Prescript.EditorTools
                 yield return new WaitForSeconds(0.4f);
                 Log("after third Tab reading=" + slip.IsReading);
             }
-            var zone = UnityEngine.Object.FindObjectsByType<PrescriptZone>().First(z => z.name == "P1_WaveSpot");
-            player.Teleport(zone.transform.position + Vector3.up * 0.1f, 90f);
+            var wave = (GestureCountCondition)mgr.Current.condition;
+            var tgt = wave.targets.First(t => t.loophole == loophole).point;
+            Vector3 centre = new Vector3(60f, 0f, 10f);
+            Vector3 at = Flat(tgt.position) + (centre - Flat(tgt.position)).normalized * 4.5f;
+            player.Teleport(new Vector3(at.x, 0.1f, at.z), Yaw(at, tgt.position));
             yield return new WaitForSeconds(0.5f);
             for (int i = 0; i < waves; i++)
             {
+                Aim(tgt.position);
                 yield return Tap(Key.Q);
-                yield return new WaitForSeconds(0.75f);
+                yield return new WaitForSeconds(0.95f);
             }
+            Log($"P1 waves counted={wave.Count} at {(wave.Chosen != null ? wave.Chosen.point.parent.name : "nothing")}");
             yield return WaitResolved("P1");
         }
 
@@ -199,23 +232,43 @@ namespace Prescript.EditorTools
             yield return new WaitForSeconds(0.3f);
         }
 
-        static IEnumerator P2Give()
+        static IEnumerator P2Give(bool loophole)
         {
             yield return WaitActive("P2");
             yield return BuyFromHwan();
-            var give = (GiveItemToNthCondition)mgr.Current.condition;
+            var give = (GiveItemToCondition)mgr.Current.condition;
             Log("P2 bought=" + give.Bought);
             yield return new WaitForSeconds(3f);
-            foreach (var name in new[] { "Local_Man", "Local_Porter", "Old_Woman" })
-            {
-                var who = GameObject.Find(name).transform;
-                Vector3 front = who.position + who.forward * 1.8f;
-                player.Teleport(new Vector3(front.x, 0.05f, front.z), Yaw(front, who.position));
-                yield return new WaitForSeconds(0.25f);
-            }
-            Log("P2 met=" + string.Join(",", give.Met.Select(m => m.name)));
-            yield return Tap(Key.E);
+            var who = loophole ? give.loopholeReceiver : give.rightPerson.Interactable;
+            yield return InteractWith(who, 1.4f, () => mgr.CurrentPhase != PrescriptManager.Phase.Active);
             yield return WaitResolved("P2");
+        }
+
+        /// <summary>P2 Tier 1 by its loophole: a paper bag from the counter, then straight through the sun.</summary>
+        static IEnumerator P2BagCarry()
+        {
+            yield return WaitActive("P2-T1");
+            var shade = (ShadeCarryCondition)mgr.Current.condition;
+            yield return InteractWith(shade.bag, 1.2f, () => shade.Bagged);
+            Log("P2-T1 bagged=" + shade.Bagged);
+            yield return BuyFromHwan();
+            Vector3 sunny = SunnySpot(shade);
+            player.Teleport(sunny + Vector3.up * 0.1f, 0f);
+            yield return new WaitForSeconds(4f);
+            Log($"P2-T1 four seconds in the sun with the bag: phase={mgr.CurrentPhase} inSun={shade.InSun:0.0}");
+            player.Teleport(new Vector3(35f, 0.1f, 74.8f), 0f);
+            yield return WaitResolved("P2-T1");
+        }
+
+        static Vector3 SunnySpot(ShadeCarryCondition shade)
+        {
+            for (float x = 6f; x < 60f; x += 2f)
+            for (float z = 6f; z < 74f; z += 2f)
+            {
+                var p = new Vector3(x, 0f, z);
+                if (!Physics.Raycast(p + Vector3.up * 3f, Vector3.down, 2.5f) && shade.Sunlit(p + Vector3.up * 1.2f)) return p;
+            }
+            return Vector3.zero;
         }
 
         static IEnumerator P2SunFail()
@@ -223,13 +276,7 @@ namespace Prescript.EditorTools
             yield return WaitActive("P2-T1");
             yield return BuyFromHwan();
             var shade = (ShadeCarryCondition)mgr.Current.condition;
-            Vector3 sunny = Vector3.zero;
-            for (float x = 6f; x < 60f && sunny == Vector3.zero; x += 2f)
-            for (float z = 6f; z < 74f && sunny == Vector3.zero; z += 2f)
-            {
-                var p = new Vector3(x, 0f, z);
-                if (!Physics.Raycast(p + Vector3.up * 3f, Vector3.down, 2.5f) && shade.Sunlit(p + Vector3.up * 1.2f)) sunny = p;
-            }
+            Vector3 sunny = SunnySpot(shade);
             Log("P2-T1 sunny spot " + sunny);
             player.Teleport(sunny + Vector3.up * 0.1f, 0f);
             yield return WaitResolved("P2-T1");
@@ -250,22 +297,23 @@ namespace Prescript.EditorTools
             yield return WaitResolved("P2-T1");
         }
 
-        static IEnumerator P3Pet()
+        static IEnumerator P3Pet(bool loophole)
         {
             yield return WaitActive("P3");
+            var pet = (InteractCountCondition)mgr.Current.condition;
             var dog = UnityEngine.Object.FindAnyObjectByType<Dog>();
-            Vector3 at = dog.transform.position + Vector3.back * 1.4f;
-            player.Teleport(at, 0f);
-            for (int i = 0; i < 5; i++)
+            var target = loophole ? pet.loopholeTarget : pet.target;
+            if (!loophole)
             {
-                if (Flat(dog.transform.position - player.transform.position).magnitude > 1.8f)
-                    player.Teleport(dog.transform.position + (player.transform.position - dog.transform.position).normalized * 1.4f + Vector3.up * 0.05f, 0f);
-                player.FaceYaw(Yaw(player.transform.position, dog.transform.position));
-                yield return new WaitForSeconds(0.25f);
-                var focus = UnityEngine.Object.FindAnyObjectByType<PlayerInteractor>().Focus;
-                Log($"P3 pet {i + 1}: focus={(focus ? focus.name : "none")} dogDist={Flat(dog.transform.position - player.transform.position).magnitude:0.0} dogMode={dog.Current}");
-                yield return Tap(Key.E);
-                yield return new WaitForSeconds(0.45f);
+                yield return InteractWith(target, 1.3f, () => pet.Kneeling);
+                Log("P3 knelt by the dog: " + pet.Kneeling);
+            }
+            for (int i = 0; i < 5 && mgr.CurrentPhase == PrescriptManager.Phase.Active; i++)
+            {
+                int before = loophole ? pet.DoneLoophole : pet.Done;
+                yield return InteractWith(target, 1.3f, () => (loophole ? pet.DoneLoophole : pet.Done) > before);
+                Log($"P3 touch {i + 1}: pets={pet.Done} statue={pet.DoneLoophole}");
+                yield return new WaitForSeconds(0.55f);
             }
             yield return WaitResolved("P3");
             Log("P3 dog " + dog.Current);
@@ -307,15 +355,28 @@ namespace Prescript.EditorTools
             player.FaceYaw(Yaw(player.transform.position, dog.transform.position));
             yield return new WaitForSeconds(0.3f);
             yield return Tap(Key.E);
-            yield return new WaitForSeconds(0.3f);
+            yield return new WaitForSeconds(1.4f);
+            var carry = (CarryToCondition)mgr.Current.condition;
+            Log("P3-T2 carrying=" + carry.Carrying);
             Shot("p3t2_carry");
-            yield return WalkTo(new Vector3(35f, 0f, 74.8f), 1f, 20f, () => mgr.CurrentPhase != PrescriptManager.Phase.Active);
+            // Hurry for two seconds (it squirms), then walk gently the rest of the way.
+            float t = 0f;
+            var gate = new Vector3(35f, 0f, 74.8f);
+            while (Flat(gate - player.transform.position).magnitude > 1f && t < 30f && mgr.CurrentPhase == PrescriptManager.Phase.Active)
+            {
+                player.FaceYaw(Yaw(player.transform.position, gate));
+                if (t < 2f) Keys(Key.W); else Keys(Key.W, Key.LeftShift);
+                t += Time.deltaTime;
+                yield return null;
+            }
+            Keys();
+            Log($"P3-T2 squirm peaked, now {carry.Squirm:0.00}");
             yield return WaitResolved("P3-T2");
         }
 
-        static IEnumerator P4Walk(bool backwards)
+        static IEnumerator P4Walk(bool backwards, string idOverride = null)
         {
-            string id = backwards ? "P4-T1" : "P4";
+            string id = idOverride ?? (backwards ? "P4-T1" : "P4");
             yield return WaitActive(id);
             player.Teleport(new Vector3(110.5f, 0.05f, 65f), backwards ? 0f : 180f);
             yield return new WaitForSeconds(0.4f);
@@ -327,8 +388,10 @@ namespace Prescript.EditorTools
                 player.FaceYaw(backwards ? 0f : 180f);
                 // Steer to the barricade's gap.
                 float dx = player.transform.position.x - 110.5f;
-                if (backwards) Keys(Key.S, dx > 0.4f ? Key.A : dx < -0.4f ? Key.D : Key.None);
-                else Keys(Key.W, dx > 0.4f ? Key.D : dx < -0.4f ? Key.A : Key.None);
+                // Knocked down: press E to get up.
+                Key getUp = beaters.Downed && Mathf.Repeat(t, 0.3f) < 0.15f ? Key.E : Key.None;
+                if (backwards) Keys(Key.S, dx > 0.4f ? Key.A : dx < -0.4f ? Key.D : Key.None, getUp);
+                else Keys(Key.W, dx > 0.4f ? Key.D : dx < -0.4f ? Key.A : Key.None, getUp);
                 if (!shot && beaters.Hits >= 2)
                 {
                     shot = true;
@@ -348,11 +411,13 @@ namespace Prescript.EditorTools
         {
             yield return WaitActive("P4-T2");
             player.Teleport(new Vector3(110.5f, 0.05f, 48.6f), 180f);
-            yield return new WaitForSeconds(4f);
+            yield return new WaitForSeconds(0.5f);
+            Keys(Key.E);
+            yield return new WaitForSeconds(3.5f);
             Shot("p4t2_kneel");
             var kneel = (KneelCondition)mgr.Current.condition;
             Log("P4-T2 kneeling=" + kneel.Kneeling);
-            Keys(Key.R);
+            Keys(Key.E, Key.R);
             yield return new WaitForSeconds(0.5f);
             Shot("p4t2_tearing");
             yield return new WaitForSeconds(1.0f);
@@ -455,15 +520,16 @@ namespace Prescript.EditorTools
             if (standStillFirst > 0f)
             {
                 yield return new WaitForSeconds(standStillFirst);
-                Log("after standing still: catches=" + endings.Catches);
+                Log("after standing still: catches=" + endings.Catches + " chasing=" + endings.Chasing);
+                if (endings.Catches > 0) yield break; // one catch ends the night
                 yield return new WaitForSeconds(2.5f);
             }
-            var mark = GameObject.Find("ChaseThreadMark").transform;
+            var guide = UnityEngine.Object.FindAnyObjectByType<GoldThread>();
             float t = 0f;
             bool shot = false;
             while (endings.Chasing && t < 120f)
             {
-                player.FaceYaw(Yaw(player.transform.position, mark.position));
+                player.FaceYaw(Yaw(player.transform.position, guide.Ahead));
                 Keys(Key.W);
                 if (!shot && t > 6f)
                 {
@@ -483,14 +549,65 @@ namespace Prescript.EditorTools
 
         static IEnumerator WaitActive(string id, float timeout = 90f)
         {
-            yield return WaitUntil(() => mgr.Current && mgr.Current.data.id == id && mgr.CurrentPhase == PrescriptManager.Phase.Active, timeout);
+            float t = 0f;
+            while (!(mgr.Current && mgr.Current.data.id == id && mgr.CurrentPhase == PrescriptManager.Phase.Active) && t < timeout)
+            {
+                if (mgr.CurrentPhase == PrescriptManager.Phase.Arrival && mgr.Current && mgr.Current.pickup && !mgr.Current.pickup.Taken)
+                    yield return TakeSlip();
+                t += Time.deltaTime;
+                yield return null;
+            }
             if (!(mgr.Current && mgr.Current.data.id == id)) Log($"!! expected {id}, got {(mgr.Current ? mgr.Current.data.id : "none")} phase={mgr.CurrentPhase}");
         }
 
         static IEnumerator WaitResolved(string id, float timeout = 120f)
         {
             yield return WaitUntil(() => mgr.CurrentPhase != PrescriptManager.Phase.Active, timeout);
-            Log($"{id} -> {mgr.LastOutcome} fails={run.FailCount} grace={run.Grace}");
+            Log($"{id} -> {mgr.LastOutcome}{(mgr.LastLoophole ? " (loophole)" : "")} fails={run.FailCount} grace={run.Grace}");
+        }
+
+        /// <summary>Walks up to the slip waiting in the world (a passerby, a collar, a mailbox) and takes it.</summary>
+        static IEnumerator TakeSlip()
+        {
+            var step = mgr.Current;
+            var pick = step.pickup;
+            yield return new WaitForSeconds(0.6f);
+            yield return InteractWith(pick.Interactable, 1.2f, () => pick.Taken);
+            Log($"{step.data.id} slip taken from {pick.name}: {pick.Taken}");
+        }
+
+        /// <summary>Stands near an interactable, looks at it, presses E; retries until done() or four tries.</summary>
+        static IEnumerator InteractWith(Interactable it, float distance, Func<bool> done)
+        {
+            for (int tries = 0; tries < 4 && !done(); tries++)
+            {
+                Vector3 f = it.FocusPoint;
+                Vector3 dir = Flat(player.transform.position - f);
+                if (dir.sqrMagnitude < 0.01f) dir = Vector3.back;
+                Vector3 at = Flat(f) + dir.normalized * distance;
+                player.Teleport(new Vector3(at.x, 0.1f, at.z), Yaw(at, f));
+                yield return null;
+                Aim(it.FocusPoint);
+                yield return new WaitForSeconds(0.3f);
+                Aim(it.FocusPoint);
+                var focus = UnityEngine.Object.FindAnyObjectByType<PlayerInteractor>().Focus;
+                if (focus != it) Log($"  focus on {(focus ? focus.name : "none")}, wanted {it.name}");
+                if (it.holdSeconds > 0f)
+                {
+                    Keys(Key.E);
+                    yield return new WaitForSeconds(it.holdSeconds + 0.35f);
+                    Keys();
+                }
+                else yield return Tap(Key.E);
+                yield return new WaitForSeconds(0.35f);
+            }
+        }
+
+        static void Aim(Vector3 point)
+        {
+            Vector3 d = point - Camera.main.transform.position;
+            player.FaceYaw(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
+            player.FacePitch(-Mathf.Atan2(d.y, Flat(d).magnitude) * Mathf.Rad2Deg);
         }
 
         static IEnumerator WaitPhase(PrescriptManager.Phase phase, float timeout) => WaitUntil(() => mgr.CurrentPhase == phase, timeout);

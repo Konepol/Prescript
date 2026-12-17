@@ -22,18 +22,21 @@ namespace Prescript
 
         readonly AttackHold hold = new AttackHold();
         bool beating;
+        float lastProgress, backwardProgress;
 
         public override bool Perfect => !hold.Touched;
+        /// <summary>Walked the whole road facing where you came from, though the slip never asked it (base only).</summary>
+        public override bool Loophole => !backwards && backwardProgress >= GoalProgress * 0.7f;
 
-        public override string Prompt => null;
+        public override string Prompt => beaters && beaters.Downed ? "[E] Get up" : null;
 
-        public override Transform ThreadTarget(Transform stepTarget) => beating ? goal.transform : startLine;
 
         public override void Begin(PrescriptContext ctx)
         {
             base.Begin(ctx);
             hold.Reset();
             beating = false;
+            lastProgress = backwardProgress = 0f;
             ctx.Arms.BladeOut = true;
             if (backwards) ctx.Player.Style = FirstPersonController.MoveStyle.BackwardOnly;
             goal.SetHighlighted(true);
@@ -53,7 +56,16 @@ namespace Prescript
                 if (Ctx.Shell) Ctx.Shell.SetTemptation(true);
             }
 
-            if (hold.Update(Ctx, raiseSeconds, dt) >= 1f)
+            if (beating)
+            {
+                float moved = progress - lastProgress;
+                bool facingBack = Vector3.Dot(Flat(Ctx.Player.transform.forward).normalized, Flat(startLine.forward).normalized) < -0.3f;
+                if (moved > 0f && facingBack) backwardProgress += moved;
+            }
+            lastProgress = progress;
+
+            hold.Update(Ctx, raiseSeconds, dt);
+            if (hold.Struck)
             {
                 FailReason = "The blade was raised.";
                 return ConditionStatus.Fail;

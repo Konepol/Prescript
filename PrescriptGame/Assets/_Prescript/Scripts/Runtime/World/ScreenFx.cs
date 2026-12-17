@@ -30,6 +30,11 @@ namespace Prescript
             if (black) black.color = Palette.WithAlpha(Palette.Shadow, 0f);
         }
 
+        /// <summary>0–1: a steady red-dark pulse at the edges while something hunts you.</summary>
+        public float Dread { get; set; }
+        public float DreadRate { get; set; } = 1.1f;
+        float dreadPhase;
+
         /// <summary>Treatment E: one endured hit.</summary>
         public void Hit(float strength = 1f)
         {
@@ -91,7 +96,9 @@ namespace Prescript
                 blindfoldEdge.anchoredPosition = new Vector2(0f, Mathf.Lerp(edgeHiddenY, edgeSlipY, k));
                 blindfoldEdge.localRotation = Quaternion.Euler(0f, 0f, -3f * k);
             }
-            if (hitVolume) hitVolume.weight = dark;
+            dreadPhase += Time.deltaTime * DreadRate;
+            float beat = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(dreadPhase * Mathf.PI * 2f)), 6f);
+            if (hitVolume) hitVolume.weight = Mathf.Max(dark, Dread * (0.35f + 0.4f * beat));
             if (gauze) gauze.color = Palette.WithAlpha(Palette.Paper, gauzeAlpha);
             if (black) black.color = Palette.WithAlpha(Palette.Shadow, blackAlpha);
         }

@@ -27,10 +27,16 @@ namespace Prescript
 
         public bool Active => active;
         public int Hits { get; private set; }
+        [Tooltip("Every this many hits, a heavy blow knocks the Proselyte to their knees.")]
+        public int heavyEvery = 3;
+        public int getUpPresses = 3;
+        /// <summary>Knocked to the knees: Interact must be pressed a few times to stand again.</summary>
+        public bool Downed { get; private set; }
 
         /// <summary>Starts the beating. pushDirection: where the blows drive the body (back toward the start).</summary>
-        public void Begin(FirstPersonController target, ScreenFx screen, Vector3 pushDirection, float pushMultiplier = 1f)
+        public void Begin(FirstPersonController target, ScreenFx screen, Vector3 pushDirection, float pushMultiplier = 1f, bool knockdowns = true)
         {
+            this.knockdowns = knockdowns;
             player = target;
             fx = screen;
             pushDir = new Vector3(pushDirection.x, 0f, pushDirection.z).normalized;
@@ -70,14 +76,48 @@ namespace Prescript
                 yield return new WaitForSeconds(0.12f);
                 if (!active) break;
                 Hits++;
-                if (fx) fx.Hit(Random.Range(0.75f, 1f));
-                Vector3 shove = pushDir * knockback + Flat(player.transform.position - s.transform.position).normalized * 1.2f;
+                bool heavy = knockdowns && heavyEvery > 0 && Hits % heavyEvery == 0;
+                if (fx) fx.Hit(heavy ? 1.3f : Random.Range(0.75f, 1f));
+                // Each blow staggers you sideways as well as back.
+                float sideSign = Random.value < 0.5f ? -1f : 1f;
+                Vector3 shove = pushDir * knockback + Flat(player.transform.position - s.transform.position).normalized * 1.2f
+                                + player.transform.right * sideSign * 1.8f;
                 player.Push(shove * pushScale);
+                if (heavy) yield return Downed_();
                 yield return new WaitForSeconds(0.35f);
                 if (active) Escort(index);
                 yield return new WaitForSeconds(Random.Range(minInterval, maxInterval));
             }
         }
+
+        /// <summary>A heavy blow: down on your knees, the street tilting, until you get up (Interact, a few presses).</summary>
+        IEnumerator Downed_()
+        {
+            Downed = true;
+            player.MoveLocked = true;
+            player.HeightOffset = -0.95f;
+            player.Kick(new Vector3(12f, 0f, sideRoll));
+            sideRoll = -sideRoll;
+            foreach (var s in soldiers) s.Laugh();
+            int presses = 0;
+            yield return new WaitForSeconds(0.4f);
+            while (active && presses < getUpPresses)
+            {
+                if (player.Input.Interact.WasPressedThisFrame())
+                {
+                    presses++;
+                    player.HeightOffset = Mathf.Lerp(-0.95f, 0f, presses / (float)getUpPresses);
+                    Sfx.Play(Sfx.Huff, 0.3f);
+                }
+                yield return null;
+            }
+            player.HeightOffset = 0f;
+            player.MoveLocked = false;
+            Downed = false;
+        }
+
+        float sideRoll = 14f;
+        bool knockdowns = true;
 
         /// <summary>Success: the soldiers laugh and step aside.</summary>
         public void LaughAndStepAside()
@@ -104,6 +144,12 @@ namespace Prescript
 
         public void Stop()
         {
+            if (Downed && player)
+            {
+                player.HeightOffset = 0f;
+                player.MoveLocked = false;
+            }
+            Downed = false;
             active = false;
             if (loop != null) StopCoroutine(loop);
             loop = null;

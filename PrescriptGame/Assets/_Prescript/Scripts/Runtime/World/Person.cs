@@ -29,6 +29,7 @@ namespace Prescript
         /// <summary>True when this person is within <paramref name="distance"/> and nothing solid is between.</summary>
         public bool InViewOf(Transform eye, float distance, float maxAngle)
         {
+            if (walker && walker.Inside) return false;
             Vector3 to = Head - eye.position;
             if (to.magnitude > distance + 0.5f) return false;
             Vector3 flat = new Vector3(to.x, 0f, to.z);
@@ -61,7 +62,14 @@ namespace Prescript
             if (walker) walker.Halt();
             FaceTowards(giver);
             if (heldLoaf) heldLoaf.gameObject.SetActive(true);
-            StartCoroutine(Bow());
+            StartCoroutine(BowThenGoOn());
+        }
+
+        IEnumerator BowThenGoOn()
+        {
+            yield return Bow();
+            yield return new WaitForSeconds(0.8f);
+            if (walker) walker.Resume(); // carries the loaf home
         }
 
         IEnumerator Bow()

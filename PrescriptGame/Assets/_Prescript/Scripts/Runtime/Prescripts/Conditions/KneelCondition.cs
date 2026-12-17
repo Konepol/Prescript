@@ -20,20 +20,26 @@ namespace Prescript
         [Tooltip("Degrees of upward look that count as raising the head.")]
         public float headRaiseDegrees = 22f;
 
+        [Tooltip("Letting go of Interact for this long stands you up.")]
+        public float letGoSeconds = 0.3f;
+        public string kneelPrompt = "[Hold E] Kneel";
+
         readonly AttackHold hold = new AttackHold();
         bool kneeling;
-        float rising, lookUp, elapsed, kneltAt;
+        float rising, lookUp, elapsed, kneltAt, letGo;
+
+        /// <summary>At the spot, not yet down: shows how to kneel. Kneeling: nothing, the body knows.</summary>
+        public override string Prompt => !kneeling && Ctx != null && spot.Contains(Ctx.PlayerPosition) ? kneelPrompt : null;
 
         public bool Kneeling => kneeling;
         public override bool Perfect => !hold.Touched && kneltAt < 25f;
-        public override Transform ThreadTarget(Transform stepTarget) => kneeling ? null : spot.transform;
 
         public override void Begin(PrescriptContext ctx)
         {
             base.Begin(ctx);
             hold.Reset();
             kneeling = false;
-            rising = lookUp = elapsed = 0f;
+            rising = lookUp = elapsed = letGo = 0f;
             kneltAt = 999f;
             ctx.Arms.BladeOut = true;
             spot.SetHighlighted(true);
@@ -42,15 +48,23 @@ namespace Prescript
         public override ConditionStatus Tick(float dt)
         {
             elapsed += dt;
-            if (!kneeling && spot.Contains(Ctx.PlayerPosition)) StartKneeling();
+            if (!kneeling && spot.Contains(Ctx.PlayerPosition) && Ctx.Input.Interact.IsPressed()) StartKneeling();
 
-            if (hold.Update(Ctx, raiseSeconds, dt) >= 1f)
+            hold.Update(Ctx, raiseSeconds, dt);
+            if (hold.Struck)
             {
                 FailReason = "The blade was raised.";
                 return ConditionStatus.Fail;
             }
             if (!kneeling) return ConditionStatus.Running;
 
+            // Kneeling is held: let go and you stand.
+            letGo = Ctx.Input.Interact.IsPressed() ? 0f : letGo + dt;
+            if (letGo >= letGoSeconds)
+            {
+                FailReason = "Let go and stood up.";
+                return ConditionStatus.Fail;
+            }
             Vector2 move = Ctx.Input.Move.ReadValue<Vector2>();
             rising = move.sqrMagnitude > 0.12f ? rising + dt : Mathf.MoveTowards(rising, 0f, dt);
             if (rising >= riseSeconds)
@@ -83,7 +97,7 @@ namespace Prescript
             Ctx.Player.PitchHold = kneelPitch;
             Ctx.Player.HeightOffset = kneelDrop;
             Sfx.Play(Sfx.Footstep, 0.8f);
-            beaters.Begin(Ctx.Player, Ctx.Fx, -toBanner, 0.15f);
+            beaters.Begin(Ctx.Player, Ctx.Fx, -toBanner, 0.15f, knockdowns: false);
         }
 
         /// <summary>The bell: kneeling through it is the order carried out.</summary>

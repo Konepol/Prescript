@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: P5_Punish
   m_EditorClassIdentifier: Assembly-CSharp::Prescript.PrescriptData
   id: P5
-  slipTextEn: Punish the one who spoke after dark.
-  slipTextTh: "\u0E25\u0E07\u0E42\u0E17\u0E29\u0E1C\u0E39\u0E49\u0E17\u0E35\u0E48\u0E1E\u0E39\u0E14\u0E2B\u0E25\u0E31\u0E07\u0E1F\u0E49\u0E32\u0E21\u0E37\u0E14"
+  slipTextEn: Silence the hands that kneaded your bread.
+  slipTextTh: "\u0E17\u0E33\u0E43\u0E2B\u0E49\u0E21\u0E37\u0E2D\u0E17\u0E35\u0E48\u0E19\u0E27\u0E14\u0E02\u0E19\u0E21\u0E1B\u0E31\u0E07\u0E02\u0E2D\u0E07\u0E40\u0E08\u0E49\u0E32\u0E40\u0E07\u0E35\u0E22\u0E1A\u0E07\u0E31\u0E19"
   type: 3
   deadlineSeconds: 60
   tearable: 1

@@ -89,11 +89,15 @@ namespace Prescript
             Apply();
         }
 
+        /// <summary>Multiplies the city's hum and the rain (Thumb street drains the sound away).</summary>
+        public float HumDuck { get; set; } = 1f;
+
         void Apply()
         {
             var em = rain.emission;
             em.rateOverTime = rate;
-            rainAudio.volume = volume;
+            rainAudio.volume = volume * Mathf.Lerp(0.45f, 1f, HumDuck);
+            if (humAudio) humAudio.volume = humVolume * HumDuck;
             RenderSettings.fogDensity = (timeOfDay ? timeOfDay.FogDensity : 0.02f) + fog;
 
             for (int i = 0; i < wetSurfaces.Length; i++)

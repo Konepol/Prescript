@@ -16,7 +16,7 @@ namespace Prescript
         public float raiseSeconds = 1.5f;
         public float talkInterval = 3.8f;
         public DialogueLine[] talk = new DialogueLine[0];
-        public string choicePrompt = "[Hold Mouse] Raise the blade        [Hold R] Tear the slip";
+        public string choicePrompt = "[Hold Mouse] Draw, release to strike        [Hold R] Tear the slip";
 
         [Header("Mirrored slip (perfect Grace only)")]
         public int graceForMirror = 5;
@@ -30,7 +30,6 @@ namespace Prescript
 
         public bool Mirrored => mirrored;
         public override string Prompt => elapsed > 2.5f ? choicePrompt : null;
-        public override Transform ThreadTarget(Transform stepTarget) => pip.HeadTransform;
 
         public override void Begin(PrescriptContext ctx)
         {
@@ -78,7 +77,8 @@ namespace Prescript
                 line++;
                 nextTalk = elapsed + Mathf.Max(talkInterval, l.seconds + 0.6f);
             }
-            if (hold.Update(Ctx, raiseSeconds, dt) >= 1f) return ConditionStatus.Success;
+            hold.Update(Ctx, raiseSeconds, dt);
+            if (hold.Struck) return ConditionStatus.Success;
             return ConditionStatus.Running;
         }
 

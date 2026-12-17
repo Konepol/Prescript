@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: P4T1_Backwards
   m_EditorClassIdentifier: Assembly-CSharp::Prescript.PrescriptData
   id: P4-T1
-  slipTextEn: Cross the Thumb's street walking backwards. Do not raise your hand.
-  slipTextTh: "\u0E40\u0E14\u0E34\u0E19\u0E16\u0E2D\u0E22\u0E2B\u0E25\u0E31\u0E07\u0E02\u0E49\u0E32\u0E21\u0E16\u0E19\u0E19\u0E02\u0E2D\u0E07\u0E18\u0E31\u0E21\u0E1A\u0E4C
-    \u0E2B\u0E49\u0E32\u0E21\u0E22\u0E01\u0E21\u0E37\u0E2D"
+  slipTextEn: Cross the Thumb's road facing where you came from.
+  slipTextTh: "\u0E02\u0E49\u0E32\u0E21\u0E16\u0E19\u0E19\u0E02\u0E2D\u0E07\u0E18\u0E31\u0E21\u0E1A\u0E4C\u0E42\u0E14\u0E22\u0E2B\u0E31\u0E19\u0E2B\u0E19\u0E49\u0E32\u0E44\u0E1B\u0E17\u0E32\u0E07\u0E17\u0E35\u0E48\u0E40\u0E08\u0E49\u0E32\u0E08\u0E32\u0E01\u0E21\u0E32"
   type: 4
   deadlineSeconds: 95
   tearable: 1

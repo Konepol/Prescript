@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: P5T2_Deliver
   m_EditorClassIdentifier: Assembly-CSharp::Prescript.PrescriptData
   id: P5-T2
-  slipTextEn: Bring the one who spoke after dark to the Proxy.
-  slipTextTh: "\u0E1E\u0E32\u0E1C\u0E39\u0E49\u0E17\u0E35\u0E48\u0E1E\u0E39\u0E14\u0E2B\u0E25\u0E31\u0E07\u0E1F\u0E49\u0E32\u0E21\u0E37\u0E14\u0E44\u0E1B\u0E2B\u0E32\u0E1C\u0E39\u0E49\u0E41\u0E17\u0E19"
+  slipTextEn: Deliver the hands that kneaded your bread to the hand above yours.
+  slipTextTh: "\u0E2A\u0E48\u0E07\u0E21\u0E37\u0E2D\u0E17\u0E35\u0E48\u0E19\u0E27\u0E14\u0E02\u0E19\u0E21\u0E1B\u0E31\u0E07\u0E02\u0E2D\u0E07\u0E40\u0E08\u0E49\u0E32\u0E44\u0E1B\u0E43\u0E2B\u0E49\u0E21\u0E37\u0E2D\u0E17\u0E35\u0E48\u0E2D\u0E22\u0E39\u0E48\u0E40\u0E2B\u0E19\u0E37\u0E2D\u0E40\u0E08\u0E49\u0E32"
   type: 3
   deadlineSeconds: 60
   tearable: 1

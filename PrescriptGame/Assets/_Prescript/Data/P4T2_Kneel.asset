@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: P4T2_Kneel
   m_EditorClassIdentifier: Assembly-CSharp::Prescript.PrescriptData
   id: P4-T2
-  slipTextEn: Kneel before the Thumb's banner until the bell. Do not raise your head.
-  slipTextTh: "\u0E04\u0E38\u0E01\u0E40\u0E02\u0E48\u0E32\u0E15\u0E48\u0E2D\u0E2B\u0E19\u0E49\u0E32\u0E18\u0E07\u0E02\u0E2D\u0E07\u0E18\u0E31\u0E21\u0E1A\u0E4C\u0E08\u0E19\u0E01\u0E27\u0E48\u0E32\u0E23\u0E30\u0E06\u0E31\u0E07\u0E08\u0E30\u0E14\u0E31\u0E07
-    \u0E2B\u0E49\u0E32\u0E21\u0E40\u0E07\u0E22\u0E2B\u0E19\u0E49\u0E32"
+  slipTextEn: Bow lower than the Thumb's banner until the bell.
+  slipTextTh: "\u0E01\u0E49\u0E21\u0E43\u0E2B\u0E49\u0E15\u0E48\u0E33\u0E01\u0E27\u0E48\u0E32\u0E18\u0E07\u0E02\u0E2D\u0E07\u0E18\u0E31\u0E21\u0E1A\u0E4C\u0E08\u0E19\u0E01\u0E27\u0E48\u0E32\u0E23\u0E30\u0E06\u0E31\u0E07\u0E08\u0E30\u0E14\u0E31\u0E07"
   type: 4
   deadlineSeconds: 60
   tearable: 1

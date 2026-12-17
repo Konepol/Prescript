@@ -5,14 +5,15 @@ using UnityEngine;
 namespace Prescript
 {
     /// <summary>
-    /// Walks the night's ordered slots: Idle → (Approach) → Delivering → Active → Resolved, once per Prescript.
+    /// Walks the night's ordered slots: Idle → (Approach) → (Arrival) → Delivering → Active → Resolved, once per Prescript.
+    /// The gold thread is hidden by default: it appears only when the player is lost, and leads to the area, never the answer.
     /// Picks each slot's variant by the run's void count, so a voided Prescript swaps the next slip, not the current one.
     /// Tearing (P4–P6), the third void and the final choice hand the night to the <see cref="EndingDirector"/>.
     /// The weather follows the results: a clean night stays dry until the rain slot; every void makes it worse.
     /// </summary>
     public class PrescriptManager : MonoBehaviour
     {
-        public enum Phase { Idle, Intro, Approach, Delivering, Active, Resolved, Ending, Done }
+        public enum Phase { Idle, Intro, Approach, Arrival, Delivering, Active, Resolved, Ending, Done }
         enum Outcome { Success, Fail, Torn }
 
         public PrescriptSlot[] slots = Array.Empty<PrescriptSlot>();
@@ -37,6 +38,11 @@ namespace Prescript
         public int huntedAtFails = 3;
 
         public float resolveHoldSeconds = 3.5f;
+        [Header("Lost guide")]
+        [Tooltip("Seconds outside the current area without getting closer before the thread appears.")]
+        public float lostAfterSeconds = 14f;
+        [Tooltip("Getting this much closer to the area counts as progress.")]
+        public float progressStep = 2f;
         [Tooltip("Controls hint shown at the start of the night, until the first prompt replaces it.")]
         public string controlsHint = "[WASD] Move   [Mouse] Look   [Shift] Walk slowly   [Tab] Reread the slip";
         public float controlsHintSeconds = 14f;
@@ -47,12 +53,73 @@ namespace Prescript
         public float TimeRemaining { get; private set; }
         /// <summary>For tests: how the last Prescript ended ("Success", "Fail", "Torn").</summary>
         public string LastOutcome { get; private set; } = "";
+        /// <summary>For tests: was the last Prescript carried out through its loophole.</summary>
+        public bool LastLoophole { get; private set; }
 
         public event Action<PrescriptStep> StepStarted;
         public event Action<PrescriptStep, bool> StepResolved;
 
         float nightClock;
         Outcome outcome;
+
+        Transform guideArea;
+        float guideRadius, guideBest, guideStuck;
+        bool guideShown;
+
+        /// <summary>For tests: is the lost-guide thread showing now.</summary>
+        public bool GuideShown => guideShown;
+
+        /// <summary>Points the lost guide at an area. The thread stays hidden until the player is lost.</summary>
+        void SetGuide(Transform area, float radius)
+        {
+            if (area == guideArea) return;
+            guideArea = area;
+            guideRadius = radius;
+            guideBest = float.MaxValue;
+            guideStuck = 0f;
+            guideShown = false;
+            thread.Clear();
+        }
+
+        void ClearGuide()
+        {
+            guideArea = null;
+            guideShown = false;
+            thread.Clear();
+        }
+
+        void TickGuide(float dt)
+        {
+            if (!guideArea)
+            {
+                if (guideShown) ClearGuide();
+                return;
+            }
+            float d = Flat(guideArea.position - player.transform.position).magnitude;
+            if (d <= guideRadius)
+            {
+                // In the area: the riddle is the navigation from here.
+                guideBest = d;
+                guideStuck = 0f;
+                if (guideShown)
+                {
+                    guideShown = false;
+                    thread.Clear();
+                }
+                return;
+            }
+            if (d < guideBest - progressStep)
+            {
+                guideBest = d;
+                if (!guideShown) guideStuck = 0f;
+            }
+            else guideStuck += dt;
+            if (!guideShown && guideStuck >= lostAfterSeconds)
+            {
+                guideShown = true;
+                thread.SetTarget(guideArea);
+            }
+        }
 
         void OnEnable() => run.StateChanged += OnRunState;
         void OnDisable() => run.StateChanged -= OnRunState;
@@ -146,10 +213,11 @@ namespace Prescript
             CurrentPhase = Phase.Approach;
             Current = step;
             step.onApproach.Invoke();
-            thread.SetTarget(step.approachTarget);
+            SetGuide(step.approachTarget, step.approachRadius);
             bool spoke = false;
             while (true)
             {
+                TickGuide(Time.deltaTime);
                 float d = Flat(step.approachTarget.position - player.transform.position).magnitude;
                 if (!spoke && d <= step.overhearRadius)
                 {
@@ -160,12 +228,40 @@ namespace Prescript
                 yield return null;
             }
             if (!spoke) shell.Say(step.approachLines);
-            thread.Clear();
+            ClearGuide();
             yield return new WaitForSeconds(step.approachLines.Length > 0 ? 1.2f : 0.2f);
+        }
+
+        /// <summary>The slip turns up in its own odd way: waiting in the world to be taken, or arriving with a line.</summary>
+        IEnumerator Arrive(PrescriptStep step)
+        {
+            Current = step;
+            if (!step.pickup)
+            {
+                shell.Say(step.arrivalLines);
+                if (step.arrivalLines.Length > 0) yield return new WaitForSeconds(Mathf.Min(2.5f, step.arrivalLines[0].seconds));
+                yield break;
+            }
+            CurrentPhase = Phase.Arrival;
+            step.pickup.Arm();
+            shell.Say(step.arrivalLines);
+            SetGuide(step.pickup.area ? step.pickup.area : step.area, step.pickup.areaRadius);
+            while (!step.pickup.Taken)
+            {
+                float dt = Time.deltaTime;
+                TickGuide(dt);
+                nightClock += dt;
+                string focusPrompt = interactor && interactor.Focus ? interactor.Focus.prompt : null;
+                shell.SetPrompt(focusPrompt ?? (nightClock < controlsHintSeconds ? controlsHint : null));
+                yield return null;
+            }
+            ClearGuide();
+            shell.SetPrompt(null);
         }
 
         IEnumerator RunStep(PrescriptStep step)
         {
+            yield return Arrive(step);
             Current = step;
             CurrentPhase = Phase.Delivering;
             StepStarted?.Invoke(step);
@@ -176,9 +272,7 @@ namespace Prescript
             shell.Say(step.deliverLines);
             step.condition.Begin(new PrescriptContext(player, arms, this, interactor, slip, shell, fx));
             step.onBegin.Invoke();
-            Transform threadTarget = step.condition.ThreadTarget(step.threadTarget);
-            if (threadTarget) thread.SetTarget(threadTarget);
-            else thread.Clear();
+            SetGuide(step.condition.GuideArea(step.area), step.areaRadius);
             CurrentPhase = Phase.Active;
 
             float deadline = Mathf.Max(1f, step.data.deadlineSeconds);
@@ -201,13 +295,8 @@ namespace Prescript
                     if (status == ConditionStatus.Running) status = ConditionStatus.Fail;
                 }
                 slip.SetDeadline(TimeRemaining / deadline);
-                var wanted = step.condition.ThreadTarget(step.threadTarget);
-                if (wanted != threadTarget)
-                {
-                    threadTarget = wanted;
-                    if (wanted) thread.SetTarget(wanted);
-                    else thread.Clear();
-                }
+                SetGuide(step.condition.GuideArea(step.area), step.areaRadius);
+                TickGuide(dt);
                 nightClock += dt;
                 string focusPrompt = interactor && interactor.Focus ? interactor.Focus.prompt : null;
                 shell.SetPrompt(step.condition.Prompt ?? focusPrompt ?? (nightClock < controlsHintSeconds ? controlsHint : null));
@@ -217,9 +306,10 @@ namespace Prescript
             bool success = !torn && status == ConditionStatus.Success;
             outcome = torn ? Outcome.Torn : success ? Outcome.Success : Outcome.Fail;
             LastOutcome = outcome.ToString();
+            LastLoophole = success && step.condition.Loophole;
             slip.TearEnabled = false;
             step.condition.End(success);
-            if (!step.isFinal || !success) thread.Clear();
+            ClearGuide();
             shell.SetPrompt(null);
             CurrentPhase = Phase.Resolved;
 
@@ -239,9 +329,10 @@ namespace Prescript
             else step.onFail.Invoke();
             StepResolved?.Invoke(step, success);
             string why = success ? "" : torn ? ": the slip was torn" : ": " + step.condition.FailReason;
-            Debug.Log($"[Prescript] {step.data.id} {LastOutcome}{why} fails={run.FailCount} grace={run.Grace}");
+            Debug.Log($"[Prescript] {step.data.id} {LastOutcome}{why}{(success && step.condition.Loophole ? " (loophole)" : "")} fails={run.FailCount} grace={run.Grace}");
 
             if (torn) shell.Say(step.tearLines);
+            else if (success && step.condition.Loophole && step.loopholeLines.Length > 0) shell.Say(step.loopholeLines);
             else shell.Say(success ? step.successLines : step.failLines);
             if (!torn) yield return step.condition.Aftermath(success);
 

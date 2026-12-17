@@ -1,31 +1,48 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
 namespace Prescript
 {
     /// <summary>
-    /// A Backstreets local walking a set pattern, back and forth along waypoints. Waits rather than
-    /// walk into the cloak: they know what it means.
+    /// A Backstreets local running their own errands: out of one door, along the street, into another.
+    /// Each errand is one route walked once; at its end they linger (looking at a stall, waiting) or go inside
+    /// for a while before the next errand. They step round the cloak rather than walk into it: they know what it means.
     /// </summary>
     public class Walker : MonoBehaviour
     {
-        public Vector3[] path = new Vector3[0];
+        [Serializable]
+        public class Errand
+        {
+            public Vector3[] points = new Vector3[0];
+            [Tooltip("Seconds spent at the end of this route.")]
+            public float linger = 4f;
+            [Tooltip("At the end they go inside (out of sight) instead of standing there.")]
+            public bool goInside;
+        }
+
+        public Errand[] errands = new Errand[0];
         public float speed = 1.2f;
         public float startDelay;
-        public bool walkOnStart;
+        public bool walkOnStart = true;
         [SerializeField] Transform torso;
 
+        /// <summary>Indoors, out of sight: nobody can meet them.</summary>
+        public bool Inside { get; private set; }
+        public bool Moving { get; private set; }
+
         Transform player;
-        bool walking, halted;
-        int index, dir = 1;
+        bool halted;
         float stepPhase;
         Vector3 torsoRest;
+        Collider[] colliders;
 
         void Awake()
         {
             var fpc = FindAnyObjectByType<FirstPersonController>();
             if (fpc) player = fpc.transform;
             if (torso) torsoRest = torso.localPosition;
+            colliders = GetComponentsInChildren<Collider>(true);
         }
 
         void Start()
@@ -33,60 +50,75 @@ namespace Prescript
             if (walkOnStart) Begin();
         }
 
-        /// <summary>Starts the pattern from the first waypoint after <see cref="startDelay"/>.</summary>
         public void Begin()
         {
             StopAllCoroutines();
-            StartCoroutine(BeginAfterDelay());
+            StartCoroutine(Run());
         }
 
-        IEnumerator BeginAfterDelay()
-        {
-            if (path.Length == 0) yield break;
-            transform.position = path[0];
-            index = path.Length > 1 ? 1 : 0;
-            dir = 1;
-            halted = false;
-            yield return new WaitForSeconds(startDelay);
-            walking = true;
-        }
-
+        /// <summary>Stops where they are (taking a loaf, staring). <see cref="Resume"/> carries on with the errand.</summary>
         public void Halt() => halted = true;
         public void Resume() => halted = false;
 
-        void Update()
+        IEnumerator Run()
         {
-            bool moving = false;
-            if (walking && !halted && path.Length > 1)
+            if (errands.Length == 0) yield break;
+            if (errands[0].points.Length > 0) transform.position = errands[0].points[0];
+            yield return new WaitForSeconds(startDelay);
+            for (int e = 0; ; e = (e + 1) % errands.Length)
             {
-                Vector3 goal = path[index];
+                var errand = errands[e];
+                if (errand.points.Length == 0) continue;
+                if (Inside)
+                {
+                    transform.position = errand.points[0];
+                    SetInside(false);
+                }
+                for (int i = 1; i < errand.points.Length; i++)
+                    yield return WalkTo(errand.points[i]);
+                if (errand.goInside) SetInside(true);
+                float until = Time.time + errand.linger;
+                while (Time.time < until || halted) yield return null;
+            }
+        }
+
+        IEnumerator WalkTo(Vector3 goal)
+        {
+            while (true)
+            {
                 Vector3 d = goal - transform.position;
                 d.y = 0f;
-                bool blocked = player && IsInFront(player.position, 1.5f);
-                if (!blocked)
+                if (d.magnitude < 0.08f) break;
+                Moving = false;
+                if (!halted)
                 {
+                    Vector3 dir = d.normalized;
+                    // The cloak ahead: sidestep to the right of it instead of stopping dead.
+                    if (player && IsInFront(player.position, 1.6f))
+                        dir = (dir + transform.right * 1.4f).normalized;
                     float step = speed * Time.deltaTime;
-                    if (d.magnitude <= step)
-                    {
-                        transform.position = new Vector3(goal.x, transform.position.y, goal.z);
-                        if (index + dir >= path.Length || index + dir < 0) dir = -dir;
-                        index += dir;
-                    }
-                    else
-                    {
-                        transform.position += d.normalized * step;
-                        transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 300f * Time.deltaTime);
-                        moving = true;
-                    }
+                    transform.position += dir * Mathf.Min(step, d.magnitude);
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 300f * Time.deltaTime);
+                    Moving = true;
                 }
+                yield return null;
             }
+            Moving = false;
+        }
 
-            if (torso)
-            {
-                stepPhase += Time.deltaTime * (moving ? speed * 4.2f : 0f);
-                float bob = moving ? Mathf.Abs(Mathf.Sin(stepPhase)) * 0.04f : 0f;
-                torso.localPosition = Vector3.Lerp(torso.localPosition, torsoRest + Vector3.up * bob, 12f * Time.deltaTime);
-            }
+        void SetInside(bool inside)
+        {
+            Inside = inside;
+            if (torso) torso.gameObject.SetActive(!inside);
+            foreach (var c in colliders) if (c) c.enabled = !inside;
+        }
+
+        void Update()
+        {
+            if (!torso) return;
+            stepPhase += Time.deltaTime * (Moving ? speed * 4.2f : 0f);
+            float bob = Moving ? Mathf.Abs(Mathf.Sin(stepPhase)) * 0.04f : 0f;
+            torso.localPosition = Vector3.Lerp(torso.localPosition, torsoRest + Vector3.up * bob, 12f * Time.deltaTime);
         }
 
         bool IsInFront(Vector3 p, float distance)

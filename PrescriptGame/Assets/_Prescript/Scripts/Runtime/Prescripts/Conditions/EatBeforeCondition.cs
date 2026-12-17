@@ -24,7 +24,6 @@ namespace Prescript
         Vector3 loafScale;
 
         public override bool Perfect => away <= 0.01f;
-        public override Transform ThreadTarget(Transform stepTarget) => bought ? null : seller.transform;
         public override string Prompt => bought ? "" : null;
 
         protected override void OnBought()

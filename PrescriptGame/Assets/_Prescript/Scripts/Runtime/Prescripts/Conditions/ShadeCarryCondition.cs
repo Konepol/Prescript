@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Prescript
 {
     /// <summary>
-    /// "Buy one loaf. Do not let it touch the sunlight." (P2 Tier 1)
+    /// "Carry bread that has never seen the sun to the gate that guards scrap." (P2 Tier 1)
     /// Carry it to the scrapyard gate through the shade of buildings and awnings. More than
     /// <see cref="sunTolerance"/> seconds at a stretch in direct sun voids it.
     /// </summary>
@@ -17,16 +17,38 @@ namespace Prescript
         [Tooltip("Height of the loaf above the feet when carried.")]
         public float loafHeight = 1.2f;
 
+        [Tooltip("Loophole: a paper bag from the counter. Bread in a bag never sees the sun.")]
+        public Interactable bag;
+        public string bagPrompt = "[E] Take a paper bag";
+
         float inSun, worstSun;
+        bool bagged;
 
         public float InSun => inSun;
+        public bool Bagged => bagged;
         public override bool Perfect => elapsed < perfectSeconds && worstSun < 0.5f;
-        public override Transform ThreadTarget(Transform stepTarget) => bought ? destination.transform : seller.transform;
+        public override bool Loophole => bagged;
+        public override Transform GuideArea(Transform stepArea) => bought ? destination.transform : stepArea;
 
         public override void Begin(PrescriptContext ctx)
         {
             base.Begin(ctx);
             inSun = worstSun = 0f;
+            bagged = false;
+            if (bag)
+            {
+                bag.prompt = bagPrompt;
+                bag.Available = true;
+                bag.Interacted += OnBag;
+            }
+        }
+
+        void OnBag(Interactable _)
+        {
+            bagged = true;
+            bag.Available = false;
+            Ctx.Arms.Reach();
+            Sfx.Play(Sfx.Rustle, 0.5f);
         }
 
         protected override void OnBought() => destination.SetHighlighted(true);
@@ -43,7 +65,7 @@ namespace Prescript
             elapsed += dt;
             if (!bought) return ConditionStatus.Running;
             Vector3 loaf = Ctx.PlayerPosition + Vector3.up * loafHeight + Ctx.Player.transform.forward * 0.45f;
-            inSun = Sunlit(loaf) ? inSun + dt : 0f;
+            inSun = !bagged && Sunlit(loaf) ? inSun + dt : 0f;
             worstSun = Mathf.Max(worstSun, inSun);
             if (inSun > sunTolerance)
             {
@@ -57,6 +79,11 @@ namespace Prescript
         {
             base.End(success);
             destination.SetHighlighted(false);
+            if (bag)
+            {
+                bag.Interacted -= OnBag;
+                bag.Available = false;
+            }
         }
     }
 }

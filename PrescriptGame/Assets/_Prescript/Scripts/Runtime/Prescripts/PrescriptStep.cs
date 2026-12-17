@@ -5,7 +5,7 @@ using UnityEngine.Events;
 namespace Prescript
 {
     /// <summary>
-    /// One Prescript placed in the scene: its slip data, the condition that judges it, where the gold thread points,
+    /// One Prescript placed in the scene: its slip data, the condition that judges it, how its slip arrives, its area,
     /// what people say, and what the world does on success or failure.
     /// </summary>
     public class PrescriptStep : MonoBehaviour
@@ -15,8 +15,15 @@ namespace Prescript
 
         public PrescriptData data;
         public PrescriptCondition condition;
-        [Tooltip("Where the gold thread leads while this Prescript is active.")]
-        public Transform threadTarget;
+        [Tooltip("The area this Prescript happens in. The gold thread leads here only when the player is lost; never to the answer.")]
+        public Transform area;
+        public float areaRadius = 12f;
+
+        [Header("Arrival")]
+        [Tooltip("Optional: the slip waits in the world (a mailbox, a collar, a passerby's hand) and must be taken.")]
+        public SlipPickup pickup;
+        [Tooltip("Said when the slip is waiting, or when it arrives without a pickup (baked into bread, read from a pager).")]
+        public DialogueLine[] arrivalLines = Array.Empty<DialogueLine>();
 
         [Header("Before the slip")]
         [Tooltip("Optional: the thread leads here first, and the slip arrives only once the player is close (P5, P6).")]
@@ -38,6 +45,8 @@ namespace Prescript
         [Header("Lines")]
         public DialogueLine[] deliverLines = Array.Empty<DialogueLine>();
         public DialogueLine[] successLines = Array.Empty<DialogueLine>();
+        [Tooltip("Said instead of the success lines when a clever literal reading carried it out.")]
+        public DialogueLine[] loopholeLines = Array.Empty<DialogueLine>();
         public DialogueLine[] failLines = Array.Empty<DialogueLine>();
 
         public UnityEvent onBegin = new UnityEvent();
@@ -47,7 +56,7 @@ namespace Prescript
         void Reset()
         {
             condition = GetComponent<PrescriptCondition>();
-            threadTarget = transform;
+            area = transform;
         }
     }
 

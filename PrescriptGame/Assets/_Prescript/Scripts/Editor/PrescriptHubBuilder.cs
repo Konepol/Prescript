@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using TMPro;
+using Unity.AI.Navigation;
 using Unity.Cinemachine;
 using UnityEditor;
 using UnityEditor.Events;
@@ -70,6 +71,7 @@ namespace Prescript.EditorTools
             var thumb = BuildThumbStreet(env);
             BuildUnderpass(env);
             BuildStreetLights(env);
+            BakeNavMesh(env);
 
             var player = BuildPlayer(out var cam, out var arms, out var input, out var interactor);
             var familia = BuildFamilia();
@@ -79,6 +81,7 @@ namespace Prescript.EditorTools
             var timeOfDay = BuildTimeOfDay(env, sun, cam);
             var rain = BuildRain(player.transform);
             var weather = BuildWeather(env, rain, timeOfDay);
+            Wire(thumb.territory, "weather", weather);
             var thread = BuildThread(cam.transform);
             var ui = BuildUI(input, player, hitVolume, out var slip, out var shell, out var fx);
             var night = BuildNight(new NightRefs
@@ -194,6 +197,12 @@ namespace Prescript.EditorTools
             Mat("M_WindowTeal", Palette.Glass, 0.9f, Palette.HDR(Palette.NeonTeal, 0.9f));
             Mat("M_NeonTeal", Palette.Glass, 0.5f, Palette.HDR(Palette.NeonTeal, 2.2f));
             Mat("M_NeonRose", Palette.Glass, 0.5f, Palette.HDR(Palette.NeonRose, 2.0f));
+            // The lantern mural at the crossing: paint, not light. Only a faint lift so it reads at night.
+            Mat("M_ThumbLantern", Palette.SignalRed, 0.3f, Palette.HDR(Palette.SignalRed, 1.4f));
+            Mat("M_MuralNight", new Color(0.16f, 0.2f, 0.3f), 0.1f);
+            Mat("M_MuralRoof", new Color(0.33f, 0.24f, 0.22f), 0.1f);
+            Mat("M_MuralHalo", new Color(0.62f, 0.52f, 0.3f), 0.1f, Palette.HDR(Palette.Gold, 0.08f));
+            Mat("M_MuralLantern", new Color(0.86f, 0.46f, 0.2f), 0.1f, Palette.HDR(Palette.SignalAmber, 0.25f));
             Mat("M_Sodium", Palette.Sodium, 0.5f, Palette.HDR(Palette.Sodium, 3f));
             Mat("M_BakerySign", Palette.Paper, 0.3f, Palette.HDR(Palette.BakeryWarm, 1.2f));
             Mat("M_Lamp", Palette.Shadow, 0.6f, Palette.Unlit);
@@ -495,9 +504,11 @@ namespace Prescript.EditorTools
 
         class IntersectionRefs
         {
-            public PrescriptZone zone;
             public TrafficLight trafficLight;
+            public Transform lightPoint;
+            public Transform neonPoint;
             public BystanderGroup bystanders;
+            public Bystander passerby;
         }
 
         static IntersectionRefs BuildIntersection(Transform env)
@@ -528,30 +539,29 @@ namespace Prescript.EditorTools
             Wire(refs.trafficLight, "greenLamp", green.GetComponent<Renderer>());
             Wire(refs.trafficLight, "glow", glow);
 
-            // The marked spot: a faint gold ring that appears with the Prescript.
-            var spot = new GameObject("P1_WaveSpot").transform;
-            spot.SetParent(a, false);
-            spot.localPosition = new Vector3(60f, 0f, 10f);
-            refs.zone = spot.gameObject.AddComponent<PrescriptZone>();
-            refs.zone.radius = 1.6f;
-            var ringGo = new GameObject("Ring");
-            ringGo.transform.SetParent(spot, false);
-            var ring = ringGo.AddComponent<LineRenderer>();
-            ring.useWorldSpace = false;
-            ring.loop = true;
-            ring.positionCount = 48;
-            ring.alignment = LineAlignment.TransformZ;
-            ringGo.transform.localRotation = Quaternion.Euler(90, 0, 0);
-            for (int i = 0; i < 48; i++)
-            {
-                float ang = i / 48f * Mathf.PI * 2f;
-                ring.SetPosition(i, new Vector3(Mathf.Cos(ang) * 1.6f, Mathf.Sin(ang) * 1.6f, -0.03f));
-            }
-            ring.widthMultiplier = 0.05f;
-            ring.sharedMaterial = M("M_GoldThread");
-            ring.shadowCastingMode = ShadowCastingMode.Off;
-            ring.receiveShadows = false;
-            Wire(refs.zone, "ring", ring);
+            // P1's answer: the light that cannot change (stuck on red). The point a wave must be aimed at.
+            refs.lightPoint = new GameObject("GreetPoint").transform;
+            refs.lightPoint.SetParent(tl, false);
+            refs.lightPoint.localPosition = new Vector3(0f, 5.1f, 0.3f);
+
+            // P1's loophole: a street mural on the south wall, a painted paper lantern that glows forever and
+            // can never change. Facade at z = 4 faces north, over the crossing.
+            var mural = new GameObject("LanternMural").transform;
+            mural.SetParent(a, false);
+            mural.position = new Vector3(51.5f, 0f, 4.13f);
+            mural.rotation = Quaternion.Euler(0f, 0f, 0f);
+            Box("Ground", mural, new Vector3(0f, 2.9f, 0f), new Vector3(3.6f, 2.8f, 0.04f), M("M_MuralNight"), false, isStatic: false);
+            Box("Stroke_Roof", mural, new Vector3(-0.9f, 1.9f, 0.025f), new Vector3(1.6f, 0.5f, 0.02f), M("M_MuralRoof"), false, new Vector3(0, 0, 8), isStatic: false);
+            Box("Stroke_Roof2", mural, new Vector3(1.0f, 1.75f, 0.025f), new Vector3(1.4f, 0.36f, 0.02f), M("M_MuralRoof"), false, new Vector3(0, 0, -6), isStatic: false);
+            Box("Halo", mural, new Vector3(0.15f, 3.25f, 0.03f), new Vector3(1.5f, 1.5f, 0.02f), M("M_MuralHalo"), false, new Vector3(0, 0, 45), isStatic: false);
+            Box("Cord", mural, new Vector3(0.15f, 4.05f, 0.04f), new Vector3(0.04f, 0.5f, 0.02f), M("M_Formal"), false, isStatic: false);
+            Box("Lantern", mural, new Vector3(0.15f, 3.25f, 0.045f), new Vector3(0.62f, 0.95f, 0.02f), M("M_MuralLantern"), false, isStatic: false);
+            Box("Lantern_Cap", mural, new Vector3(0.15f, 3.77f, 0.05f), new Vector3(0.42f, 0.1f, 0.02f), M("M_Formal"), false, isStatic: false);
+            Box("Lantern_Base", mural, new Vector3(0.15f, 2.74f, 0.05f), new Vector3(0.42f, 0.1f, 0.02f), M("M_Formal"), false, isStatic: false);
+            Box("Lantern_Rib", mural, new Vector3(0.15f, 3.25f, 0.05f), new Vector3(0.62f, 0.03f, 0.02f), M("M_MuralRoof"), false, isStatic: false);
+            refs.neonPoint = new GameObject("GreetPoint").transform;
+            refs.neonPoint.SetParent(mural, false);
+            refs.neonPoint.localPosition = new Vector3(0.15f, 3.25f, 0.1f);
 
             // Locals who know what the cloak means.
             var locals = Group("Bystanders", a);
@@ -568,7 +578,47 @@ namespace Prescript.EditorTools
                 members.Add(b);
             }
             refs.bystanders.members = members.ToArray();
+            refs.passerby = members[1];
             return refs;
+        }
+
+        /// <summary>Text standing in the world (signs, notices). Readable from the side its yaw faces away from.</summary>
+        static TextMeshPro WorldText(string name, Transform parent, Vector3 pos, float yaw, string text, Vector2 size, Color color,
+            float maxFont = 6f)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.position = pos;
+            go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            var t = go.AddComponent<TextMeshPro>();
+            t.text = text;
+            t.color = color;
+            t.alignment = TextAlignmentOptions.Center;
+            t.textWrappingMode = TextWrappingModes.Normal;
+            t.enableAutoSizing = true;
+            t.fontSizeMin = 0.5f;
+            t.fontSizeMax = maxFont;
+            t.rectTransform.sizeDelta = size;
+            return t;
+        }
+
+        /// <summary>A slip waiting in the world: a small sheet of paper, shown only while it waits to be taken.</summary>
+        static SlipPickup Pickup(string name, Transform parent, Vector3 localPos, Vector3 paperScale, Vector3 paperEuler, Transform area, float areaRadius,
+            string prompt = "[E] Take the slip", float reach = 2.4f)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            var paper = Box("Paper", go.transform, Vector3.zero, paperScale, M("M_Paper"), false, paperEuler, isStatic: false);
+            var it = go.AddComponent<Interactable>();
+            it.focusOffset = Vector3.zero;
+            it.reach = reach;
+            var pick = go.AddComponent<SlipPickup>();
+            pick.prompt = prompt;
+            pick.area = area;
+            pick.areaRadius = areaRadius;
+            Wire(pick, "visual", paper);
+            return pick;
         }
 
         /// <summary>An empty transform at a world position and facing, for staging people.</summary>
@@ -616,6 +666,8 @@ namespace Prescript.EditorTools
             public Transform cowerMark;
             public Interactable[] hidingSpots;
             public PrescriptZone[] hidingMarkers;
+            public SlipPickup mailboxSlip;
+            public Interactable paperBags;
             public GameObject apron;
             public Light warmLight;
             public Actor customer;
@@ -645,6 +697,8 @@ namespace Prescript.EditorTools
             }
             Box("Awning", a, new Vector3(5.0f, 3.3f, 40f), new Vector3(2.4f, 0.1f, 11f), M("M_ThumbUniform"), false, new Vector3(0, 0, -14));
             Box("Sign", a, new Vector3(4.12f, 4.4f, 40f), new Vector3(0.12f, 0.7f, 5.5f), M("M_BakerySign"), false);
+            // P2's clue: the one who rises before the sun.
+            WorldText("SignText", a, new Vector3(4.2f, 4.4f, 40f), 270f, "HWAN'S BAKERY  ·  OPEN 4 AM", new Vector2(5.3f, 0.62f), Palette.FormalBlack, 5f);
             var warm = AddLight(a, "InteriorWarm", new Vector3(-0.8f, 3.4f, 40f), Palette.BakeryWarm, 10f, 11f, LightType.Point);
             var hwan = Figure("Hwan", a, new Vector3(-2.2f, 0.15f, 40f), 90f, FigureKind.Baker, out var hwanTorso);
             var it = hwan.AddComponent<Interactable>();
@@ -655,28 +709,71 @@ namespace Prescript.EditorTools
             Wire(refs.hwanActor, "torso", hwanTorso);
             refs.cowerMark = Mark("HwanCowers", a, new Vector3(1.6f, 0.15f, 40.2f), 90f);
 
-            // P5 Tier 1: where he may hide. Each is marked with a faint ring and searched with Interact.
-            var spots = new (string, Vector3, float)[]
-            {
-                ("BehindCounter", new Vector3(-2.5f, 0.15f, 36.0f), 40f),
-                ("BetweenRacks", new Vector3(-2.9f, 0.15f, 44.9f), 120f),
-                ("FlourSacks", new Vector3(2.9f, 0.15f, 35.0f), -20f),
-            };
+            // P5 Tier 1: where he may hide. No rings: real furniture, searched with Interact (doors swing, cloth lifts).
             var spotList = new List<Interactable>();
-            var markerList = new List<PrescriptZone>();
-            foreach (var (name, pos, yaw) in spots)
+            Interactable Spot(string name, Vector3 pos, float yaw, string prompt, Vector3 focus, out Transform t, out SearchSpot ss)
             {
-                var spot = Mark("Hide_" + name, a, pos, yaw);
-                var si = spot.gameObject.AddComponent<Interactable>();
-                si.focusOffset = new Vector3(0f, 0.6f, 0f);
+                t = Mark("Hide_" + name, a, pos, yaw);
+                var si = t.gameObject.AddComponent<Interactable>();
+                si.prompt = prompt;
+                si.focusOffset = focus;
                 si.reach = 2.4f;
+                ss = t.gameObject.AddComponent<SearchSpot>();
                 spotList.Add(si);
-                markerList.Add(MarkerZone("Marker", spot, Vector3.up * 0.02f, 0.7f));
+                return si;
             }
-            Box("FlourSack", a, new Vector3(3.3f, 0.5f, 34.6f), new Vector3(0.8f, 0.7f, 0.6f), M("M_Apron"), euler: new Vector3(0, 15, 0));
-            Box("FlourSack", a, new Vector3(3.4f, 1.0f, 34.7f), new Vector3(0.7f, 0.5f, 0.5f), M("M_Apron"), false, new Vector3(0, -10, 0));
+            Transform Hinge(Transform parent, string name, Vector3 at)
+            {
+                var h = new GameObject(name).transform;
+                h.SetParent(parent, false);
+                h.localPosition = at;
+                return h;
+            }
+            // A tall cupboard behind the counter, its two doors hinged at the outer edges.
+            Spot("Cupboard", new Vector3(-2.6f, 0.15f, 36.2f), 90f, "[E] Open the cupboard", new Vector3(0f, 1.0f, 0.3f), out var cup, out var cupSpot);
+            Box("Carcass", cup, new Vector3(0f, 1.0f, -0.05f), new Vector3(1.3f, 2.0f, 0.6f), M("M_Wood"), isStatic: false);
+            var hl = Hinge(cup, "HingeL", new Vector3(-0.64f, 0f, 0.27f));
+            var hr = Hinge(cup, "HingeR", new Vector3(0.64f, 0f, 0.27f));
+            Box("DoorL", hl, new Vector3(0.32f, 1.0f, 0f), new Vector3(0.62f, 1.9f, 0.05f), M("M_Trim"), false, isStatic: false);
+            Box("DoorR", hr, new Vector3(-0.32f, 1.0f, 0f), new Vector3(0.62f, 1.9f, 0.05f), M("M_Trim"), false, isStatic: false);
+            cupSpot.parts = new[] { hl, hr };
+            cupSpot.openEuler = new[] { new Vector3(0f, -105f, 0f), new Vector3(0f, 105f, 0f) };
+            // A curtain over the storeroom doorway at the back, between the racks.
+            Spot("Curtain", new Vector3(-3.4f, 0.15f, 44.9f), 90f, "[E] Lift the curtain", new Vector3(0f, 1.1f, 0.2f), out var cur, out var curSpot);
+            Box("CurtainRod", cur, new Vector3(0f, 2.2f, 0.1f), new Vector3(1.4f, 0.05f, 0.05f), M("M_Metal"), false, isStatic: false);
+            var rod = Hinge(cur, "Rod", new Vector3(0f, 2.2f, 0.1f));
+            Box("Cloth", rod, new Vector3(0f, -1.05f, 0f), new Vector3(1.3f, 2.1f, 0.04f), M("M_Apron"), false, isStatic: false);
+            curSpot.parts = new[] { rod };
+            curSpot.openEuler = new[] { new Vector3(-80f, 0f, 0f) };
+            // A heap of flour sacks by the door, big enough to crouch behind.
+            Spot("FlourSacks", new Vector3(2.9f, 0.15f, 35.0f), -20f, "[E] Move the sacks", new Vector3(0f, 0.6f, 0f), out var sacks, out var sackSpot);
+            var s1 = Box("FlourSack", sacks, new Vector3(0.3f, 0.35f, -0.35f), new Vector3(0.8f, 0.7f, 0.6f), M("M_Apron"), false, new Vector3(0, 15, 0), isStatic: false);
+            var s2 = Box("FlourSack", sacks, new Vector3(0.35f, 0.85f, -0.3f), new Vector3(0.7f, 0.5f, 0.5f), M("M_Apron"), false, new Vector3(0, -10, 0), isStatic: false);
+            sackSpot.parts = new[] { s1.transform, s2.transform };
+            sackSpot.openOffset = new[] { new Vector3(0.9f, 0f, 0.2f), new Vector3(0.7f, -0.45f, 0.5f) };
+            sackSpot.openEuler = new[] { new Vector3(0f, 30f, 0f), new Vector3(0f, -25f, 70f) };
             refs.hidingSpots = spotList.ToArray();
-            refs.hidingMarkers = markerList.ToArray();
+            refs.hidingMarkers = new PrescriptZone[0];
+
+            // P2 Tier 1's loophole: paper bags on the counter. Bread in a bag never sees the sun.
+            var bags = new GameObject("PaperBags").transform;
+            bags.SetParent(a, false);
+            bags.position = new Vector3(-0.7f, 1.16f, 38.0f);
+            for (int i = 0; i < 3; i++)
+                Box("Bag", bags, new Vector3(0f, 0.012f + i * 0.02f, 0f), new Vector3(0.36f, 0.02f, 0.26f), M("M_Apron"), false,
+                    new Vector3(0f, Range(-8, 8), 0f), isStatic: false);
+            refs.paperBags = bags.gameObject.AddComponent<Interactable>();
+            refs.paperBags.focusOffset = new Vector3(0f, 0.05f, 0f);
+            refs.paperBags.reach = 2.6f;
+
+            // P5's slip waits in the bakery's mailbox, out on the street.
+            var box = new GameObject("Mailbox").transform;
+            box.SetParent(a, false);
+            box.position = new Vector3(6.9f, 0f, 36.4f);
+            Prim(PrimitiveType.Cylinder, "Post", box, new Vector3(0f, 0.5f, 0f), new Vector3(0.09f, 0.5f, 0.09f), M("M_Metal"));
+            Box("Box", box, new Vector3(0f, 1.15f, 0f), new Vector3(0.45f, 0.4f, 0.6f), M("M_Trim"), false, isStatic: false);
+            refs.mailboxSlip = Pickup("MailboxSlip", box, new Vector3(0f, 1.39f, 0.05f), new Vector3(0.2f, 0.1f, 0.012f), new Vector3(0f, 90f, 8f), null, 12f,
+                "[E] Take the slip from the mailbox");
 
             // What is left behind (treatment H): his apron on the floor.
             refs.apron = Box("HwansApron", a, new Vector3(1.6f, 0.17f, 40f), new Vector3(0.55f, 0.02f, 0.8f), M("M_Apron"), false, new Vector3(0, 25, 0), isStatic: false);
@@ -717,28 +814,59 @@ namespace Prescript.EditorTools
         static Walker[] BuildBreadStreet(Transform env)
         {
             var a = Group("BreadStreetLocals", env);
-            var specs = new (string name, FigureKind kind, Vector3[] path, float speed, float delay)[]
+            // P2's clue: everyone in the street carries something, except the old woman.
+            // Each runs their own errands: out of a door, somewhere, into another door. West facades at x 4, east at x 16.
+            static Walker.Errand E(float linger, bool inside, params Vector3[] pts) => new Walker.Errand { points = pts, linger = linger, goInside = inside };
+            static Vector3 V(float x, float z) => new Vector3(x, 0f, z);
+            var specs = new (string name, FigureKind kind, Walker.Errand[] errands, float speed, float delay, string carry)[]
             {
-                ("Local_Man", FigureKind.Local, new[] { new Vector3(9f, 0f, 47f), new Vector3(9f, 0f, 20f) }, 1.2f, 0f),
-                ("Local_Porter", FigureKind.LocalAlt, new[] { new Vector3(11f, 0f, 24f), new Vector3(11f, 0f, 60f) }, 1.3f, 1.5f),
-                ("Old_Woman", FigureKind.OldWoman, new[] { new Vector3(9.5f, 0f, 55f), new Vector3(9.5f, 0f, 22f) }, 0.85f, 2.5f),
-                ("Local_Clerk", FigureKind.Local, new[] { new Vector3(10.5f, 0f, 12f), new Vector3(10.5f, 0f, 60f) }, 1.25f, 7f),
+                // Home on the east side, shopping down south, back by the north corner.
+                ("Local_Man", FigureKind.Local, new[] {
+                    E(14f, true, V(15.6f, 52f), V(10f, 49f), V(10f, 14f), V(14f, 9f), V(21f, 9f)),
+                    E(18f, true, V(4.4f, 20f), V(8.6f, 23f), V(8.6f, 66f), V(12f, 72f), V(17.5f, 72.5f)) }, 1.2f, 0f, "bag"),
+                // Delivers a crate from the north corner to a shop on the west side, then fetches another.
+                ("Local_Porter", FigureKind.LocalAlt, new[] {
+                    E(9f, true, V(12f, 73f), V(11.5f, 60f), V(11.5f, 30f), V(7f, 27.5f), V(4.4f, 27.5f)),
+                    E(12f, true, V(4.4f, 62f), V(7.5f, 63f), V(11.5f, 69f), V(13f, 75f), V(17.5f, 75.5f)) }, 1.3f, 3f, "crate"),
+                // Walks slowly from her door to look at the bakery's bread, on to her sister's, and home again.
+                ("Old_Woman", FigureKind.OldWoman, new[] {
+                    E(7f, false, V(4.4f, 58f), V(8.2f, 56f), V(8.2f, 43f), V(7.2f, 41.2f)),
+                    E(20f, true, V(7.2f, 41.2f), V(8.4f, 37f), V(8.4f, 22f), V(4.4f, 19f)),
+                    E(25f, true, V(4.4f, 19f), V(8.4f, 22f), V(8.4f, 56f), V(4.4f, 58f)) }, 0.85f, 4f, ""),
+                // Carries a parcel up from the crossing to an office on the east side, later back down.
+                ("Local_Clerk", FigureKind.Local, new[] {
+                    E(16f, true, V(14f, 7f), V(12.5f, 12f), V(12.5f, 64f), V(15.6f, 66f)),
+                    E(10f, true, V(15.6f, 33f), V(12.5f, 30f), V(12.5f, 10f), V(19f, 8.5f), V(23f, 8.5f)) }, 1.25f, 9f, "box"),
             };
             var walkers = new List<Walker>();
             foreach (var sp in specs)
             {
-                Vector3 dir = sp.path[1] - sp.path[0];
+                Vector3 dir = sp.errands[0].points[1] - sp.errands[0].points[0];
+                var path0 = sp.errands[0].points;
                 float yaw = Quaternion.LookRotation(dir).eulerAngles.y;
-                var fig = Figure(sp.name, a, sp.path[0], yaw, sp.kind, out var torso);
+                var fig = Figure(sp.name, a, path0[0], yaw, sp.kind, out var torso);
                 var loaf = Prim(PrimitiveType.Capsule, "HeldLoaf", torso, new Vector3(0f, 0.95f, 0.3f), new Vector3(0.13f, 0.17f, 0.13f),
                     M("M_Bread"), new Vector3(0f, 0f, 90f), collider: false, isStatic: false);
+                switch (sp.carry)
+                {
+                    case "bag":
+                        Box("ShoppingBag", torso, new Vector3(0.34f, 0.55f, 0f), new Vector3(0.22f, 0.36f, 0.14f), M("M_Apron"), false, isStatic: false);
+                        break;
+                    case "crate":
+                        Box("Crate", torso, new Vector3(0.12f, 1.55f, 0f), new Vector3(0.5f, 0.34f, 0.4f), M("M_Wood"), false, new Vector3(0f, 0f, 8f), isStatic: false);
+                        break;
+                    case "box":
+                        Box("Parcel", torso, new Vector3(0f, 0.95f, 0.3f), new Vector3(0.36f, 0.26f, 0.28f), M("M_Wood"), false, isStatic: false);
+                        break;
+                }
                 var it = fig.AddComponent<Interactable>();
                 it.focusOffset = new Vector3(0f, 1.2f, 0f);
                 var person = fig.AddComponent<Person>();
                 Wire(person, "torso", torso);
                 Wire(person, "heldLoaf", loaf.transform);
                 var w = fig.AddComponent<Walker>();
-                w.path = sp.path;
+                w.errands = sp.errands;
+                w.walkOnStart = true;
                 w.speed = sp.speed;
                 w.startDelay = sp.delay;
                 Wire(w, "torso", torso);
@@ -754,6 +882,8 @@ namespace Prescript.EditorTools
             public PrescriptZone dogMarker;
             public BellTower bell;
             public PrescriptZone gate;
+            public Interactable statue;
+            public SlipPickup collarSlip;
         }
 
         static YardRefs BuildScrapyard(Transform env)
@@ -811,6 +941,37 @@ namespace Prescript.EditorTools
             refs.dog.roamMin = new Vector3(22f, 0f, 79f);
             refs.dog.roamMax = new Vector3(48f, 0f, 100f);
             refs.gate = MarkerZone("YardGate", a, new Vector3(35f, 0.02f, 74.8f), 2.2f);
+
+            // P3's clue: a kennel with a warning, and nothing in it. The stray sleeps far from it.
+            var kennel = new GameObject("EmptyKennel").transform;
+            kennel.SetParent(a, false);
+            kennel.position = new Vector3(23.6f, 0f, 79.4f);
+            kennel.rotation = Quaternion.Euler(0f, 120f, 0f);
+            Box("House", kennel, new Vector3(0f, 0.5f, 0f), new Vector3(1.1f, 1.0f, 1.3f), M("M_Wood"), isStatic: false);
+            Box("Roof", kennel, new Vector3(0f, 1.1f, 0f), new Vector3(1.3f, 0.12f, 1.5f), M("M_Rust"), false, isStatic: false);
+            Box("Door", kennel, new Vector3(0f, 0.4f, 0.66f), new Vector3(0.5f, 0.6f, 0.02f), M("M_Formal"), false, isStatic: false);
+            Prim(PrimitiveType.Cylinder, "SignPost", kennel, new Vector3(0.9f, 0.75f, 0.5f), new Vector3(0.06f, 0.75f, 0.06f), M("M_Metal"), collider: false, isStatic: false);
+            Box("Warning", kennel, new Vector3(0.9f, 1.55f, 0.5f), new Vector3(0.9f, 0.45f, 0.04f), M("M_Paper"), false, isStatic: false);
+            WorldText("WarningText", kennel, kennel.TransformPoint(new Vector3(0.9f, 1.55f, 0.53f)), 120f + 180f, "BEWARE OF DOG", new Vector2(0.85f, 0.4f), Palette.FormalBlack, 2.4f);
+
+            // P3's loophole: a rusted dog statue by the gate that guards nothing either.
+            var statue = new GameObject("DogStatue").transform;
+            statue.SetParent(a, false);
+            statue.position = new Vector3(41.6f, 0f, 77.8f);
+            statue.rotation = Quaternion.Euler(0f, 200f, 0f);
+            Box("Plinth", statue, new Vector3(0f, 0.25f, 0f), new Vector3(0.7f, 0.5f, 1.0f), M("M_Concrete"), isStatic: false);
+            Prim(PrimitiveType.Capsule, "Body", statue, new Vector3(0f, 0.78f, 0f), new Vector3(0.28f, 0.34f, 0.28f), M("M_Rust"), new Vector3(90f, 0f, 0f), collider: false, isStatic: false);
+            Prim(PrimitiveType.Sphere, "Head", statue, new Vector3(0f, 1.05f, 0.34f), new Vector3(0.22f, 0.2f, 0.24f), M("M_Rust"), collider: false, isStatic: false);
+            foreach (var (x, z) in new[] { (-0.08f, 0.2f), (0.08f, 0.2f), (-0.08f, -0.2f), (0.08f, -0.2f) })
+                Prim(PrimitiveType.Cylinder, "Leg", statue, new Vector3(x, 0.6f, z), new Vector3(0.07f, 0.1f, 0.07f), M("M_Rust"), collider: false, isStatic: false);
+            refs.statue = statue.gameObject.AddComponent<Interactable>();
+            refs.statue.focusOffset = new Vector3(0f, 0.9f, 0f);
+            refs.statue.reach = 2.3f;
+
+            // P4's slip turns up tied to the dog's collar.
+            refs.collarSlip = Pickup("CollarSlip", refs.dog.transform.Find("Body"), new Vector3(0f, 0.17f, 0.3f), new Vector3(0.05f, 0.11f, 0.05f), new Vector3(0f, 0f, 90f),
+                null, 14f, "[E] Untie the slip from the collar", 2.2f);
+            UnityEventTools.AddPersistentListener(refs.collarSlip.onArmed, new UnityAction(refs.dog.Sit));
             return refs;
         }
 
@@ -862,6 +1023,7 @@ namespace Prescript.EditorTools
 
         class ThumbRefs
         {
+            public ThumbTerritory territory;
             public ThumbBeaters beaters;
             public Transform startLine;
             public PrescriptZone goal;
@@ -899,6 +1061,46 @@ namespace Prescript.EditorTools
             AddLight(a, "BannerLantern", new Vector3(110.5f, 0.9f, 46.6f), Palette.Sodium, 4.5f, 6f, LightType.Point);
             Prim(PrimitiveType.Cube, "Lantern", a, new Vector3(110.5f, 0.15f, 46.6f), new Vector3(0.25f, 0.3f, 0.25f), M("M_Metal"));
 
+            // --- Warnings: this street belongs to someone.
+            // A barricade across the north mouth with one gap in the middle, crimson cloth on both halves.
+            foreach (float x in new[] { 105.6f, 107.9f, 113.1f, 115.4f })
+                Box("NorthBarrier", a, new Vector3(x, 0.55f, 64.2f), new Vector3(2.3f, 1.1f, 0.7f), M("M_Concrete"), euler: new Vector3(0, Range(-4, 4), 0));
+            Box("NorthBarrierCloth", a, new Vector3(106.75f, 1.25f, 63.82f), new Vector3(4.4f, 0.5f, 0.06f), M("M_ThumbCrimson"), false);
+            Box("NorthBarrierCloth", a, new Vector3(114.25f, 1.25f, 63.82f), new Vector3(4.4f, 0.5f, 0.06f), M("M_ThumbCrimson"), false);
+            // Territory marks painted on the walls: a crimson ring struck through by a bar, our own sign for "kept".
+            void Mark2(Vector3 pos, float yaw, float size)
+            {
+                var m = new GameObject("TerritoryMark").transform;
+                m.SetParent(a, false);
+                m.position = pos;
+                m.rotation = Quaternion.Euler(0f, yaw, 0f);
+                for (int i = 0; i < 8; i++)
+                {
+                    float ang = i * 45f;
+                    var seg = Box("Ring", m, Quaternion.Euler(0, 0, ang) * new Vector3(0f, size * 0.5f, 0f), new Vector3(size * 0.42f, size * 0.09f, 0.02f),
+                        M("M_ThumbCrimson"), false, new Vector3(0, 0, ang), isStatic: false);
+                }
+                Box("Bar", m, Vector3.zero, new Vector3(size * 1.25f, size * 0.12f, 0.02f), M("M_ThumbCrimson"), false, new Vector3(0, 0, -35f), isStatic: false);
+            }
+            Mark2(new Vector3(115.85f, 3.2f, 60.5f), 270f, 1.6f);
+            Mark2(new Vector3(104.15f, 3.0f, 57.0f), 90f, 1.4f);
+            Mark2(new Vector3(115.85f, 2.6f, 36.5f), 270f, 1.2f);
+            Mark2(new Vector3(104.15f, 2.8f, 28.0f), 90f, 1.5f);
+            Mark2(new Vector3(110.5f, 2.2f, 12.25f), 180f, 1.1f);
+            // Red lanterns strung over the street instead of streetlights; the old lamps stand dead, heads smashed.
+            foreach (float z in new[] { 58f, 46f, 34f, 22f })
+            {
+                Box("LanternCord", a, new Vector3(110f, 6.2f, z), new Vector3(11.6f, 0.03f, 0.03f), M("M_Formal"), false);
+                Prim(PrimitiveType.Cylinder, "RedLantern", a, new Vector3(108.2f, 5.8f, z), new Vector3(0.34f, 0.28f, 0.34f), M("M_ThumbLantern"), collider: false);
+                Prim(PrimitiveType.Cylinder, "RedLantern", a, new Vector3(112.6f, 5.85f, z), new Vector3(0.34f, 0.28f, 0.34f), M("M_ThumbLantern"), collider: false);
+                AddLight(a, "LanternGlow", new Vector3(110.4f, 5.2f, z), Palette.SignalRed, 3.2f, 11f, LightType.Point);
+            }
+            foreach (var (x, z) in new[] { (104.9f, 51f), (115.1f, 40f), (104.9f, 20f) })
+            {
+                Prim(PrimitiveType.Cylinder, "DeadLampPole", a, new Vector3(x, 3f, z), new Vector3(0.14f, 3f, 0.14f), M("M_Metal"));
+                Box("DeadLampHead", a, new Vector3(x + (x < 110 ? 0.5f : -0.5f), 5.75f, z), new Vector3(0.6f, 0.12f, 0.3f), M("M_Metal"), false, new Vector3(0, 0, x < 110 ? -25f : 25f));
+            }
+
             var refs = new ThumbRefs { banner = cloth.transform };
             refs.startLine = Mark("StartLine", a, new Vector3(110.5f, 0f, 61f), 180f);
             refs.goal = MarkerZone("Barricade", a, new Vector3(110.5f, 0.02f, 16.2f), 2.0f);
@@ -923,6 +1125,38 @@ namespace Prescript.EditorTools
             refs.beaters = a.gameObject.AddComponent<ThumbBeaters>();
             refs.beaters.soldiers = soldiers.ToArray();
             refs.beaters.posts = posts;
+
+            // Two sentries at the north mouth, arms folded, watching anyone who comes near.
+            var watchers = new List<Transform>();
+            foreach (var (pos, yaw) in new[] { (new Vector3(108.2f, 0f, 66.6f), 20f), (new Vector3(115.6f, 0.15f, 63.0f), 300f) })
+                watchers.Add(Figure("ThumbSentry", a, pos, yaw, FigureKind.Soldier, out _).transform);
+            foreach (var s in soldiers) watchers.Add(s.transform);
+            refs.territory = a.gameObject.AddComponent<ThumbTerritory>();
+            refs.territory.watchers = watchers.ToArray();
+            Wire(refs.territory, "beaters", refs.beaters);
+            var droneSrc = new GameObject("TerritoryDrone").AddComponent<AudioSource>();
+            droneSrc.transform.SetParent(a, false);
+            droneSrc.playOnAwake = false;
+            droneSrc.spatialBlend = 0f;
+            Wire(refs.territory, "drone", droneSrc);
+            var moodProfile = Profile("VP_Thumb", p =>
+            {
+                var ca = p.Add<ColorAdjustments>(true);
+                ca.colorFilter.Override(new Color(1f, 0.62f, 0.58f));
+                ca.postExposure.Override(-0.15f);
+                ca.saturation.Override(-15f);
+                var v = p.Add<Vignette>(true);
+                v.intensity.Override(0.4f);
+                v.smoothness.Override(0.5f);
+                v.color.Override(new Color(0.18f, 0.02f, 0.03f));
+            });
+            var mood = new GameObject("Volume_ThumbMood").AddComponent<Volume>();
+            mood.transform.SetParent(a, false);
+            mood.isGlobal = true;
+            mood.priority = 1.5f;
+            mood.weight = 0f;
+            mood.sharedProfile = moodProfile;
+            Wire(refs.territory, "mood", mood);
             return refs;
         }
 
@@ -1005,6 +1239,9 @@ namespace Prescript.EditorTools
 
             var body = Prim(PrimitiveType.Capsule, "Body", torso, new Vector3(0, 0.72f * h, 0), new Vector3(0.52f, 0.72f * h, 0.4f), coat, isStatic: false);
             Prim(PrimitiveType.Sphere, "Head", torso, new Vector3(0, 1.56f * h, 0.02f), Vector3.one * 0.3f, M("M_Skin"), collider: false, isStatic: false);
+            var lookPoint = new GameObject("LookPoint").transform; // where the camera turns to when they speak
+            lookPoint.SetParent(torso, false);
+            lookPoint.localPosition = new Vector3(0, 1.56f * h, 0.02f);
 
             if (index)
             {
@@ -1366,17 +1603,43 @@ namespace Prescript.EditorTools
             return weather;
         }
 
+        /// <summary>
+        /// The walkable streets, baked from the environment's colliders. The gold thread finds its way along it,
+        /// bending round corners, scrap piles and barricades.
+        /// </summary>
+        static void BakeNavMesh(Transform env)
+        {
+            var surface = env.gameObject.AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.Children;
+            surface.useGeometry = UnityEngine.AI.NavMeshCollectGeometry.PhysicsColliders;
+            surface.BuildNavMesh();
+            string path = DataDir + "/HubNavMesh.asset";
+            AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(surface.navMeshData, path);
+        }
+
         static GoldThread BuildThread(Transform cam)
         {
             var go = new GameObject("GoldThread");
             var line = go.AddComponent<LineRenderer>();
             line.sharedMaterial = M("M_GoldThread");
-            line.widthCurve = new AnimationCurve(new Keyframe(0f, 0.004f), new Keyframe(1f, 0.035f));
+            line.widthCurve = new AnimationCurve(new Keyframe(0f, 0.012f), new Keyframe(0.08f, 0.06f), new Keyframe(1f, 0.045f));
             line.numCapVertices = 2;
+            line.numCornerVertices = 2;
+            line.alignment = LineAlignment.View;
             line.shadowCastingMode = ShadowCastingMode.Off;
             line.receiveShadows = false;
             var thread = go.AddComponent<GoldThread>();
             Wire(thread, "origin", cam);
+            // Guiding motes drift along the thread.
+            var motes = new Transform[7];
+            for (int i = 0; i < motes.Length; i++)
+                motes[i] = Prim(PrimitiveType.Sphere, "Mote" + i, go.transform, Vector3.zero, Vector3.one * 0.06f, M("M_GoldThread"), collider: false, isStatic: false).transform;
+            var so = new SerializedObject(thread);
+            var arr = so.FindProperty("motes");
+            arr.arraySize = motes.Length;
+            for (int i = 0; i < motes.Length; i++) arr.GetArrayElementAtIndex(i).objectReferenceValue = motes[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
             return thread;
         }
 
@@ -1415,6 +1678,12 @@ namespace Prescript.EditorTools
                 new Vector2(1, 0), new Vector2(1, 0), new Vector2(-260, 72), new Vector2(460, 50));
             temptation.characterSpacing = 16;
             temptation.fontStyle = FontStyles.Bold;
+
+            // --- One word in the middle (RUN)
+            var announce = Label("Announce", root, "", 120, Palette.HDR(Palette.SignalRed, 1.2f), TextAlignmentOptions.Center,
+                new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(900, 180));
+            announce.characterSpacing = 40;
+            announce.fontStyle = FontStyles.Bold;
 
             // --- The slip
             var slipRoot = Rect("Slip", root, new Vector2(1, 1), new Vector2(1, 1), new Vector2(1, 1), new Vector2(-40, -40), new Vector2(560, 180));
@@ -1534,6 +1803,7 @@ namespace Prescript.EditorTools
             Wire(shell, "endStats", endStats);
             Wire(shell, "endNote", endNote);
             Wire(shell, "temptation", temptation);
+            Wire(shell, "announce", announce);
             return canvasGo;
         }
 
@@ -1633,13 +1903,14 @@ namespace Prescript.EditorTools
             public Light sun;
         }
 
-        static PrescriptStep Step(Transform parent, string name, PrescriptData data, Transform threadTarget, out GameObject go)
+        static PrescriptStep Step(Transform parent, string name, PrescriptData data, Transform area, float areaRadius, out GameObject go)
         {
             go = new GameObject(name);
             go.transform.SetParent(parent, false);
             var step = go.AddComponent<PrescriptStep>();
             step.data = data;
-            step.threadTarget = threadTarget;
+            step.area = area;
+            step.areaRadius = areaRadius;
             return step;
         }
 
@@ -1651,88 +1922,118 @@ namespace Prescript.EditorTools
             Wire(r.shell, "run", run);
             Wire(r.intersection.bystanders, "player", r.player.transform);
 
-            // --- P1: wave seven times at the three-way intersection (Odd)
+            // Areas. The gold thread only ever leads a lost Proselyte to one of these, never to an answer.
+            var areaCrossing = Mark("Area_Crossing", go.transform, new Vector3(60f, 0f, 10f), 0f);
+            var areaBakery = Mark("Area_BakeryStreet", go.transform, new Vector3(7f, 0f, 40f), 0f);
+            var areaYard = Mark("Area_Scrapyard", go.transform, new Vector3(35f, 0f, 87f), 0f);
+            var areaThumb = Mark("Area_ThumbStreet", go.transform, new Vector3(110.5f, 0f, 60f), 0f);
+            var passerbySlip = Pickup("PasserbySlip", r.intersection.passerby.transform, new Vector3(0.22f, 1.05f, 0.42f), new Vector3(0.16f, 0.22f, 0.01f),
+                new Vector3(-20f, 0f, 0f), areaCrossing, 9f, "[E] Take the slip", 2.6f);
+            r.bakery.mailboxSlip.area = areaBakery;
+            r.yard.collarSlip.area = areaYard;
+            var pipLoophole = new DialogueLine("Pip", "(whispering) ...That works too, I guess.", 3f);
+
+            // --- P1: greet the light that cannot change, once for each day of the week (Odd)
             var p1 = Step(go.transform, "P1_Wave", Data("P1_Wave", d =>
             {
                 d.id = "P1";
-                d.slipTextEn = "Wave seven times at the three-way intersection.";
-                d.slipTextTh = "โบกมือเจ็ดครั้งที่สามแยก";
+                d.slipTextEn = "Greet the light that cannot change, once for each day of the week.";
+                d.slipTextTh = "ทักทายแสงที่ไม่อาจเปลี่ยน ครั้งละหนึ่งสำหรับทุกวันในสัปดาห์";
                 d.type = PrescriptType.Odd;
-                d.deadlineSeconds = 60f;
+                d.deadlineSeconds = 75f;
                 d.tearable = false;
-            }), r.intersection.zone.transform, out var p1Go);
+            }), areaCrossing, 11f, out var p1Go);
             var wave = p1Go.AddComponent<GestureCountCondition>();
             wave.target = 7;
-            wave.zone = r.intersection.zone;
+            wave.targets = new[]
+            {
+                new GestureCountCondition.GreetTarget { point = r.intersection.lightPoint, radius = 11f },
+                new GestureCountCondition.GreetTarget { point = r.intersection.neonPoint, radius = 8f, loophole = true },
+            };
             wave.settleSeconds = 2f;
             p1.condition = wave;
-            p1.deliverLines = new[] { new DialogueLine("Pip", "(whispering) The intersection is east of here. Follow the thread.", 3.5f) };
+            p1.deliverLines = new[]
+            {
+                new DialogueLine("Pip", "(whispering) Read it twice. The answer is always somewhere you can see.", 3.6f),
+                new DialogueLine("Pip", "(whispering) There's a crossing east of here.", 3f),
+            };
             p1.successLines = new[] { new DialogueLine("Pip", "(whispering) Good.", 2.5f) };
+            p1.loopholeLines = new[] { pipLoophole };
             p1.failLines = new[] { new DialogueLine("", "[The locals have stopped walking. They are looking at you.]", 3.5f) };
             UnityEventTools.AddPersistentListener(p1.onSuccess, new UnityAction(r.intersection.trafficLight.FlickerGreen));
             UnityEventTools.AddPersistentListener(p1.onSuccess, new UnityAction(r.intersection.bystanders.Release));
             UnityEventTools.AddPersistentListener(p1.onFail, new UnityAction(r.intersection.bystanders.StareAtPlayer));
 
-            // --- P2: buy one loaf, give it to the third person you meet (Normal)
-            var hwanPlant = new DialogueLine("Hwan", "I can't speak to customers after dark. Easy enough. I close early.", 3.8f);
+            // --- P2: bread from the one who rises before the sun, for the one whose hands are emptiest (Normal)
+            var p2Arrival = new[] { new DialogueLine("Pip", "(whispering) That local is holding something out to you.", 3.2f) };
+            var hwanPlant = new DialogueLine("Hwan", "(quietly) I got a slip of my own this week. Keeps the Thumb off my door.", 3.8f);
             var p2 = Step(go.transform, "P2_Bread", Data("P2_Bread", d =>
             {
                 d.id = "P2";
-                d.slipTextEn = "Buy one loaf of bread. Give it to the third person you meet.";
-                d.slipTextTh = "ซื้อขนมปังหนึ่งก้อน แล้วมอบให้คนที่สามที่คุณพบ";
+                d.slipTextEn = "Buy bread from the one who rises before the sun. Give it to the one whose hands are emptiest.";
+                d.slipTextTh = "ซื้อขนมปังจากผู้ที่ตื่นก่อนดวงอาทิตย์ แล้วมอบให้ผู้ที่มือว่างที่สุด";
                 d.type = PrescriptType.Normal;
-                d.deadlineSeconds = 90f;
+                d.deadlineSeconds = 105f;
                 d.tearable = false;
-            }), r.bakery.hwan.transform, out var p2Go);
-            var give = p2Go.AddComponent<GiveItemToNthCondition>();
+            }), areaBakery, 15f, out var p2Go);
+            p2.pickup = passerbySlip;
+            p2.arrivalLines = p2Arrival;
+            var give = p2Go.AddComponent<GiveItemToCondition>();
             give.seller = r.bakery.hwan;
             var people = new List<Person>();
             foreach (var w in r.walkers) people.Add(w.GetComponent<Person>());
             give.people = people.ToArray();
-            give.nth = 3;
-            give.meetDistance = 3f;
-            give.perfectSeconds = 60f;
+            give.rightPerson = people.Find(p => p.name == "Old_Woman");
+            give.loopholeReceiver = r.yard.dogInteract;
+            give.loopholeDog = r.yard.dog;
+            give.perfectSeconds = 75f;
             give.sellerLines = new[]
             {
                 new DialogueLine("Hwan", "One loaf? Here. Still warm.", 2.6f),
-                new DialogueLine("Hwan", "(quietly) Busy day for your people. I got a slip of my own this week.", 3.6f),
                 hwanPlant,
             };
-            foreach (var w in r.walkers) UnityEventTools.AddPersistentListener(give.onBought, new UnityAction(w.Begin));
+            // The street lives on its own; the walkers start with the scene.
             p2.condition = give;
             p2.successLines = new[] { new DialogueLine("Old woman", "(taking it with both hands) Bless you, child.", 3f) };
+            p2.loopholeLines = new[] { new DialogueLine("Pip", "(whispering) It has no hands at all. ...That works too, I guess.", 3.4f) };
             p2.failLines = new[] { new DialogueLine("", "[The bread drops into a puddle.]", 3f) };
 
-            // P2 Tier 1: keep the loaf out of the sun all the way to the scrapyard gate.
+            // P2 Tier 1: carry bread that has never seen the sun to the scrapyard gate. Loophole: a paper bag.
             var p2t1 = Step(go.transform, "P2T1_Shade", Data("P2T1_Shade", d =>
             {
                 d.id = "P2-T1";
-                d.slipTextEn = "Buy one loaf. Do not let it touch the sunlight.";
-                d.slipTextTh = "ซื้อขนมปังหนึ่งก้อน อย่าให้ต้องแสงแดด";
+                d.slipTextEn = "Carry bread that has never seen the sun to the gate that guards scrap.";
+                d.slipTextTh = "นำขนมปังที่ไม่เคยเห็นดวงอาทิตย์ไปยังประตูที่เฝ้าเศษเหล็ก";
                 d.type = PrescriptType.Odd;
-                d.deadlineSeconds = 100f;
-            }), r.bakery.hwan.transform, out var p2t1Go);
+                d.deadlineSeconds = 115f;
+            }), areaBakery, 12f, out var p2t1Go);
+            p2t1.pickup = passerbySlip;
+            p2t1.arrivalLines = p2Arrival;
             var shade = p2t1Go.AddComponent<ShadeCarryCondition>();
             shade.seller = r.bakery.hwan;
             shade.destination = r.yard.gate;
             shade.sun = r.sun;
+            shade.bag = r.bakery.paperBags;
             shade.sellerLines = new[]
             {
-                new DialogueLine("Hwan", "Out of the sun? (he wraps it in paper twice) There.", 3.2f),
+                new DialogueLine("Hwan", "One loaf? Here. (he glances at the paper bags on the counter)", 3.2f),
                 hwanPlant,
             };
             p2t1.condition = shade;
+            p2t1.loopholeLines = new[] { new DialogueLine("Pip", "(whispering) In a bag. ...That works too, I guess.", 3f) };
             p2t1.failLines = new[] { new DialogueLine("", "[The crust is warm in your hand.]", 3f) };
 
-            // P2 Tier 2: eat it in front of Hwan, in silence.
+            // P2 Tier 2: eat it before his eyes, answering nothing.
             var p2t2 = Step(go.transform, "P2T2_Eat", Data("P2T2_Eat", d =>
             {
                 d.id = "P2-T2";
-                d.slipTextEn = "Buy one loaf. Eat it before the one who sold it, in silence.";
-                d.slipTextTh = "ซื้อขนมปังหนึ่งก้อน แล้วกินต่อหน้าผู้ที่ขายให้ อย่างเงียบงัน";
+                d.slipTextEn = "Eat the baker's bread before his eyes, and answer him nothing.";
+                d.slipTextTh = "กินขนมปังของคนทำขนมต่อหน้าเขา และอย่าตอบเขาสักคำ";
                 d.type = PrescriptType.Restraint;
-                d.deadlineSeconds = 70f;
-            }), r.bakery.hwan.transform, out var p2t2Go);
+                d.deadlineSeconds = 85f;
+            }), areaBakery, 12f, out var p2t2Go);
+            p2t2.pickup = passerbySlip;
+            p2t2.arrivalLines = p2Arrival;
             var eat = p2t2Go.AddComponent<EatBeforeCondition>();
             eat.seller = r.bakery.hwan;
             eat.face = r.bakery.hwan.transform;
@@ -1749,68 +2050,75 @@ namespace Prescript.EditorTools
             p2t2.successLines = new[] { new DialogueLine("Hwan", "(softly) Thank you for coming in.", 3f) };
             p2t2.failLines = new[] { new DialogueLine("", "[Hwan stops talking. He doesn't look at you.]", 3f) };
 
-            // --- P3: pet a four-legged animal five times before the bell (Odd + deadline)
+            // --- P3: find the one who guards nothing; touch it once more than it has legs, before the bell (Odd + deadline)
+            var p3Arrival = new[] { new DialogueLine("", "[A slip, folded small, was baked into the bread's crust.]", 3.4f) };
             var p3 = Step(go.transform, "P3_Dog", Data("P3_Dog", d =>
             {
                 d.id = "P3";
-                d.slipTextEn = "Pet a four-legged animal five times before the bell.";
-                d.slipTextTh = "ลูบสัตว์สี่ขาห้าครั้งก่อนระฆังดัง";
+                d.slipTextEn = "Find the one who guards nothing. Touch it once more than it has legs, before the bell.";
+                d.slipTextTh = "จงหาผู้ที่ไม่ได้เฝ้าสิ่งใด แตะมันมากกว่าจำนวนขาของมันหนึ่งครั้ง ก่อนระฆังดัง";
                 d.type = PrescriptType.Odd;
-                d.deadlineSeconds = 45f;
+                d.deadlineSeconds = 60f;
                 d.tearable = false;
-            }), r.yard.dog.transform, out var p3Go);
+            }), areaYard, 15f, out var p3Go);
+            p3.arrivalLines = p3Arrival;
             var pet = p3Go.AddComponent<InteractCountCondition>();
             pet.target = r.yard.dogInteract;
             pet.count = 5;
             pet.prompt = "[E] Pet";
-            pet.perfectSeconds = 20f;
-            pet.marker = r.yard.dogMarker;
+            pet.loopholeTarget = r.yard.statue;
+            pet.loopholePrompt = "[E] Touch";
+            pet.perfectSeconds = 30f;
+            pet.dog = r.yard.dog;
             UnityEventTools.AddPersistentListener(pet.onEach, new UnityAction(r.yard.dog.Pet));
             p3.condition = pet;
+            p3.loopholeLines = new[] { new DialogueLine("Pip", "(whispering) A statue. ...That works too, I guess.", 3f) };
             UnityEventTools.AddPersistentListener(p3.onSuccess, new UnityAction(r.yard.bell.Toll));
             UnityEventTools.AddPersistentListener(p3.onSuccess, new UnityAction(r.yard.dog.FollowToGate));
             UnityEventTools.AddPersistentListener(p3.onFail, new UnityAction(r.yard.bell.TollHanging));
             UnityEventTools.AddPersistentListener(p3.onFail, new UnityAction(r.yard.dog.WanderOff));
 
-            // P3 Tier 1: follow the dog until the bell, never losing sight of it.
+            // P3 Tier 1: be its shadow until the bell, never losing sight of it.
             var p3t1 = Step(go.transform, "P3T1_Follow", Data("P3T1_Follow", d =>
             {
                 d.id = "P3-T1";
-                d.slipTextEn = "Follow the four-legged animal until the bell. Do not lose sight of it.";
-                d.slipTextTh = "ตามสัตว์สี่ขาไปจนกว่าระฆังจะดัง อย่าให้คลาดสายตา";
+                d.slipTextEn = "Be the shadow of the one who guards nothing, until the bell.";
+                d.slipTextTh = "จงเป็นเงาของผู้ที่ไม่ได้เฝ้าสิ่งใด จนกว่าระฆังจะดัง";
                 d.type = PrescriptType.Odd;
-                d.deadlineSeconds = 50f;
-            }), r.yard.dog.transform, out var p3t1Go);
+                d.deadlineSeconds = 65f;
+            }), areaYard, 15f, out var p3t1Go);
+            p3t1.arrivalLines = p3Arrival;
             var follow = p3t1Go.AddComponent<FollowSightCondition>();
             follow.dog = r.yard.dog;
-            follow.marker = r.yard.dogMarker;
             p3t1.condition = follow;
             UnityEventTools.AddPersistentListener(p3t1.onSuccess, new UnityAction(r.yard.bell.Toll));
             UnityEventTools.AddPersistentListener(p3t1.onSuccess, new UnityAction(r.yard.dog.FollowToGate));
             UnityEventTools.AddPersistentListener(p3t1.onFail, new UnityAction(r.yard.bell.TollHanging));
             UnityEventTools.AddPersistentListener(p3t1.onFail, new UnityAction(r.yard.dog.WanderOff));
 
-            // P3 Tier 2: carry the dog to the yard gate before the bell.
+            // P3 Tier 2: carry it to the gate it never guarded, before the bell.
             var p3t2 = Step(go.transform, "P3T2_Carry", Data("P3T2_Carry", d =>
             {
                 d.id = "P3-T2";
-                d.slipTextEn = "Carry the four-legged animal to the yard gate before the bell.";
-                d.slipTextTh = "อุ้มสัตว์สี่ขาไปที่ประตูลานก่อนระฆังดัง";
+                d.slipTextEn = "Carry the one who guards nothing to the gate it never guarded.";
+                d.slipTextTh = "อุ้มผู้ที่ไม่ได้เฝ้าสิ่งใดไปยังประตูที่มันไม่เคยเฝ้า";
                 d.type = PrescriptType.Odd;
-                d.deadlineSeconds = 45f;
-            }), r.yard.dog.transform, out var p3t2Go);
+                d.deadlineSeconds = 60f;
+            }), areaYard, 15f, out var p3t2Go);
+            p3t2.arrivalLines = p3Arrival;
             var carry = p3t2Go.AddComponent<CarryToCondition>();
             carry.dog = r.yard.dog;
             carry.dogInteract = r.yard.dogInteract;
-            carry.marker = r.yard.dogMarker;
             carry.gate = r.yard.gate;
             p3t2.condition = carry;
             UnityEventTools.AddPersistentListener(p3t2.onSuccess, new UnityAction(r.yard.bell.Toll));
             UnityEventTools.AddPersistentListener(p3t2.onFail, new UnityAction(r.yard.bell.TollHanging));
 
-            // --- P4: cross the Thumb's street, do not raise your hand (One-sided: endure). Tearable: counts as two fails.
+            // --- P4: walk the Thumb's road to its end, answering no question with your hand (One-sided: endure).
+            // Tearable: counts as two voids. The slip turns up tied to the dog's collar.
             r.staging.celineThumb = r.thumb.celineMark;
             var tearP4 = new[] { new DialogueLine("Celine", "The Prescript will remember.", 3f) };
+            var p4Arrival = new[] { new DialogueLine("", "[Something white is tied to the dog's collar.]", 3f) };
             PrescriptStep Endure(string name, string id, string en, string th, bool backwards, float deadline)
             {
                 var step = Step(go.transform, name, Data(name, d =>
@@ -1821,7 +2129,9 @@ namespace Prescript.EditorTools
                     d.type = PrescriptType.Endure;
                     d.deadlineSeconds = deadline;
                     d.tearable = true;
-                }), r.thumb.startLine, out var stepGo);
+                }), areaThumb, 10f, out var stepGo);
+                step.pickup = r.yard.collarSlip;
+                step.arrivalLines = p4Arrival;
                 var c = stepGo.AddComponent<EndureCondition>();
                 c.startLine = r.thumb.startLine;
                 c.goal = r.thumb.goal;
@@ -1835,18 +2145,26 @@ namespace Prescript.EditorTools
                 UnityEventTools.AddPersistentListener(step.onBegin, new UnityAction(r.thumb.beaters.ToPosts));
                 return step;
             }
-            var p4 = Endure("P4_Endure", "P4", "Cross the Thumb's street. Do not raise your hand.", "เดินข้ามถนนของธัมบ์ ห้ามยกมือ", false, 80f);
-            var p4t1 = Endure("P4T1_Backwards", "P4-T1", "Cross the Thumb's street walking backwards. Do not raise your hand.",
-                "เดินถอยหลังข้ามถนนของธัมบ์ ห้ามยกมือ", true, 95f);
+            var p4 = Endure("P4_Endure", "P4", "Walk the Thumb's road to its end. Answer no question with your hand.",
+                "เดินบนถนนของธัมบ์จนสุดทาง อย่าตอบคำถามใดด้วยมือของเจ้า", false, 95f);
+            p4.loopholeLines = new[]
+            {
+                new DialogueLine("Celine", "...The Prescript is satisfied.", 2.6f),
+                new DialogueLine("Pip", "(whispering) Backwards, the whole way? ...That works too, I guess.", 3.4f),
+            };
+            var p4t1 = Endure("P4T1_Backwards", "P4-T1", "Cross the Thumb's road facing where you came from.",
+                "ข้ามถนนของธัมบ์โดยหันหน้าไปทางที่เจ้าจากมา", true, 95f);
             var p4t2 = Step(go.transform, "P4T2_Kneel", Data("P4T2_Kneel", d =>
             {
                 d.id = "P4-T2";
-                d.slipTextEn = "Kneel before the Thumb's banner until the bell. Do not raise your head.";
-                d.slipTextTh = "คุกเข่าต่อหน้าธงของธัมบ์จนกว่าระฆังจะดัง ห้ามเงยหน้า";
+                d.slipTextEn = "Bow lower than the Thumb's banner until the bell.";
+                d.slipTextTh = "ก้มให้ต่ำกว่าธงของธัมบ์จนกว่าระฆังจะดัง";
                 d.type = PrescriptType.Endure;
                 d.deadlineSeconds = 60f;
                 d.tearable = true;
-            }), r.thumb.kneelSpot.transform, out var p4t2Go);
+            }), areaThumb, 10f, out var p4t2Go);
+            p4t2.pickup = r.yard.collarSlip;
+            p4t2.arrivalLines = p4Arrival;
             var kneel = p4t2Go.AddComponent<KneelCondition>();
             kneel.spot = r.thumb.kneelSpot;
             kneel.banner = r.thumb.banner;
@@ -1859,7 +2177,8 @@ namespace Prescript.EditorTools
             UnityEventTools.AddPersistentListener(p4t2.onBegin, new UnityAction(r.thumb.beaters.ToPosts));
             UnityEventTools.AddPersistentListener(p4t2.onSuccess, new UnityAction(r.yard.bell.Toll));
 
-            // --- P5: punish the one who spoke after dark (One-sided: punish). Tearing it makes you the hunted.
+            // --- P5: silence the hands that kneaded your bread (One-sided: punish). The Index names its target and never says why.
+            // Tearing it makes you the hunted. The slip waits in the bakery's mailbox.
             var overheard = new[]
             {
                 new DialogueLine("Hwan", "(from inside) No, no, we're closed, but take it, it's only going stale...", 3.6f),
@@ -1867,11 +2186,12 @@ namespace Prescript.EditorTools
             };
             var pleading = new[]
             {
-                new DialogueLine("Hwan", "Please. She only asked when we open.", 3f),
+                new DialogueLine("Hwan", "Please. Whatever it says, I can fix it.", 3f),
                 new DialogueLine("Hwan", "I kept every slip they gave me. Every one. For years.", 3.2f),
                 new DialogueLine("Hwan", "You bought bread from me. This afternoon. You remember.", 3.2f),
                 new DialogueLine("Hwan", "Please, I have a daughter, she...", 3f),
             };
+            var p5Arrival = new[] { new DialogueLine("", "[The bakery's mailbox flag is raised.]", 3f) };
             var bakeryDoor = Mark("BakeryDoor", go.transform, new Vector3(6.5f, 0f, 40f), 270f);
             PrescriptStep Punish(string name, string id, string en, string th, PunishCondition.Mode mode)
             {
@@ -1883,7 +2203,9 @@ namespace Prescript.EditorTools
                     d.type = PrescriptType.Punish;
                     d.deadlineSeconds = 60f;
                     d.tearable = true;
-                }), mode == PunishCondition.Mode.Find ? bakeryDoor : r.bakery.hwanActor.transform, out var stepGo);
+                }), areaBakery, 12f, out var stepGo);
+                step.pickup = r.bakery.mailboxSlip;
+                step.arrivalLines = p5Arrival;
                 var c = stepGo.AddComponent<PunishCondition>();
                 c.mode = mode;
                 c.target = r.bakery.hwanActor;
@@ -1911,13 +2233,15 @@ namespace Prescript.EditorTools
                 UnityEventTools.AddPersistentListener(step.onBegin, new UnityAction(r.staging.CustomerLeaves));
                 return step;
             }
-            var p5 = Punish("P5_Punish", "P5", "Punish the one who spoke after dark.", "ลงโทษผู้ที่พูดหลังฟ้ามืด", PunishCondition.Mode.Strike);
-            p5.deliverLines = new[] { new DialogueLine("Hwan", "(seeing the slip in your hand) No. No, no. It was one sentence.", 3.2f) };
-            var p5t1 = Punish("P5T1_Find", "P5-T1", "Find the one who spoke after dark.", "ตามหาผู้ที่พูดหลังฟ้ามืด", PunishCondition.Mode.Find);
-            var p5t2 = Punish("P5T2_Deliver", "P5-T2", "Bring the one who spoke after dark to the Proxy.", "พาผู้ที่พูดหลังฟ้ามืดไปหาผู้แทน", PunishCondition.Mode.Deliver);
+            var p5 = Punish("P5_Punish", "P5", "Silence the hands that kneaded your bread.", "ทำให้มือที่นวดขนมปังของเจ้าเงียบงัน", PunishCondition.Mode.Strike);
+            p5.deliverLines = new[] { new DialogueLine("Hwan", "(seeing the slip in your hand) No. No, no. What did I do?", 3.2f) };
+            var p5t1 = Punish("P5T1_Find", "P5-T1", "Find the hands that kneaded your bread, wherever they hide.",
+                "ตามหามือที่นวดขนมปังของเจ้า ไม่ว่ามันจะซ่อนอยู่ที่ใด", PunishCondition.Mode.Find);
+            var p5t2 = Punish("P5T2_Deliver", "P5-T2", "Deliver the hands that kneaded your bread to the hand above yours.",
+                "ส่งมือที่นวดขนมปังของเจ้าไปให้มือที่อยู่เหนือเจ้า", PunishCondition.Mode.Deliver);
             p5t2.successLines = new[] { new DialogueLine("Celine", "Stand back.", 2f) };
 
-            // --- P6: the one who walks to your left will not see morning (Final). Tearing it is refusal.
+            // --- P6: cut the thread that warned the baker (Final). The Index's answer to Pip's void. Tearing it is refusal.
             var alley = Mark("AlleyReturn", go.transform, new Vector3(25f, 0f, 1.5f), 180f);
             var pipTalk = new[]
             {
@@ -1947,12 +2271,13 @@ namespace Prescript.EditorTools
                 var step = Step(go.transform, name, Data(name, d =>
                 {
                     d.id = id;
-                    d.slipTextEn = "The one who walks to your left will not see morning.";
-                    d.slipTextTh = "ผู้ที่เดินอยู่ทางซ้ายของเจ้าจะไม่ได้เห็นรุ่งเช้า";
+                    d.slipTextEn = "Cut the thread that warned the baker.";
+                    d.slipTextTh = "ตัดด้ายที่เตือนคนทำขนมปัง";
                     d.type = PrescriptType.Final;
                     d.deadlineSeconds = deadline;
                     d.tearable = true;
-                }), r.familia.pip.transform, out var stepGo);
+                }), alley, 6f, out var stepGo);
+                step.arrivalLines = new[] { new DialogueLine("Celine", "(reading from her pager) A Prescript. For you.", 3f) };
                 var c = stepGo.AddComponent<FinalChoiceCondition>();
                 c.pip = r.familia.pip;
                 c.talk = talk;
@@ -2027,6 +2352,19 @@ namespace Prescript.EditorTools
             Wire(e, "pipBlindfold", r.familia.pipBlindfold.gameObject);
             Wire(e, "celineSteps", r.familia.celineSteps);
             Wire(e, "celineSword", r.familia.celineSword);
+            AudioSource Loop2D(string n, float vol)
+            {
+                var a = new GameObject(n).AddComponent<AudioSource>();
+                a.transform.SetParent(go.transform, false);
+                a.playOnAwake = false;
+                a.spatialBlend = 0f;
+                a.volume = vol;
+                return a;
+            }
+            var beat = Loop2D("Heartbeat", 0.6f);
+            beat.clip = null; // set at runtime: procedural clips are not assets
+            Wire(e, "heartbeat", beat);
+            Wire(e, "drone", Loop2D("Drone", 0.45f));
             e.routeNodes = new[]
             {
                 new Vector3(25f, 0f, -3f),    // 0 alley

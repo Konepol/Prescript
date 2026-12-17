@@ -30,6 +30,7 @@ namespace Prescript
             if (bought) return;
             bought = true;
             seller.Available = false;
+            HandedOverBy(seller);
             Ctx.Arms.HoldingLoaf = true;
             Ctx.Arms.Reach();
             Sfx.Play(Sfx.Coins, 0.6f);

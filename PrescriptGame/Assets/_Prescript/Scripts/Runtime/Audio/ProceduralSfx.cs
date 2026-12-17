@@ -307,6 +307,39 @@ namespace Prescript
             return Make("Ring", d);
         }
 
+        /// <summary>One heartbeat: two low thumps (lub-dub).</summary>
+        public static AudioClip Heartbeat()
+        {
+            int n = (int)(Rate * 0.55f);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float a = t < 0.16f ? Mathf.Sin(2f * Mathf.PI * 52f * t) * Mathf.Sin(Mathf.PI * t / 0.16f) : 0f;
+                float u = t - 0.22f;
+                float b = u > 0f && u < 0.18f ? 0.75f * Mathf.Sin(2f * Mathf.PI * 46f * u) * Mathf.Sin(Mathf.PI * u / 0.18f) : 0f;
+                d[i] = a + b;
+            }
+            Normalize(d, 0.9f);
+            return Make("Heartbeat", d);
+        }
+
+        /// <summary>Low ambient drone for the key beats: detuned low sines, slowly beating. Loops.</summary>
+        public static AudioClip Drone(float seconds = 8f)
+        {
+            int n = (int)(Rate * seconds);
+            var d = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float swell = 0.75f + 0.25f * Mathf.Sin(2f * Mathf.PI * t / seconds);
+                d[i] = (Mathf.Sin(2f * Mathf.PI * 55f * t) + 0.7f * Mathf.Sin(2f * Mathf.PI * 55.5f * t)
+                        + 0.35f * Mathf.Sin(2f * Mathf.PI * 82.5f * t) + 0.15f * Mathf.Sin(2f * Mathf.PI * 110.25f * t)) * swell;
+            }
+            Normalize(d, 0.5f);
+            return Make("Drone", d);
+        }
+
         /// <summary>Steel drawn from a scabbard.</summary>
         public static AudioClip Draw()
         {

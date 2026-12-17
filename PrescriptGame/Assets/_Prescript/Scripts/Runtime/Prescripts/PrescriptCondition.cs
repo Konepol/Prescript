@@ -37,7 +37,8 @@ namespace Prescript
     }
 
     /// <summary>
-    /// Holding Attack to raise the blade. A press only counts if it began while the slip was not being read,
+    /// Holding Attack draws and raises the blade; letting go once it is fully raised strikes (<see cref="Struck"/>).
+    /// Letting go earlier lowers it again and sheathes it. A press only counts if it began while the slip was not being read,
     /// so the click that puts the slip away never raises the blade.
     /// </summary>
     public class AttackHold
@@ -45,12 +46,15 @@ namespace Prescript
         public float Held { get; private set; }
         /// <summary>True from the first counted press until the Prescript ends.</summary>
         public bool Touched { get; private set; }
+        /// <summary>True for the one frame the button is let go with the blade fully raised: the strike.</summary>
+        public bool Struck { get; private set; }
         bool armed, blocked;
 
         public void Reset()
         {
             Held = 0f;
             Touched = false;
+            Struck = false;
             armed = blocked = false;
         }
 
@@ -61,8 +65,14 @@ namespace Prescript
             bool slipHolds = ctx.Slip && ctx.Slip.HoldsPointer;
             // A press that starts on the slip (reading it, or the click that puts it away) belongs to the slip
             // until the button is let go; any other held press raises the blade.
+            Struck = false;
             if (!attack.IsPressed())
             {
+                if (armed && Held >= holdSeconds)
+                {
+                    Struck = true;
+                    Held = 0f;
+                }
                 armed = false;
                 blocked = false;
             }
@@ -94,8 +104,14 @@ namespace Prescript
         /// <summary>Small interaction prompt at the bottom of the screen. Null for none.</summary>
         public virtual string Prompt => null;
 
-        /// <summary>Where the gold thread points now. Default: the step's own target. Null hides the thread.</summary>
-        public virtual Transform ThreadTarget(Transform stepTarget) => stepTarget;
+        /// <summary>
+        /// The area a lost player is guided to right now. Default: the step's area. Override only when the
+        /// Prescript moves to another area partway (carry the loaf to the yard gate). Never the answer itself.
+        /// </summary>
+        public virtual Transform GuideArea(Transform stepArea) => stepArea;
+
+        /// <summary>Carried out by a clever literal reading rather than the intended one.</summary>
+        public virtual bool Loophole => false;
 
         /// <summary>Carried out perfectly (adds 1 Grace on success).</summary>
         public virtual bool Perfect => true;
@@ -104,6 +120,29 @@ namespace Prescript
         {
             Ctx = ctx;
             FailReason = "";
+        }
+
+        /// <summary>The view turns to someone for a moment (they speak, they hand something over), then lets go.</summary>
+        protected void TurnTo(Component who, float seconds)
+        {
+            if (!who) return;
+            var point = who.transform.Find("Torso/LookPoint") ?? who.transform;
+            StartCoroutine(TurnToRoutine(point, seconds));
+        }
+
+        IEnumerator TurnToRoutine(Transform point, float seconds)
+        {
+            Ctx.Player.LookTarget = point;
+            yield return new WaitForSeconds(seconds);
+            if (Ctx.Player.LookTarget == point) Ctx.Player.LookTarget = null;
+        }
+
+        /// <summary>The seller turns to the Proselyte, the view turns to them, and the loaf is handed over.</summary>
+        protected void HandedOverBy(Interactable seller)
+        {
+            var actor = seller.GetComponent<Actor>();
+            if (actor) actor.FacePoint(Ctx.PlayerPosition);
+            TurnTo(seller, 1.3f);
         }
 
         public abstract ConditionStatus Tick(float dt);

@@ -48,6 +48,8 @@ namespace Prescript
         }
 
         public void FollowToGate() => Current = Mode.Follow;
+        /// <summary>Sits where it is and stays (a slip tied to its collar).</summary>
+        public void Sit() => Current = Mode.Sit;
         public void WanderOff() => Current = Mode.Leave;
 
         /// <summary>P3 Tier 1: noses all over the yard without stopping for long.</summary>

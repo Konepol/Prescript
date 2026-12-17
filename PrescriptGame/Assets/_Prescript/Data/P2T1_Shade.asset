@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: P2T1_Shade
   m_EditorClassIdentifier: Assembly-CSharp::Prescript.PrescriptData
   id: P2-T1
-  slipTextEn: Buy one loaf. Do not let it touch the sunlight.
-  slipTextTh: "\u0E0B\u0E37\u0E49\u0E2D\u0E02\u0E19\u0E21\u0E1B\u0E31\u0E07\u0E2B\u0E19\u0E36\u0E48\u0E07\u0E01\u0E49\u0E2D\u0E19
-    \u0E2D\u0E22\u0E48\u0E32\u0E43\u0E2B\u0E49\u0E15\u0E49\u0E2D\u0E07\u0E41\u0E2A\u0E07\u0E41\u0E14\u0E14"
+  slipTextEn: Carry bread that has never seen the sun to the gate that guards scrap.
+  slipTextTh: "\u0E19\u0E33\u0E02\u0E19\u0E21\u0E1B\u0E31\u0E07\u0E17\u0E35\u0E48\u0E44\u0E21\u0E48\u0E40\u0E04\u0E22\u0E40\u0E2B\u0E47\u0E19\u0E14\u0E27\u0E07\u0E2D\u0E32\u0E17\u0E34\u0E15\u0E22\u0E4C\u0E44\u0E1B\u0E22\u0E31\u0E07\u0E1B\u0E23\u0E30\u0E15\u0E39\u0E17\u0E35\u0E48\u0E40\u0E1D\u0E49\u0E32\u0E40\u0E28\u0E29\u0E40\u0E2B\u0E25\u0E47\u0E01"
   type: 1
-  deadlineSeconds: 100
+  deadlineSeconds: 115
   tearable: 0

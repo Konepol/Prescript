@@ -14,6 +14,11 @@ namespace Prescript
     {
         public enum Cause { Refused, Hesitated, TornAtPunish, Hunted }
 
+        [Header("Chase sound")]
+        [Tooltip("Heartbeat during the chase; faster as Celine closes in.")]
+        [SerializeField] AudioSource heartbeat;
+        [SerializeField] AudioSource drone;
+
         [SerializeField] NightRun run;
         [SerializeField] FirstPersonController player;
         [SerializeField] ViewArms arms;
@@ -161,28 +166,61 @@ namespace Prescript
                 lines.Add(new DialogueLine("", "[Celine's pager clicks. She reads it, and looks at you.]", 3f));
             else
                 lines.Add(new DialogueLine("", "[Celine's pager clicks. She reads it with no expression.]", 3f));
-            shell.Say(lines.ToArray());
-            if (nearby)
+            // The moment must be unmistakable: you are held, turned to face her, and she tells you.
+            player.MoveLocked = true;
+            if (!nearby)
             {
-                celine.StopMoving();
-                celine.Face(player.transform);
+                // She comes round the corner behind you.
+                Vector3 back = startPos - player.transform.forward * 9f;
+                celine.Show();
+                celine.Place(back, Quaternion.LookRotation(Flat(startPos - back)).eulerAngles.y);
             }
-            yield return new WaitForSeconds(1.3f);
-            Sfx.Play(Sfx.Draw, nearby ? 1f : 0.5f);
+            celine.StopMoving();
+            celine.Face(player.transform);
+            var celineHead = celine.transform.Find("Torso/LookPoint") ?? celine.transform;
+            player.LookTarget = celineHead;
+            shell.Say(lines.ToArray());
+            StartDrone(true);
+            yield return new WaitForSeconds(1.6f);
+            Sfx.Play(Sfx.Draw, 1f);
             if (celineSword) celineSword.gameObject.SetActive(true);
+            fx.Hit(0.5f);
+            yield return new WaitForSeconds(0.6f);
+            shell.Say(new[] { new DialogueLine("Celine", "Run.", 1.6f) });
+            yield return new WaitForSeconds(1.1f);
+            player.LookTarget = null;
+            player.MoveLocked = false;
+            shell.Announce("RUN", 2.4f);
+            fx.Dread = 1f;
+            if (heartbeat)
+            {
+                heartbeat.clip = Sfx.Heartbeat;
+                heartbeat.Play();
+            }
 
             Chasing = true;
             Catches = 0;
-            while (true)
-            {
-                yield return Chase(startPos, startYaw, nearby, celineStart);
-                if (!Chasing) break; // reached the edge
-                Catches++;
-            }
-            run.EndRun("SEVERED", "");
+            yield return Chase(startPos, startYaw, true, celine.transform.position);
+            fx.Dread = 0f;
+            if (heartbeat) heartbeat.Stop();
+            StartDrone(false);
+            if (Catches > 0) run.EndRun("CAUGHT", "");
+            else run.EndRun("SEVERED", "");
         }
 
-        /// <summary>One attempt. Returns with Chasing false at the edge, or true after being caught (restart).</summary>
+        void StartDrone(bool on)
+        {
+            if (!drone) return;
+            if (on)
+            {
+                if (!drone.clip) drone.clip = Sfx.Drone;
+                drone.loop = true;
+                drone.Play();
+            }
+            else drone.Stop();
+        }
+
+        /// <summary>The chase. Returns at the edge (Chasing false) or once caught (Catches 1): one catch is final.</summary>
         IEnumerator Chase(Vector3 startPos, float startYaw, bool nearby, Vector3 celineStart)
         {
             var route = Route(startPos);
@@ -194,8 +232,6 @@ namespace Prescript
             Vector3 lastCrumb = startPos;
             celine.StopMoving();
             celine.Face(null);
-            if (!nearby) celine.Hide();
-            else celine.Place(celineStart, celine.transform.eulerAngles.y);
 
             float t = 0f, step = 0f;
             bool hunting = false;
@@ -205,9 +241,9 @@ namespace Prescript
                 t += dt;
                 Vector3 p = player.transform.position;
 
-                // The thread leads street by street to the edge.
-                while (k < route.Count - 1 && Flat(route[k] - p).magnitude < 5f) k++;
-                routeMark.position = route[k] + Vector3.up * 0.9f;
+                // The thread finds its own way along the streets to the edge.
+                k = route.Count - 1;
+                routeMark.position = route[k];
                 if (Flat(route[route.Count - 1] - p).magnitude < reachEdgeRadius) break;
 
                 if (Flat(p - lastCrumb).magnitude > 1.2f)
@@ -216,18 +252,23 @@ namespace Prescript
                     lastCrumb = p;
                 }
 
-                if (!hunting && t >= headStart)
+                if (!hunting && t >= headStart) hunting = true;
+                float dist = Vector3.Distance(celine.transform.position, p);
+                if (heartbeat)
                 {
-                    hunting = true;
-                    if (!nearby)
+                    // 70 bpm far away, up to 150 bpm at arm's length.
+                    float near = Mathf.InverseLerp(20f, 2f, dist);
+                    fx.DreadRate = Mathf.Lerp(1.15f, 2.5f, near);
+                    heartbeat.pitch = 1f;
+                    if (!heartbeat.isPlaying || heartbeat.time > 60f / Mathf.Lerp(70f, 150f, near))
                     {
-                        celine.Show();
-                        celine.Place(startPos, startYaw);
+                        heartbeat.Stop();
+                        heartbeat.volume = Mathf.Lerp(0.35f, 0.9f, near);
+                        heartbeat.Play();
                     }
                 }
                 if (hunting)
                 {
-                    float dist = Vector3.Distance(celine.transform.position, p);
                     float speed = dist > catchUpBeyond ? celineCatchUpSpeed : celineSpeed;
                     Vector3 goal = crumbs.Count > 0 ? crumbs.Peek() : p;
                     if (dist < 4f) goal = p;
@@ -247,7 +288,10 @@ namespace Prescript
                     }
                     if (dist < catchRadius)
                     {
-                        yield return Caught(startPos, startYaw);
+                        Catches = 1;
+                        Chasing = false;
+                        thread.Clear();
+                        yield return Caught();
                         yield break;
                     }
                 }
@@ -264,21 +308,17 @@ namespace Prescript
             yield return new WaitForSeconds(1.8f);
         }
 
-        /// <summary>Treatment F: one hard jolt, white gauze, then black. Two seconds. The chase restarts.</summary>
-        IEnumerator Caught(Vector3 startPos, float startYaw)
+        /// <summary>Treatment F: one hard jolt, white gauze, then black. The night ends there.</summary>
+        IEnumerator Caught()
         {
             player.MoveLocked = true;
+            celine.StopMoving();
             fx.Hit(1.5f);
             player.Kick(new Vector3(-16f, 10f, 22f));
             fx.SetGauze(1f, 0.15f);
             yield return new WaitForSeconds(0.7f);
             fx.SetBlack(1f, 0.4f);
-            yield return new WaitForSeconds(1.0f);
-            fx.SetGauze(0f, 0.01f);
-            player.Teleport(startPos, startYaw);
-            player.MoveLocked = false;
-            yield return new WaitForSeconds(0.3f);
-            fx.SetBlack(0f, 0.6f);
+            yield return new WaitForSeconds(2.2f);
         }
 
         IEnumerator BlowPast()

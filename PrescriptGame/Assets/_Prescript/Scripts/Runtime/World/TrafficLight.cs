@@ -2,7 +2,10 @@ using UnityEngine;
 
 namespace Prescript
 {
-    /// <summary>The broken traffic light at the three-way intersection: amber stutters, green flickers once on P1.</summary>
+    /// <summary>
+    /// The broken traffic light at the three-way intersection: stuck on red, the light that cannot change.
+    /// On P1 it flickers green once.
+    /// </summary>
     public class TrafficLight : MonoBehaviour
     {
         [SerializeField] Renderer redLamp;
@@ -13,8 +16,7 @@ namespace Prescript
 
         static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
         MaterialPropertyBlock block;
-        float nextFlick, greenUntil;
-        bool amberOn;
+        float greenUntil;
 
         void Awake() => block = new MaterialPropertyBlock();
 
@@ -24,18 +26,13 @@ namespace Prescript
         void Update()
         {
             bool green = Time.time < greenUntil;
-            if (!green && Time.time >= nextFlick)
-            {
-                amberOn = !amberOn;
-                nextFlick = Time.time + Random.Range(0.04f, amberOn ? 0.5f : 1.6f);
-            }
-            Set(redLamp, Palette.SignalRed, false);
-            Set(amberLamp, Palette.SignalAmber, !green && amberOn);
+            Set(redLamp, Palette.SignalRed, !green);
+            Set(amberLamp, Palette.SignalAmber, false);
             Set(greenLamp, Palette.SignalGreen, green);
             if (glow)
             {
-                glow.enabled = green || amberOn;
-                glow.color = green ? Palette.SignalGreen : Palette.SignalAmber;
+                glow.enabled = true;
+                glow.color = green ? Palette.SignalGreen : Palette.SignalRed;
             }
         }
 

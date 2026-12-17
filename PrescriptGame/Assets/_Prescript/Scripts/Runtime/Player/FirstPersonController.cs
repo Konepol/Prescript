@@ -44,6 +44,8 @@ namespace Prescript
         public bool MoveLocked { get; set; }
         public bool LookLocked { get; set; }
         public float SpeedMultiplier { get; set; } = 1f;
+        /// <summary>Set by the arms: you stand still while you wave.</summary>
+        public float GestureSlow { get; set; } = 1f;
         public MoveStyle Style { get; set; } = MoveStyle.Free;
         /// <summary>When set, the view turns to this point and ignores look input.</summary>
         public Transform LookTarget { get; set; }
@@ -97,7 +99,7 @@ namespace Prescript
             }
             else
             {
-                float speed = (input.WalkSlow.IsPressed() ? slowSpeed : walkSpeed) * SpeedMultiplier;
+                float speed = (input.WalkSlow.IsPressed() ? slowSpeed : walkSpeed) * SpeedMultiplier * GestureSlow;
                 Vector3 wish = (transform.right * mv.x + transform.forward * mv.y) * speed;
                 horiz = Vector3.MoveTowards(new Vector3(velocity.x, 0f, velocity.z), wish, acceleration * dt);
             }
@@ -209,6 +211,8 @@ namespace Prescript
 
         /// <summary>Turns the body to a heading without moving it (cutscenes, test drivers).</summary>
         public void FaceYaw(float newYaw) => yaw = newYaw;
+        /// <summary>Sets the view pitch directly (degrees, positive looks down). For tests and staging.</summary>
+        public void FacePitch(float newPitch) => pitch = newPitch;
 
         /// <summary>Clears every Prescript constraint.</summary>
         public void ResetConstraints()
