@@ -136,10 +136,43 @@ namespace Prescript
                     ? line.text
                     : $"<alpha=#88><size=75%>{line.speaker.ToUpperInvariant()}</size><alpha=#FF>   {line.text}";
                 subtitleTarget = 1f;
+                TurnToSpeaker(line);
                 yield return new WaitForSeconds(Mathf.Max(0.5f, line.seconds));
                 subtitleTarget = 0f;
                 yield return new WaitForSeconds(0.3f);
             }
+        }
+
+        /// <summary>
+        /// A story line from someone standing nearby eases the view toward them, then lets go. Never for whispers,
+        /// pager messages or chatter, never while a Prescript is being carried out, and never over a cutscene's own framing.
+        /// </summary>
+        void TurnToSpeaker(DialogueLine line)
+        {
+            if (!player || string.IsNullOrEmpty(line.speaker) || line.text.StartsWith("(whisper")) return;
+            if (run.State != RunState.Playing) return;
+            if (manager && manager.CurrentPhase == PrescriptManager.Phase.Active) return;
+            if (player.LookTarget && player.LookTarget != turnedTo) return;
+            foreach (var a in speakers)
+            {
+                if (!a || !a.gameObject.activeInHierarchy || !string.Equals(a.name, line.speaker, System.StringComparison.OrdinalIgnoreCase)) continue;
+                Transform look = a.Torso ? a.Torso.Find("LookPoint") : null;
+                if (!look) look = a.HeadTransform ? a.HeadTransform : a.transform;
+                if (Vector3.Distance(look.position, player.transform.position) > turnRange) return;
+                if (turning != null) StopCoroutine(turning);
+                turning = StartCoroutine(Turn(look, Mathf.Min(line.seconds, turnHold)));
+                return;
+            }
+        }
+
+        IEnumerator Turn(Transform look, float seconds)
+        {
+            turnedTo = look;
+            player.LookTarget = look;
+            yield return new WaitForSeconds(seconds);
+            if (player.LookTarget == look) player.LookTarget = null;
+            turnedTo = null;
+            turning = null;
         }
 
         void Update()

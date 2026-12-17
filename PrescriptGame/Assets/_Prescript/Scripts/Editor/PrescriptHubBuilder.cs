@@ -2407,6 +2407,14 @@ namespace Prescript.EditorTools
             Wire(manager, "interactor", r.interactor);
             Wire(manager, "fx", r.fx);
             Wire(manager, "endings", endings);
+            Wire(r.shell, "player", r.player);
+            Wire(r.shell, "manager", manager);
+            var ss = new SerializedObject(r.shell);
+            var sp = ss.FindProperty("speakers");
+            var talkers = new[] { r.familia.celine, r.familia.pip, r.bakery.hwanActor };
+            sp.arraySize = talkers.Length;
+            for (int i = 0; i < talkers.Length; i++) sp.GetArrayElementAtIndex(i).objectReferenceValue = talkers[i];
+            ss.ApplyModifiedPropertiesWithoutUndo();
             // --- Pip has Prescripts too: read aloud beside you, carried out nearby. At dusk Pip goes to the baker.
             var pc = go.AddComponent<PipCompanion>();
             Wire(pc, "manager", manager);
