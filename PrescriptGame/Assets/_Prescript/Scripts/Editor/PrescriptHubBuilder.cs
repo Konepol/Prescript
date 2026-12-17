@@ -1741,11 +1741,12 @@ namespace Prescript.EditorTools
             Stretch(Panel("Inner", seal, Palette.Paper).rectTransform, new Vector2(4, 4), new Vector2(-4, -4));
             Stretch(Panel("Heart", seal, Palette.Gold).rectTransform, new Vector2(8, 8), new Vector2(-8, -8));
             var header = Label("Header", paper.transform, "PRESCRIPT", 18, Palette.WithAlpha(Palette.Ink, 0.6f), TextAlignmentOptions.Left);
+            header.font = Serif();
             header.characterSpacing = 18;
             header.fontStyle = FontStyles.Bold;
             Anchor(header.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(66, -56), new Vector2(-30, -22));
             var body = Label("Body", paper.transform, "", 34, Palette.Ink, TextAlignmentOptions.TopLeft);
-            body.fontStyle = FontStyles.Bold;
+            body.font = Serif();
             body.lineSpacing = -6;
             Anchor(body.rectTransform, Vector2.zero, Vector2.one, new Vector2(30, 40), new Vector2(-30, -64));
             // Deadline: a bare ink bar that shortens. No numbers.
@@ -1913,6 +1914,9 @@ namespace Prescript.EditorTools
             UnityEngine.TextCore.OTL_FeatureTag.kern, UnityEngine.TextCore.OTL_FeatureTag.liga,
             UnityEngine.TextCore.OTL_FeatureTag.mark, UnityEngine.TextCore.OTL_FeatureTag.mkmk,
         };
+
+        /// <summary>The slip's serif (Noto Serif, with Noto Serif Thai behind it).</summary>
+        static TMP_FontAsset Serif() => AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/_Prescript/Fonts/NotoSerif SDF.asset");
 
         static TextMeshProUGUI Label(string name, Transform parent, string text, float size, Color color, TextAlignmentOptions align)
         {
