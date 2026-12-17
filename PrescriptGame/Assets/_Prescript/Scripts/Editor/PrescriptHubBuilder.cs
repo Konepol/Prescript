@@ -98,7 +98,8 @@ namespace Prescript.EditorTools
 
         // ---------------------------------------------------------------- materials and lighting
 
-        static Shader LitShader => GraphicsSettings.currentRenderPipeline.defaultMaterial.shader;
+        /// <summary>Every opaque surface is cel shaded (art bible). It takes URP Lit's properties, so weather still wets the streets.</summary>
+        static Shader LitShader => FindShader("Prescript/Toon");
 
         static Shader FindShader(string name)
         {
