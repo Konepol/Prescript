@@ -52,7 +52,8 @@ namespace Prescript
             switch (State)
             {
                 case RunState.Title:
-                    if (ProselyteInput.AnyKeyPressed()) BeginNight();
+                    if (ProselyteInput.KeyPressed(Key.L)) Lang.Toggle();
+                    else if (ProselyteInput.AnyKeyPressed()) BeginNight();
                     break;
                 case RunState.Playing:
                     PlayTime += Time.deltaTime;
@@ -62,6 +63,7 @@ namespace Prescript
                     if (input.Pause.WasPressedThisFrame()) ResumeRun();
                     else if (ProselyteInput.KeyPressed(Key.R)) Restart();
                     else if (ProselyteInput.KeyPressed(Key.Q)) Quit();
+                    else if (ProselyteInput.KeyPressed(Key.L)) Lang.Toggle();
                     break;
                 case RunState.Ended:
                     if (input.Confirm.WasPressedThisFrame()) Restart();

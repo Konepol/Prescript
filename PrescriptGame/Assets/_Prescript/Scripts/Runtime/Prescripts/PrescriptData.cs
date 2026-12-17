@@ -11,7 +11,7 @@ namespace Prescript
     {
         public string id = "P1";
         [TextArea(2, 4)] public string slipTextEn = "";
-        [Tooltip("Thai text. Shown once a Thai font asset is set up (Day 1 Thai rendering test).")]
+        [Tooltip("Thai text, shown when Thai is chosen with L on the title screen or pause menu.")]
         [TextArea(2, 4)] public string slipTextTh = "";
         public PrescriptType type = PrescriptType.Odd;
         public float deadlineSeconds = 60f;

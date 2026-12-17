@@ -93,12 +93,28 @@ namespace Prescript
             SetDeadline(1f);
         }
 
+        PrescriptData shown;
+
+        void OnEnable() => Lang.Changed += Relabel;
+        void OnDisable() => Lang.Changed -= Relabel;
+
+        void Relabel()
+        {
+            if (shown && hasSlip) SetBody(Lang.Pick(shown.slipTextEn, shown.slipTextTh));
+        }
+
+        void SetBody(string text)
+        {
+            body.text = text;
+            float textHeight = body.GetPreferredValues(body.text, paper.sizeDelta.x - 60f, 0f).y;
+            paper.sizeDelta = new Vector2(paper.sizeDelta.x, Mathf.Max(minHeight, textHeight + textMargin));
+        }
+
         public void Show(PrescriptData data, int number)
         {
             header.text = $"PRESCRIPT  ·  NO. {number}";
-            body.text = data.slipTextEn;
-            float textHeight = body.GetPreferredValues(body.text, paper.sizeDelta.x - 60f, 0f).y;
-            paper.sizeDelta = new Vector2(paper.sizeDelta.x, Mathf.Max(minHeight, textHeight + textMargin));
+            shown = data;
+            SetBody(Lang.Pick(data.slipTextEn, data.slipTextTh));
             SetDeadline(1f);
             hasSlip = true;
             tearable = data.tearable;
@@ -128,6 +144,7 @@ namespace Prescript
         public void ShowUnread(int number)
         {
             header.text = $"PRESCRIPT  ·  NO. {number}";
+            shown = null;
             body.text = "<alpha=#00>The one who</alpha>";
             if (tearHint) tearHint.gameObject.SetActive(false);
             tearable = false;

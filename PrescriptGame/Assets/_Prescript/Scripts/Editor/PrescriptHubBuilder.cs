@@ -1794,6 +1794,9 @@ namespace Prescript.EditorTools
             var titlePrompt = Label("PressAnyKey", title, "PRESS ANY KEY", 24, Palette.CloakWhite, TextAlignmentOptions.Center,
                 new Vector2(0.5f, 0.25f), new Vector2(0.5f, 0.25f), Vector2.zero, new Vector2(900, 50));
             titlePrompt.characterSpacing = 18;
+            var titleLang = Label("Language", title, "[L] ภาษาไทย", 20, Palette.WithAlpha(Palette.CloakWhite, 0.6f), TextAlignmentOptions.Center,
+                new Vector2(0.5f, 0.25f), new Vector2(0.5f, 0.25f), new Vector2(0, -48), new Vector2(900, 40));
+            titleLang.characterSpacing = 8;
             var disclaimer = Label("Disclaimer", title,
                 "Unofficial, non-commercial fan game set in the City of Project Moon's Lobotomy Corporation, Library of Ruina and Limbus Company. " +
                 "Not made by, endorsed by or affiliated with Project Moon.",
@@ -1809,6 +1812,9 @@ namespace Prescript.EditorTools
             var pauseOptions = Label("Options", pause, "[ESC] RESUME        [R] RESTART        [Q] QUIT", 24, Palette.WithAlpha(Palette.CloakWhite, 0.8f),
                 TextAlignmentOptions.Center, new Vector2(0.5f, 0.45f), new Vector2(0.5f, 0.45f), Vector2.zero, new Vector2(1400, 50));
             pauseOptions.characterSpacing = 8;
+            var pauseLang = Label("Language", pause, "[L] ภาษาไทย", 20, Palette.WithAlpha(Palette.CloakWhite, 0.6f), TextAlignmentOptions.Center,
+                new Vector2(0.5f, 0.45f), new Vector2(0.5f, 0.45f), new Vector2(0, -48), new Vector2(900, 40));
+            pauseLang.characterSpacing = 8;
 
             // --- End card
             var end = Group("EndCard", root, out var endGroup);
@@ -1837,6 +1843,12 @@ namespace Prescript.EditorTools
             Wire(shell, "endGroup", endGroup);
             Wire(shell, "fade", fade);
             Wire(shell, "titlePrompt", titlePrompt);
+            var langSo = new SerializedObject(shell);
+            var langProp = langSo.FindProperty("languageHints");
+            langProp.arraySize = 2;
+            langProp.GetArrayElementAtIndex(0).objectReferenceValue = titleLang;
+            langProp.GetArrayElementAtIndex(1).objectReferenceValue = pauseLang;
+            langSo.ApplyModifiedPropertiesWithoutUndo();
             Wire(shell, "prompt", prompt);
             Wire(shell, "subtitle", subtitle);
             Wire(shell, "endTitle", endTitle);

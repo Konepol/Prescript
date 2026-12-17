@@ -79,8 +79,26 @@ namespace Prescript
             subtitleTarget = 0f;
         }
 
-        void OnEnable() => run.StateChanged += OnState;
-        void OnDisable() => run.StateChanged -= OnState;
+        [Tooltip("The language key hints on the title screen and pause menu.")]
+        [SerializeField] TextMeshProUGUI[] languageHints = new TextMeshProUGUI[0];
+
+        void OnEnable()
+        {
+            run.StateChanged += OnState;
+            Lang.Changed += ShowLanguage;
+            ShowLanguage();
+        }
+
+        void OnDisable()
+        {
+            run.StateChanged -= OnState;
+            Lang.Changed -= ShowLanguage;
+        }
+
+        void ShowLanguage()
+        {
+            foreach (var t in languageHints) if (t) t.text = Lang.KeyHint;
+        }
 
         void Awake()
         {
