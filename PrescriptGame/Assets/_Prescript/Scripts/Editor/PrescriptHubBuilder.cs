@@ -1819,6 +1819,16 @@ namespace Prescript.EditorTools
             var shape = ps.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = new Vector3(36f, 36f, 0.5f);
+            // Drops die on the first roof, awning or balcony they hit, so none fall inside the bakery or under cover.
+            var col = ps.collision;
+            col.enabled = true;
+            col.type = ParticleSystemCollisionType.World;
+            col.mode = ParticleSystemCollisionMode.Collision3D;
+            col.quality = ParticleSystemCollisionQuality.Low;
+            col.lifetimeLoss = 1f;
+            col.bounce = 0f;
+            col.radiusScale = 0.1f;
+            col.collidesWith = ~(1 << 2); // not Ignore Raycast (trigger zones)
             var r = go.GetComponent<ParticleSystemRenderer>();
             r.renderMode = ParticleSystemRenderMode.Stretch;
             r.lengthScale = 1f;
