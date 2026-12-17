@@ -10,7 +10,7 @@ namespace Prescript
     public class SpeakerFill : MonoBehaviour
     {
         [SerializeField] FirstPersonController player;
-        public float intensity = 1.6f;
+        public float intensity = 0.55f;
         public float fadeSeconds = 0.6f;
 
         Light fill;

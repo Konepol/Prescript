@@ -1913,6 +1913,22 @@ namespace Prescript.EditorTools
             prompt.characterSpacing = 6;
             var subtitle = Label("Subtitle", root, "", 30, Palette.CloakWhite, TextAlignmentOptions.Center,
                 new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(1400, 90));
+            // A soft dark shadow under the bottom text, so it reads over a white cloak or a lit window.
+            var shadowed = AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/UI_TextShadow.mat");
+            if (!shadowed)
+            {
+                shadowed = new Material(subtitle.fontSharedMaterial);
+                AssetDatabase.CreateAsset(shadowed, $"{MatDir}/UI_TextShadow.mat");
+            }
+            shadowed.shader = subtitle.fontSharedMaterial.shader;
+            shadowed.CopyPropertiesFromMaterial(subtitle.fontSharedMaterial);
+            shadowed.EnableKeyword("UNDERLAY_ON");
+            shadowed.SetColor("_UnderlayColor", new Color(0.02f, 0.03f, 0.05f, 0.85f));
+            shadowed.SetFloat("_UnderlayDilate", 0.5f);
+            shadowed.SetFloat("_UnderlaySoftness", 0.6f);
+            EditorUtility.SetDirty(shadowed);
+            subtitle.fontSharedMaterial = shadowed;
+            prompt.fontSharedMaterial = shadowed;
 
             // --- Treatment E and A, under the slip: the blindfold's edge slipping into frame, and the white gauze
             var edge = Panel("BlindfoldEdge", root, Palette.WithAlpha(Palette.FormalBlack, 0.97f));
