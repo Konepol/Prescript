@@ -135,6 +135,36 @@ namespace Prescript.EditorTools
             return profile[profile.Length - 1].y;
         }
 
+        /// <summary>
+        /// A ball of hair that sits over the skull: it covers the crown and the back of the head down to the nape,
+        /// and stops at a hairline across the forehead, so the face shows and the skull never pokes through.
+        /// </summary>
+        public static Mesh HairCap(int rings, int segments, float r)
+        {
+            return Saved($"HairCap_{rings}_{segments}_{r:0.###}", (v, t) =>
+            {
+                Vector3 P(int ring, int seg)
+                {
+                    float lat = Mathf.PI * ring / rings, lon = Mathf.PI * 2f * (seg + 0.5f) / segments;
+                    return new Vector3(Mathf.Sin(lat) * Mathf.Sin(lon), Mathf.Cos(lat), Mathf.Sin(lat) * Mathf.Cos(lon)) * r;
+                }
+                for (int i = 0; i < rings; i++)
+                for (int j = 0; j < segments; j++)
+                {
+                    Vector3 a = P(i, j), b = P(i, j + 1), c = P(i + 1, j + 1), d = P(i + 1, j);
+                    Vector3 mid = (a + b + c + d) * 0.25f, outward = mid.normalized;
+                    // Hairline: low at the nape, at the ears on the sides, high across the forehead.
+                    float lowest = Mathf.Lerp(-0.6f, 0.3f, Mathf.Clamp01((mid.z / r + 0.25f) / 1.0f)) * r;
+                    if (mid.y < lowest) continue;
+                    foreach (var side in new[] { outward, -outward })
+                    {
+                        if (i == 0) Tri(v, t, a, c, d, side);
+                        else Quad(v, t, a, b, c, d, side);
+                    }
+                }
+            });
+        }
+
         static void Quad(List<Vector3> v, List<int> t, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward)
         {
             Tri(v, t, a, b, c, outward);
@@ -167,11 +197,42 @@ namespace Prescript.EditorTools
             mesh.SetTriangles(t, 0);
             after?.Invoke(mesh);
             mesh.RecalculateNormals();
+            SmoothOutlineNormals(mesh);
             mesh.RecalculateBounds();
             if (fresh) AssetDatabase.CreateAsset(mesh, path);
             else EditorUtility.SetDirty(mesh);
             Cache[key] = mesh;
             return mesh;
+        }
+
+        /// <summary>
+        /// Flat facets split the inked outline open at every hard edge, so each vertex also carries the average of
+        /// the facet normals meeting at its corner, in the tangent channel (skinning bends it with the cloak), with
+        /// w = 2 to tell ToonShade's outline to use it. Facets facing the other way (the inside of a two-sided cloak)
+        /// are kept apart.
+        /// </summary>
+        static void SmoothOutlineNormals(Mesh mesh)
+        {
+            var verts = mesh.vertices;
+            var normals = mesh.normals;
+            var groups = new Dictionary<Vector3Int, List<int>>();
+            for (int i = 0; i < verts.Length; i++)
+            {
+                var key = Vector3Int.RoundToInt(verts[i] * 10000f);
+                if (!groups.TryGetValue(key, out var list)) groups[key] = list = new List<int>();
+                list.Add(i);
+            }
+            var tangents = new Vector4[verts.Length];
+            foreach (var list in groups.Values)
+                foreach (int i in list)
+                {
+                    Vector3 sum = Vector3.zero;
+                    foreach (int j in list)
+                        if (Vector3.Dot(normals[j], normals[i]) > 0f) sum += normals[j];
+                    var n = sum.sqrMagnitude > 1e-8f ? sum.normalized : normals[i];
+                    tangents[i] = new Vector4(n.x, n.y, n.z, 2f);
+                }
+            mesh.tangents = tangents;
         }
 
         /// <summary>A mesh part: its own GameObject, no collider.</summary>
@@ -200,6 +261,51 @@ namespace Prescript.EditorTools
             return go.transform;
         }
 
+        const string PaintDir = MatDir + "/Painted";
+
+        /// <summary>A material by name, as its painted character version.</summary>
+        public static Material PMat(string name) => Paint(Mat(name));
+
+        /// <summary>
+        /// The painted version of a material for people: ToonShade/Stylized with its Painterly preset (painted shadow
+        /// edge, hue-shifted shadows, inked outline that swells and tapers), faint brush strokes and blue-black ink.
+        /// Colour and glow come from the source material, so the world and the people stay one palette.
+        /// </summary>
+        public static Material Paint(Material src)
+        {
+            if (!src) return src;
+            EnsureFolder(PaintDir);
+            string path = $"{PaintDir}/{src.name}_Paint.mat";
+            var shader = Shader.Find("ToonShade/Stylized");
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!m)
+            {
+                m = new Material(shader);
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.shader = shader;
+            ToonPresets.Apply(m, 2);
+            m.SetColor("_BaseColor", src.GetColor("_BaseColor"));
+            m.SetColor("_EmissionColor", src.IsKeywordEnabled("_EMISSION") ? src.GetColor("_EmissionColor") : Color.black);
+            m.SetColor("_OutlineColor", Palette.Ink);
+            m.SetFloat("_OutlineFromAlbedo", 0.2f);
+            m.SetFloat("_OutlineWidth", 6f);
+            m.SetFloat("_OutlineThinMin", 0.35f);
+            m.SetFloat("_OutlineThickMax", 1.8f);
+            // Shadows cool toward the palette's blue-grey rather than the preset's violet.
+            m.SetColor("_ShadowTint", new Color(0.74f, 0.78f, 0.92f));
+            m.SetFloat("_ShadowHueShift", 0.35f);
+            m.SetColor("_BounceColor", new Color(0.75f, 0.78f, 0.9f));
+            m.SetFloat("_BounceStrength", 0.06f);
+            m.SetFloat("_PaintScale", 9f);
+            m.SetFloat("_PaintAmount", 0.4f);
+            m.SetFloat("_SpecStrength", 0.22f);
+            m.SetFloat("_StrokeStrength", 0.16f);
+            m.SetFloat("_StrokeScale", 18f);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
         public static Material Mat(string name) =>
             AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/{name}.mat") ?? throw new InvalidOperationException("Material not found: " + name);
 
@@ -210,6 +316,7 @@ namespace Prescript.EditorTools
             public float height = 1f;
             public Material legs, shoes, top, sleeves, skin, hair;
             public bool eyes = true; // false when a blindfold covers them
+            public bool bangs;       // fringe falling over the forehead (and the blindfold)
         }
 
         public class Body
@@ -229,6 +336,11 @@ namespace Prescript.EditorTools
             b.torso = new GameObject("Torso").transform;
             b.torso.SetParent(root, false);
             var torso = b.torso;
+            foreach (var f in new[] { "legs", "shoes", "top", "sleeves", "skin", "hair" })
+            {
+                var field = typeof(Look).GetField(f);
+                field.SetValue(look, Paint((Material)field.GetValue(look)));
+            }
             var sleeves = look.sleeves ? look.sleeves : look.top;
 
             for (int s = -1; s <= 1; s += 2)
@@ -246,7 +358,19 @@ namespace Prescript.EditorTools
             b.head.SetParent(torso, false);
             b.head.localPosition = new Vector3(0f, 1.47f * h + 0.17f, 0f);
             Part("Skull", b.head, Ball(8, 12, 0.16f), look.skin, Vector3.zero, default, new Vector3(0.95f, 1.05f, 0.98f));
-            if (look.hair) Part("Hair", b.head, Ball(7, 12, 0.165f), look.hair, new Vector3(0f, 0.035f, -0.025f), new Vector3(-12f, 0f, 0f), new Vector3(1f, 0.85f, 1f));
+            if (look.hair)
+            {
+                Part("Hair", b.head, HairCap(7, 14, 0.176f), look.hair, new Vector3(0f, 0.006f, -0.006f), default, new Vector3(0.97f, 1.02f, 1f));
+                if (look.bangs)
+                    for (int i = 0; i < 5; i++)
+                    {
+                        // Broad strands, overlapping, the middle ones longest so the fringe dips over the blindfold.
+                        float a = -50f + i * 25f, len = i == 2 ? 0.115f : i % 2 == 1 ? 0.1f : 0.08f;
+                        float rad = a * Mathf.Deg2Rad;
+                        Part("Bang", b.head, Lathe(6, 0.3f, 30f, false, V(-len, 0.018f), V(-len * 0.6f, 0.036f), V(-len * 0.2f, 0.044f), V(0f, 0.044f)), look.hair,
+                            new Vector3(Mathf.Sin(rad) * 0.168f, 0.105f, Mathf.Cos(rad) * 0.166f), new Vector3(-12f, a, 0f));
+                    }
+            }
             b.lookPoint = new GameObject("LookPoint").transform;
             b.lookPoint.SetParent(torso, false);
             b.lookPoint.localPosition = b.head.localPosition;
@@ -290,7 +414,7 @@ namespace Prescript.EditorTools
         /// </summary>
         public static void ProselyteCostume(Body b, float h = 1f)
         {
-            Material cloak = Mat("M_Cloak"), gold = Mat("M_GoldTrim"), black = Mat("M_Formal"), belt = Mat("M_Trim");
+            Material cloak = PMat("M_Cloak"), gold = PMat("M_GoldTrim"), black = PMat("M_Formal"), belt = PMat("M_Trim");
             var t = b.torso;
 
             Capelet(b, cloak, h);
@@ -320,18 +444,24 @@ namespace Prescript.EditorTools
             }
         }
 
-        /// <summary>Cloak rings (height, radius) from the collar down to the hem, just under the elbows.</summary>
+        /// <summary>Cloak rings (height, radius) from the hem, just under the elbows, up to the collar.</summary>
         static readonly Vector2[] CapeProfile =
         {
             V(1.075f, 0.47f), V(1.115f, 0.458f), V(1.16f, 0.445f), V(1.205f, 0.432f), V(1.25f, 0.42f), V(1.29f, 0.408f),
             V(1.33f, 0.396f), V(1.37f, 0.382f), V(1.41f, 0.35f), V(1.44f, 0.262f), V(1.47f, 0.22f), V(1.495f, 0.135f),
         };
-        const int CapeSides = 16;
+        const int CapeColumns = 16;
         const float CapeDepth = 0.7f, CapeShoulder = 1.41f, CapeMid = 1.25f;
+        // The skirt opens in a slit under the brooch, on the right of the chest: from SlitFrom to SlitTo degrees.
+        const float SlitFrom = 9f, SlitTo = 16f;
+
+        /// <summary>Angle of skirt column i: the columns run round from one side of the slit to the other.</summary>
+        static float CapeAngle(int i) => (SlitTo + i * (360f - (SlitTo - SlitFrom)) / CapeColumns) * Mathf.Deg2Rad;
 
         /// <summary>
-        /// The cloak as one skinned mesh: a rigid yoke on the shoulders, then a chain of two bones under every edge
-        /// loop around it, so the skirt can flare and swing. Each vertex sits on one chain, at most two bones deep.
+        /// The cloak as one skinned mesh: a closed yoke on the shoulders that never moves, then a skirt split at the
+        /// front, with a chain of two bones under each of its 17 edge lines so it can flare and swing. Each vertex
+        /// sits on one chain, at most two bones deep.
         /// </summary>
         static void Capelet(Body b, Material mat, float h)
         {
@@ -341,13 +471,14 @@ namespace Prescript.EditorTools
             root.SetParent(go.transform, false);
             root.localPosition = new Vector3(0f, 1.44f * h, 0f);
 
-            float step = Mathf.PI * 2f / CapeSides;
-            Vector3 OnCape(int i, float y) => new Vector3(Mathf.Sin(i * step) * RadiusAt(CapeProfile, y), y * h, Mathf.Cos(i * step) * RadiusAt(CapeProfile, y) * CapeDepth);
+            Vector3 OnCape(float angle, float y) =>
+                new Vector3(Mathf.Sin(angle) * RadiusAt(CapeProfile, y), y * h, Mathf.Cos(angle) * RadiusAt(CapeProfile, y) * CapeDepth);
             var bones = new List<Transform> { root };
-            var chains = new Transform[CapeSides];
-            for (int i = 0; i < CapeSides; i++)
+            var chains = new Transform[CapeColumns + 1];
+            for (int i = 0; i <= CapeColumns; i++)
             {
-                Vector3 p0 = OnCape(i, CapeShoulder), p1 = OnCape(i, CapeMid), tip = OnCape(i, CapeProfile[0].x);
+                float ang = CapeAngle(i);
+                Vector3 p0 = OnCape(ang, CapeShoulder), p1 = OnCape(ang, CapeMid), tip = OnCape(ang, CapeProfile[0].x);
                 var b0 = new GameObject($"Cape{i}").transform;
                 b0.SetParent(root, false);
                 b0.localPosition = p0 - root.localPosition;
@@ -362,22 +493,47 @@ namespace Prescript.EditorTools
                 chains[i] = b0;
             }
 
-            var profile = new Vector2[CapeProfile.Length];
-            for (int k = 0; k < profile.Length; k++) profile[k] = new Vector2(CapeProfile[k].x * h, CapeProfile[k].y);
-            var mesh = Saved($"Capelet_{h:0.###}", (v, t) => LatheFill(v, t, CapeSides, CapeDepth, 0f, true, profile), m =>
+            var weights = new List<BoneWeight>();
+            var mesh = Saved($"Capelet_{h:0.###}_slit", (v, t) =>
             {
-                var verts = m.vertices;
-                var weights = new BoneWeight[verts.Length];
-                for (int n = 0; n < verts.Length; n++)
+                weights.Clear();
+                void Face(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, BoneWeight w0, BoneWeight w1, BoneWeight w2, BoneWeight w3, Vector3 outward)
                 {
-                    var p = verts[n];
-                    int i = ((int)Mathf.Round(Mathf.Atan2(p.x, p.z / CapeDepth) / step) % CapeSides + CapeSides) % CapeSides;
-                    float y = p.y / h;
-                    int top = 1 + 2 * i, low = 2 + 2 * i;
-                    if (y >= CapeShoulder) weights[n] = Pair(0, top, Mathf.InverseLerp(1.44f, CapeShoulder, y));
-                    else weights[n] = Pair(top, low, Mathf.InverseLerp(CapeMid + 0.04f, CapeMid - 0.02f, y));
+                    foreach (var side in new[] { outward, -outward })
+                    {
+                        bool flip = Vector3.Dot(Vector3.Cross(p1 - p0, p2 - p0), side) < 0f;
+                        int n = v.Count;
+                        v.AddRange(new[] { p0, p1, p2, p3 });
+                        weights.AddRange(new[] { w0, w1, w2, w3 });
+                        if (flip) t.AddRange(new[] { n, n + 2, n + 1, n, n + 3, n + 2 });
+                        else t.AddRange(new[] { n, n + 1, n + 2, n, n + 2, n + 3 });
+                    }
                 }
-                m.boneWeights = weights;
+                var rootOnly = Pair(0, 0, 0f);
+                // Yoke: closed all round, on the root bone, reaching a little below the shoulder ring to hide the seam.
+                float[] yoke = { 1.4f, CapeShoulder, 1.44f, 1.47f, 1.495f };
+                float step = Mathf.PI * 2f / CapeColumns;
+                for (int i = 0; i < CapeColumns; i++)
+                for (int k = 0; k < yoke.Length - 1; k++)
+                {
+                    float a0 = i * step, a1 = a0 + step;
+                    Vector3 outward = new Vector3(Mathf.Sin(a0 + step * 0.5f), 0.4f, Mathf.Cos(a0 + step * 0.5f));
+                    Face(OnCape(a0, yoke[k]), OnCape(a1, yoke[k]), OnCape(a1, yoke[k + 1]), OnCape(a0, yoke[k + 1]),
+                        rootOnly, rootOnly, rootOnly, rootOnly, outward);
+                }
+                // Skirt: shoulder ring down to the hem, each edge line on its own chain.
+                BoneWeight Skirt(int i, float y) => Pair(1 + 2 * i, 2 + 2 * i, Mathf.InverseLerp(CapeMid + 0.04f, CapeMid - 0.02f, y));
+                for (int i = 0; i < CapeColumns; i++)
+                for (int k = 0; k < CapeProfile.Length - 1 && CapeProfile[k].x < CapeShoulder; k++)
+                {
+                    float y0 = CapeProfile[k].x, y1 = CapeProfile[k + 1].x, a0 = CapeAngle(i), a1 = CapeAngle(i + 1);
+                    Vector3 outward = new Vector3(Mathf.Sin((a0 + a1) * 0.5f), 0f, Mathf.Cos((a0 + a1) * 0.5f));
+                    Face(OnCape(a0, y0), OnCape(a1, y0), OnCape(a1, y1), OnCape(a0, y1),
+                        Skirt(i, y0), Skirt(i + 1, y0), Skirt(i + 1, y1), Skirt(i, y1), outward);
+                }
+            }, m =>
+            {
+                m.boneWeights = weights.ToArray();
                 var binds = new Matrix4x4[bones.Count];
                 for (int n = 0; n < bones.Count; n++)
                     binds[n] = bones[n].worldToLocalMatrix * go.transform.localToWorldMatrix;
@@ -408,7 +564,7 @@ namespace Prescript.EditorTools
         /// </summary>
         public static Transform Longsword(string name, Transform parent)
         {
-            Material gold = Mat("M_GoldTrim"), black = Mat("M_Formal"), steel = Mat("M_Steel");
+            Material gold = PMat("M_GoldTrim"), black = PMat("M_Formal"), steel = PMat("M_Steel");
             var s = new GameObject(name).transform;
             s.SetParent(parent, false);
             Part("Blade", s, Lathe(4, 0.24f, 0f, false, V(-0.96f, 0f), V(-0.87f, 0.026f), V(-0.05f, 0.03f), V(0f, 0.03f)), steel, Vector3.zero);
@@ -427,7 +583,7 @@ namespace Prescript.EditorTools
         /// longsword in it. Returns the sheath and the sword inside, so drawing hides that sword and shows one in hand.</summary>
         public static (Transform sheath, Transform sword) SheathedSword(Body b, float h = 1f)
         {
-            Material gold = Mat("M_GoldTrim"), black = Mat("M_Formal");
+            Material gold = PMat("M_GoldTrim"), black = PMat("M_Formal");
             var sheath = new GameObject("Sheath").transform;
             sheath.SetParent(b.torso, false);
             sheath.localPosition = new Vector3(-0.25f, 0.88f * h, 0.05f);
@@ -436,7 +592,7 @@ namespace Prescript.EditorTools
             Part("Throat", sheath, Lathe(8, 0.5f, false, V(-0.075f, 0.043f), V(-0.01f, 0.043f)), gold, Vector3.zero);
             Part("Band", sheath, Lathe(8, 0.5f, false, V(-0.52f, 0.039f), V(-0.49f, 0.039f)), gold, Vector3.zero);
             Part("Chape", sheath, Lathe(4, 0.55f, 0f, false, V(-1.08f, 0f), V(-0.985f, 0.042f), V(-0.955f, 0.034f)), gold, Vector3.zero);
-            Cube("Hanger", sheath, Mat("M_Trim"), new Vector3(0.03f, -0.11f, 0f), new Vector3(0.05f, 0.02f, 0.08f));
+            Cube("Hanger", sheath, PMat("M_Trim"), new Vector3(0.03f, -0.11f, 0f), new Vector3(0.05f, 0.02f, 0.08f));
             var sword = Longsword("SheathedSword", sheath);
             return (sheath, sword);
         }

@@ -35,7 +35,7 @@ namespace Prescript.EditorTools
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(40f, 25f, 0f);
+            sun.transform.rotation = Quaternion.Euler(36f, 72f, 0f);
             var vol = new GameObject("Volume").AddComponent<Volume>();
             vol.isGlobal = true;
             vol.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/_Prescript/Settings/VP_Base.asset");
@@ -70,16 +70,16 @@ namespace Prescript.EditorTools
                 legs = Mat("M_Trim"),
                 shoes = Mat("M_Formal"),
                 top = Mat("M_LocalCoatAlt"),
-                skin = Mat("M_Skin"),
+                skin = PMat("M_Skin"),
                 hair = Mat("M_Formal"),
             });
             // Baker: apron front and bib, rolled sleeves (bare forearms), a flour-pale cap.
             var t = body.torso;
-            Part("Apron", t, Prism(4, 0.2f, 0.17f, 0.62f, 0.16f), Mat("M_Apron"), new Vector3(0f, 0.6f, 0.15f));
-            Part("Bib", t, Prism(4, 0.15f, 0.13f, 0.32f, 0.2f), Mat("M_Apron"), new Vector3(0f, 1.1f, 0.155f));
+            Part("Apron", t, Prism(4, 0.2f, 0.17f, 0.62f, 0.16f), PMat("M_Apron"), new Vector3(0f, 0.6f, 0.15f));
+            Part("Bib", t, Prism(4, 0.15f, 0.13f, 0.32f, 0.2f), PMat("M_Apron"), new Vector3(0f, 1.1f, 0.155f));
             foreach (var arm in new[] { body.armL, body.armR })
-                arm.Find("Fore").GetComponent<MeshRenderer>().sharedMaterial = Mat("M_Skin");
-            Part("Cap", body.head, Prism(8, 0.15f, 0.17f, 0.1f), Mat("M_Paper"), new Vector3(0f, 0.1f, -0.01f), new Vector3(-8f, 0f, 0f));
+                arm.Find("Fore").GetComponent<MeshRenderer>().sharedMaterial = PMat("M_Skin");
+            Part("Cap", body.head, Prism(8, 0.15f, 0.17f, 0.1f), PMat("M_Paper"), new Vector3(0f, 0.1f, -0.01f), new Vector3(-8f, 0f, 0f));
         }
 
         /// <summary>A Proselyte: black formal clothes, the short white hooded cloak, the blindfold and the short
@@ -95,9 +95,10 @@ namespace Prescript.EditorTools
                 legs = Mat("M_Formal"),
                 shoes = Mat("M_Formal"),
                 top = Mat("M_Formal"),
-                skin = Mat("M_Skin"),
+                skin = PMat("M_Skin"),
                 hair = Mat("M_Trim"),
                 eyes = false,
+                bangs = true,
             });
             ProselyteCostume(body);
             SheathedSword(body);
