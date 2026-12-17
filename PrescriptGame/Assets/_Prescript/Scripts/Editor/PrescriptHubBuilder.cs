@@ -1647,9 +1647,16 @@ namespace Prescript.EditorTools
             // The standard-issue blade with no name, out from P4.
             var blade = new GameObject("Blade").transform;
             blade.SetParent(right, false);
-            ArmPart("Grip", blade, new Vector3(0f, -0.005f, 0.5f), new Vector3(0.03f, 0.03f, 0.12f), M("M_Formal"));
-            ArmPart("Guard", blade, new Vector3(0f, -0.005f, 0.565f), new Vector3(0.11f, 0.025f, 0.02f), M("M_GoldTrim"));
-            ArmPart("Edge", blade, new Vector3(0f, -0.005f, 0.86f), new Vector3(0.012f, 0.045f, 0.58f), M("M_Metal"));
+            // The same longsword the Proselytes wear, in the fist and pointing ahead.
+            var sword = LowPoly.Longsword("Longsword", blade);
+            sword.localPosition = new Vector3(0f, -0.005f, 0.56f);
+            sword.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+            sword.localScale = Vector3.one * 0.85f;
+            foreach (var r in sword.GetComponentsInChildren<MeshRenderer>())
+            {
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
             // The stray, held against the chest (P3 Tier 2).
             var heldDog = new GameObject("HeldDog").transform;
             heldDog.SetParent(armsGo.transform, false);
@@ -1672,7 +1679,14 @@ namespace Prescript.EditorTools
 
         static void ArmPart(string name, Transform parent, Vector3 pos, Vector3 scale, Material mat)
         {
-            var go = Box(name, parent, pos, scale, mat, false, isStatic: false);
+            // Sleeve, cuff and trim are eight-sided tubes along the arm, the hand a faceted mitten; the rest stay boxes.
+            GameObject go = name switch
+            {
+                "Sleeve" or "Cuff" or "Trim" => LowPoly.Part(name, parent, LowPoly.Prism(8, scale.x * 0.5f, scale.x * 0.5f, scale.z), mat,
+                    pos - Vector3.forward * scale.z * 0.5f, new Vector3(90f, 0f, 0f)).gameObject,
+                "Hand" => LowPoly.Part(name, parent, LowPoly.Ball(4, 8, 0.5f), mat, pos, default, scale).gameObject,
+                _ => Box(name, parent, pos, scale, mat, false, isStatic: false),
+            };
             var r = go.GetComponent<MeshRenderer>();
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = false;

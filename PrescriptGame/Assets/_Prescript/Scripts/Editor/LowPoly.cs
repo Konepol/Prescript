@@ -364,9 +364,14 @@ namespace Prescript.EditorTools
 
             for (int s = -1; s <= 1; s += 2)
             {
-                Part(s < 0 ? "ShoeL" : "ShoeR", torso, Lathe(10, 1f, false, V(0f, 0.062f), V(0.05f, 0.064f), V(0.085f, 0.05f)), look.shoes,
-                    new Vector3(0.1f * s, 0f, 0.035f), default, new Vector3(1f, 1f, 2f));
-                Part(s < 0 ? "LegL" : "LegR", torso, Lathe(10, 1f, false, Leg(h)), look.legs, new Vector3(0.1f * s, 0.06f, 0f));
+                // Each leg hangs from a hip pivot so walkers can swing it (Actor).
+                float hipY = 0.06f + 0.78f * h;
+                var hip = new GameObject(s < 0 ? "HipL" : "HipR").transform;
+                hip.SetParent(torso, false);
+                hip.localPosition = new Vector3(0.1f * s, hipY, 0f);
+                Part(s < 0 ? "ShoeL" : "ShoeR", hip, Lathe(10, 1f, false, V(0f, 0.062f), V(0.05f, 0.064f), V(0.085f, 0.05f)), look.shoes,
+                    new Vector3(0f, -hipY, 0.035f), default, new Vector3(1f, 1f, 2f));
+                Part(s < 0 ? "LegL" : "LegR", hip, Lathe(10, 1f, false, Leg(h)), look.legs, new Vector3(0f, 0.06f - hipY, 0f));
             }
             Part("Hips", torso, Lathe(12, 0.72f, false, V(0f, 0.188f), V(0.08f, 0.196f), V(0.16f * h, 0.186f)), look.legs, new Vector3(0f, 0.8f * h, 0f));
             Part("Chest", torso, Lathe(12, 0.68f, false, Chest(h)), look.top, new Vector3(0f, 0.94f * h, 0f));

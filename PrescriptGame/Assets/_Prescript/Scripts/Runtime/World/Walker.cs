@@ -33,8 +33,9 @@ namespace Prescript
 
         Transform player;
         bool halted;
-        float stepPhase;
+        float stepPhase, stride;
         Vector3 torsoRest;
+        Limbs limbs;
         Collider[] colliders;
 
         void Awake()
@@ -42,6 +43,7 @@ namespace Prescript
             var fpc = FindAnyObjectByType<FirstPersonController>();
             if (fpc) player = fpc.transform;
             if (torso) torsoRest = torso.localPosition;
+            limbs = Limbs.Find(torso);
             colliders = GetComponentsInChildren<Collider>(true);
         }
 
@@ -119,6 +121,8 @@ namespace Prescript
             stepPhase += Time.deltaTime * (Moving ? speed * 4.2f : 0f);
             float bob = Moving ? Mathf.Abs(Mathf.Sin(stepPhase)) * 0.04f : 0f;
             torso.localPosition = Vector3.Lerp(torso.localPosition, torsoRest + Vector3.up * bob, 12f * Time.deltaTime);
+            stride = Mathf.MoveTowards(stride, Moving ? 24f : 0f, Time.deltaTime * 160f);
+            limbs.Swing(Mathf.Sin(stepPhase) * stride);
         }
 
         bool IsInFront(Vector3 p, float distance)

@@ -27,7 +27,8 @@ namespace Prescript
         Vector3 posePos;
         float lunge, laugh, nod;
         FaceDecal faceDecal;
-        float beam;
+        float beam, stride;
+        Limbs limbs;
 
         public bool Moving { get; private set; }
         public Transform Torso => torso;
@@ -42,6 +43,7 @@ namespace Prescript
             HeadTransform = torso.Find("Head");
             if (!HeadTransform) HeadTransform = torso;
             faceDecal = GetComponentInChildren<FaceDecal>(true);
+            limbs = Limbs.Find(torso);
             if (restMood == FaceMood.Neutral && faceDecal) restMood = faceDecal.Mood; // a face built with a mood keeps it
             ShowMood();
         }
@@ -196,6 +198,10 @@ namespace Prescript
             float k = 1f - Mathf.Exp(-12f * dt);
             torso.localPosition = Vector3.Lerp(torso.localPosition, pos, k);
             torso.localRotation = Quaternion.Slerp(torso.localRotation, rot, k);
+
+            // Legs and arms swing with the step, wider at a run; they settle when standing.
+            stride = Mathf.MoveTowards(stride, Moving && pose == Pose.Stand ? Mathf.Lerp(24f, 38f, Mathf.InverseLerp(1.4f, 4.5f, s)) : 0f, dt * 160f);
+            limbs.Swing(Mathf.Sin(bob) * stride);
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);

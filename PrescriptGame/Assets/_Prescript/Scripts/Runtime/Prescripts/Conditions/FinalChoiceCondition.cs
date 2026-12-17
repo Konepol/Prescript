@@ -43,6 +43,7 @@ namespace Prescript
             ctx.Player.MoveLocked = true;
             ctx.Player.LookTarget = pip.HeadTransform;
             pip.Face(ctx.Player.transform);
+            pip.Mood(FaceMood.Sad); // Pip knows what the slip says
             if (mirroredSlip) mirroredSlip.gameObject.SetActive(false);
             if (NightRun.Instance && NightRun.Instance.Grace >= graceForMirror && mirroredSlip) StartCoroutine(DropMirroredSlip());
         }

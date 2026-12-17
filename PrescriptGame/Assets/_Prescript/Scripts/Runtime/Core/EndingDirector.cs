@@ -65,6 +65,7 @@ namespace Prescript
             if (pipBlindfold) pipBlindfold.SetActive(false);
             if (blowingSlip) blowingSlip.gameObject.SetActive(false);
             if (celineSword) celineSword.gameObject.SetActive(false);
+            SheathedOnCeline(true);
         }
 
         // ------------------------------------------------------------------ A: Grace
@@ -193,6 +194,7 @@ namespace Prescript
             yield return new WaitForSeconds(1.6f);
             Sfx.Play(Sfx.Draw, 1f);
             if (celineSword) celineSword.gameObject.SetActive(true);
+            SheathedOnCeline(false); // the blade in her hand is the one from her hip
             celine.Mood(FaceMood.Stern);
             fx.Hit(0.5f);
             yield return new WaitForSeconds(0.6f);
@@ -401,5 +403,11 @@ namespace Prescript
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        void SheathedOnCeline(bool shown)
+        {
+            var sheathed = celine ? celine.transform.Find("Torso/Sheath/SheathedSword") : null;
+            if (sheathed) sheathed.gameObject.SetActive(shown);
+        }
     }
 }
