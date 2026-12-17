@@ -1685,7 +1685,17 @@ namespace Prescript.EditorTools
             dogBody.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
             var dogHead = Prim(PrimitiveType.Sphere, "Head", heldDog, new Vector3(0.27f, 0.1f, 0.03f), new Vector3(0.17f, 0.15f, 0.18f), M("M_Dog"), collider: false, isStatic: false);
             dogHead.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-            ArmPart("Ear", heldDog, new Vector3(0.25f, 0.19f, 0.0f), new Vector3(0.04f, 0.07f, 0.03f), M("M_Formal"));
+            // Same face as the stray in the scrapyard: snout, dark nose, pricked ear, crimson collar.
+            foreach (var part in new[]
+            {
+                LowPoly.Part("Snout", heldDog, LowPoly.Lathe(6, 0.85f, 30f, false, LowPoly.V(0f, 0.05f), LowPoly.V(0.09f, 0.036f), LowPoly.V(0.11f, 0f)),
+                    LowPoly.Paint(M("M_Dog")), new Vector3(0.33f, 0.07f, 0.03f), new Vector3(0f, 0f, -90f)),
+                LowPoly.Part("Nose", heldDog, LowPoly.Ball(3, 6, 0.018f), LowPoly.Paint(M("M_Formal")), new Vector3(0.44f, 0.085f, 0.03f)),
+                LowPoly.Part("Ear", heldDog, LowPoly.Prism(3, 0.035f, 0.004f, 0.085f), LowPoly.Paint(M("M_Formal")), new Vector3(0.24f, 0.15f, -0.02f), new Vector3(0f, 0f, 14f)),
+                LowPoly.Part("Collar", heldDog, LowPoly.Lathe(8, 1f, false, LowPoly.V(0f, 0.07f), LowPoly.V(0.025f, 0.066f)),
+                    LowPoly.Paint(M("M_ThumbCrimson")), new Vector3(0.17f, 0.06f, 0.03f), new Vector3(0f, 0f, -90f)),
+            })
+                part.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
             ArmPart("Cuff", heldDog, new Vector3(-0.2f, -0.06f, -0.06f), new Vector3(0.12f, 0.12f, 0.1f), M("M_Cloak"));
             ArmPart("Hand", heldDog, new Vector3(-0.12f, -0.08f, 0.0f), new Vector3(0.09f, 0.075f, 0.1f), M("M_Skin"));
             Wire(arms, "blade", blade.gameObject);
