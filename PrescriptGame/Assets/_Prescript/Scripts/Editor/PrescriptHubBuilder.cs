@@ -225,7 +225,7 @@ namespace Prescript.EditorTools
 
         static Material M(string name) => Mats[name];
 
-        static void CreateMaterials()
+        internal static void CreateMaterials()
         {
             Mat("M_Asphalt", Palette.Asphalt, 0.72f);
             Mat("M_AsphaltWorn", Palette.AsphaltWorn, 0.6f);
@@ -236,6 +236,7 @@ namespace Prescript.EditorTools
             Mat("M_Brick", Palette.Brick, 0.2f);
             Mat("M_Trim", Palette.Trim, 0.3f);
             Mat("M_Metal", Palette.Metal, 0.5f, null, 0.6f);
+            Mat("M_Steel", Palette.Steel, 0.75f, null, 0.7f);
             Mat("M_Rust", Palette.Rust, 0.25f, null, 0.3f);
             Mat("M_Shutter", Palette.Metal, 0.35f, null, 0.4f);
             Mat("M_WindowWarm", Palette.Glass, 0.9f, Palette.HDR(Palette.WindowWarm, 1.1f));

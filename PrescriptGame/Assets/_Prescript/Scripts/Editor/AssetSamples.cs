@@ -21,13 +21,14 @@ namespace Prescript.EditorTools
         public static string Build()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-
+            PrescriptHubBuilder.CreateMaterials();
             var ground = Cube("Ground", null, Mat("M_Sidewalk"), new Vector3(0f, -0.05f, 0f), new Vector3(30f, 0.1f, 20f));
             Cube("Road", null, Mat("M_Asphalt"), new Vector3(0f, -0.04f, -6f), new Vector3(30f, 0.1f, 6f));
             Cube("Curb", null, Mat("M_ConcreteDark"), new Vector3(0f, 0.02f, -3f), new Vector3(30f, 0.14f, 0.25f));
             ground.gameObject.isStatic = true;
 
             BuildHwan(new Vector3(-1.2f, 0f, -1.4f), 200f);
+            BuildProselyte(new Vector3(0.9f, 0f, -1.5f), 192f);
             BuildBuilding(new Vector3(1.5f, 0f, 3.2f));
             BuildLamp(new Vector3(-3.6f, 0f, -2.5f));
 
@@ -81,8 +82,43 @@ namespace Prescript.EditorTools
             Part("Cap", body.head, Prism(8, 0.15f, 0.17f, 0.1f), Mat("M_Paper"), new Vector3(0f, 0.1f, -0.01f), new Vector3(-8f, 0f, 0f));
         }
 
-        // ---------------------------------------------------------------- building
+        /// <summary>A Proselyte: black formal clothes, the short white hooded cloak, the blindfold and the short
+        /// sword sheathed at the left hip. A second sword waits hidden in the right hand for the drawn pose.</summary>
+        static void BuildProselyte(Vector3 pos, float yaw)
+        {
+            var root = new GameObject("Proselyte").transform;
+            root.position = pos;
+            root.rotation = Quaternion.Euler(0f, yaw, 0f);
+            var body = Person(root, new Look
+            {
+                height = 1f,
+                legs = Mat("M_Formal"),
+                shoes = Mat("M_Formal"),
+                top = Mat("M_Formal"),
+                skin = Mat("M_Skin"),
+                hair = Mat("M_Trim"),
+                eyes = false,
+            });
+            ProselyteCostume(body);
+            SheathedSword(body);
+            var drawn = ShortSword("DrawnSword", body.armR);
+            drawn.gameObject.SetActive(false);
+        }
 
+        /// <summary>Right arm raised forward, the sword out of the sheath and angled up in the fist.</summary>
+        static void PoseDrawn(Transform proselyte, bool drawn)
+        {
+            var arm = proselyte.Find("Torso/ArmR");
+            arm.localRotation = drawn ? Quaternion.Euler(-48f, -12f, 7f) : Quaternion.Euler(0f, 0f, 7f);
+            var sword = arm.Find("DrawnSword");
+            var dir = Quaternion.Inverse(arm.localRotation) * new Vector3(-0.2f, 0.42f, 0.88f).normalized;
+            sword.localRotation = Quaternion.FromToRotation(Vector3.down, dir);
+            sword.localPosition = new Vector3(0f, -0.62f, 0.01f) + sword.localRotation * new Vector3(0f, 0.07f, 0f);
+            sword.gameObject.SetActive(drawn);
+            proselyte.Find("Torso/Sheath/SheathedSword").gameObject.SetActive(!drawn);
+        }
+
+        // ---------------------------------------------------------------- building
         /// <summary>Three storeys of Backstreets: a shuttered shop, lit and dark windows, a balcony with laundry,
         /// AC units, a drainpipe, a hanging sign and a water tank. Chunky, every detail a separate shape.</summary>
         static void BuildBuilding(Vector3 pos)
@@ -209,6 +245,17 @@ namespace Prescript.EditorTools
                 Shot("person_" + moods[i], headPos + front * 1.4f + hwan.right * 0.45f + Vector3.up * 0.05f, headPos + Vector3.down * 0.12f, 35f);
             }
             face.SetMood(FaceMood.Neutral);
+
+            var pro = GameObject.Find("Proselyte").transform;
+            var proHead = pro.position + Vector3.up * 1.64f;
+            PoseDrawn(pro, false);
+            Shot("proselyte_full", pro.position + pro.forward * 3.0f - pro.right * 0.9f + Vector3.up * 1.15f, pro.position + Vector3.up * 0.95f, 40f);
+            Shot("proselyte_face", proHead + pro.forward * 1.2f + pro.right * 0.4f + Vector3.up * 0.05f, proHead + Vector3.down * 0.1f, 35f);
+            Shot("proselyte_back", pro.position - pro.forward * 2.6f - pro.right * 1.7f + Vector3.up * 1.3f, pro.position + Vector3.up * 0.95f, 40f);
+            Shot("proselyte_hip", pro.position + pro.forward * 1.0f - pro.right * 1.3f + Vector3.up * 1.0f, pro.position + Vector3.up * 0.8f - pro.right * 0.25f, 40f);
+            PoseDrawn(pro, true);
+            Shot("proselyte_drawn", pro.position + pro.forward * 3.0f + pro.right * 1.1f + Vector3.up * 1.2f, pro.position + Vector3.up * 1.05f, 40f);
+            PoseDrawn(pro, false);
             Shot("person_full", hwan.position + front * 3.2f + hwan.right * 1.2f + Vector3.up * 1.2f, hwan.position + Vector3.up * 0.95f, 40f);
 
             sun.intensity = 0.05f;

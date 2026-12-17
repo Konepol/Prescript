@@ -25,6 +25,7 @@ namespace Prescript
         public static readonly Color Brick = Hex("#4B4442");
         public static readonly Color Trim = Hex("#2B2F36");
         public static readonly Color Metal = Hex("#3A3F47");
+        public static readonly Color Steel = Hex("#AEB6C0");
         public static readonly Color Rust = Hex("#5A4636");
         public static readonly Color Glass = Hex("#151A21");
         public static readonly Color Shadow = Hex("#0E1116");

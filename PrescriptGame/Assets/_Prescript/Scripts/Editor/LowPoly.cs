@@ -65,6 +65,56 @@ namespace Prescript.EditorTools
             });
         }
 
+        /// <summary>
+        /// Part of a tapered tube, open at both ends, running from fromDeg to toDeg (0 = forward). Both sides are
+        /// drawn, so the inside shows through the opening: cloaks, hoods, sleeves that hang open.
+        /// </summary>
+        public static Mesh Arc(int sides, float r0, float r1, float h, float zScale, float fromDeg, float toDeg)
+        {
+            string key = $"Arc_{sides}_{r0:0.###}_{r1:0.###}_{h:0.###}_{zScale:0.###}_{fromDeg:0}_{toDeg:0}";
+            return Saved(key, (v, t) =>
+            {
+                float a0 = fromDeg * Mathf.Deg2Rad, step = (toDeg - fromDeg) * Mathf.Deg2Rad / sides;
+                Vector3 P(float a, float r, float y) => new Vector3(Mathf.Sin(a) * r, y, Mathf.Cos(a) * r * zScale);
+                for (int i = 0; i < sides; i++)
+                {
+                    float a = a0 + i * step, b = a + step;
+                    Vector3 outward = P((a + b) * 0.5f, 1f, 0f);
+                    Vector3 p0 = P(a, r0, 0f), p1 = P(b, r0, 0f), p2 = P(b, r1, h), p3 = P(a, r1, h);
+                    Quad(v, t, p0, p1, p2, p3, outward);
+                    Quad(v, t, p0, p1, p2, p3, -outward);
+                }
+            });
+        }
+
+        /// <summary>A faceted ball with the facets facing forward (within openDeg of +z) left out, both sides drawn: a hood.</summary>
+        public static Mesh Hood(int rings, int segments, float r, float openDeg)
+        {
+            string key = $"Hood_{rings}_{segments}_{r:0.###}_{openDeg:0}";
+            return Saved(key, (v, t) =>
+            {
+                Vector3 P(int ring, int seg)
+                {
+                    float lat = Mathf.PI * ring / rings, lon = Mathf.PI * 2f * (seg + 0.5f) / segments;
+                    return new Vector3(Mathf.Sin(lat) * Mathf.Sin(lon), Mathf.Cos(lat), Mathf.Sin(lat) * Mathf.Cos(lon)) * r;
+                }
+                float cos = Mathf.Cos(openDeg * Mathf.Deg2Rad);
+                for (int i = 0; i < rings; i++)
+                for (int j = 0; j < segments; j++)
+                {
+                    Vector3 a = P(i, j), b = P(i, j + 1), c = P(i + 1, j + 1), d = P(i + 1, j);
+                    Vector3 outward = (a + b + c + d).normalized;
+                    if (outward.z > cos) continue;
+                    foreach (var side in new[] { outward, -outward })
+                    {
+                        if (i == 0) Tri(v, t, a, c, d, side);
+                        else if (i == rings - 1) Tri(v, t, a, b, c, side);
+                        else Quad(v, t, a, b, c, d, side);
+                    }
+                }
+            });
+        }
+
         static void Quad(List<Vector3> v, List<int> t, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward)
         {
             Tri(v, t, a, b, c, outward);
@@ -199,6 +249,90 @@ namespace Prescript.EditorTools
             col.height = 1.8f * h;
             col.radius = 0.26f;
             return b;
+        }
+
+        // ---------------------------------------------------------------- the Index
+
+        /// <summary>
+        /// A Proselyte over black formal clothes: a short white hooded cloak, open at the front, with a gold hem,
+        /// gold front edges and a gold clasp; a belt with a gold buckle and gold coat buttons; a black blindfold
+        /// edged in gold (build the body with eyes = false).
+        /// </summary>
+        public static void ProselyteCostume(Body b, float h = 1f)
+        {
+            Material cloak = Mat("M_Cloak"), gold = Mat("M_GoldTrim"), black = Mat("M_Formal"), belt = Mat("M_Trim");
+            var t = b.torso;
+            const float Z = 0.78f, From = 22f, To = 338f;
+
+            // Skirt from the waist, a band over the shoulders that clears the tops of the arms, then a yoke closing
+            // at the neck; each piece has a gold strip along the front opening.
+            var rings = new[] { (0.98f, 0.43f), (1.34f, 0.39f), (1.44f, 0.33f), (1.53f, 0.12f) };
+            for (int i = 0; i < rings.Length - 1; i++)
+            {
+                var (y0, r0) = rings[i];
+                var (y1, r1) = rings[i + 1];
+                var at = new Vector3(0f, y0 * h, 0f);
+                float tall = (y1 - y0) * h;
+                Part("Cloak", t, Arc(10, r0, r1, tall, Z, From, To), cloak, at);
+                foreach (var (a0, a1) in new[] { (From, From + 6f), (To - 6f, To) })
+                    Part("CloakEdge", t, Arc(1, r0 + 0.006f, r1 + 0.006f, tall, Z, a0, a1), gold, at);
+            }
+            Part("CloakHem", t, Arc(10, 0.438f, 0.435f, 0.045f, Z, From, To), gold, new Vector3(0f, 0.976f * h, 0f));
+            Part("Clasp", t, Ball(3, 6, 0.028f), gold, new Vector3(0f, 1.465f * h, 0.15f));
+            Cube("ClaspChain", t, gold, new Vector3(0f, 1.465f * h, 0.145f), new Vector3(0.15f, 0.012f, 0.012f));
+
+            // The hood, up, open at the face, with a drape behind the neck down into the yoke.
+            Part("Hood", b.head, Hood(5, 8, 0.205f, 44f), cloak, new Vector3(0f, 0.02f, -0.035f), default, new Vector3(1.02f, 1.06f, 1.1f));
+            Part("HoodDrape", t, Arc(4, 0.25f, 0.19f, 0.2f, 1f, 112f, 248f), cloak, new Vector3(0f, 1.45f * h, -0.03f));
+            // Blindfold: a black band over the eyes with a gold line above and below.
+            Part("Blindfold", b.head, Prism(8, 0.17f, 0.17f, 0.066f), black, new Vector3(0f, -0.012f, 0f), default, new Vector3(0.97f, 1f, 1f));
+            foreach (float y in new[] { -0.016f, 0.05f })
+                Part("BlindfoldTrim", b.head, Prism(8, 0.173f, 0.173f, 0.01f), gold, new Vector3(0f, y, 0f), default, new Vector3(0.97f, 1f, 1f));
+
+            Part("Belt", t, Prism(8, 0.212f, 0.212f, 0.05f, 0.74f), belt, new Vector3(0f, 0.9f * h, 0f));
+            Cube("Buckle", t, gold, new Vector3(0f, 0.925f * h, 0.153f), new Vector3(0.055f, 0.045f, 0.015f));
+            foreach (float y in new[] { 1.05f, 1.17f, 1.29f })
+            {
+                float r = Mathf.Lerp(0.185f, 0.24f, (y - 0.94f) / 0.48f);
+                Cube("Button", t, gold, new Vector3(0f, y * h, r * 0.68f * 0.866f + 0.006f), new Vector3(0.028f, 0.028f, 0.012f));
+            }
+        }
+
+        /// <summary>
+        /// The standard-issue short sword: a straight blade, a small gold guard and pommel, a grip wrapped in gold
+        /// with black bands. Origin at the guard, blade along -y, grip along +y.
+        /// </summary>
+        public static Transform ShortSword(string name, Transform parent)
+        {
+            Material gold = Mat("M_GoldTrim"), black = Mat("M_Formal"), steel = Mat("M_Steel");
+            var s = new GameObject(name).transform;
+            s.SetParent(parent, false);
+            Part("Grip", s, Prism(6, 0.019f, 0.021f, 0.15f), gold, new Vector3(0f, 0.012f, 0f));
+            foreach (float y in new[] { 0.05f, 0.1f })
+                Part("GripBand", s, Prism(6, 0.023f, 0.023f, 0.012f), black, new Vector3(0f, y, 0f));
+            Part("Pommel", s, Ball(3, 6, 0.028f), gold, new Vector3(0f, 0.175f, 0f));
+            Cube("Guard", s, gold, new Vector3(0f, 0f, 0f), new Vector3(0.13f, 0.024f, 0.034f));
+            Cube("Blade", s, steel, new Vector3(0f, -0.29f, 0f), new Vector3(0.046f, 0.56f, 0.012f));
+            Cube("Fuller", s, black, new Vector3(0f, -0.25f, 0f), new Vector3(0.01f, 0.42f, 0.0135f));
+            Part("Tip", s, Prism(4, 0.033f, 0f, 0.05f, 0.26f), steel, new Vector3(0f, -0.57f, 0f), new Vector3(180f, 0f, 0f));
+            return s;
+        }
+
+        /// <summary>A black lacquered sheath with a gold throat and tip, hung from the left hip, with the sword in it.
+        /// Returns the sheath and the sword inside, so drawing hides that sword and shows one in the hand.</summary>
+        public static (Transform sheath, Transform sword) SheathedSword(Body b, float h = 1f)
+        {
+            Material gold = Mat("M_GoldTrim"), black = Mat("M_Formal");
+            var sheath = new GameObject("Sheath").transform;
+            sheath.SetParent(b.torso, false);
+            sheath.localPosition = new Vector3(-0.245f, 0.86f * h, 0.03f);
+            sheath.localRotation = Quaternion.Euler(55f, 0f, -4f);
+            Part("Scabbard", sheath, Prism(6, 0.03f, 0.036f, 0.6f, 0.5f), black, new Vector3(0f, -0.61f, 0f));
+            Part("Throat", sheath, Prism(6, 0.041f, 0.041f, 0.045f, 0.55f), gold, new Vector3(0f, -0.05f, 0f));
+            Part("Chape", sheath, Prism(6, 0.02f, 0.034f, 0.06f, 0.55f), gold, new Vector3(0f, -0.64f, 0f));
+            Cube("Hanger", sheath, Mat("M_Trim"), new Vector3(0.03f, -0.1f, 0f), new Vector3(0.05f, 0.02f, 0.08f));
+            var sword = ShortSword("SheathedSword", sheath);
+            return (sheath, sword);
         }
 
         /// <summary>Eyes and mouth as floating images just in front of the head, facing forward.</summary>
