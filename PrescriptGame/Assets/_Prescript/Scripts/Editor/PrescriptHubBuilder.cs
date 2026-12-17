@@ -386,6 +386,16 @@ namespace Prescript.EditorTools
             go.transform.localRotation = Quaternion.Euler(euler);
             go.transform.localScale = scale;
             go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+            // Faceted stand-ins for Unity's smooth primitives, same size and pivot, so props read low-poly.
+            var faceted = type switch
+            {
+                PrimitiveType.Cylinder => LowPoly.Lathe(8, 1f, 22.5f, false, new Vector2(-1f, 0.5f), new Vector2(1f, 0.5f)),
+                PrimitiveType.Sphere => LowPoly.Ball(4, 8, 0.5f),
+                PrimitiveType.Capsule => LowPoly.Lathe(8, 1f, 22.5f, false, new Vector2(-1f, 0f), new Vector2(-0.86f, 0.3f), new Vector2(-0.55f, 0.5f),
+                    new Vector2(0.55f, 0.5f), new Vector2(0.86f, 0.3f), new Vector2(1f, 0f)),
+                _ => null,
+            };
+            if (faceted) go.GetComponent<MeshFilter>().sharedMesh = faceted;
             var col = go.GetComponent<Collider>();
             if (!collider) Object.DestroyImmediate(col);
             else if (type == PrimitiveType.Cylinder)
