@@ -595,6 +595,7 @@ namespace Prescript.EditorTools
             go.transform.position = pos;
             go.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             var t = go.AddComponent<TextMeshPro>();
+            t.fontFeatures = TextFeatures();
             t.text = text;
             t.color = color;
             t.alignment = TextAlignmentOptions.Center;
@@ -1891,11 +1892,22 @@ namespace Prescript.EditorTools
             rt.offsetMax = offsetMax;
         }
 
+        /// <summary>
+        /// Kerning plus mark positioning. Without mark-to-mark, Thai tone marks land on top of the upper vowels
+        /// (ที่ reads as ที, ครั้ง collides).
+        /// </summary>
+        static List<UnityEngine.TextCore.OTL_FeatureTag> TextFeatures() => new List<UnityEngine.TextCore.OTL_FeatureTag>
+        {
+            UnityEngine.TextCore.OTL_FeatureTag.kern, UnityEngine.TextCore.OTL_FeatureTag.liga,
+            UnityEngine.TextCore.OTL_FeatureTag.mark, UnityEngine.TextCore.OTL_FeatureTag.mkmk,
+        };
+
         static TextMeshProUGUI Label(string name, Transform parent, string text, float size, Color color, TextAlignmentOptions align)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, false);
             var t = go.AddComponent<TextMeshProUGUI>();
+            t.fontFeatures = TextFeatures();
             t.text = text;
             t.fontSize = size;
             t.color = color;
@@ -1978,7 +1990,7 @@ namespace Prescript.EditorTools
             {
                 d.id = "P1";
                 d.slipTextEn = "Greet the light that cannot change, once for each day of the week.";
-                d.slipTextTh = "ทักทายแสงที่ไม่อาจเปลี่ยน ครั้งละหนึ่งสำหรับทุกวันในสัปดาห์";
+                d.slipTextTh = "ทักทาย|แสง|ที่|ไม่|อาจ|เปลี่ยน ครั้ง|ละ|หนึ่ง|สำหรับ|ทุก|วัน|ใน|สัปดาห์";
                 d.type = PrescriptType.Odd;
                 d.deadlineSeconds = 75f;
                 d.tearable = false;
@@ -2011,7 +2023,7 @@ namespace Prescript.EditorTools
             {
                 d.id = "P2";
                 d.slipTextEn = "Buy bread from the one who rises before the sun. Give it to the one whose hands are emptiest.";
-                d.slipTextTh = "ซื้อขนมปังจากผู้ที่ตื่นก่อนดวงอาทิตย์ แล้วมอบให้ผู้ที่มือว่างที่สุด";
+                d.slipTextTh = "ซื้อ|ขนมปัง|จาก|ผู้|ที่|ตื่น|ก่อน|ดวงอาทิตย์ แล้ว|มอบ|ให้|ผู้|ที่|มือ|ว่าง|ที่สุด";
                 d.type = PrescriptType.Normal;
                 d.deadlineSeconds = 105f;
                 d.tearable = false;
@@ -2043,7 +2055,7 @@ namespace Prescript.EditorTools
             {
                 d.id = "P2-T1";
                 d.slipTextEn = "Carry bread that has never seen the sun to the gate that guards scrap.";
-                d.slipTextTh = "นำขนมปังที่ไม่เคยเห็นดวงอาทิตย์ไปยังประตูที่เฝ้าเศษเหล็ก";
+                d.slipTextTh = "นำ|ขนมปัง|ที่|ไม่|เคย|เห็น|ดวงอาทิตย์|ไป|ยัง|ประตู|ที่|เฝ้า|เศษ|เหล็ก";
                 d.type = PrescriptType.Odd;
                 d.deadlineSeconds = 115f;
             }), areaBakery, 12f, out var p2t1Go);
@@ -2068,7 +2080,7 @@ namespace Prescript.EditorTools
             {
                 d.id = "P2-T2";
                 d.slipTextEn = "Eat the baker's bread before his eyes, and answer him nothing.";
-                d.slipTextTh = "กินขนมปังของคนทำขนมต่อหน้าเขา และอย่าตอบเขาสักคำ";
+                d.slipTextTh = "กิน|ขนมปัง|ของ|คน|ทำ|ขนม|ต่อหน้า|เขา และ|อย่า|ตอบ|เขา|สัก|คำ";
                 d.type = PrescriptType.Restraint;
                 d.deadlineSeconds = 85f;
             }), areaBakery, 12f, out var p2t2Go);
@@ -2096,7 +2108,7 @@ namespace Prescript.EditorTools
             {
                 d.id = "P3";
                 d.slipTextEn = "Find the one who guards nothing. Touch it once more than it has legs, before the bell.";
-                d.slipTextTh = "จงหาผู้ที่ไม่ได้เฝ้าสิ่งใด แตะมันมากกว่าจำนวนขาของมันหนึ่งครั้ง ก่อนระฆังดัง";
+                d.slipTextTh = "จง|หา|ผู้|ที่|ไม่ได้|เฝ้า|สิ่ง|ใด แตะ|มัน|มากกว่า|จำนวน|ขา|ของ|มัน|หนึ่ง|ครั้ง ก่อน|ระฆัง|ดัง";
                 d.type = PrescriptType.Odd;
                 d.deadlineSeconds = 60f;
                 d.tearable = false;
@@ -2123,7 +2135,7 @@ namespace Prescript.EditorTools
             {
                 d.id = "P3-T1";
                 d.slipTextEn = "Be the shadow of the one who guards nothing, until the bell.";
-                d.slipTextTh = "จงเป็นเงาของผู้ที่ไม่ได้เฝ้าสิ่งใด จนกว่าระฆังจะดัง";
+                d.slipTextTh = "จง|เป็น|เงา|ของ|ผู้|ที่|ไม่ได้|เฝ้า|สิ่ง|ใด จนกว่า|ระฆัง|จะ|ดัง";
                 d.type = PrescriptType.Odd;
                 d.deadlineSeconds = 65f;
             }), areaYard, 15f, out var p3t1Go);
@@ -2141,7 +2153,7 @@ namespace Prescript.EditorTools
             {
                 d.id = "P3-T2";
                 d.slipTextEn = "Carry the one who guards nothing to the gate it never guarded.";
-                d.slipTextTh = "อุ้มผู้ที่ไม่ได้เฝ้าสิ่งใดไปยังประตูที่มันไม่เคยเฝ้า";
+                d.slipTextTh = "อุ้ม|ผู้|ที่|ไม่ได้|เฝ้า|สิ่ง|ใด|ไป|ยัง|ประตู|ที่|มัน|ไม่|เคย|เฝ้า";
                 d.type = PrescriptType.Odd;
                 d.deadlineSeconds = 60f;
             }), areaYard, 15f, out var p3t2Go);
@@ -2186,19 +2198,19 @@ namespace Prescript.EditorTools
                 return step;
             }
             var p4 = Endure("P4_Endure", "P4", "Walk the Thumb's road to its end. Answer no question with your hand.",
-                "เดินบนถนนของธัมบ์จนสุดทาง อย่าตอบคำถามใดด้วยมือของเจ้า", false, 95f);
+                "เดิน|บน|ถนน|ของ|ธัมบ์|จน|สุด|ทาง อย่า|ตอบ|คำถาม|ใด|ด้วย|มือ|ของ|เจ้า", false, 95f);
             p4.loopholeLines = new[]
             {
                 new DialogueLine("Celine", "...The Prescript is satisfied.", 2.6f),
                 new DialogueLine("Pip", "(whispering) Backwards, the whole way? ...That works too, I guess.", 3.4f),
             };
             var p4t1 = Endure("P4T1_Backwards", "P4-T1", "Cross the Thumb's road facing where you came from.",
-                "ข้ามถนนของธัมบ์โดยหันหน้าไปทางที่เจ้าจากมา", true, 95f);
+                "ข้าม|ถนน|ของ|ธัมบ์|โดย|หัน|หน้า|ไป|ทาง|ที่|เจ้า|จาก|มา", true, 95f);
             var p4t2 = Step(go.transform, "P4T2_Kneel", Data("P4T2_Kneel", d =>
             {
                 d.id = "P4-T2";
                 d.slipTextEn = "Bow lower than the Thumb's banner until the bell.";
-                d.slipTextTh = "ก้มให้ต่ำกว่าธงของธัมบ์จนกว่าระฆังจะดัง";
+                d.slipTextTh = "ก้ม|ให้|ต่ำ|กว่า|ธง|ของ|ธัมบ์|จนกว่า|ระฆัง|จะ|ดัง";
                 d.type = PrescriptType.Endure;
                 d.deadlineSeconds = 60f;
                 d.tearable = true;
@@ -2284,12 +2296,12 @@ namespace Prescript.EditorTools
                 UnityEventTools.AddPersistentListener(step.onBegin, new UnityAction(r.staging.CustomerLeaves));
                 return step;
             }
-            var p5 = Punish("P5_Punish", "P5", "Silence the hands that kneaded your bread.", "ทำให้มือที่นวดขนมปังของเจ้าเงียบงัน", PunishCondition.Mode.Strike);
+            var p5 = Punish("P5_Punish", "P5", "Silence the hands that kneaded your bread.", "ทำ|ให้|มือ|ที่|นวด|ขนมปัง|ของ|เจ้า|เงียบงัน", PunishCondition.Mode.Strike);
             p5.deliverLines = new[] { new DialogueLine("Hwan", "(seeing the slip in your hand) No. No, no. What did I do?", 3.2f) };
             var p5t1 = Punish("P5T1_Find", "P5-T1", "Find the hands that kneaded your bread, wherever they hide.",
-                "ตามหามือที่นวดขนมปังของเจ้า ไม่ว่ามันจะซ่อนอยู่ที่ใด", PunishCondition.Mode.Find);
+                "ตาม|หา|มือ|ที่|นวด|ขนมปัง|ของ|เจ้า ไม่ว่า|มัน|จะ|ซ่อน|อยู่|ที่|ใด", PunishCondition.Mode.Find);
             var p5t2 = Punish("P5T2_Deliver", "P5-T2", "Deliver the hands that kneaded your bread to the hand above yours.",
-                "ส่งมือที่นวดขนมปังของเจ้าไปให้มือที่อยู่เหนือเจ้า", PunishCondition.Mode.Deliver);
+                "ส่ง|มือ|ที่|นวด|ขนมปัง|ของ|เจ้า|ไป|ให้|มือ|ที่|อยู่|เหนือ|เจ้า", PunishCondition.Mode.Deliver);
             p5t2.successLines = new[] { new DialogueLine("Celine", "Stand back.", 2f) };
 
             // Asking Celine: her narrower reading, once per Prescript, at the cost of its Grace. None for P6.
@@ -2339,7 +2351,7 @@ namespace Prescript.EditorTools
                 {
                     d.id = id;
                     d.slipTextEn = "Cut the thread that warned the baker.";
-                    d.slipTextTh = "ตัดด้ายที่เตือนคนทำขนมปัง";
+                    d.slipTextTh = "ตัด|ด้าย|ที่|เตือน|คน|ทำ|ขนมปัง";
                     d.type = PrescriptType.Final;
                     d.deadlineSeconds = deadline;
                     d.tearable = true;
@@ -2544,6 +2556,8 @@ namespace Prescript.EditorTools
                 AssetDatabase.CreateAsset(d, path);
             }
             fill(d);
+            // Thai has no spaces between words: "|" in the source marks where a line may break.
+            if (d.slipTextTh != null) d.slipTextTh = d.slipTextTh.Replace('|', '\u200B');
             EditorUtility.SetDirty(d);
             return d;
         }
