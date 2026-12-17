@@ -1476,7 +1476,7 @@ namespace Prescript.EditorTools
                 LowPoly.Part("Cap", body.head, LowPoly.Prism(10, 0.185f, 0.19f, 0.09f), uniform, new Vector3(0f, 0.09f, 0f));
                 LowPoly.Part("CapBand", body.head, LowPoly.Prism(10, 0.19f, 0.19f, 0.03f), crimson, new Vector3(0f, 0.095f, 0f));
                 LowPoly.Part("Visor", body.head, LowPoly.Prism(8, 0.13f, 0.13f, 0.015f, 0.6f), uniform, new Vector3(0f, 0.1f, 0.12f), new Vector3(-12f, 0f, 0f));
-                LowPoly.Part("Armband", body.armL, LowPoly.Prism(8, 0.062f, 0.062f, 0.09f), crimson, new Vector3(0f, -0.16f, 0f));
+                LowPoly.Part("Armband", body.armL, LowPoly.Prism(8, 0.076f, 0.076f, 0.08f), crimson, new Vector3(0f, -0.16f, 0f));
             }
             else
             {
@@ -1522,6 +1522,7 @@ namespace Prescript.EditorTools
             refs.celineSword = LowPoly.Longsword("DrawnSword", celineTorso);
             refs.celineSword.localPosition = new Vector3(0.3f, 1.0f, 0.32f);
             refs.celineSword.localRotation = Quaternion.Euler(-80f, 0f, 0f);
+            refs.celineSword.gameObject.SetActive(false); // drawn only for the chase
             refs.celineSteps = refs.celine.gameObject.AddComponent<AudioSource>();
             refs.celineSteps.playOnAwake = false;
             refs.celineSteps.spatialBlend = 1f;
