@@ -92,6 +92,9 @@ namespace Prescript
             hwan.Place(hwanWarn);
             pip.Face(hwan.Torso ? hwan.Torso : hwan.transform);
             hwan.Face(pip.Torso ? pip.Torso : pip.transform);
+            // The warning lands on their faces: Pip anxious, Hwan afraid for the rest of the night.
+            pip.Mood(FaceMood.Worried);
+            hwan.Mood(FaceMood.Worried);
 
             float waited = 0f;
             while (Flat(player.transform.position - pipWarn.position).magnitude > witnessRadius && waited < 120f)
@@ -114,6 +117,7 @@ namespace Prescript
             yield return new WaitForSeconds(0.8f);
             hwan.Face(null);
             pip.Face(null);
+            pip.Mood(FaceMood.Smile);
             StartCoroutine(ReturnHome(hwan, hwanHome, hwanYaw));
             yield return pip.WalkAndWait(pipBakery.position, 2.4f, 8f);
             pip.transform.rotation = pipBakery.rotation;

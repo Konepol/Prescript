@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-6510681051969468890
+--- !u!114 &-3957781638622537768
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -41,9 +41,9 @@ MonoBehaviour:
   m_Name: VP_Thumb
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: -6510681051969468890}
-  - {fileID: 6326053689171427206}
---- !u!114 &6326053689171427206
+  - {fileID: -3957781638622537768}
+  - {fileID: 1977882663239674817}
+--- !u!114 &1977882663239674817
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}

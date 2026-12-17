@@ -51,6 +51,7 @@ namespace Prescript.EditorTools
             rng = new System.Random(1213);
             windowCount = buildingCount = facadeCount = 0;
             if (AssetDatabase.IsValidFolder("Assets/_Prescript/Meshes/Facades")) AssetDatabase.DeleteAsset("Assets/_Prescript/Meshes/Facades");
+            foreach (var guid in AssetDatabase.FindAssets("Hub_ t:Mesh", new[] { "Assets/_Prescript/Meshes/Bodies" })) AssetDatabase.DeleteAsset(AssetDatabase.GUIDToAssetPath(guid));
             Mats.Clear();
             EnsureFolder(Root + "/Scenes");
             EnsureFolder(MatDir);
@@ -1391,66 +1392,93 @@ namespace Prescript.EditorTools
 
         enum FigureKind { Proselyte, Pip, Proxy, Local, LocalAlt, Baker, Soldier, OldWoman }
 
-        /// <summary>Primitive placeholder person: silhouette first, two tones minimum, breathing.</summary>
+        /// <summary>
+        /// A person in the approved low-poly style (LowPoly.Person), dressed for their part and merged into one
+        /// skinned model. Torso, Head and LookPoint keep their names for Actor, the camera turn and the endings.
+        /// </summary>
         static GameObject Figure(string name, Transform parent, Vector3 pos, float yaw, FigureKind kind, out Transform torso)
         {
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
             root.transform.localPosition = pos;
             root.transform.localRotation = Quaternion.Euler(0, yaw, 0);
-            torso = new GameObject("Torso").transform;
-            torso.SetParent(root.transform, false);
-            torso.gameObject.AddComponent<IdleBreathe>();
 
             bool index = kind == FigureKind.Proselyte || kind == FigureKind.Pip || kind == FigureKind.Proxy;
-            float h = kind switch { FigureKind.Proxy => 1.1f, FigureKind.Pip => 0.95f, FigureKind.Soldier => 1.08f, FigureKind.OldWoman => 0.86f, _ => 1f };
-            Material coat = kind switch
+            float h = kind switch { FigureKind.Proxy => 1.06f, FigureKind.Pip => 0.95f, FigureKind.Soldier => 1.04f, FigureKind.OldWoman => 0.9f, _ => 1f };
+            string[] hairs = { "M_Formal", "M_Trim", "M_Rust", "M_ConcreteDark" };
+            var look = new LowPoly.Look
             {
-                FigureKind.Proselyte or FigureKind.Pip or FigureKind.Proxy => M("M_Formal"),
-                FigureKind.Soldier => M("M_ThumbUniform"),
-                FigureKind.LocalAlt or FigureKind.Baker or FigureKind.OldWoman => M("M_LocalCoatAlt"),
-                _ => M("M_LocalCoat"),
+                height = h,
+                skin = M("M_Skin"),
+                shoes = M("M_Formal"),
+                legs = kind switch
+                {
+                    FigureKind.Soldier => M("M_ThumbUniform"),
+                    FigureKind.Local or FigureKind.LocalAlt or FigureKind.Baker => M("M_Trim"),
+                    FigureKind.OldWoman => M("M_Shawl"),
+                    _ => M("M_Formal"),
+                },
+                top = kind switch
+                {
+                    FigureKind.Proxy => M("M_Cloak"),
+                    FigureKind.Proselyte or FigureKind.Pip => M("M_Formal"),
+                    FigureKind.Soldier => M("M_ThumbUniform"),
+                    FigureKind.LocalAlt or FigureKind.Baker or FigureKind.OldWoman => M("M_LocalCoatAlt"),
+                    _ => M("M_LocalCoat"),
+                },
+                hair = kind == FigureKind.OldWoman ? M("M_Paper") : kind == FigureKind.Proxy ? M("M_Paper") : M(hairs[rng.Next(hairs.Length)]),
+                eyes = !(kind == FigureKind.Proselyte || kind == FigureKind.Pip),
+                bangs = index || Chance(0.4f),
             };
-
-            var body = Prim(PrimitiveType.Capsule, "Body", torso, new Vector3(0, 0.72f * h, 0), new Vector3(0.52f, 0.72f * h, 0.4f), coat, isStatic: false);
-            Prim(PrimitiveType.Sphere, "Head", torso, new Vector3(0, 1.56f * h, 0.02f), Vector3.one * 0.3f, M("M_Skin"), collider: false, isStatic: false);
-            var lookPoint = new GameObject("LookPoint").transform; // where the camera turns to when they speak
-            lookPoint.SetParent(torso, false);
-            lookPoint.localPosition = new Vector3(0, 1.56f * h, 0.02f);
+            var body = LowPoly.Person(root.transform, look);
+            torso = body.torso;
+            torso.gameObject.AddComponent<IdleBreathe>();
+            // Resting faces: Pip is cheerful, the Thumb hard-eyed, everyone else keeps their own counsel.
+            if (body.face) body.face.mood = kind switch { FigureKind.Pip => FaceMood.Smile, FigureKind.Soldier => FaceMood.Stern, _ => FaceMood.Neutral };
+            var keepApart = new List<Transform>();
 
             if (index)
             {
-                // White cloak over black formal clothes, gold trim; longer trim for the Proxy.
-                Box("Cloak", torso, new Vector3(0, 1.08f * h, -0.04f), new Vector3(0.62f, 0.62f * h, 0.46f), M("M_Cloak"), false, isStatic: false);
-                Prim(PrimitiveType.Sphere, "Hood", torso, new Vector3(0, 1.6f * h, -0.06f), new Vector3(0.36f, 0.34f, 0.38f), M("M_Cloak"), collider: false, isStatic: false);
-                float trim = kind == FigureKind.Proxy ? 0.12f : 0.04f;
-                Box("Trim", torso, new Vector3(0, 0.77f * h + trim * 0.5f, -0.04f), new Vector3(0.63f, trim, 0.47f), M("M_GoldTrim"), false, isStatic: false);
-                if (kind != FigureKind.Proxy)
-                    Box("Blindfold", torso, new Vector3(0, 1.6f * h, 0.03f), new Vector3(0.31f, 0.06f, 0.3f), M("M_Formal"), false, isStatic: false);
-                if (kind == FigureKind.Proxy)
-                    Box("Sword", torso, new Vector3(0.36f, 0.75f, 0.05f), new Vector3(0.05f, 1.05f, 0.09f), M("M_Metal"), false, new Vector3(0, 0, 12), isStatic: false);
+                LowPoly.ProselyteCostume(body, h, blindfold: kind != FigureKind.Proxy);
+                var (_, sheathed) = LowPoly.SheathedSword(body, h);
+                keepApart.Add(sheathed);
+                if (kind == FigureKind.Proxy) LowPoly.ProxyCoat(body, h);
             }
             else if (kind == FigureKind.Baker)
             {
-                Box("Apron", torso, new Vector3(0, 0.72f, 0.2f), new Vector3(0.46f, 0.8f, 0.04f), M("M_Apron"), false, isStatic: false);
+                LowPoly.Part("Apron", torso, LowPoly.Prism(4, 0.2f, 0.17f, 0.62f, 0.16f), LowPoly.Paint(M("M_Apron")), new Vector3(0f, 0.6f, 0.15f));
+                LowPoly.Part("Bib", torso, LowPoly.Prism(4, 0.15f, 0.13f, 0.32f, 0.2f), LowPoly.Paint(M("M_Apron")), new Vector3(0f, 1.1f, 0.155f));
+                foreach (var arm in new[] { body.armL, body.armR })
+                    arm.Find("Fore").GetComponent<MeshRenderer>().sharedMaterial = LowPoly.Paint(M("M_Skin"));
+                LowPoly.Part("Cap", body.head, LowPoly.Prism(8, 0.15f, 0.17f, 0.1f), LowPoly.Paint(M("M_Paper")), new Vector3(0f, 0.1f, -0.01f), new Vector3(-8f, 0f, 0f));
             }
             else if (kind == FigureKind.OldWoman)
             {
-                // Bent a little, a shawl over the shoulders and a head scarf.
+                // Bent a little, a shawl over the shoulders and a scarf over the white hair.
                 torso.localRotation = Quaternion.Euler(10f, 0f, 0f);
-                Box("Shawl", torso, new Vector3(0, 1.08f * h, -0.02f), new Vector3(0.58f, 0.34f, 0.44f), M("M_Shawl"), false, isStatic: false);
-                Prim(PrimitiveType.Sphere, "Scarf", torso, new Vector3(0, 1.6f * h, -0.04f), new Vector3(0.33f, 0.31f, 0.34f), M("M_Shawl"), collider: false, isStatic: false);
+                var shawl = LowPoly.Paint(M("M_Shawl"));
+                LowPoly.Part("Shawl", torso, LowPoly.Lathe(12, 0.75f, false, LowPoly.V(0f, 0.25f), LowPoly.V(0.14f, 0.235f), LowPoly.V(0.26f, 0.12f)), shawl, new Vector3(0f, 1.2f * h, 0f));
+                LowPoly.Part("Scarf", body.head, LowPoly.HairCap(7, 14, 0.186f), shawl, new Vector3(0f, 0.012f, -0.008f), default, new Vector3(0.98f, 1.02f, 1.01f));
             }
             else if (kind == FigureKind.Soldier)
             {
-                Prim(PrimitiveType.Cylinder, "Cap", torso, new Vector3(0, 1.72f * h, 0), new Vector3(0.32f, 0.05f, 0.32f), M("M_ThumbUniform"), collider: false, isStatic: false);
-                Box("Armband", torso, new Vector3(0.27f, 1.15f * h, 0), new Vector3(0.06f, 0.14f, 0.3f), M("M_ThumbCrimson"), false, isStatic: false);
+                var uniform = LowPoly.Paint(M("M_ThumbUniform"));
+                var crimson = LowPoly.Paint(M("M_ThumbCrimson"));
+                LowPoly.Part("Cap", body.head, LowPoly.Prism(10, 0.185f, 0.19f, 0.09f), uniform, new Vector3(0f, 0.09f, 0f));
+                LowPoly.Part("CapBand", body.head, LowPoly.Prism(10, 0.19f, 0.19f, 0.03f), crimson, new Vector3(0f, 0.095f, 0f));
+                LowPoly.Part("Visor", body.head, LowPoly.Prism(8, 0.13f, 0.13f, 0.015f, 0.6f), uniform, new Vector3(0f, 0.1f, 0.12f), new Vector3(-12f, 0f, 0f));
+                LowPoly.Part("Armband", body.armL, LowPoly.Prism(8, 0.062f, 0.062f, 0.09f), crimson, new Vector3(0f, -0.16f, 0f));
             }
             else
             {
-                Box("Collar", torso, new Vector3(0, 1.38f, 0), new Vector3(0.42f, 0.12f, 0.36f), M("M_Trim"), false, isStatic: false);
+                var collar = LowPoly.Paint(M("M_Trim"));
+                LowPoly.Part("Collar", torso, LowPoly.Lathe(12, 0.8f, false, LowPoly.V(0f, 0.12f), LowPoly.V(0.05f, 0.1f)), collar, new Vector3(0f, 1.42f * h, 0f));
             }
-            body.name = "Body";
+
+            LowPoly.MergeBody(root.transform, "Hub_" + name, keepApart.ToArray());
+            // Keep the old body collider's footprint for raycasts and pushes.
+            var col = root.GetComponent<CapsuleCollider>();
+            if (col) col.isTrigger = false;
             return root;
         }
 
@@ -1482,8 +1510,9 @@ namespace Prescript.EditorTools
             };
             refs.celine = Add("Celine", new Vector3(26.9f, 0f, -5.2f), 215f, FigureKind.Proxy, out var celineTorso);
             // Drawn for the chase: held forward, out of the sheath at her side.
-            refs.celineSword = Box("DrawnSword", celineTorso, new Vector3(0.32f, 1.05f, 0.45f), new Vector3(0.05f, 0.09f, 1.1f), M("M_Metal"), false,
-                new Vector3(-10f, 0f, 0f), isStatic: false).transform;
+            refs.celineSword = LowPoly.Longsword("DrawnSword", celineTorso);
+            refs.celineSword.localPosition = new Vector3(0.3f, 1.0f, 0.32f);
+            refs.celineSword.localRotation = Quaternion.Euler(-80f, 0f, 0f);
             refs.celineSteps = refs.celine.gameObject.AddComponent<AudioSource>();
             refs.celineSteps.playOnAwake = false;
             refs.celineSteps.spatialBlend = 1f;

@@ -193,6 +193,7 @@ namespace Prescript
             yield return new WaitForSeconds(1.6f);
             Sfx.Play(Sfx.Draw, 1f);
             if (celineSword) celineSword.gameObject.SetActive(true);
+            celine.Mood(FaceMood.Stern);
             fx.Hit(0.5f);
             yield return new WaitForSeconds(0.6f);
             shell.Say(new[] { new DialogueLine("Celine", "Run.", 1.6f) });

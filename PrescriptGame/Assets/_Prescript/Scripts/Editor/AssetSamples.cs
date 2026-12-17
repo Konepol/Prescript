@@ -238,11 +238,11 @@ namespace Prescript.EditorTools
             File.Delete($"{ShotDir}/warmup.png");
             Shot("overview", new Vector3(-6.5f, 2.6f, -9.5f), new Vector3(0f, 3.2f, 1f), 50f);
             Shot("building", new Vector3(5.5f, 3.2f, -9f), new Vector3(1.2f, 4.8f, 1f), 50f);
-            string[] moods = { "neutral", "smile", "scared", "sad" };
+            string[] moods = { "neutral", "smile", "scared", "sad", "closed", "stern", "worried" };
             var hwan = GameObject.Find("Hwan").transform;
             var headPos = hwan.position + Vector3.up * 1.64f;
             var front = hwan.forward;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < moods.Length; i++)
             {
                 face.SetMood((FaceMood)i);
                 Shot("person_" + moods[i], headPos + front * 1.4f + hwan.right * 0.45f + Vector3.up * 0.05f, headPos + Vector3.down * 0.12f, 35f);

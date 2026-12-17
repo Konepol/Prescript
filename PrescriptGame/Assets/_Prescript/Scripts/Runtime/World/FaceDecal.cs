@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Prescript
 {
-    public enum FaceMood { Neutral, Smile, Scared, Sad, Closed }
+    public enum FaceMood { Neutral, Smile, Scared, Sad, Closed, Stern, Worried }
 
     /// <summary>
     /// Floating eye and mouth images in front of a low-poly head (art bible). Swaps them per mood and blinks.
@@ -11,13 +11,13 @@ namespace Prescript
     [ExecuteAlways]
     public class FaceDecal : MonoBehaviour
     {
-        public enum Eyes { Open, Wide, Closed, Happy }
+        public enum Eyes { Open, Wide, Closed, Happy, Narrow, Worried }
         public enum Mouth { Neutral, Smile, Open, Sad }
 
         public Renderer eyes;
         public Renderer mouth;
-        [Tooltip("Indexed by Eyes: Open, Wide, Closed, Happy.")]
-        public Texture2D[] eyeImages = new Texture2D[4];
+        [Tooltip("Indexed by Eyes: Open, Wide, Closed, Happy, Narrow, Worried.")]
+        public Texture2D[] eyeImages = new Texture2D[6];
         [Tooltip("Indexed by Mouth: Neutral, Smile, Open, Sad.")]
         public Texture2D[] mouthImages = new Texture2D[4];
         public FaceMood mood = FaceMood.Neutral;
@@ -30,6 +30,14 @@ namespace Prescript
         int shownEyes = -1, shownMouth = -1;
 
         public FaceMood Mood => mood;
+
+        /// <summary>Sets the mood on the face under who, if it has one (Proselytes' blindfolds leave only a mouth).</summary>
+        public static void Set(Component who, FaceMood m)
+        {
+            if (!who) return;
+            var face = who.GetComponentInChildren<FaceDecal>(true);
+            if (face) face.SetMood(m);
+        }
 
         public void SetMood(FaceMood m)
         {
@@ -47,7 +55,7 @@ namespace Prescript
         void Update()
         {
             if (!Application.isPlaying) return;
-            bool canBlink = mood == FaceMood.Neutral || mood == FaceMood.Sad || mood == FaceMood.Scared;
+            bool canBlink = mood != FaceMood.Smile && mood != FaceMood.Closed;
             if (canBlink && Time.time >= nextBlink)
             {
                 blinkUntil = Time.time + blinkLength;
@@ -63,13 +71,15 @@ namespace Prescript
                 FaceMood.Smile => Eyes.Happy,
                 FaceMood.Scared => Eyes.Wide,
                 FaceMood.Closed => Eyes.Closed,
+                FaceMood.Stern => Eyes.Narrow,
+                FaceMood.Sad or FaceMood.Worried => Eyes.Worried,
                 _ => Eyes.Open,
             };
             var m = mood switch
             {
                 FaceMood.Smile => Mouth.Smile,
                 FaceMood.Scared => Mouth.Open,
-                FaceMood.Sad => Mouth.Sad,
+                FaceMood.Sad or FaceMood.Stern or FaceMood.Worried => Mouth.Sad,
                 _ => Mouth.Neutral,
             };
             block ??= new MaterialPropertyBlock();

@@ -7,6 +7,8 @@ namespace Prescript
     {
         [SerializeField] Transform body;
         public float turnSpeed = 140f;
+        [Tooltip("The face they turn on the Proselyte when they stare.")]
+        public FaceMood stareMood = FaceMood.Worried;
 
         Transform stareTarget;
         float restYaw, phase;
@@ -19,8 +21,17 @@ namespace Prescript
             if (body) bodyScale = body.localScale;
         }
 
-        public void StareAt(Transform t) => stareTarget = t;
-        public void Release() => stareTarget = null;
+        public void StareAt(Transform t)
+        {
+            stareTarget = t;
+            FaceDecal.Set(this, stareMood);
+        }
+
+        public void Release()
+        {
+            stareTarget = null;
+            FaceDecal.Set(this, FaceMood.Neutral);
+        }
 
         void Update()
         {

@@ -12,6 +12,8 @@ namespace Prescript
         [SerializeField] Transform torso;
         public float speed = 1.4f;
         public float turnSpeed = 300f;
+        [Tooltip("The face this person wears when nothing is happening to them.")]
+        public FaceMood restMood = FaceMood.Neutral;
 
         enum Pose { Stand, Cower, Kneel, Fallen }
 
@@ -24,6 +26,8 @@ namespace Prescript
         Quaternion torsoBaseRot, poseRot = Quaternion.identity;
         Vector3 posePos;
         float lunge, laugh, nod;
+        FaceDecal faceDecal;
+        float beam;
 
         public bool Moving { get; private set; }
         public Transform Torso => torso;
@@ -37,6 +41,29 @@ namespace Prescript
             torsoBaseRot = torso.localRotation;
             HeadTransform = torso.Find("Head");
             if (!HeadTransform) HeadTransform = torso;
+            faceDecal = GetComponentInChildren<FaceDecal>(true);
+            if (restMood == FaceMood.Neutral && faceDecal) restMood = faceDecal.Mood; // a face built with a mood keeps it
+            ShowMood();
+        }
+
+        /// <summary>Changes the face this person rests in (their pose can still override it for a while).</summary>
+        public void Mood(FaceMood m)
+        {
+            restMood = m;
+            ShowMood();
+        }
+
+        void ShowMood()
+        {
+            if (!faceDecal) return;
+            var m = pose switch
+            {
+                Pose.Cower => FaceMood.Scared,
+                Pose.Kneel => FaceMood.Sad,
+                Pose.Fallen => FaceMood.Closed,
+                _ => laugh > 0f || beam > 0f ? FaceMood.Smile : restMood,
+            };
+            if (faceDecal.Mood != m) faceDecal.SetMood(m);
         }
 
         public void Place(Vector3 position, float yaw)
@@ -85,7 +112,9 @@ namespace Prescript
         public void Kneel() => SetPose(Pose.Kneel);
         public void Fall() => SetPose(Pose.Fallen);
         public void Lunge() => lunge = 1f;
-        public void Laugh() => laugh = 1.4f;
+        public void Laugh() { laugh = 1.4f; ShowMood(); }
+        /// <summary>A smile for a while, without the laugh's shaking (a sale, a greeting).</summary>
+        public void Beam(float seconds) { beam = seconds; ShowMood(); }
         public void Nod() => nod = 1f;
         public void Hide() => gameObject.SetActive(false);
         public void Show() => gameObject.SetActive(true);
@@ -100,6 +129,7 @@ namespace Prescript
                 case Pose.Fallen: posePos = new Vector3(0f, 0.22f, 0.2f); poseRot = Quaternion.Euler(-88f, 0f, 12f); break;
                 default: posePos = Vector3.zero; poseRot = Quaternion.identity; break;
             }
+            ShowMood();
         }
 
         void Update()
@@ -155,7 +185,8 @@ namespace Prescript
 
             lunge = Mathf.MoveTowards(lunge, 0f, dt * 3.2f);
             float l = Mathf.Sin(lunge * Mathf.PI);
-            laugh = Mathf.MoveTowards(laugh, 0f, dt);
+            if (laugh > 0f && (laugh = Mathf.MoveTowards(laugh, 0f, dt)) == 0f) ShowMood();
+            if (beam > 0f && (beam = Mathf.MoveTowards(beam, 0f, dt)) == 0f) ShowMood();
             float shake = laugh > 0f ? Mathf.Sin(Time.time * 38f) * 2.5f * Mathf.Min(1f, laugh) : 0f;
             nod = Mathf.MoveTowards(nod, 0f, dt * 1.3f);
             float n = Mathf.Sin(nod * Mathf.PI);

@@ -141,7 +141,11 @@ namespace Prescript
         protected void HandedOverBy(Interactable seller)
         {
             var actor = seller.GetComponent<Actor>();
-            if (actor) actor.FacePoint(Ctx.PlayerPosition);
+            if (actor)
+            {
+                actor.FacePoint(Ctx.PlayerPosition);
+                actor.Beam(2.5f);
+            }
             TurnTo(seller, 1.3f);
         }
 

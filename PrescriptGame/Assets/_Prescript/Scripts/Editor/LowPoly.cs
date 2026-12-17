@@ -417,7 +417,7 @@ namespace Prescript.EditorTools
             return b;
         }
 
-        static Vector2 V(float y, float r) => new Vector2(y, r);
+        public static Vector2 V(float y, float r) => new Vector2(y, r);
 
         /// <summary>Ankle, calf, knee, thigh.</summary>
         static Vector2[] Leg(float h) => new[] { V(0f, 0.06f), V(0.12f * h, 0.068f), V(0.28f * h, 0.083f), V(0.42f * h, 0.076f), V(0.56f * h, 0.088f), V(0.78f * h, 0.098f) };
@@ -594,7 +594,7 @@ namespace Prescript.EditorTools
         /// chin, edged in gold, pinned with a gold brooch; the cloak hangs on bones and sways (CloakSway). A belt
         /// with a gold buckle, gold coat buttons, a black blindfold edged in gold (build the body with eyes = false).
         /// </summary>
-        public static void ProselyteCostume(Body b, float h = 1f)
+        public static void ProselyteCostume(Body b, float h = 1f, bool blindfold = true)
         {
             Material cloak = PMat("M_Cloak"), gold = PMat("M_GoldTrim"), black = PMat("M_Formal"), belt = PMat("M_Trim");
             var t = b.torso;
@@ -612,9 +612,12 @@ namespace Prescript.EditorTools
             Part("Boss", brooch, Ball(4, 8, 0.012f), gold, new Vector3(0f, 0.012f, 0f));
 
             // Blindfold: a black band over the eyes with a gold line above and below.
-            Part("Blindfold", b.head, Lathe(12, 1f, false, V(0f, 0.17f), V(0.066f, 0.17f)), black, new Vector3(0f, -0.012f, 0f), default, new Vector3(0.97f, 1f, 1f));
-            foreach (float y in new[] { -0.016f, 0.05f })
-                Part("BlindfoldTrim", b.head, Lathe(12, 1f, false, V(0f, 0.173f), V(0.01f, 0.173f)), gold, new Vector3(0f, y, 0f), default, new Vector3(0.97f, 1f, 1f));
+            if (blindfold)
+            {
+                Part("Blindfold", b.head, Lathe(12, 1f, false, V(0f, 0.17f), V(0.066f, 0.17f)), black, new Vector3(0f, -0.012f, 0f), default, new Vector3(0.97f, 1f, 1f));
+                foreach (float y in new[] { -0.016f, 0.05f })
+                    Part("BlindfoldTrim", b.head, Lathe(12, 1f, false, V(0f, 0.173f), V(0.01f, 0.173f)), gold, new Vector3(0f, y, 0f), default, new Vector3(0.97f, 1f, 1f));
+            }
 
             Part("Belt", t, Lathe(12, 0.74f, false, V(0f, 0.21f), V(0.05f, 0.21f)), belt, new Vector3(0f, 0.9f * h, 0f));
             Cube("Buckle", t, gold, new Vector3(0f, 0.925f * h, 0.155f), new Vector3(0.055f, 0.045f, 0.015f));
@@ -744,6 +747,17 @@ namespace Prescript.EditorTools
         /// The Index longsword: a long straight blade of diamond section to a point, a gold cross guard with round
         /// ends, a two-hand grip in black with gold bands, a gold wheel pommel. Origin at the guard, blade along -y.
         /// </summary>
+        /// <summary>The Proxy's long coat: a white skirt from the waist to below the knee with a gold hem and a gold
+        /// edge down the front opening. Goes with a white top and the Proselyte cloak, no blindfold.</summary>
+        public static void ProxyCoat(Body b, float h = 1f)
+        {
+            Material white = PMat("M_Cloak"), gold = PMat("M_GoldTrim");
+            float waist = 0.93f * h, hem = 0.42f * h;
+            Part("CoatSkirt", b.torso, Lathe(14, 0.78f, false, V(0f, 0.262f), V((waist - hem) * 0.5f, 0.238f), V(waist - hem, 0.214f)), white, new Vector3(0f, hem, 0f));
+            Part("CoatHem", b.torso, Lathe(14, 0.78f, false, V(0f, 0.268f), V(0.035f, 0.264f)), gold, new Vector3(0f, hem - 0.005f, 0f));
+            Cube("CoatEdge", b.torso, gold, new Vector3(0f, (waist + hem) * 0.5f, 0.2f), new Vector3(0.03f, waist - hem, 0.02f), new Vector3(-4.5f, 0f, 0f));
+        }
+
         public static Transform Longsword(string name, Transform parent)
         {
             Material gold = PMat("M_GoldTrim"), black = PMat("M_Formal"), steel = PMat("M_Steel");
@@ -838,7 +852,7 @@ namespace Prescript.EditorTools
 
         public static (Texture2D[] eyes, Texture2D[] mouths) FaceImages()
         {
-            if (faceImages.eyes != null && faceImages.eyes[0]) return faceImages;
+            if (faceImages.eyes != null && faceImages.eyes.Length == 6 && faceImages.eyes[0]) return faceImages;
             Color ink = Palette.Ink, white = Palette.Paper;
             const int EW = 256, EH = 128, MW = 128, MH = 64;
             float[] eyeX = { 74f, 182f };
@@ -877,12 +891,36 @@ namespace Prescript.EditorTools
                 return Color.clear;
             });
 
+            // Narrow (stern): lids pressed flat and slanting in, a hard brow above. Worried: open eyes under brows that rise inward.
+            var narrow = Paint("eyes_narrow", EW, EH, (x, y) =>
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    float cx = eyeX[i], inward = i == 0 ? x - cx : cx - x;
+                    float lid = 70f - inward * 0.42f;
+                    if (Mathf.Abs(x - cx) < 25f && Mathf.Abs(y - (lid + 16f)) < 3.6f) return ink;
+                    if (y < lid && Ellipse(x, y, cx, 60f, 17f, 20f) < 0f) return ink;
+                }
+                return Color.clear;
+            });
+            var worried = Paint("eyes_worried", EW, EH, (x, y) =>
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    float cx = eyeX[i], inward = i == 0 ? x - cx : cx - x;
+                    if (Mathf.Abs(x - cx) < 22f && Mathf.Abs(y - (100f + inward * 0.38f)) < 3.4f) return ink;
+                    if (Ellipse(x, y, cx + 4f, 66f, 5.5f, 5.5f) < 0f) return white;
+                    if (Ellipse(x, y, cx, 58f, 15f, 23f) < 0f) return ink;
+                }
+                return Color.clear;
+            });
+
             var neutral = Paint("mouth_neutral", MW, MH, (x, y) => Arc(x, y, 64f, 32f, 16f, 0f) < 3.2f ? ink : Color.clear);
             var smile = Paint("mouth_smile", MW, MH, (x, y) => Arc(x, y, 64f, 38f, 22f, -12f) < 3.4f ? ink : Color.clear);
             var openMouth = Paint("mouth_open", MW, MH, (x, y) => Ellipse(x, y, 64f, 30f, 10f, 14f) < 0f ? ink : Color.clear);
             var sad = Paint("mouth_sad", MW, MH, (x, y) => Arc(x, y, 64f, 26f, 18f, 9f) < 3.2f ? ink : Color.clear);
 
-            faceImages = (new[] { open, wide, closed, happy }, new[] { neutral, smile, openMouth, sad });
+            faceImages = (new[] { open, wide, closed, happy, narrow, worried }, new[] { neutral, smile, openMouth, sad });
             return faceImages;
         }
 

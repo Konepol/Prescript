@@ -74,7 +74,9 @@ namespace Prescript
 
         IEnumerator Bow()
         {
+            FaceDecal.Set(this, FaceMood.Smile);
             yield return new WaitForSeconds(0.5f);
+            FaceDecal.Set(this, FaceMood.Closed);
             var rest = torso.localRotation;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f)
             {
@@ -83,6 +85,7 @@ namespace Prescript
                 yield return null;
             }
             torso.localRotation = rest;
+            FaceDecal.Set(this, FaceMood.Smile);
         }
 
         /// <summary>Takes the loaf, then lets it fall to the wet ground and turns away.</summary>
@@ -97,6 +100,7 @@ namespace Prescript
         {
             if (!heldLoaf) yield break;
             heldLoaf.gameObject.SetActive(true);
+            FaceDecal.Set(this, FaceMood.Worried);
             yield return new WaitForSeconds(0.9f);
             heldLoaf.SetParent(null, true);
             var col = heldLoaf.gameObject.AddComponent<CapsuleCollider>();

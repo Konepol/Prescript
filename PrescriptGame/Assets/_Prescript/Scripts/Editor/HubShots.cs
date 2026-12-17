@@ -20,6 +20,10 @@ namespace Prescript.EditorTools
             ("scrapyard", new Vector3(30f, 2f, 74f), new Vector3(40f, 3f, 90f)),
             ("thumb_street", new Vector3(110f, 1.7f, 14f), new Vector3(110f, 3f, 40f)),
             ("overview", new Vector3(40f, 30f, -10f), new Vector3(60f, 0f, 40f)),
+            ("familia", new Vector3(26.6f, 1.7f, -9.6f), new Vector3(24.4f, 1.1f, -5f)),
+            ("celine", new Vector3(25.2f, 1.75f, -7.2f), new Vector3(26.9f, 1.5f, -5.2f)),
+            ("hwan", new Vector3(0.6f, 1.75f, 40.2f), new Vector3(-2.2f, 1.45f, 40f)),
+            ("soldier", new Vector3(108.4f, 1.75f, 55.3f), new Vector3(106.6f, 1.6f, 55f)),
         };
 
         public static string Shots(string only = null)
