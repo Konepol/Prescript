@@ -438,7 +438,7 @@ namespace Prescript.EditorTools
         /// </summary>
         public static SkinnedMeshRenderer MergeBody(Transform root, string id, params Transform[] keepApart)
         {
-            var bodyGo = new GameObject("Body");
+            var bodyGo = new GameObject("Model");
             bodyGo.transform.SetParent(root, false);
             var body = bodyGo.transform;
             Matrix4x4 toBody = body.worldToLocalMatrix;

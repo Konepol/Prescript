@@ -1148,28 +1148,37 @@ namespace Prescript.EditorTools
             var body = new GameObject("Body").transform;
             body.SetParent(root.transform, false);
             body.localPosition = new Vector3(0f, 0.36f, 0f);
-            Prim(PrimitiveType.Capsule, "Torso", body, new Vector3(0f, 0.08f, 0f), new Vector3(0.3f, 0.36f, 0.3f), M("M_Dog"), new Vector3(90f, 0f, 0f), collider: false, isStatic: false);
+            // Low-poly mutt, merged into one model like the people: barrel body, neck, wedge head with a snout,
+            // one pricked ear and one folded, a crimson collar, thin legs with paws, a tail that wags (Dog).
+            Material coat = LowPoly.Paint(M("M_Dog")), dark = LowPoly.Paint(M("M_Formal")), collar = LowPoly.Paint(M("M_ThumbCrimson"));
+            LowPoly.Part("Barrel", body, LowPoly.Lathe(8, 0.88f, 22.5f, false, LowPoly.V(-0.27f, 0.055f), LowPoly.V(-0.2f, 0.115f), LowPoly.V(0f, 0.135f),
+                LowPoly.V(0.17f, 0.13f), LowPoly.V(0.25f, 0.08f), LowPoly.V(0.28f, 0f)), coat, new Vector3(0f, 0.08f, 0f), new Vector3(90f, 0f, 0f));
+            LowPoly.Part("Neck", body, LowPoly.Prism(6, 0.075f, 0.06f, 0.2f), coat, new Vector3(0f, 0.11f, 0.2f), new Vector3(40f, 0f, 0f));
+            LowPoly.Part("Collar", body, LowPoly.Lathe(8, 1f, false, LowPoly.V(0f, 0.078f), LowPoly.V(0.028f, 0.074f)), collar, new Vector3(0f, 0.15f, 0.25f), new Vector3(40f, 0f, 0f));
             var head = new GameObject("Head").transform;
             head.SetParent(body, false);
             head.localPosition = new Vector3(0f, 0.24f, 0.36f);
-            Prim(PrimitiveType.Sphere, "Skull", head, Vector3.zero, new Vector3(0.22f, 0.2f, 0.24f), M("M_Dog"), collider: false, isStatic: false);
-            Box("Snout", head, new Vector3(0f, -0.04f, 0.14f), new Vector3(0.1f, 0.08f, 0.14f), M("M_Dog"), false, isStatic: false);
-            Box("Nose", head, new Vector3(0f, -0.02f, 0.215f), new Vector3(0.04f, 0.03f, 0.02f), M("M_Formal"), false, isStatic: false);
-            Box("Ear_L", head, new Vector3(-0.07f, 0.11f, -0.02f), new Vector3(0.05f, 0.09f, 0.03f), M("M_Formal"), false, new Vector3(0f, 0f, 18f), isStatic: false);
-            Box("Ear_R", head, new Vector3(0.07f, 0.11f, -0.02f), new Vector3(0.05f, 0.09f, 0.03f), M("M_Formal"), false, new Vector3(0f, 0f, -18f), isStatic: false);
+            LowPoly.Part("Skull", head, LowPoly.Ball(4, 8, 0.105f), coat, Vector3.zero, default, new Vector3(0.95f, 0.9f, 1.05f));
+            LowPoly.Part("Snout", head, LowPoly.Lathe(6, 0.85f, 30f, false, LowPoly.V(0f, 0.058f), LowPoly.V(0.11f, 0.042f), LowPoly.V(0.13f, 0f)), coat,
+                new Vector3(0f, -0.035f, 0.07f), new Vector3(90f, 0f, 0f));
+            LowPoly.Part("Nose", head, LowPoly.Ball(3, 6, 0.02f), dark, new Vector3(0f, -0.018f, 0.2f));
+            LowPoly.Part("Ear_L", head, LowPoly.Prism(3, 0.04f, 0.004f, 0.1f), dark, new Vector3(-0.06f, 0.07f, -0.02f), new Vector3(0f, 0f, 22f));
+            LowPoly.Part("Ear_R", head, LowPoly.Prism(3, 0.04f, 0.004f, 0.09f), dark, new Vector3(0.07f, 0.06f, -0.01f), new Vector3(20f, 0f, -110f));
             var tail = new GameObject("Tail").transform;
             tail.SetParent(body, false);
-            tail.localPosition = new Vector3(0f, 0.12f, -0.34f);
-            Prim(PrimitiveType.Capsule, "TailMesh", tail, new Vector3(0f, 0f, -0.12f), new Vector3(0.05f, 0.13f, 0.05f), M("M_Dog"), new Vector3(90f, 0f, 0f), collider: false, isStatic: false);
+            tail.localPosition = new Vector3(0f, 0.12f, -0.3f);
+            LowPoly.Part("TailMesh", tail, LowPoly.Prism(6, 0.026f, 0.01f, 0.26f), coat, Vector3.zero, new Vector3(-60f, 0f, 0f));
             var legs = new List<Transform>();
-            foreach (var (x, z) in new[] { (-0.09f, 0.22f), (0.09f, 0.22f), (-0.09f, -0.22f), (0.09f, -0.22f) })
+            foreach (var (x, z) in new[] { (-0.08f, 0.2f), (0.08f, 0.2f), (-0.08f, -0.2f), (0.08f, -0.2f) })
             {
                 var leg = new GameObject("Leg").transform;
                 leg.SetParent(body, false);
                 leg.localPosition = new Vector3(x, 0f, z);
-                Prim(PrimitiveType.Cylinder, "LegMesh", leg, new Vector3(0f, -0.18f, 0f), new Vector3(0.07f, 0.18f, 0.07f), M("M_Dog"), collider: false, isStatic: false);
+                LowPoly.Part("LegMesh", leg, LowPoly.Prism(6, 0.032f, 0.042f, 0.36f), coat, new Vector3(0f, -0.36f, 0f));
+                LowPoly.Part("Paw", leg, LowPoly.Ball(3, 6, 0.045f), coat, new Vector3(0f, -0.345f, 0.02f), default, new Vector3(1f, 0.6f, 1.3f));
                 legs.Add(leg);
             }
+            LowPoly.MergeBody(root.transform, "Hub_StrayDog");
             var dog = root.AddComponent<Dog>();
             Wire(dog, "body", body);
             Wire(dog, "head", head);
@@ -1590,6 +1599,15 @@ namespace Prescript.EditorTools
             camData.renderPostProcessing = true;
             camData.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             camGo.AddComponent<CinemachineBrain>();
+            // Soft fill on whoever the view is held on, so faces read at night.
+            var fillGo = new GameObject("SpeakerFill");
+            fillGo.transform.SetParent(camGo.transform, false);
+            var fillLight = fillGo.AddComponent<Light>();
+            fillLight.type = LightType.Point;
+            fillLight.range = 4f;
+            fillLight.color = new Color(1f, 0.93f, 0.84f);
+            fillLight.shadows = LightShadows.None;
+            Wire(fillGo.AddComponent<SpeakerFill>(), "player", fpc);
             camGo.transform.SetPositionAndRotation(cameraRoot.position, cameraRoot.rotation);
 
             var vcamGo = new GameObject("CM_FirstPerson");

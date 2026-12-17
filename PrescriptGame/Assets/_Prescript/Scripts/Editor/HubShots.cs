@@ -23,6 +23,7 @@ namespace Prescript.EditorTools
             ("familia", new Vector3(26.6f, 1.7f, -9.6f), new Vector3(24.4f, 1.1f, -5f)),
             ("celine", new Vector3(25.2f, 1.75f, -7.2f), new Vector3(26.9f, 1.5f, -5.2f)),
             ("hwan", new Vector3(0.6f, 1.75f, 40.2f), new Vector3(-2.2f, 1.45f, 40f)),
+            ("dog", new Vector3(37.3f, 0.95f, 84.2f), new Vector3(36f, 0.4f, 83f)),
             ("soldier", new Vector3(108.4f, 1.75f, 55.3f), new Vector3(106.6f, 1.6f, 55f)),
         };
 
