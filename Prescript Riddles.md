@@ -72,6 +72,16 @@ Every action is physical and committed; stopping or letting go voids it.
 | P5 Tier 1 | A cupboard, a curtain and flour sacks to search; found, Hwan bolts until the wall stops him. |
 | The chase | Celine turns you to face her, draws, says "Run." A heartbeat quickens as she closes in. One catch ends the night (CAUGHT). |
 
+## Built Dec 17 (afk branch)
+
+- **Asking Celine:** F pages her once per Prescript. She answers with a narrower reading, the guide shows the area at once, and that Prescript can no longer earn Grace. Her verdict afterwards is "Done. Next time, read it yourself." No reading for P6.
+- **Celine's verdicts:** one line after each Prescript. Perfect runs warm up by Grace ("Adequate." up to "...Do not stop now."); a plain success gets "It is done. Not well, but done."; voids get "...The Index saw that." then "Again. The Index does not forget."
+- **Cloak fabric:** a white, gold-tipped strip hangs from your cuff for each perfect Prescript.
+- **Pip's own slips:** P1 count the lit windows at the crossing; P2 stand beneath the baker's sign; P3 kneel before the empty house (the kennel); P4 keep the baker in his shop until night, and Pip leaves.
+- **Dusk warning:** at the start of P5's walk, Pip whispers to Hwan at the bakery door and tears the slip, seen from 40 m down the street.
+- **After the strike:** cut to black, then you stand across the street in the rain; the bakery light flickers out and the familia files past.
+- **Ending A:** Celine says a Prescript came for you and names you Proxy; you hold your own blade.
+
 ## Notes
 
 - P5 and P6 have no loophole on purpose. As the orders turn cruel, the riddles stop leaving ways out, and that shift is the point.
