@@ -47,14 +47,14 @@ Weather follows results: rain starts at P5 on a run with no voids, and each void
 
 - **Low-poly, built in Unity by Claude** (the developer can swap any one for a Maya model later). Stylized adult proportions, about 6 heads tall, with a slightly big head and hands.
 - **Faces:** separate eye and mouth images that float just in front of the head (like Roblox face decals). They swap per mood (neutral, smile, scared, eyes closed, and so on) and blink.
-- **Proselytes** (player, Pip, the familia): a short hooded white cloak with gold trim over black formal clothes, and a black blindfold with gold trim (canon).
+- **Proselytes** (player, Pip, the familia): no hood. A short white cloak to the elbows with a stand-up collar up to the chin, a gold collar edge and a gold brooch, over black formal clothes, and a black blindfold with gold trim (canon). The cloak hangs on bones and swings with movement.
 - **Celine (Proxy):** a long white coat with more gold, no hood, a longsword at the hip, also with no blindfold, since promotion removes it (canon). Tall and clearly in charge.
 - **Hwan, locals, Thumb soldiers, the dog:** the same low-poly style. The soldiers share one uniform look.
 
 ## Player view
 
 - First person. Only the hands and sleeves show: the white cuff with its gold trim, the slip, and the sword.
-- **Sword:** a short straight sword, sheathed at rest. Holding attack draws it and readies the strike. Letting go sheathes it again.
+- **Sword:** a longsword (long straight blade, cross guard, two-hand grip, wheel pommel), sheathed at rest. Holding attack draws it and readies the strike. Letting go sheathes it again.
 
 ## Dialogue and camera
 

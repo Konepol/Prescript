@@ -87,32 +87,52 @@ namespace Prescript.EditorTools
             });
         }
 
-        /// <summary>A faceted ball with the facets facing forward (within openDeg of +z) left out, both sides drawn: a hood.</summary>
-        public static Mesh Hood(int rings, int segments, float r, float openDeg)
+        /// <summary>
+        /// A revolved profile: rings of (y, radius) pairs from bottom to top, with as many edge loops as the profile
+        /// has points. A flat face looks forward unless startDeg is given (0 puts a corner forward). Ends with a
+        /// radius are capped; twoSided draws the inside too, for open collars and cuffs.
+        /// </summary>
+        public static Mesh Lathe(int sides, float zScale, bool twoSided, params Vector2[] profile) =>
+            Lathe(sides, zScale, 180f / sides, twoSided, profile);
+
+        public static Mesh Lathe(int sides, float zScale, float startDeg, bool twoSided, params Vector2[] profile)
         {
-            string key = $"Hood_{rings}_{segments}_{r:0.###}_{openDeg:0}";
-            return Saved(key, (v, t) =>
+            var key = new System.Text.StringBuilder($"Lathe_{sides}_{zScale:0.###}_{startDeg:0.#}_{(twoSided ? 2 : 1)}");
+            foreach (var q in profile) key.Append($"_{q.x:0.###}x{q.y:0.###}");
+            return Saved(key.ToString(), (v, t) => LatheFill(v, t, sides, zScale, startDeg, twoSided, profile));
+        }
+
+        static void LatheFill(List<Vector3> v, List<int> t, int sides, float zScale, float startDeg, bool twoSided, Vector2[] profile)
+        {
+            float step = Mathf.PI * 2f / sides, start = startDeg * Mathf.Deg2Rad;
+            Vector3 P(float a, float r, float y) => new Vector3(Mathf.Sin(a) * r, y, Mathf.Cos(a) * r * zScale);
+            for (int i = 0; i < sides; i++)
             {
-                Vector3 P(int ring, int seg)
+                float a0 = start + i * step, a1 = a0 + step;
+                Vector3 across = P((a0 + a1) * 0.5f, 1f, 0f);
+                for (int k = 0; k < profile.Length - 1; k++)
                 {
-                    float lat = Mathf.PI * ring / rings, lon = Mathf.PI * 2f * (seg + 0.5f) / segments;
-                    return new Vector3(Mathf.Sin(lat) * Mathf.Sin(lon), Mathf.Cos(lat), Mathf.Sin(lat) * Mathf.Cos(lon)) * r;
+                    Vector2 lo = profile[k], hi = profile[k + 1];
+                    // Outward in the (radius, y) plane: the tangent turned a quarter.
+                    Vector3 outward = across * (hi.x - lo.x) + Vector3.up * -(hi.y - lo.y);
+                    Vector3 p0 = P(a0, lo.y, lo.x), p1 = P(a1, lo.y, lo.x), p2 = P(a1, hi.y, hi.x), p3 = P(a0, hi.y, hi.x);
+                    Quad(v, t, p0, p1, p2, p3, outward);
+                    if (twoSided) Quad(v, t, p0, p1, p2, p3, -outward);
                 }
-                float cos = Mathf.Cos(openDeg * Mathf.Deg2Rad);
-                for (int i = 0; i < rings; i++)
-                for (int j = 0; j < segments; j++)
-                {
-                    Vector3 a = P(i, j), b = P(i, j + 1), c = P(i + 1, j + 1), d = P(i + 1, j);
-                    Vector3 outward = (a + b + c + d).normalized;
-                    if (outward.z > cos) continue;
-                    foreach (var side in new[] { outward, -outward })
-                    {
-                        if (i == 0) Tri(v, t, a, c, d, side);
-                        else if (i == rings - 1) Tri(v, t, a, b, c, side);
-                        else Quad(v, t, a, b, c, d, side);
-                    }
-                }
-            });
+                Vector2 bottom = profile[0], top = profile[profile.Length - 1];
+                if (bottom.y > 0f && !twoSided) Tri(v, t, new Vector3(0f, bottom.x, 0f), P(a0, bottom.y, bottom.x), P(a1, bottom.y, bottom.x), Vector3.down);
+                if (top.y > 0f && !twoSided) Tri(v, t, new Vector3(0f, top.x, 0f), P(a0, top.y, top.x), P(a1, top.y, top.x), Vector3.up);
+            }
+        }
+
+        /// <summary>The radius of a lathe profile at height y, for placing things on its surface.</summary>
+        public static float RadiusAt(Vector2[] profile, float y)
+        {
+            if (y <= profile[0].x) return profile[0].y;
+            for (int k = 0; k < profile.Length - 1; k++)
+                if (y <= profile[k + 1].x)
+                    return Mathf.Lerp(profile[k].y, profile[k + 1].y, Mathf.InverseLerp(profile[k].x, profile[k + 1].x, y));
+            return profile[profile.Length - 1].y;
         }
 
         static void Quad(List<Vector3> v, List<int> t, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward)
@@ -131,7 +151,7 @@ namespace Prescript.EditorTools
             t.Add(n); t.Add(n + 1); t.Add(n + 2);
         }
 
-        static Mesh Saved(string key, Action<List<Vector3>, List<int>> fill)
+        static Mesh Saved(string key, Action<List<Vector3>, List<int>> fill, Action<Mesh> after = null)
         {
             if (Cache.TryGetValue(key, out var cached) && cached) return cached;
             EnsureFolder(MeshDir);
@@ -145,6 +165,7 @@ namespace Prescript.EditorTools
             mesh.Clear();
             mesh.SetVertices(v);
             mesh.SetTriangles(t, 0);
+            after?.Invoke(mesh);
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             if (fresh) AssetDatabase.CreateAsset(mesh, path);
@@ -212,19 +233,20 @@ namespace Prescript.EditorTools
 
             for (int s = -1; s <= 1; s += 2)
             {
-                Cube(s < 0 ? "ShoeL" : "ShoeR", torso, look.shoes, new Vector3(0.1f * s, 0.04f, 0.03f), new Vector3(0.12f, 0.08f, 0.25f));
-                Part(s < 0 ? "LegL" : "LegR", torso, Prism(6, 0.072f, 0.095f, 0.78f * h), look.legs, new Vector3(0.1f * s, 0.06f, 0f));
+                Part(s < 0 ? "ShoeL" : "ShoeR", torso, Lathe(10, 1f, false, V(0f, 0.062f), V(0.05f, 0.064f), V(0.085f, 0.05f)), look.shoes,
+                    new Vector3(0.1f * s, 0f, 0.035f), default, new Vector3(1f, 1f, 2f));
+                Part(s < 0 ? "LegL" : "LegR", torso, Lathe(10, 1f, false, Leg(h)), look.legs, new Vector3(0.1f * s, 0.06f, 0f));
             }
-            Part("Hips", torso, Prism(6, 0.19f, 0.185f, 0.16f * h, 0.72f), look.legs, new Vector3(0f, 0.8f * h, 0f));
-            Part("Chest", torso, Prism(6, 0.185f, 0.24f, 0.48f * h, 0.68f), look.top, new Vector3(0f, 0.94f * h, 0f));
-            Part("Shoulders", torso, Prism(6, 0.24f, 0.1f, 0.08f, 0.68f), look.top, new Vector3(0f, 1.42f * h, 0f));
-            Part("Neck", torso, Prism(6, 0.058f, 0.052f, 0.1f), look.skin, new Vector3(0f, 1.46f * h, 0f));
+            Part("Hips", torso, Lathe(12, 0.72f, false, V(0f, 0.188f), V(0.08f, 0.196f), V(0.16f * h, 0.186f)), look.legs, new Vector3(0f, 0.8f * h, 0f));
+            Part("Chest", torso, Lathe(12, 0.68f, false, Chest(h)), look.top, new Vector3(0f, 0.94f * h, 0f));
+            Part("Shoulders", torso, Lathe(12, 0.68f, false, V(0f, 0.24f), V(0.035f, 0.225f), V(0.06f, 0.18f), V(0.08f, 0.1f)), look.top, new Vector3(0f, 1.42f * h, 0f));
+            Part("Neck", torso, Lathe(8, 1f, false, V(0f, 0.06f), V(0.05f, 0.055f), V(0.1f, 0.053f)), look.skin, new Vector3(0f, 1.46f * h, 0f));
 
             b.head = new GameObject("Head").transform;
             b.head.SetParent(torso, false);
             b.head.localPosition = new Vector3(0f, 1.47f * h + 0.17f, 0f);
-            Part("Skull", b.head, Ball(5, 8, 0.16f), look.skin, Vector3.zero, default, new Vector3(0.95f, 1.05f, 0.98f));
-            if (look.hair) Part("Hair", b.head, Ball(4, 8, 0.165f), look.hair, new Vector3(0f, 0.035f, -0.025f), new Vector3(-12f, 0f, 0f), new Vector3(1f, 0.85f, 1f));
+            Part("Skull", b.head, Ball(8, 12, 0.16f), look.skin, Vector3.zero, default, new Vector3(0.95f, 1.05f, 0.98f));
+            if (look.hair) Part("Hair", b.head, Ball(7, 12, 0.165f), look.hair, new Vector3(0f, 0.035f, -0.025f), new Vector3(-12f, 0f, 0f), new Vector3(1f, 0.85f, 1f));
             b.lookPoint = new GameObject("LookPoint").transform;
             b.lookPoint.SetParent(torso, false);
             b.lookPoint.localPosition = b.head.localPosition;
@@ -236,9 +258,9 @@ namespace Prescript.EditorTools
                 arm.SetParent(torso, false);
                 arm.localPosition = new Vector3(0.265f * side, 1.4f * h, 0f);
                 arm.localRotation = Quaternion.Euler(0f, 0f, 7f * side);
-                Part("Upper", arm, Prism(6, 0.056f, 0.072f, 0.3f * h), sleeves, new Vector3(0f, -0.3f * h, 0f));
-                Part("Fore", arm, Prism(6, 0.046f, 0.058f, 0.28f * h), sleeves, new Vector3(0f, -0.57f * h, 0f));
-                Part("Hand", arm, Ball(3, 6, 0.062f), look.skin, new Vector3(0f, -0.62f * h, 0.01f), default, new Vector3(0.8f, 1.15f, 0.95f));
+                Part("Upper", arm, Lathe(8, 1f, false, V(0f, 0.056f), V(0.1f * h, 0.06f), V(0.22f * h, 0.07f), V(0.3f * h, 0.072f)), sleeves, new Vector3(0f, -0.3f * h, 0f));
+                Part("Fore", arm, Lathe(8, 1f, false, V(0f, 0.046f), V(0.1f * h, 0.05f), V(0.2f * h, 0.058f), V(0.28f * h, 0.057f)), sleeves, new Vector3(0f, -0.57f * h, 0f));
+                Part("Hand", arm, Ball(5, 8, 0.062f), look.skin, new Vector3(0f, -0.62f * h, 0.01f), default, new Vector3(0.8f, 1.15f, 0.95f));
                 return arm;
             }
             b.armL = Arm("ArmL", -1f);
@@ -251,87 +273,171 @@ namespace Prescript.EditorTools
             return b;
         }
 
+        static Vector2 V(float y, float r) => new Vector2(y, r);
+
+        /// <summary>Ankle, calf, knee, thigh.</summary>
+        static Vector2[] Leg(float h) => new[] { V(0f, 0.06f), V(0.12f * h, 0.068f), V(0.28f * h, 0.083f), V(0.42f * h, 0.076f), V(0.56f * h, 0.088f), V(0.78f * h, 0.098f) };
+
+        /// <summary>Waist up to the chest, from the hips.</summary>
+        static Vector2[] Chest(float h) => new[] { V(0f, 0.186f), V(0.12f * h, 0.18f), V(0.3f * h, 0.214f), V(0.44f * h, 0.24f), V(0.48f * h, 0.238f) };
+
         // ---------------------------------------------------------------- the Index
 
         /// <summary>
-        /// A Proselyte over black formal clothes: a short white hooded cloak, open at the front, with a gold hem,
-        /// gold front edges and a gold clasp; a belt with a gold buckle and gold coat buttons; a black blindfold
-        /// edged in gold (build the body with eyes = false).
+        /// A Proselyte over black formal clothes: a short white cloak to the elbows with a stand-up collar to the
+        /// chin, edged in gold, pinned with a gold brooch; the cloak hangs on bones and sways (CloakSway). A belt
+        /// with a gold buckle, gold coat buttons, a black blindfold edged in gold (build the body with eyes = false).
         /// </summary>
         public static void ProselyteCostume(Body b, float h = 1f)
         {
             Material cloak = Mat("M_Cloak"), gold = Mat("M_GoldTrim"), black = Mat("M_Formal"), belt = Mat("M_Trim");
             var t = b.torso;
-            const float Z = 0.78f, From = 22f, To = 338f;
 
-            // Skirt from the waist, a band over the shoulders that clears the tops of the arms, then a yoke closing
-            // at the neck; each piece has a gold strip along the front opening.
-            var rings = new[] { (0.98f, 0.43f), (1.34f, 0.39f), (1.44f, 0.33f), (1.53f, 0.12f) };
-            for (int i = 0; i < rings.Length - 1; i++)
-            {
-                var (y0, r0) = rings[i];
-                var (y1, r1) = rings[i + 1];
-                var at = new Vector3(0f, y0 * h, 0f);
-                float tall = (y1 - y0) * h;
-                Part("Cloak", t, Arc(10, r0, r1, tall, Z, From, To), cloak, at);
-                foreach (var (a0, a1) in new[] { (From, From + 6f), (To - 6f, To) })
-                    Part("CloakEdge", t, Arc(1, r0 + 0.006f, r1 + 0.006f, tall, Z, a0, a1), gold, at);
-            }
-            Part("CloakHem", t, Arc(10, 0.438f, 0.435f, 0.045f, Z, From, To), gold, new Vector3(0f, 0.976f * h, 0f));
-            Part("Clasp", t, Ball(3, 6, 0.028f), gold, new Vector3(0f, 1.465f * h, 0.15f));
-            Cube("ClaspChain", t, gold, new Vector3(0f, 1.465f * h, 0.145f), new Vector3(0.15f, 0.012f, 0.012f));
+            Capelet(b, cloak, h);
+            Part("Collar", t, Lathe(16, 1f, true, V(0f, 0.138f), V(0.012f, 0.115f), V(0.034f, 0.118f), V(0.057f, 0.124f)), cloak, new Vector3(0f, 1.478f * h, 0f));
+            Part("CollarRim", t, Lathe(16, 1f, true, V(0f, 0.126f), V(0.012f, 0.128f)), gold, new Vector3(0f, 1.478f * h + 0.048f, 0f));
+            // Brooch on the right breast where the collar meets the cloak: a gold disc, a black ring, a gold boss.
+            var brooch = new GameObject("Brooch").transform;
+            brooch.SetParent(t, false);
+            brooch.localPosition = new Vector3(0.085f, 1.46f * h, 0.14f);
+            brooch.localRotation = Quaternion.Euler(62f, 14f, 0f);
+            Part("Disc", brooch, Lathe(10, 1f, false, V(0f, 0.032f), V(0.01f, 0.032f)), gold, Vector3.zero);
+            Part("Ring", brooch, Lathe(10, 1f, false, V(0f, 0.021f), V(0.004f, 0.021f)), black, new Vector3(0f, 0.009f, 0f));
+            Part("Boss", brooch, Ball(4, 8, 0.012f), gold, new Vector3(0f, 0.012f, 0f));
 
-            // The hood, up, open at the face, with a drape behind the neck down into the yoke.
-            Part("Hood", b.head, Hood(5, 8, 0.205f, 44f), cloak, new Vector3(0f, 0.02f, -0.035f), default, new Vector3(1.02f, 1.06f, 1.1f));
-            Part("HoodDrape", t, Arc(4, 0.25f, 0.19f, 0.2f, 1f, 112f, 248f), cloak, new Vector3(0f, 1.45f * h, -0.03f));
             // Blindfold: a black band over the eyes with a gold line above and below.
-            Part("Blindfold", b.head, Prism(8, 0.17f, 0.17f, 0.066f), black, new Vector3(0f, -0.012f, 0f), default, new Vector3(0.97f, 1f, 1f));
+            Part("Blindfold", b.head, Lathe(12, 1f, false, V(0f, 0.17f), V(0.066f, 0.17f)), black, new Vector3(0f, -0.012f, 0f), default, new Vector3(0.97f, 1f, 1f));
             foreach (float y in new[] { -0.016f, 0.05f })
-                Part("BlindfoldTrim", b.head, Prism(8, 0.173f, 0.173f, 0.01f), gold, new Vector3(0f, y, 0f), default, new Vector3(0.97f, 1f, 1f));
+                Part("BlindfoldTrim", b.head, Lathe(12, 1f, false, V(0f, 0.173f), V(0.01f, 0.173f)), gold, new Vector3(0f, y, 0f), default, new Vector3(0.97f, 1f, 1f));
 
-            Part("Belt", t, Prism(8, 0.212f, 0.212f, 0.05f, 0.74f), belt, new Vector3(0f, 0.9f * h, 0f));
-            Cube("Buckle", t, gold, new Vector3(0f, 0.925f * h, 0.153f), new Vector3(0.055f, 0.045f, 0.015f));
-            foreach (float y in new[] { 1.05f, 1.17f, 1.29f })
+            Part("Belt", t, Lathe(12, 0.74f, false, V(0f, 0.21f), V(0.05f, 0.21f)), belt, new Vector3(0f, 0.9f * h, 0f));
+            Cube("Buckle", t, gold, new Vector3(0f, 0.925f * h, 0.155f), new Vector3(0.055f, 0.045f, 0.015f));
+            var chest = Chest(h);
+            foreach (float y in new[] { 0.985f, 1.045f })
             {
-                float r = Mathf.Lerp(0.185f, 0.24f, (y - 0.94f) / 0.48f);
-                Cube("Button", t, gold, new Vector3(0f, y * h, r * 0.68f * 0.866f + 0.006f), new Vector3(0.028f, 0.028f, 0.012f));
+                float r = RadiusAt(chest, y * h - 0.94f * h) * Mathf.Cos(Mathf.PI / 12f) * 0.68f;
+                Cube("Button", t, gold, new Vector3(0f, y * h, r + 0.006f), new Vector3(0.026f, 0.026f, 0.012f));
             }
         }
 
+        /// <summary>Cloak rings (height, radius) from the collar down to the hem, just under the elbows.</summary>
+        static readonly Vector2[] CapeProfile =
+        {
+            V(1.075f, 0.47f), V(1.115f, 0.458f), V(1.16f, 0.445f), V(1.205f, 0.432f), V(1.25f, 0.42f), V(1.29f, 0.408f),
+            V(1.33f, 0.396f), V(1.37f, 0.382f), V(1.41f, 0.35f), V(1.44f, 0.262f), V(1.47f, 0.22f), V(1.495f, 0.135f),
+        };
+        const int CapeSides = 16;
+        const float CapeDepth = 0.7f, CapeShoulder = 1.41f, CapeMid = 1.25f;
+
         /// <summary>
-        /// The standard-issue short sword: a straight blade, a small gold guard and pommel, a grip wrapped in gold
-        /// with black bands. Origin at the guard, blade along -y, grip along +y.
+        /// The cloak as one skinned mesh: a rigid yoke on the shoulders, then a chain of two bones under every edge
+        /// loop around it, so the skirt can flare and swing. Each vertex sits on one chain, at most two bones deep.
         /// </summary>
-        public static Transform ShortSword(string name, Transform parent)
+        static void Capelet(Body b, Material mat, float h)
+        {
+            var go = new GameObject("Cloak");
+            go.transform.SetParent(b.torso, false);
+            var root = new GameObject("CloakRoot").transform;
+            root.SetParent(go.transform, false);
+            root.localPosition = new Vector3(0f, 1.44f * h, 0f);
+
+            float step = Mathf.PI * 2f / CapeSides;
+            Vector3 OnCape(int i, float y) => new Vector3(Mathf.Sin(i * step) * RadiusAt(CapeProfile, y), y * h, Mathf.Cos(i * step) * RadiusAt(CapeProfile, y) * CapeDepth);
+            var bones = new List<Transform> { root };
+            var chains = new Transform[CapeSides];
+            for (int i = 0; i < CapeSides; i++)
+            {
+                Vector3 p0 = OnCape(i, CapeShoulder), p1 = OnCape(i, CapeMid), tip = OnCape(i, CapeProfile[0].x);
+                var b0 = new GameObject($"Cape{i}").transform;
+                b0.SetParent(root, false);
+                b0.localPosition = p0 - root.localPosition;
+                var b1 = new GameObject($"Cape{i}Low").transform;
+                b1.SetParent(b0, false);
+                b1.localPosition = p1 - p0;
+                var end = new GameObject($"Cape{i}Hem").transform;
+                end.SetParent(b1, false);
+                end.localPosition = tip - p1;
+                bones.Add(b0);
+                bones.Add(b1);
+                chains[i] = b0;
+            }
+
+            var profile = new Vector2[CapeProfile.Length];
+            for (int k = 0; k < profile.Length; k++) profile[k] = new Vector2(CapeProfile[k].x * h, CapeProfile[k].y);
+            var mesh = Saved($"Capelet_{h:0.###}", (v, t) => LatheFill(v, t, CapeSides, CapeDepth, 0f, true, profile), m =>
+            {
+                var verts = m.vertices;
+                var weights = new BoneWeight[verts.Length];
+                for (int n = 0; n < verts.Length; n++)
+                {
+                    var p = verts[n];
+                    int i = ((int)Mathf.Round(Mathf.Atan2(p.x, p.z / CapeDepth) / step) % CapeSides + CapeSides) % CapeSides;
+                    float y = p.y / h;
+                    int top = 1 + 2 * i, low = 2 + 2 * i;
+                    if (y >= CapeShoulder) weights[n] = Pair(0, top, Mathf.InverseLerp(1.44f, CapeShoulder, y));
+                    else weights[n] = Pair(top, low, Mathf.InverseLerp(CapeMid + 0.04f, CapeMid - 0.02f, y));
+                }
+                m.boneWeights = weights;
+                var binds = new Matrix4x4[bones.Count];
+                for (int n = 0; n < bones.Count; n++)
+                    binds[n] = bones[n].worldToLocalMatrix * go.transform.localToWorldMatrix;
+                m.bindposes = binds;
+            });
+
+            var skin = go.AddComponent<SkinnedMeshRenderer>();
+            skin.sharedMesh = mesh;
+            skin.sharedMaterial = mat;
+            skin.bones = bones.ToArray();
+            skin.rootBone = root;
+            skin.quality = SkinQuality.Bone2;
+            skin.localBounds = new Bounds(new Vector3(0f, -0.2f, 0f), new Vector3(1.4f, 0.9f, 1.4f));
+
+            var sway = go.AddComponent<CloakSway>();
+            sway.body = b.torso;
+            sway.chains = chains;
+            sway.depth = CapeDepth;
+            sway.arms = new[] { b.armL, b.armR };
+        }
+
+        /// <summary>Weight between two bones: t = 0 all on a, 1 all on b.</summary>
+        static BoneWeight Pair(int a, int b, float t) => new BoneWeight { boneIndex0 = a, weight0 = 1f - t, boneIndex1 = b, weight1 = t };
+
+        /// <summary>
+        /// The Index longsword: a long straight blade of diamond section to a point, a gold cross guard with round
+        /// ends, a two-hand grip in black with gold bands, a gold wheel pommel. Origin at the guard, blade along -y.
+        /// </summary>
+        public static Transform Longsword(string name, Transform parent)
         {
             Material gold = Mat("M_GoldTrim"), black = Mat("M_Formal"), steel = Mat("M_Steel");
             var s = new GameObject(name).transform;
             s.SetParent(parent, false);
-            Part("Grip", s, Prism(6, 0.019f, 0.021f, 0.15f), gold, new Vector3(0f, 0.012f, 0f));
-            foreach (float y in new[] { 0.05f, 0.1f })
-                Part("GripBand", s, Prism(6, 0.023f, 0.023f, 0.012f), black, new Vector3(0f, y, 0f));
-            Part("Pommel", s, Ball(3, 6, 0.028f), gold, new Vector3(0f, 0.175f, 0f));
-            Cube("Guard", s, gold, new Vector3(0f, 0f, 0f), new Vector3(0.13f, 0.024f, 0.034f));
-            Cube("Blade", s, steel, new Vector3(0f, -0.29f, 0f), new Vector3(0.046f, 0.56f, 0.012f));
-            Cube("Fuller", s, black, new Vector3(0f, -0.25f, 0f), new Vector3(0.01f, 0.42f, 0.0135f));
-            Part("Tip", s, Prism(4, 0.033f, 0f, 0.05f, 0.26f), steel, new Vector3(0f, -0.57f, 0f), new Vector3(180f, 0f, 0f));
+            Part("Blade", s, Lathe(4, 0.24f, 0f, false, V(-0.96f, 0f), V(-0.87f, 0.026f), V(-0.05f, 0.03f), V(0f, 0.03f)), steel, Vector3.zero);
+            Part("Ricasso", s, Lathe(8, 0.6f, false, V(-0.05f, 0.02f), V(0f, 0.026f)), gold, Vector3.zero);
+            Cube("Guard", s, gold, new Vector3(0f, 0.006f, 0f), new Vector3(0.2f, 0.024f, 0.032f));
+            foreach (float x in new[] { -0.105f, 0.105f })
+                Part("GuardEnd", s, Ball(4, 8, 0.02f), gold, new Vector3(x, 0.006f, 0f));
+            Part("Grip", s, Lathe(8, 1f, false, V(0f, 0.018f), V(0.11f, 0.02f), V(0.22f, 0.018f)), black, new Vector3(0f, 0.018f, 0f));
+            foreach (float y in new[] { 0.06f, 0.128f, 0.196f })
+                Part("GripBand", s, Lathe(8, 1f, false, V(0f, 0.0215f), V(0.01f, 0.0215f)), gold, new Vector3(0f, y, 0f));
+            Part("Pommel", s, Lathe(10, 1f, false, V(0f, 0.022f), V(0.012f, 0.033f), V(0.03f, 0.033f), V(0.042f, 0.02f)), gold, new Vector3(0f, 0.238f, 0f), new Vector3(90f, 0f, 0f), new Vector3(1f, 1f, 0.55f));
             return s;
         }
 
-        /// <summary>A black lacquered sheath with a gold throat and tip, hung from the left hip, with the sword in it.
-        /// Returns the sheath and the sword inside, so drawing hides that sword and shows one in the hand.</summary>
+        /// <summary>A long black scabbard with a gold throat, band and pointed chape, hung from the left hip with the
+        /// longsword in it. Returns the sheath and the sword inside, so drawing hides that sword and shows one in hand.</summary>
         public static (Transform sheath, Transform sword) SheathedSword(Body b, float h = 1f)
         {
             Material gold = Mat("M_GoldTrim"), black = Mat("M_Formal");
             var sheath = new GameObject("Sheath").transform;
             sheath.SetParent(b.torso, false);
-            sheath.localPosition = new Vector3(-0.245f, 0.86f * h, 0.03f);
-            sheath.localRotation = Quaternion.Euler(55f, 0f, -4f);
-            Part("Scabbard", sheath, Prism(6, 0.03f, 0.036f, 0.6f, 0.5f), black, new Vector3(0f, -0.61f, 0f));
-            Part("Throat", sheath, Prism(6, 0.041f, 0.041f, 0.045f, 0.55f), gold, new Vector3(0f, -0.05f, 0f));
-            Part("Chape", sheath, Prism(6, 0.02f, 0.034f, 0.06f, 0.55f), gold, new Vector3(0f, -0.64f, 0f));
-            Cube("Hanger", sheath, Mat("M_Trim"), new Vector3(0.03f, -0.1f, 0f), new Vector3(0.05f, 0.02f, 0.08f));
-            var sword = ShortSword("SheathedSword", sheath);
+            sheath.localPosition = new Vector3(-0.25f, 0.88f * h, 0.05f);
+            sheath.localRotation = Quaternion.Euler(52f, 0f, -6f);
+            Part("Scabbard", sheath, Lathe(8, 0.45f, false, V(-0.99f, 0.03f), V(-0.5f, 0.034f), V(-0.02f, 0.038f)), black, Vector3.zero);
+            Part("Throat", sheath, Lathe(8, 0.5f, false, V(-0.075f, 0.043f), V(-0.01f, 0.043f)), gold, Vector3.zero);
+            Part("Band", sheath, Lathe(8, 0.5f, false, V(-0.52f, 0.039f), V(-0.49f, 0.039f)), gold, Vector3.zero);
+            Part("Chape", sheath, Lathe(4, 0.55f, 0f, false, V(-1.08f, 0f), V(-0.985f, 0.042f), V(-0.955f, 0.034f)), gold, Vector3.zero);
+            Cube("Hanger", sheath, Mat("M_Trim"), new Vector3(0.03f, -0.11f, 0f), new Vector3(0.05f, 0.02f, 0.08f));
+            var sword = Longsword("SheathedSword", sheath);
             return (sheath, sword);
         }
 

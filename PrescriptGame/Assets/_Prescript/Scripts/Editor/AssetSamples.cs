@@ -101,7 +101,7 @@ namespace Prescript.EditorTools
             });
             ProselyteCostume(body);
             SheathedSword(body);
-            var drawn = ShortSword("DrawnSword", body.armR);
+            var drawn = Longsword("DrawnSword", body.armR);
             drawn.gameObject.SetActive(false);
         }
 
@@ -254,8 +254,12 @@ namespace Prescript.EditorTools
             Shot("proselyte_back", pro.position - pro.forward * 2.6f - pro.right * 1.7f + Vector3.up * 1.3f, pro.position + Vector3.up * 0.95f, 40f);
             Shot("proselyte_hip", pro.position + pro.forward * 1.0f - pro.right * 1.3f + Vector3.up * 1.0f, pro.position + Vector3.up * 0.8f - pro.right * 0.25f, 40f);
             PoseDrawn(pro, true);
-            Shot("proselyte_drawn", pro.position + pro.forward * 3.0f + pro.right * 1.1f + Vector3.up * 1.2f, pro.position + Vector3.up * 1.05f, 40f);
+            var sway = pro.GetComponentInChildren<CloakSway>();
+            sway.Init();
+            for (int i = 0; i < 120; i++) sway.Simulate(1f / 60f);
+            BakedShot(pro, "proselyte_drawn", pro.position + pro.forward * 3.0f + pro.right * 1.1f + Vector3.up * 1.2f, pro.position + Vector3.up * 1.05f, 40f);
             PoseDrawn(pro, false);
+            CloakMotion(pro);
             Shot("person_full", hwan.position + front * 3.2f + hwan.right * 1.2f + Vector3.up * 1.2f, hwan.position + Vector3.up * 0.95f, 40f);
 
             sun.intensity = 0.05f;
@@ -268,6 +272,51 @@ namespace Prescript.EditorTools
             Afternoon(sun);
             lampLight.enabled = false;
             return "Shots in " + ShotDir;
+        }
+
+        /// <summary>Steps the cloak by hand while the Proselyte runs, stops and turns, with a shot of each.</summary>
+        static void CloakMotion(Transform pro)
+        {
+            var sway = pro.GetComponentInChildren<CloakSway>();
+            Vector3 home = pro.position;
+            Quaternion facing = pro.rotation;
+            sway.Init();
+            for (int i = 0; i < 50; i++) Settle(sway, pro, pro.forward * 4.5f);
+            BakedShot(pro, "cloak_run", pro.position + pro.right * 2.8f - pro.forward * 0.2f + Vector3.up * 1.2f, pro.position + Vector3.up * 1.1f, 40f);
+            for (int i = 0; i < 9; i++) Settle(sway, pro, Vector3.zero);
+            BakedShot(pro, "cloak_stop", pro.position + pro.right * 2.8f - pro.forward * 0.2f + Vector3.up * 1.2f, pro.position + Vector3.up * 1.1f, 40f);
+            for (int i = 0; i < 90; i++) Settle(sway, pro, Vector3.zero);
+            for (int i = 0; i < 24; i++)
+            {
+                pro.Rotate(0f, 5f, 0f);
+                Settle(sway, pro, Vector3.zero);
+            }
+            BakedShot(pro, "cloak_turn", pro.position + pro.forward * 2.4f + pro.right * 0.8f + Vector3.up * 1.4f, pro.position + Vector3.up * 1.1f, 40f);
+            pro.SetPositionAndRotation(home, facing);
+            sway.Init();
+        }
+
+        /// <summary>Editor renders reuse the last skinning, so the swung cloak is baked into a plain mesh for the shot.</summary>
+        static void BakedShot(Transform who, string name, Vector3 from, Vector3 to, float fov)
+        {
+            var skin = who.GetComponentInChildren<SkinnedMeshRenderer>();
+            var baked = new Mesh();
+            skin.BakeMesh(baked, true);
+            var go = new GameObject("BakedCloak", typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetPositionAndRotation(skin.transform.position, skin.transform.rotation);
+            go.GetComponent<MeshFilter>().sharedMesh = baked;
+            go.GetComponent<MeshRenderer>().sharedMaterial = skin.sharedMaterial;
+            skin.enabled = false;
+            Shot(name, from, to, fov);
+            skin.enabled = true;
+            Object.DestroyImmediate(go);
+            Object.DestroyImmediate(baked);
+        }
+
+        static void Settle(CloakSway sway, Transform who, Vector3 velocity)
+        {
+            who.position += velocity / 60f;
+            sway.Simulate(1f / 60f);
         }
 
         static void Shot(string name, Vector3 from, Vector3 to, float fov)
