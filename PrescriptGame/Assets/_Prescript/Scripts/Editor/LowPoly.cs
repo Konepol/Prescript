@@ -273,7 +273,7 @@ namespace Prescript.EditorTools
         /// </summary>
         public static Material Paint(Material src)
         {
-            if (!src || src.shader.name == "ToonShade/Stylized") return src;
+            if (!src || src.name.EndsWith("_Paint")) return src;
             EnsureFolder(PaintDir);
             string path = $"{PaintDir}/{src.name}_Paint.mat";
             var shader = Shader.Find("ToonShade/Stylized");
@@ -284,9 +284,20 @@ namespace Prescript.EditorTools
                 AssetDatabase.CreateAsset(m, path);
             }
             m.shader = shader;
+            Painted(m, src.GetColor("_BaseColor"), src.GetColor("_EmissionColor"), true);
+            return m;
+        }
+
+        /// <summary>
+        /// The Painterly look on a ToonShade/Stylized material, tuned to Prescript's palette. People get the ink hull
+        /// outline; the world leaves it to the screen outline, which suits big flat boxes better.
+        /// </summary>
+        public static void Painted(Material m, Color color, Color emission, bool hullOutline)
+        {
             ToonPresets.Apply(m, 2);
-            m.SetColor("_BaseColor", src.GetColor("_BaseColor"));
-            m.SetColor("_EmissionColor", src.IsKeywordEnabled("_EMISSION") ? src.GetColor("_EmissionColor") : Color.black);
+            m.SetColor("_BaseColor", color);
+            m.SetColor("_EmissionColor", emission);
+            m.SetShaderPassEnabled("ToonOutline", hullOutline);
             m.SetColor("_OutlineColor", Palette.Ink);
             m.SetFloat("_OutlineFromAlbedo", 0.2f);
             m.SetFloat("_OutlineWidth", 6f);
@@ -302,8 +313,16 @@ namespace Prescript.EditorTools
             m.SetFloat("_SpecStrength", 0.22f);
             m.SetFloat("_StrokeStrength", 0.16f);
             m.SetFloat("_StrokeScale", 18f);
+            if (!hullOutline)
+            {
+                // Walls are big: broader brush, fewer streaks, and no highlight glinting off concrete.
+                m.SetFloat("_PaintScale", 4f);
+                m.SetFloat("_StrokeScale", 7f);
+                m.SetFloat("_StrokeStrength", 0.12f);
+                m.SetFloat("_SpecStrength", 0f);
+                m.SetFloat("_RimStrength", 0.1f);
+            }
             EditorUtility.SetDirty(m);
-            return m;
         }
 
         public static Material Mat(string name) =>
@@ -511,6 +530,61 @@ namespace Prescript.EditorTools
             bounds.Expand(0.8f);
             skin.localBounds = bounds;
             return skin;
+        }
+
+        /// <summary>
+        /// Joins every mesh under root into one static mesh on root, one submesh per material, and removes the parts.
+        /// For set dressing that never moves: a facade's hundred little boxes become one draw per material.
+        /// Saved as Meshes/{folder}/{id}.asset.
+        /// </summary>
+        public static void MergeStatic(Transform root, string folder, string id)
+        {
+            Matrix4x4 toRoot = root.worldToLocalMatrix;
+            var verts = new List<Vector3>();
+            var normals = new List<Vector3>();
+            var byMat = new Dictionary<Material, List<int>>();
+            var parts = root.GetComponentsInChildren<MeshFilter>(true);
+            foreach (var mf in parts)
+            {
+                if (mf.transform == root || !mf.sharedMesh) continue;
+                var m = toRoot * mf.transform.localToWorldMatrix;
+                var nm = m.inverse.transpose;
+                var mesh = mf.sharedMesh;
+                var mats = mf.GetComponent<MeshRenderer>().sharedMaterials;
+                int start = verts.Count;
+                foreach (var v in mesh.vertices) verts.Add(m.MultiplyPoint3x4(v));
+                foreach (var n in mesh.normals) normals.Add(nm.MultiplyVector(n).normalized);
+                for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                {
+                    var mat = mats[Mathf.Min(sub, mats.Length - 1)];
+                    if (!byMat.TryGetValue(mat, out var tris)) byMat[mat] = tris = new List<int>();
+                    foreach (int i in mesh.GetTriangles(sub)) tris.Add(start + i);
+                }
+            }
+            for (int i = root.childCount - 1; i >= 0; i--) Object.DestroyImmediate(root.GetChild(i).gameObject);
+            if (verts.Count == 0) return;
+
+            EnsureFolder($"{MeshDir}/{folder}");
+            string path = $"{MeshDir}/{folder}/{id}.asset";
+            var merged = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            bool fresh = !merged;
+            if (fresh) merged = new Mesh { name = id };
+            merged.Clear();
+            merged.indexFormat = verts.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+            merged.SetVertices(verts);
+            merged.SetNormals(normals);
+            var keys = new List<Material>(byMat.Keys);
+            merged.subMeshCount = keys.Count;
+            for (int i = 0; i < keys.Count; i++) merged.SetTriangles(byMat[keys[i]], i);
+            merged.RecalculateBounds();
+            if (fresh) AssetDatabase.CreateAsset(merged, path);
+            else EditorUtility.SetDirty(merged);
+
+            if (!root.TryGetComponent<MeshFilter>(out var filter)) filter = root.gameObject.AddComponent<MeshFilter>();
+            filter.sharedMesh = merged;
+            if (!root.TryGetComponent<MeshRenderer>(out var renderer)) renderer = root.gameObject.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = keys.ToArray();
+            GameObjectUtility.SetStaticEditorFlags(root.gameObject, (StaticEditorFlags)~0 & ~StaticEditorFlags.ContributeGI);
         }
 
         // ---------------------------------------------------------------- the Index

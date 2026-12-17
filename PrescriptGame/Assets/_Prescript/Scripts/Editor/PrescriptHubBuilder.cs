@@ -49,7 +49,8 @@ namespace Prescript.EditorTools
         public static string Build()
         {
             rng = new System.Random(1213);
-            windowCount = buildingCount = 0;
+            windowCount = buildingCount = facadeCount = 0;
+            if (AssetDatabase.IsValidFolder("Assets/_Prescript/Meshes/Facades")) AssetDatabase.DeleteAsset("Assets/_Prescript/Meshes/Facades");
             Mats.Clear();
             EnsureFolder(Root + "/Scenes");
             EnsureFolder(MatDir);
@@ -154,16 +155,27 @@ namespace Prescript.EditorTools
             return s;
         }
 
+        static readonly HashSet<string> WetGround = new() { "M_Asphalt", "M_AsphaltWorn", "M_Sidewalk", "M_Puddle" };
+
         static Material Mat(string name, Color color, float smoothness = 0.2f, Color? emission = null, float metallic = 0f)
         {
             string path = $"{MatDir}/{name}.mat";
+            // The ground keeps the toon shader, whose gloss the rain wets; everything else is painted.
+            bool painted = !WetGround.Contains(name);
+            var shader = painted ? FindShader("ToonShade/Stylized") : LitShader;
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!m)
             {
-                m = new Material(LitShader);
+                m = new Material(shader);
                 AssetDatabase.CreateAsset(m, path);
             }
-            else if (m.shader != LitShader) m.shader = LitShader;
+            else if (m.shader != shader) m.shader = shader;
+            if (painted)
+            {
+                LowPoly.Painted(m, color, emission ?? Color.black, false);
+                Mats[name] = m;
+                return m;
+            }
             m.SetColor("_BaseColor", color);
             m.SetFloat("_Smoothness", smoothness);
             m.SetFloat("_Metallic", metallic);
@@ -488,6 +500,7 @@ namespace Prescript.EditorTools
                     buildingCount++;
                     // Cornice: the bevel cheat that reads as built, not extruded.
                     Rect("Cornice", root, x0 - 0.25f, x1 + 0.25f, z0 - 0.25f, z1 + 0.25f, h, h + 0.45f, M("M_Trim"), false);
+                    if (Chance(0.3f)) RoofTank(root, new Vector3(Range(x0 + 1.5f, x1 - 1.5f), h + 0.45f, Range(z0 + 1.5f, z1 - 1.5f)));
 
                     if (b.south && j == 0) Facade(root, new Vector3((x0 + x1) / 2, 0, z0), Vector3.back, x1 - x0, h);
                     if (b.north && j == b.cellsZ - 1) Facade(root, new Vector3((x0 + x1) / 2, 0, z1), Vector3.forward, x1 - x0, h);
@@ -499,34 +512,115 @@ namespace Prescript.EditorTools
             }
         }
 
-        /// <summary>Street face: a few lit windows (most of the Backstreets sleeps), a shutter, sometimes neon.</summary>
+        static int facadeCount;
+
+        /// <summary>
+        /// Street face, dressed like the approved sample building: a plinth and floor ledges, framed windows on every
+        /// floor (most dark, a few warm, the odd teal TV), shopfronts with roller shutters and awnings on the ground
+        /// floor, AC units, balconies with laundry, a drainpipe and now and then a hanging neon sign. The pieces are
+        /// merged into one mesh per face.
+        /// </summary>
         static void Facade(Transform parent, Vector3 baseCenter, Vector3 normal, float width, float height)
         {
-            var rot = Quaternion.LookRotation(normal);
-            Vector3 right = rot * Vector3.right;
-            Vector3 face = baseCenter + normal * 0.06f;
-            int slots = Mathf.Max(1, Mathf.FloorToInt(width / 3.2f));
-            for (float y = 4.2f; y < height - 1.5f; y += 3.2f)
+            var f = new GameObject("Facade").transform;
+            f.SetParent(parent, false);
+            f.position = baseCenter;
+            f.rotation = Quaternion.LookRotation(normal);
+            Material dark = M("M_ConcreteDark"), trim = M("M_Trim"), metal = M("M_Metal"), shutter = M("M_Shutter");
+            void C(string n, Material m, float x, float y, float z, float w, float h, float d, float roll = 0f, float pitch = 0f) =>
+                LowPoly.Cube(n, f, m, new Vector3(x, y, z), new Vector3(w, h, d), new Vector3(pitch, 0f, roll));
+            float half = width * 0.5f;
+
+            C("Plinth", dark, 0f, 0.3f, 0.05f, width, 0.6f, 0.1f);
+            for (float y = 3.2f; y < height - 1f; y += 3.2f)
+                C("Ledge", trim, 0f, y, 0.08f, width, 0.18f, 0.16f);
+
+            // Ground floor: shop bays.
+            int bays = Mathf.Max(1, Mathf.FloorToInt(width / 4f));
+            for (int i = 0; i < bays; i++)
+            {
+                float x = -half + (i + 0.5f) * width / bays;
+                float bw = Mathf.Min(width / bays - 0.6f, 3.4f);
+                double roll = rng.NextDouble();
+                if (roll < 0.55)
+                {
+                    C("Shutter", shutter, x, 1.35f, 0.04f, bw, 2.4f, 0.08f);
+                    for (int r = 0; r < 8; r++) C("Rib", metal, x, 0.35f + r * 0.3f, 0.09f, bw, 0.05f, 0.04f);
+                    C("ShutterBox", metal, x, 2.68f, 0.17f, bw + 0.2f, 0.3f, 0.3f);
+                    if (Chance(0.45f))
+                    {
+                        string[] cloth = { "M_ThumbCrimson", "M_Rust", "M_LocalCoatAlt", "M_Apron" };
+                        C("Awning", M(cloth[rng.Next(cloth.Length)]), x, 2.95f, 0.62f, bw + 0.5f, 0.08f, 1.2f, 0f, 16f);
+                    }
+                }
+                else if (roll < 0.75)
+                {
+                    bool lit = Chance(0.5f);
+                    C("Door", lit ? M("M_WindowWarm") : shutter, x, 1.2f, 0.03f, 1.1f, 2.2f, 0.06f);
+                    C("DoorFrame", trim, x, 2.38f, 0.07f, 1.35f, 0.16f, 0.12f);
+                    if (lit) windowCount++;
+                }
+            }
+
+            // Upper floors: a window per slot, sill and lintel; some with AC units or a balcony.
+            int slots = Mathf.Max(1, Mathf.FloorToInt(width / 2.4f));
+            for (float y = 4.7f; y < height - 1.2f; y += 3.2f)
             for (int s = 0; s < slots; s++)
             {
-                if (!Chance(0.2f)) continue;
-                float u = (s + 0.5f) / slots - 0.5f;
-                var mat = Chance(0.12f) ? M("M_WindowTeal") : M("M_WindowWarm");
-                Box("Window", parent, face + right * (u * width) + Vector3.up * y, new Vector3(1.1f, 1.5f, 0.08f), mat, false, rot.eulerAngles);
-                windowCount++;
+                if (!Chance(0.88f)) continue;
+                float x = -half + (s + 0.5f) * width / slots;
+                double roll = rng.NextDouble();
+                Material glass = roll < 0.14 ? M("M_WindowWarm") : roll < 0.18 ? M("M_WindowTeal") : shutter;
+                if (glass != shutter) windowCount++;
+                C("Window", glass, x, y, 0.03f, 1.1f, 1.5f, 0.05f);
+                C("Mullion", trim, x, y, 0.06f, 0.06f, 1.5f, 0.05f);
+                C("Sill", trim, x, y - 0.82f, 0.12f, 1.35f, 0.1f, 0.22f);
+                C("Lintel", trim, x, y + 0.82f, 0.08f, 1.3f, 0.12f, 0.14f);
+                if (Chance(0.12f))
+                {
+                    C("AC", metal, x + 0.2f, y - 1.2f, 0.3f, 0.9f, 0.55f, 0.55f);
+                    C("Grille", dark, x + 0.2f, y - 1.2f, 0.58f, 0.6f, 0.4f, 0.02f);
+                }
+                else if (y < 12f && Chance(0.07f))
+                {
+                    C("Balcony", dark, x, y - 0.95f, 0.55f, 2.0f, 0.16f, 1.1f);
+                    for (int r = 0; r <= 7; r++) C("Rail", metal, x - 0.93f + r * 0.266f, y - 0.55f, 1.07f, 0.035f, 0.8f, 0.035f);
+                    C("RailTop", metal, x, y - 0.14f, 1.07f, 2.0f, 0.06f, 0.06f);
+                    if (Chance(0.6f))
+                    {
+                        string[] wash = { "M_Shawl", "M_Paper", "M_LocalCoat", "M_Cloak" };
+                        C("Line", trim, x, y + 0.6f, 1.0f, 1.9f, 0.02f, 0.02f);
+                        for (int k = 0; k < 3; k++)
+                            C("Laundry", M(wash[rng.Next(wash.Length)]), x - 0.65f + k * 0.65f, y + 0.28f, 1.0f, 0.45f, 0.62f, 0.03f, k * 3f - 3f);
+                    }
+                }
             }
-            if (Chance(0.55f))
+
+            if (Chance(0.6f)) LowPoly.Part("Drainpipe", f, LowPoly.Prism(6, 0.07f, 0.07f, height), metal, new Vector3(Chance(0.5f) ? -half + 0.25f : half - 0.25f, 0f, 0.12f));
+            if (Chance(0.3f))
             {
-                float sw = Mathf.Min(width * 0.6f, 6f);
-                Box("Shutter", parent, face + right * Range(-width * 0.2f, width * 0.2f) + Vector3.up * 1.4f,
-                    new Vector3(sw, 2.8f, 0.1f), M("M_Shutter"), false, rot.eulerAngles);
+                float x = Range(-half * 0.7f, half * 0.7f), y = Range(4.5f, Mathf.Min(8f, height - 1.5f));
+                C("SignArm", metal, x, y + 0.75f, 0.5f, 0.06f, 0.06f, 1.0f);
+                C("Sign", trim, x, y, 0.95f, 0.12f, 1.4f, 0.6f);
+                C("Neon", Chance(0.5f) ? M("M_NeonTeal") : M("M_NeonRose"), x, y, 0.95f, 0.14f, 1.2f, 0.12f);
             }
-            if (Chance(0.18f))
-            {
-                var mat = Chance(0.5f) ? M("M_NeonTeal") : M("M_NeonRose");
-                Box("NeonSign", parent, face + normal * 0.5f + right * Range(-width * 0.35f, width * 0.35f) + Vector3.up * Range(4f, 7f),
-                    new Vector3(0.25f, 2.4f, 0.7f), mat, false, rot.eulerAngles);
-            }
+            for (int k = 0, n = rng.Next(0, 3); k < n; k++)
+                C("Cable", M("M_Formal"), Range(-half, half), height - 0.9f - k * 0.3f, 0.08f, 0.025f, 1.4f + k * 0.5f, 0.025f, Range(-10f, 10f));
+
+            LowPoly.MergeStatic(f, "Facades", $"Facade_{facadeCount++}");
+        }
+
+        /// <summary>A rusty water tank on legs, sat on some roofs.</summary>
+        static void RoofTank(Transform parent, Vector3 at)
+        {
+            var t = new GameObject("RoofTank").transform;
+            t.SetParent(parent, false);
+            t.position = at;
+            for (int i = 0; i < 4; i++)
+                LowPoly.Cube("TankLeg", t, M("M_Metal"), new Vector3(i % 2 == 0 ? -0.45f : 0.45f, 0.35f, i < 2 ? -0.45f : 0.45f), new Vector3(0.08f, 0.7f, 0.08f));
+            LowPoly.Part("Tank", t, LowPoly.Prism(8, 0.75f, 0.75f, 1.2f), M("M_Rust"), new Vector3(0f, 0.7f, 0f));
+            LowPoly.Part("TankLid", t, LowPoly.Prism(8, 0.75f, 0.2f, 0.3f), M("M_Rust"), new Vector3(0f, 1.9f, 0f));
+            LowPoly.MergeStatic(t, "Facades", $"Tank_{facadeCount++}");
         }
 
         // ---------------------------------------------------------------- areas
@@ -1247,9 +1341,21 @@ namespace Prescript.EditorTools
                 root.SetParent(g, false);
                 root.localPosition = pos;
                 root.localRotation = Quaternion.LookRotation(dir);
-                Prim(PrimitiveType.Cylinder, "Pole", root, new Vector3(0, 3f, 0), new Vector3(0.14f, 3f, 0.14f), M("M_Metal"));
-                Box("Arm", root, new Vector3(0, 5.9f, 0.7f), new Vector3(0.1f, 0.1f, 1.5f), M("M_Metal"), false);
-                Box("Head", root, new Vector3(0, 5.8f, 1.4f), new Vector3(0.35f, 0.14f, 0.6f), M("M_Sodium"), false);
+                // The approved sample lamp, scaled up to street height: hex pole, junction box, flyers, a shaded head.
+                Material metal = M("M_Metal"), dark = M("M_Trim");
+                LowPoly.Part("Base", root, LowPoly.Prism(6, 0.18f, 0.13f, 0.4f), dark, Vector3.zero);
+                LowPoly.Part("Pole", root, LowPoly.Prism(6, 0.08f, 0.06f, 5.55f), metal, new Vector3(0f, 0.4f, 0f));
+                LowPoly.Cube("Arm", root, metal, new Vector3(0f, 5.92f, 0.7f), new Vector3(0.08f, 0.08f, 1.5f), new Vector3(-6f, 0f, 0f));
+                LowPoly.Part("Head", root, LowPoly.Prism(6, 0.3f, 0.1f, 0.22f), dark, new Vector3(0f, 5.66f, 1.4f));
+                LowPoly.Part("Bulb", root, LowPoly.Ball(3, 6, 0.13f), M("M_Sodium"), new Vector3(0f, 5.66f, 1.4f));
+                LowPoly.Cube("JunctionBox", root, metal, new Vector3(0f, 1.5f, -0.11f), new Vector3(0.24f, 0.36f, 0.12f));
+                if (Chance(0.7f)) LowPoly.Cube("Flyer", root, M("M_Paper"), new Vector3(0f, 1.95f, -0.08f), new Vector3(0.18f, 0.24f, 0.01f), new Vector3(0f, 0f, Range(-8f, 8f)));
+                if (Chance(0.5f)) LowPoly.Cube("Flyer", root, M("M_Paper"), new Vector3(0.04f, 2.22f, -0.077f), new Vector3(0.14f, 0.2f, 0.01f), new Vector3(0f, 0f, Range(-8f, 8f)));
+                LowPoly.MergeStatic(root, "Facades", $"Lamp_{facadeCount++}");
+                var poleCol = root.gameObject.AddComponent<CapsuleCollider>();
+                poleCol.center = new Vector3(0f, 3f, 0f);
+                poleCol.radius = 0.12f;
+                poleCol.height = 6f;
                 var l = AddLight(root, "Sodium", new Vector3(0, 5.6f, 1.4f), Palette.Sodium, 34f, 18f, LightType.Spot);
                 l.transform.localRotation = Quaternion.Euler(90, 0, 0);
                 l.spotAngle = 125f;

@@ -1,0 +1,69 @@
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+
+namespace Prescript.EditorTools
+{
+    /// <summary>Still renders of the hub's areas from the Editor, for checking art passes without playing.</summary>
+    public static class HubShots
+    {
+        const string ShotDir = "Temp/HubShots";
+
+        static readonly (string name, Vector3 eye, Vector3 at)[] Views =
+        {
+            ("alley", new Vector3(25f, 1.7f, -12f), new Vector3(25f, 2.5f, 2f)),
+            ("intersection", new Vector3(48f, 1.7f, 4f), new Vector3(58f, 2.5f, 12f)),
+            ("bakery", new Vector3(10f, 1.7f, 36f), new Vector3(-2f, 3f, 44f)),
+            ("bread_street", new Vector3(10f, 1.7f, 12f), new Vector3(10f, 3f, 40f)),
+            ("scrapyard", new Vector3(30f, 2f, 74f), new Vector3(40f, 3f, 90f)),
+            ("thumb_street", new Vector3(110f, 1.7f, 14f), new Vector3(110f, 3f, 40f)),
+            ("overview", new Vector3(40f, 30f, -10f), new Vector3(60f, 0f, 40f)),
+        };
+
+        public static string Shots(string only = null)
+        {
+            EditorSceneManager.OpenScene("Assets/_Prescript/Scenes/Hub.unity", OpenSceneMode.Single);
+            Directory.CreateDirectory(ShotDir);
+            var go = new GameObject("ShotCam");
+            var cam = go.AddComponent<Camera>();
+            cam.fieldOfView = 60f;
+            cam.nearClipPlane = 0.05f;
+            cam.farClipPlane = 400f;
+            var rt = new RenderTexture(1600, 900, 24);
+            cam.targetTexture = rt;
+            var main = Camera.main;
+            if (main)
+            {
+                cam.clearFlags = main.clearFlags;
+                cam.backgroundColor = main.backgroundColor;
+                var src = main.GetComponent<UniversalAdditionalCameraData>();
+                var dst = cam.GetUniversalAdditionalCameraData();
+                if (src) { dst.renderPostProcessing = src.renderPostProcessing; dst.antialiasing = src.antialiasing; }
+                main.enabled = false;
+            }
+            int n = 0;
+            for (int pass = 0; pass < 2; pass++) // the first render after opening comes out blank
+                foreach (var v in Views)
+                {
+                    if (only != null && !only.Contains(v.name)) continue;
+                    go.transform.position = v.eye;
+                    go.transform.LookAt(v.at);
+                    cam.Render();
+                    if (pass == 0) break;
+                    RenderTexture.active = rt;
+                    var tex = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false);
+                    tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
+                    RenderTexture.active = null;
+                    File.WriteAllBytes($"{ShotDir}/{v.name}.png", tex.EncodeToPNG());
+                    Object.DestroyImmediate(tex);
+                    n++;
+                }
+            Object.DestroyImmediate(go);
+            rt.Release();
+            if (main) main.enabled = true;
+            return $"{n} shots in {ShotDir}";
+        }
+    }
+}

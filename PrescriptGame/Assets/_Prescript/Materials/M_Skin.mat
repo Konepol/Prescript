@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: M_Skin
-  m_Shader: {fileID: 4800000, guid: b7e6b11220c81a745b442172e6cf90fa, type: 3}
+  m_Shader: {fileID: 4800000, guid: e254b59508c2f5b40b321b8bd602e8ee, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -20,6 +20,7 @@ Material:
   stringTagMap: {}
   disabledShaderPasses:
   - MOTIONVECTORS
+  - ToonOutline
   m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
@@ -85,11 +86,16 @@ Material:
     - _AddPrecomputedVelocity: 0
     - _AlphaClip: 0
     - _AlphaToMask: 0
+    - _AmbientLift: 0.3
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
+    - _BounceStrength: 0.06
     - _BumpScale: 1
+    - _CastSoftness: 0.8
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
+    - _CoreShadowPos: 0.22
+    - _CoreShadowStrength: 0.35
     - _Cull: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
@@ -100,25 +106,72 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
+    - _HatchAngle: 45
+    - _HatchGap: 0.18
+    - _HatchSpacing: 9
+    - _HatchStart: 0.5
+    - _HatchStrength: 0
+    - _HatchThickness: 0.5
     - _Metallic: 0
     - _OcclusionStrength: 1
+    - _OutlineDepthPush: 6
+    - _OutlineFadeStart: 8
+    - _OutlineFarMin: 0.15
+    - _OutlineFromAlbedo: 0.2
+    - _OutlineGroup: 1
+    - _OutlineOffset: 0
+    - _OutlineShiftAmount: 1
+    - _OutlineShiftFromLight: 0
+    - _OutlineShiftX: 0
+    - _OutlineShiftY: 0
+    - _OutlineSmooth: 0.6
+    - _OutlineThickMax: 1.8
+    - _OutlineThinMin: 0.35
+    - _OutlineVarFreq: 2.5
+    - _OutlineVariation: 1
+    - _OutlineWidth: 6
+    - _PaintAmount: 0.4
+    - _PaintScale: 4
     - _Parallax: 0.005
     - _QueueOffset: 0
+    - _ReceiveShadow: 1
     - _ReceiveShadows: 1
+    - _RimPower: 3
+    - _RimStrength: 0.1
+    - _ShadeAmount: 1
+    - _ShadowDepth: 0.5
+    - _ShadowHueShift: 0.35
+    - _ShadowSaturation: 1.25
+    - _ShadowStyle: 2
     - _Smoothness: 0.35
     - _SmoothnessTextureChannel: 0
+    - _SpecSize: 0.12
+    - _SpecSoftness: 0.03
+    - _SpecStrength: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
+    - _StrokeScale: 7
+    - _StrokeStrength: 0.12
     - _Surface: 0
+    - _TerminatorPos: 0.5
+    - _TerminatorSoftness: 0.3
+    - _UseVertexColor: 0
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
     - _BaseColor: {r: 0.70980394, g: 0.6117647, b: 0.53333336, a: 1}
+    - _BounceColor: {r: 0.75, g: 0.78, b: 0.9, a: 1}
     - _Color: {r: 0.70980394, g: 0.6117647, b: 0.5333333, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _HatchColor: {r: 0.16, g: 0.1, b: 0.3, a: 1}
+    - _LightWarmth: {r: 1, g: 0.96, b: 0.88, a: 1}
+    - _OutlineColor: {r: 0.105882354, g: 0.101960786, b: 0.09019608, a: 1}
+    - _RimColor: {r: 0.8, g: 0.9, b: 1, a: 1}
+    - _ShadowTint: {r: 0.74, g: 0.78, b: 0.92, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
+    - _SpecColor2: {r: 1, g: 0.96999997, b: 0.9, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &4697070804678555330
