@@ -590,7 +590,7 @@ namespace Prescript.EditorTools
                 var m2 = new Vector2(mid.x, mid.z);
                 var a2 = new Vector2(along.x, along.z) * (ww * 0.5f);
                 float clear = Clearance(m2 - a2, m2 + a2, n2);
-                float jut = Mathf.Clamp(Mathf.Min(Range(-0.9f, 1.8f), clear - 1.4f), -2f, 2.2f);
+                float jut = clear < 1.8f ? 0f : Mathf.Clamp(Mathf.Min(Range(-0.9f, 1.8f), clear - 1.4f), -0.9f, 2.2f);
                 var rot = Quaternion.LookRotation(-normal) * Quaternion.Euler(0f, Range(-3f, 3f), 0f);
                 var centre = mid + normal * (jut - d * 0.5f);
                 const string dir = "Assets/_Prescript/Models/Buildings/";
@@ -1104,17 +1104,17 @@ namespace Prescript.EditorTools
             Rect("DeadEnd", a, 22, 28, -14, -12, 0, 14, M("M_ConcreteDark"));
             Box("ShutteredDoor", a, new Vector3(25, 1.3f, -11.94f), new Vector3(2.2f, 2.6f, 0.1f), M("M_Shutter"), false);
             // Pipes along both walls.
-            // The fronts stand back from the familia's line (x 20.5 and 29.5); the pipes run on them.
-            Prim(PrimitiveType.Cylinder, "Pipe", a, new Vector3(20.7f, 4f, -4f), new Vector3(0.18f, 8f, 0.18f), M("M_Metal"), collider: false);
-            Prim(PrimitiveType.Cylinder, "Pipe", a, new Vector3(29.3f, 3f, -8f), new Vector3(0.25f, 6f, 0.25f), M("M_Rust"), collider: false);
-            Prim(PrimitiveType.Cylinder, "PipeRun", a, new Vector3(29.3f, 5.8f, -3f), new Vector3(0.15f, 5f, 0.15f), M("M_Metal"), new Vector3(90, 0, 0), collider: false);
+            // The fronts stand flush on the alley's walls (x 22 and 28); the pipes run on them.
+            Prim(PrimitiveType.Cylinder, "Pipe", a, new Vector3(22.2f, 4f, -4f), new Vector3(0.18f, 8f, 0.18f), M("M_Metal"), collider: false);
+            Prim(PrimitiveType.Cylinder, "Pipe", a, new Vector3(27.8f, 3f, -8f), new Vector3(0.25f, 6f, 0.25f), M("M_Rust"), collider: false);
+            Prim(PrimitiveType.Cylinder, "PipeRun", a, new Vector3(27.8f, 5.8f, -3f), new Vector3(0.15f, 5f, 0.15f), M("M_Metal"), new Vector3(90, 0, 0), collider: false);
             Box("Dumpster", a, new Vector3(27f, 0.7f, 1.2f), new Vector3(1.6f, 1.4f, 2.4f), M("M_Rust"));
             Box("Crate", a, new Vector3(22.9f, 0.45f, 0.5f), new Vector3(0.9f, 0.9f, 0.9f), M("M_Wood"), euler: new Vector3(0, 12, 0));
             Box("Crate", a, new Vector3(23.0f, 1.25f, 0.6f), new Vector3(0.7f, 0.7f, 0.7f), M("M_Wood"), euler: new Vector3(0, -20, 0));
             Prim(PrimitiveType.Cylinder, "Puddle_Cloaks", a, new Vector3(25f, 0.005f, -6.5f), new Vector3(3.4f, 0.005f, 2.6f), M("M_Puddle"), collider: false);
             // Wall lamp over the familia.
-            Box("WallLamp", a, new Vector3(20.75f, 3.4f, -6f), new Vector3(0.3f, 0.2f, 0.5f), M("M_Sodium"), false);
-            AddLight(a, "WallLampLight", new Vector3(21.4f, 3.3f, -6f), Palette.Sodium, 4f, 9f, LightType.Point);
+            Box("WallLamp", a, new Vector3(22.25f, 3.4f, -6f), new Vector3(0.3f, 0.2f, 0.5f), M("M_Sodium"), false);
+            AddLight(a, "WallLampLight", new Vector3(22.8f, 3.3f, -6f), Palette.Sodium, 4f, 9f, LightType.Point);
         }
 
         class IntersectionRefs
