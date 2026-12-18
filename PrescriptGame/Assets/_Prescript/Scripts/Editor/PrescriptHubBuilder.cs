@@ -1430,8 +1430,7 @@ namespace Prescript.EditorTools
                 },
                 top = kind switch
                 {
-                    FigureKind.Proxy => M("M_Cloak"),
-                    FigureKind.Proselyte or FigureKind.Pip => M("M_Formal"),
+                    FigureKind.Proxy or FigureKind.Proselyte or FigureKind.Pip => M("M_Formal"),
                     FigureKind.Soldier => M("M_ThumbUniform"),
                     FigureKind.LocalAlt or FigureKind.Baker or FigureKind.OldWoman => M("M_LocalCoatAlt"),
                     _ => M("M_LocalCoat"),
@@ -1449,10 +1448,10 @@ namespace Prescript.EditorTools
 
             if (index)
             {
-                LowPoly.ProselyteCostume(body, h, blindfold: kind != FigureKind.Proxy);
+                LowPoly.ProselyteCostume(body, h, blindfold: kind != FigureKind.Proxy, cape: kind == FigureKind.Proxy ? LowPoly.CapeSpec.Proxy : null);
                 var (_, sheathed) = LowPoly.SheathedSword(body, h);
                 keepApart.Add(sheathed);
-                if (kind == FigureKind.Proxy) LowPoly.ProxyCoat(body, h);
+                if (kind == FigureKind.Proxy) LowPoly.ProxyCollar(body, h);
             }
             else if (kind == FigureKind.Baker)
             {

@@ -1384,12 +1384,12 @@ namespace Prescript.EditorTools
         /// chin, edged in gold, pinned with a gold brooch; the cloak hangs on bones and sways (CloakSway). A belt
         /// with a gold buckle, gold coat buttons, a black blindfold edged in gold (build the body with eyes = false).
         /// </summary>
-        public static void ProselyteCostume(Body b, float h = 1f, bool blindfold = true)
+        public static void ProselyteCostume(Body b, float h = 1f, bool blindfold = true, CapeSpec cape = null)
         {
             Material cloak = PMat("M_Cloak"), gold = PMat("M_GoldTrim"), black = PMat("M_Formal"), belt = PMat("M_Trim");
             var t = b.torso;
 
-            Capelet(b, cloak, h);
+            Capelet(b, cloak, h, cape);
             Part("Collar", t, Lathe(16, 1f, true, V(0f, 0.138f), V(0.012f, 0.115f), V(0.034f, 0.118f), V(0.057f, 0.124f)), cloak, new Vector3(0f, 1.478f * h, 0f));
             Part("CollarRim", t, Lathe(16, 1f, true, V(0f, 0.126f), V(0.012f, 0.128f)), gold, new Vector3(0f, 1.478f * h + 0.048f, 0f));
             // Brooch on the right breast where the collar meets the cloak: a gold disc, a black ring, a gold boss.
@@ -1450,8 +1450,32 @@ namespace Prescript.EditorTools
         /// front, with a chain of two bones under each of its 17 edge lines so it can flare and swing. Each vertex
         /// sits on one chain, at most two bones deep.
         /// </summary>
-        static void Capelet(Body b, Material mat, float h)
+        /// <summary>A cloak's shape: its rings, the shoulder and mid heights its bones hang from, its front opening.</summary>
+        public class CapeSpec
         {
+            public string key;
+            public Vector2[] profile;
+            public float shoulder = CapeShoulder, mid = CapeMid, slitFrom, slitTo;
+            public static readonly CapeSpec Proselyte = new CapeSpec { key = "Capelet_front", profile = CapeProfile, slitFrom = SlitFrom, slitTo = SlitTo };
+            /// <summary>The Proxy's: from the shoulders to the ankles, open wide at the front over the suit.</summary>
+            public static readonly CapeSpec Proxy = new CapeSpec
+            {
+                key = "ProxyCape",
+                profile = new[]
+                {
+                    V(0.13f, 0.46f), V(0.4f, 0.43f), V(0.68f, 0.4f), V(0.94f, 0.38f), V(1.16f, 0.385f), V(1.3f, 0.4f),
+                    V(1.37f, 0.385f), V(1.41f, 0.35f), V(1.44f, 0.262f), V(1.47f, 0.22f), V(1.495f, 0.135f),
+                },
+                mid = 0.82f, slitFrom = -40f, slitTo = 40f,
+            };
+        }
+
+        static void Capelet(Body b, Material mat, float h, CapeSpec c = null)
+        {
+            c ??= CapeSpec.Proselyte;
+            var profile = c.profile;
+            float shoulder = c.shoulder, mid = c.mid;
+            float CapeAngleC(int i) => (c.slitTo + i * (360f - (c.slitTo - c.slitFrom)) / CapeColumns) * Mathf.Deg2Rad;
             var go = new GameObject("Cloak");
             go.transform.SetParent(b.torso, false);
             var root = new GameObject("CloakRoot").transform;
@@ -1459,13 +1483,13 @@ namespace Prescript.EditorTools
             root.localPosition = new Vector3(0f, 1.44f * h, 0f);
 
             Vector3 OnCape(float angle, float y) =>
-                new Vector3(Mathf.Sin(angle) * RadiusAt(CapeProfile, y), y * h, Mathf.Cos(angle) * RadiusAt(CapeProfile, y) * CapeDepth);
+                new Vector3(Mathf.Sin(angle) * RadiusAt(profile, y), y * h, Mathf.Cos(angle) * RadiusAt(profile, y) * CapeDepth);
             var bones = new List<Transform> { root };
             var chains = new Transform[CapeColumns + 1];
             for (int i = 0; i <= CapeColumns; i++)
             {
-                float ang = CapeAngle(i);
-                Vector3 p0 = OnCape(ang, CapeShoulder), p1 = OnCape(ang, CapeMid), tip = OnCape(ang, CapeProfile[0].x);
+                float ang = CapeAngleC(i);
+                Vector3 p0 = OnCape(ang, shoulder), p1 = OnCape(ang, mid), tip = OnCape(ang, profile[0].x);
                 var b0 = new GameObject($"Cape{i}").transform;
                 b0.SetParent(root, false);
                 b0.localPosition = p0 - root.localPosition;
@@ -1481,7 +1505,7 @@ namespace Prescript.EditorTools
             }
 
             var weights = new List<BoneWeight>();
-            var mesh = Saved($"Capelet_{h:0.###}_front", (v, t) =>
+            var mesh = Saved($"{c.key}_{h:0.###}", (v, t) =>
             {
                 weights.Clear();
                 void Face(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, BoneWeight w0, BoneWeight w1, BoneWeight w2, BoneWeight w3, Vector3 outward)
@@ -1498,24 +1522,25 @@ namespace Prescript.EditorTools
                 }
                 var rootOnly = Pair(0, 0, 0f);
                 // Yoke: closed all round, on the root bone, reaching a little below the shoulder ring to hide the seam.
-                float[] yoke = { 1.4f, CapeShoulder, 1.44f, 1.47f, 1.495f };
+                float[] yoke = { 1.4f, shoulder, 1.44f, 1.47f, 1.495f };
                 float step = Mathf.PI * 2f / CapeColumns;
                 for (int i = 0; i < CapeColumns; i++)
                 for (int k = 0; k < yoke.Length - 1; k++)
                 {
                     // The front opening runs up into the yoke, ending just under the brooch.
-                    if (i == 0 && k < 2) continue;
                     float a0 = i * step, a1 = a0 + step;
+                    float centre = Mathf.Repeat((a0 + a1) * 0.5f * Mathf.Rad2Deg + 180f, 360f) - 180f;
+                    if (k < 2 && centre > c.slitFrom - 1f && centre < c.slitTo + 1f) continue;
                     Vector3 outward = new Vector3(Mathf.Sin(a0 + step * 0.5f), 0.4f, Mathf.Cos(a0 + step * 0.5f));
                     Face(OnCape(a0, yoke[k]), OnCape(a1, yoke[k]), OnCape(a1, yoke[k + 1]), OnCape(a0, yoke[k + 1]),
                         rootOnly, rootOnly, rootOnly, rootOnly, outward);
                 }
                 // Skirt: shoulder ring down to the hem, each edge line on its own chain.
-                BoneWeight Skirt(int i, float y) => Pair(1 + 2 * i, 2 + 2 * i, Mathf.InverseLerp(CapeMid + 0.04f, CapeMid - 0.02f, y));
+                BoneWeight Skirt(int i, float y) => Pair(1 + 2 * i, 2 + 2 * i, Mathf.InverseLerp(mid + 0.04f, mid - 0.02f, y));
                 for (int i = 0; i < CapeColumns; i++)
-                for (int k = 0; k < CapeProfile.Length - 1 && CapeProfile[k].x < CapeShoulder; k++)
+                for (int k = 0; k < profile.Length - 1 && profile[k].x < shoulder; k++)
                 {
-                    float y0 = CapeProfile[k].x, y1 = CapeProfile[k + 1].x, a0 = CapeAngle(i), a1 = CapeAngle(i + 1);
+                    float y0 = profile[k].x, y1 = profile[k + 1].x, a0 = CapeAngleC(i), a1 = CapeAngleC(i + 1);
                     Vector3 outward = new Vector3(Mathf.Sin((a0 + a1) * 0.5f), 0f, Mathf.Cos((a0 + a1) * 0.5f));
                     Face(OnCape(a0, y0), OnCape(a1, y0), OnCape(a1, y1), OnCape(a0, y1),
                         Skirt(i, y0), Skirt(i + 1, y0), Skirt(i + 1, y1), Skirt(i, y1), outward);
@@ -1535,7 +1560,7 @@ namespace Prescript.EditorTools
             skin.bones = bones.ToArray();
             skin.rootBone = root;
             skin.quality = SkinQuality.Bone2;
-            skin.localBounds = new Bounds(new Vector3(0f, -0.2f, 0f), new Vector3(1.4f, 0.9f, 1.4f));
+            skin.localBounds = new Bounds(new Vector3(0f, -0.7f, 0f), new Vector3(1.4f, 1.9f, 1.4f));
 
             var sway = go.AddComponent<CloakSway>();
             sway.body = b.torso;
@@ -1583,62 +1608,91 @@ namespace Prescript.EditorTools
         });
 
         /// <summary>
-        /// The Thumb (after Library of Ruina's syndicate, in our own shapes): a black suit, white shirt and crimson
-        /// tie, the rank badge in gold on the left lapel and pins on the collar, a crimson armband, a holstered
-        /// pistol, and a peaked cap with a crimson band. The Capo goes bare-headed with the gold-lined crimson
-        /// overcoat draped over the shoulders, sleeves hanging empty, and a badge with more arrows.
+        /// The Thumb, after the Limbus Soldato and the Ruina Capos: a dark suit over a black mandarin-collar shirt
+        /// with gold buttons, a crimson overcoat worn with the sleeves on, edged and cuffed in gold, the rank badge
+        /// in gold on the left breast. A Soldato's coat reaches the knee and goes with a crimson fedora; a Capo's
+        /// reaches the ankle, with gold stripes on the cuffs and no hat. Wear it with look.sleeves set to crimson.
         /// </summary>
         public static void ThumbCostume(Body b, float h, bool capo)
         {
-            Material crimson = PMat("M_ThumbCrimson"), gold = PMat("M_GoldTrim"), black = PMat("M_Formal"), white = PMat("M_Paper"),
-                     steel = PMat("M_Steel"), dark = PMat("M_ThumbUniform");
+            Material crimson = PMat("M_ThumbCrimson"), gold = PMat("M_GoldTrim"), black = PMat("M_Formal");
             var t = b.torso;
-            float chestZ = 0.162f;
-            Cube("Shirt", t, white, new Vector3(0f, 1.375f * h, chestZ - 0.004f), new Vector3(0.085f, 0.085f, 0.012f), new Vector3(0f, 0f, 45f));
-            Cube("Tie", t, crimson, new Vector3(0f, 1.27f * h, chestZ + 0.006f), new Vector3(0.034f, 0.17f, 0.012f));
-            Cube("TieKnot", t, crimson, new Vector3(0f, 1.37f * h, chestZ + 0.008f), new Vector3(0.03f, 0.026f, 0.014f));
+            // Shirt: a black band collar and a column of gold buttons showing between the coat's fronts.
+            Part("ShirtCollar", t, Lathe(12, 0.8f, false, V(0f, 0.1f), V(0.035f, 0.098f)), black, new Vector3(0f, 1.455f * h, 0f));
+            foreach (float y in new[] { 1.37f, 1.3f, 1.23f, 1.16f })
+                Cube("ShirtButton", t, gold, new Vector3(0f, y * h, 0.168f), new Vector3(0.02f, 0.02f, 0.01f), new Vector3(0f, 0f, 45f));
+            Part("Belt", t, Lathe(12, 0.74f, false, V(0f, 0.21f), V(0.045f, 0.21f)), black, new Vector3(0f, 0.9f * h, 0f));
+
+            // The coat: open at the front, from the hem up to the collar, with a gold edge down both fronts and
+            // round the hem.
+            float hem = (capo ? 0.16f : 0.5f) * h;
+            var rings = new[]
+            {
+                V(hem, capo ? 0.33f : 0.3f), V(Mathf.Lerp(hem, 0.8f * h, 0.5f), capo ? 0.29f : 0.275f), V(0.8f * h, 0.255f), V(0.98f * h, 0.24f),
+                V(1.2f * h, 0.262f), V(1.36f * h, 0.27f), V(1.42f * h, 0.245f), V(1.47f * h, 0.17f),
+            };
+            const float open = 24f;
+            string k = capo ? "Capo" : "Soldato";
+            Part("Overcoat", t, OpenDrape($"ThumbCoat_{k}_{h:0.##}", open, 360f - open, 18, 0.74f, true, rings), crimson, Vector3.zero);
+            var lining = new Vector2[rings.Length];
+            for (int i = 0; i < rings.Length; i++) lining[i] = V(rings[i].x, rings[i].y - 0.008f);
+            Part("Lining", t, OpenDrape($"ThumbCoatLining_{k}_{h:0.##}", open, 360f - open, 18, 0.74f, false, lining), black, Vector3.zero);
+            var edge = new Vector2[rings.Length];
+            for (int i = 0; i < rings.Length; i++) edge[i] = V(rings[i].x, rings[i].y + 0.004f);
+            Part("EdgeL", t, OpenDrape($"ThumbCoatEdgeL_{k}_{h:0.##}", open, open + 5f, 1, 0.74f, true, edge), gold, Vector3.zero);
+            Part("EdgeR", t, OpenDrape($"ThumbCoatEdgeR_{k}_{h:0.##}", 355f - open, 360f - open, 1, 0.74f, true, edge), gold, Vector3.zero);
+            Part("Hem", t, OpenDrape($"ThumbCoatHem_{k}_{h:0.##}", open, 360f - open, 18, 0.74f, true, V(hem, edge[0].y), V(hem + 0.03f, Mathf.Lerp(edge[0].y, edge[1].y, 0.03f / (edge[1].x - edge[0].x)))), gold, Vector3.zero);
+            // Lapels turned back, crimson edged in gold.
             foreach (float sx in new[] { -1f, 1f })
-                Cube("Lapel", t, dark, new Vector3(0.06f * sx, 1.32f * h, chestZ + 0.002f), new Vector3(0.045f, 0.17f, 0.012f), new Vector3(0f, 0f, -14f * sx));
-            // Rank: arrows on the badge (one for a soldier, three for a Capo), pins on the collar.
+            {
+                Cube("Lapel", t, crimson, new Vector3(0.085f * sx, 1.36f * h, 0.168f), new Vector3(0.06f, 0.17f, 0.014f), new Vector3(0f, -18f * sx, -16f * sx));
+                Cube("LapelEdge", t, gold, new Vector3(0.112f * sx, 1.36f * h, 0.172f), new Vector3(0.008f, 0.17f, 0.012f), new Vector3(0f, -18f * sx, -16f * sx));
+            }
+            // Badge: a gold medallion on the left breast; arrows for rank (one for a Soldato, three for a Capo).
             var badge = new GameObject("Badge").transform;
             badge.SetParent(t, false);
-            badge.localPosition = new Vector3(-0.085f, 1.33f * h, chestZ + 0.012f);
-            Cube("Plate", badge, gold, Vector3.zero, new Vector3(0.04f, 0.045f, 0.008f));
-            int arrows = capo ? 3 : 1;
-            for (int i = 0; i < arrows; i++)
-                Cube("Arrow", badge, black, new Vector3(0f, -0.012f + i * 0.012f, 0.005f), new Vector3(0.016f, 0.016f, 0.004f), new Vector3(0f, 0f, 45f));
+            badge.localPosition = new Vector3(-0.13f, 1.25f * h, 0.19f);
+            badge.localRotation = Quaternion.Euler(80f, -20f, 0f);
+            Part("Medal", badge, Lathe(10, 1f, false, V(0f, 0.03f), V(0.008f, 0.03f)), gold, Vector3.zero);
             for (int i = 0; i < (capo ? 3 : 1); i++)
-                Cube("Pin", t, gold, new Vector3(-0.07f - i * 0.018f, 1.45f * h, 0.115f), new Vector3(0.012f, 0.012f, 0.01f));
-            Part("Belt", t, Lathe(12, 0.74f, false, V(0f, 0.21f), V(0.045f, 0.21f)), black, new Vector3(0f, 0.9f * h, 0f));
-            Cube("Buckle", t, steel, new Vector3(0f, 0.922f * h, 0.155f), new Vector3(0.05f, 0.04f, 0.014f));
-            Cube("Holster", t, black, new Vector3(0.21f, 0.83f * h, 0.03f), new Vector3(0.05f, 0.13f, 0.09f), new Vector3(0f, 0f, 6f));
-            Cube("PistolGrip", t, steel, new Vector3(0.212f, 0.92f * h, 0.0f), new Vector3(0.035f, 0.06f, 0.035f), new Vector3(-15f, 0f, 6f));
-            Part("Armband", b.armL, Lathe(8, 1f, false, V(0f, 0.068f), V(0.055f, 0.07f)), crimson, new Vector3(0f, -0.16f * h, 0f));
-
-            if (!capo)
+                Cube("Arrow", badge, black, new Vector3(0f, 0.009f, -0.012f + i * 0.012f), new Vector3(0.014f, 0.004f, 0.014f), new Vector3(0f, 45f, 0f));
+            // Cuffs: gold round the wrists; a Capo's carry two stripes.
+            foreach (var arm in new[] { b.armL, b.armR })
             {
-                // Peaked cap: crown, crimson band, black visor, a gold badge at the front.
-                Part("CapCrown", b.head, Lathe(10, 1f, true, V(0f, 0.168f), V(0.05f, 0.178f), V(0.085f, 0.17f), V(0.1f, 0f)), dark, new Vector3(0f, 0.07f, -0.005f), new Vector3(-6f, 0f, 0f));
-                Part("CapBand", b.head, Lathe(10, 1f, false, V(0f, 0.171f), V(0.032f, 0.173f)), crimson, new Vector3(0f, 0.068f, -0.005f), new Vector3(-6f, 0f, 0f));
-                Cube("Visor", b.head, black, new Vector3(0f, 0.07f, 0.185f), new Vector3(0.2f, 0.012f, 0.085f), new Vector3(14f, 0f, 0f));
-                Cube("CapBadge", b.head, gold, new Vector3(0f, 0.11f, 0.17f), new Vector3(0.03f, 0.03f, 0.01f), new Vector3(-6f, 0f, 45f));
-                return;
+                var elbow = arm.Find("Elbow");
+                Part("Cuff", elbow, Lathe(8, 1f, false, V(0f, 0.062f), V(0.03f, 0.062f)), crimson, new Vector3(0f, -0.27f * h, 0f));
+                Part("CuffTrim", elbow, Lathe(8, 1f, false, V(0f, 0.064f), V(0.008f, 0.064f)), gold, new Vector3(0f, -0.27f * h, 0f));
+                if (capo)
+                    Part("CuffStripe", elbow, Lathe(8, 1f, false, V(0f, 0.064f), V(0.008f, 0.064f)), gold, new Vector3(0f, -0.245f * h, 0f));
             }
+            if (capo) return;
 
-            // The Capo's overcoat, draped over the shoulders: crimson outside, gold lining, open at the front.
-            var rings = new[] { V(0.52f * h, 0.33f), V(0.8f * h, 0.31f), V(1.1f * h, 0.3f), V(1.36f * h, 0.3f), V(1.43f * h, 0.27f), V(1.475f * h, 0.17f) };
-            Part("Overcoat", t, OpenDrape($"Overcoat_{h:0.##}", 32f, 328f, 16, 0.74f, true, rings), crimson, Vector3.zero);
-            var lining = new Vector2[rings.Length];
-            for (int i = 0; i < rings.Length; i++) lining[i] = V(rings[i].x, rings[i].y - 0.012f);
-            Part("Lining", t, OpenDrape($"OvercoatLining_{h:0.##}", 32f, 328f, 16, 0.74f, false, lining), gold, Vector3.zero);
-            Part("CoatCollar", t, Lathe(14, 0.8f, true, V(0f, 0.17f), V(0.07f, 0.2f)), crimson, new Vector3(0f, 1.45f * h, -0.01f));
-            foreach (float sx in new[] { -1f, 1f })
-            {
-                // Empty sleeves hanging behind the arms.
-                Part("EmptySleeve", t, Lathe(8, 1f, false, V(0f, 0.05f), V(0.4f * h, 0.068f), V(0.46f * h, 0.072f)), crimson,
-                    new Vector3(0.34f * sx, 0.95f * h, -0.08f), new Vector3(0f, 0f, -3f * sx));
-                Part("SleeveCuff", t, Lathe(8, 1f, false, V(0f, 0.052f), V(0.035f, 0.052f)), gold, new Vector3(0.34f * sx, 0.95f * h - 0.01f, -0.08f));
-            }
+            // The Soldato's fedora: a crimson crown pinched at the front, a gold band, a short brim.
+            Part("HatBrim", b.head, Lathe(12, 1f, true, V(0f, 0.25f), V(0.014f, 0.21f), V(0.018f, 0.16f)), crimson, new Vector3(0f, 0.085f, -0.01f), new Vector3(-5f, 0f, 0f));
+            Part("HatCrown", b.head, Lathe(12, 0.9f, false, V(0f, 0.168f), V(0.07f, 0.16f), V(0.105f, 0.13f), V(0.12f, 0f)), crimson, new Vector3(0f, 0.095f, -0.01f), new Vector3(-5f, 0f, 0f));
+            Part("HatBand", b.head, Lathe(12, 0.9f, false, V(0f, 0.17f), V(0.025f, 0.168f)), gold, new Vector3(0f, 0.097f, -0.01f), new Vector3(-5f, 0f, 0f));
+        }
+
+        /// <summary>
+        /// The Thumb's rifle with a fixed bayonet, as the Soldato carry it: a red-brown stock, a steel barrel and
+        /// bands, the blade at the muzzle. Built along +y from the butt (0) to the bayonet's point (about 1.5 m).
+        /// A separate piece, so it can be taken up and put down.
+        /// </summary>
+        public static Transform Rifle(string name, Transform parent)
+        {
+            Material wood = PMat("M_ThumbCrimson"), steel = PMat("M_Steel"), gold = PMat("M_GoldTrim"), black = PMat("M_Formal");
+            var r = new GameObject(name).transform;
+            r.SetParent(parent, false);
+            Cube("Butt", r, wood, new Vector3(0f, 0.12f, 0f), new Vector3(0.05f, 0.24f, 0.11f));
+            Cube("Wrist", r, wood, new Vector3(0f, 0.32f, -0.01f), new Vector3(0.04f, 0.18f, 0.06f));
+            Cube("Stock", r, wood, new Vector3(0f, 0.68f, 0f), new Vector3(0.045f, 0.56f, 0.055f));
+            Cube("Receiver", r, steel, new Vector3(0f, 0.47f, 0.012f), new Vector3(0.035f, 0.14f, 0.05f));
+            Part("Barrel", r, Lathe(6, 1f, false, V(0f, 0.012f), V(0.62f, 0.011f)), steel, new Vector3(0f, 0.45f, 0.022f));
+            foreach (float y in new[] { 0.6f, 0.86f })
+                Part("Band", r, Lathe(6, 1f, false, V(0f, 0.03f), V(0.014f, 0.03f)), gold, new Vector3(0f, y, 0.005f));
+            Part("Bayonet", r, Lathe(4, 0.3f, 45f, false, V(0f, 0.016f), V(0.36f, 0.012f), V(0.42f, 0f)), steel, new Vector3(0f, 1.07f, 0.022f));
+            Cube("Sling", r, black, new Vector3(0f, 0.55f, -0.045f), new Vector3(0.012f, 0.5f, 0.006f));
+            return r;
         }
 
         /// <summary>The Proxy's gold collar and fastener over the coat (the long white coat itself is ProxyCoat).</summary>

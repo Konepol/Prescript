@@ -161,14 +161,15 @@ namespace Prescript.EditorTools
                 height = h,
                 legs = Mat("M_Formal"),
                 shoes = Mat("M_Formal"),
-                top = Mat("M_Cloak"),
+                top = Mat("M_Formal"),
                 skin = PMat("M_Skin"),
                 hair = Mat("M_HairSilver"),
                 hairStyle = HairStyle.LowPonytail,
                 gloves = Mat("M_Formal"),
             });
-            ProselyteCostume(body, h, blindfold: false);
-            ProxyCoat(body, h);
+            // After the Proxy references (Hubert, Esther): a black suit under a white cape from the shoulders to
+            // the ankles, open at the front.
+            ProselyteCostume(body, h, blindfold: false, cape: CapeSpec.Proxy);
             ProxyCollar(body, h);
             SheathedSword(body, h);
             MergeBody(root, "Celine", root.Find("Torso/Sheath/SheathedSword"));
@@ -202,7 +203,7 @@ namespace Prescript.EditorTools
             return "Shots in " + ShotDir;
         }
 
-        /// <summary>A Thumb soldier, or their Capo, glaring.</summary>
+        /// <summary>A Thumb Soldato with the rifle grounded at the right side, or their Capo, glaring.</summary>
         static void BuildThumb(string name, Vector3 pos, float yaw, bool capo)
         {
             float h = capo ? 1.05f : 1.03f;
@@ -212,15 +213,28 @@ namespace Prescript.EditorTools
             var body = Person(root, new Look
             {
                 height = h,
-                legs = Mat("M_Formal"),
+                legs = Mat("M_ThumbUniform"),
                 shoes = Mat("M_Formal"),
-                top = Mat("M_Formal"),
+                top = Mat("M_ThumbUniform"),
+                sleeves = Mat("M_ThumbCrimson"),
                 skin = PMat("M_Skin"),
                 hair = Mat(capo ? "M_ConcreteDark" : "M_Formal"),
-                hairStyle = capo ? HairStyle.SlickBack : HairStyle.Cap,
+                hairStyle = capo ? HairStyle.SlickBack : HairStyle.SidePart,
             });
             ThumbCostume(body, h, capo);
-            MergeBody(root, name);
+            var keep = new List<Transform>();
+            if (!capo)
+            {
+                var elbow = body.armR.Find("Elbow");
+                var rifle = Rifle("Rifle", elbow);
+                // Grounded at the right foot, upright, the hand round the stock 0.7 m up. The arm hangs 7 degrees
+                // out, so in the elbow's frame straight down is turned back by 7 degrees.
+                var down = Quaternion.Euler(0f, 0f, -7f) * Vector3.down;
+                rifle.localPosition = new Vector3(0f, -0.32f * h, 0.03f) + down * 0.7f;
+                rifle.localRotation = Quaternion.Euler(0f, 0f, -7f);
+                keep.Add(rifle);
+            }
+            MergeBody(root, name, keep.ToArray());
             body.face.SetMood(FaceMood.Stern);
         }
 
@@ -238,7 +252,7 @@ namespace Prescript.EditorTools
             var capo = GameObject.Find("ThumbCapo").transform;
             var mid = (sol.position + capo.position) * 0.5f;
             Shot("thumb_pair", mid + Vector3.back * 4.2f + Vector3.up * 1.2f + Vector3.right * 0.3f, mid + Vector3.up * 0.95f, 40f);
-            Shot("thumb_soldier_close", sol.position + sol.forward * 1.3f + sol.right * 0.3f + Vector3.up * 1.6f, sol.position + Vector3.up * 1.45f, 35f);
+            Shot("thumb_soldier_close", sol.position + Quaternion.AngleAxis(-22f, Vector3.up) * sol.forward * 1.6f + Vector3.up * 1.6f, sol.position + Vector3.up * 1.5f, 35f);
             Shot("thumb_capo_back", capo.position - capo.forward * 2.6f + capo.right * 1.2f + Vector3.up * 1.5f, capo.position + Vector3.up * 1.1f, 40f);
             var cel = GameObject.Find("Celine").transform;
             var line = new Vector3(-1.5f, 1.55f, -1.5f);
