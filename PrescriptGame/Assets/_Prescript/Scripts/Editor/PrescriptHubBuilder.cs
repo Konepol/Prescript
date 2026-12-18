@@ -464,8 +464,16 @@ namespace Prescript.EditorTools
             var blocks = Group("Blocks", env);
             var list = new[]
             {
-                new Block { name = "Central_West", x0 = 16, x1 = 54, z0 = 16, z1 = 64, north = true, south = true, east = true, west = true, cellsX = 4, cellsZ = 4, minH = 8, maxH = 20 },
-                new Block { name = "Central_East", x0 = 66, x1 = 104, z0 = 16, z1 = 64, north = true, south = true, east = true, west = true, cellsX = 4, cellsZ = 4, minH = 8, maxH = 20 },
+                // The middle blocks, cut by two crooked alleys: the gutter alley from the middle street west to the
+                // bakery's street, and the pipe alley from the crossing's avenue north to the yard street.
+                new Block { name = "Central_W_South", x0 = 16, x1 = 54, z0 = 16, z1 = 30, cellsX = 4, cellsZ = 1, minH = 8, maxH = 20 },
+                new Block { name = "Central_W_East", x0 = 36, x1 = 54, z0 = 34, z1 = 64, cellsX = 2, cellsZ = 3, minH = 8, maxH = 20 },
+                new Block { name = "Central_W_Mid", x0 = 16, x1 = 32, z0 = 30, z1 = 48, cellsX = 2, cellsZ = 2, minH = 8, maxH = 20 },
+                new Block { name = "Central_W_North", x0 = 16, x1 = 36, z0 = 52, z1 = 64, cellsX = 2, cellsZ = 1, minH = 8, maxH = 20 },
+                new Block { name = "Central_E_SW", x0 = 66, x1 = 80, z0 = 16, z1 = 42, cellsX = 1, cellsZ = 3, minH = 8, maxH = 20 },
+                new Block { name = "Central_E_NW", x0 = 66, x1 = 88, z0 = 42, z1 = 64, cellsX = 2, cellsZ = 2, minH = 8, maxH = 20 },
+                new Block { name = "Central_E_SE", x0 = 84, x1 = 104, z0 = 16, z1 = 38, cellsX = 2, cellsZ = 2, minH = 8, maxH = 20 },
+                new Block { name = "Central_E_NE", x0 = 92, x1 = 104, z0 = 38, z1 = 64, cellsX = 1, cellsZ = 3, minH = 8, maxH = 20 },
                 new Block { name = "South_West", x0 = -14, x1 = 22, z0 = -14, z1 = 4, north = true, cellsX = 3, cellsZ = 1, minH = 10, maxH = 18 },
                 new Block { name = "South_East", x0 = 28, x1 = 134, z0 = -14, z1 = 4, north = true, cellsX = 9, cellsZ = 1, minH = 9, maxH = 22 },
                 new Block { name = "West_South", x0 = -14, x1 = 4, z0 = 4, z1 = 34, east = true, cellsX = 1, cellsZ = 3, minH = 9, maxH = 18 },
@@ -476,13 +484,16 @@ namespace Prescript.EditorTools
             };
             BlockRects.Clear();
             foreach (var b in list) BlockRects.Add(new Vector4(b.x0, b.x1, b.z0, b.z1));
+            // Built areas no building should face: the bakery, the yard and its tower, the underpass.
+            Taken.Clear();
+            Taken.AddRange(new[] { new Vector4(-14, 4, 34, 46), new Vector4(18, 52, 76, 104), new Vector4(52, 60, 94, 104), new Vector4(116, 138, 62, 78) });
             BuildLanes();
             foreach (var b in list) BuildBlock(b, blocks);
 
             // Sidewalks (0.15 m curbs) along every street face.
             var walks = Group("Sidewalks", env);
-            Rect("Walk_CentralWest", walks, 14, 56, 14, 66, 0, 0.15f, M("M_Sidewalk"));
-            Rect("Walk_CentralEast", walks, 64, 106, 14, 66, 0, 0.15f, M("M_Sidewalk"));
+            foreach (var b in list.Where(b => b.name.StartsWith("Central")))
+                Rect("Walk_" + b.name, walks, b.x0 - 2f, b.x1 + 2f, b.z0 - 2f, b.z1 + 2f, 0, 0.15f, M("M_Sidewalk"));
             Rect("Walk_South_W", walks, 4, 22, 4, 6, 0, 0.15f, M("M_Sidewalk"));
             Rect("Walk_South_E", walks, 28, 116, 4, 6, 0, 0.15f, M("M_Sidewalk"));
             Rect("Walk_West", walks, 4, 6, 6, 74, 0, 0.15f, M("M_Sidewalk"));
@@ -494,6 +505,113 @@ namespace Prescript.EditorTools
         // ---------------------------------------------------------------- winding streets
 
         static readonly List<Vector4> BlockRects = new(); // x0, x1, z0, z1
+        static readonly List<Vector4> Taken = new();      // other built areas, same layout
+
+        /// <summary>Open ground a building front can face: inside the map, outside every block and built area.</summary>
+        static bool Open(Vector2 p)
+        {
+            if (p.x < -14f || p.x > 134f || p.y < -14f || p.y > 94f) return false;
+            foreach (var r in BlockRects.Concat(Taken))
+                if (p.x > r.x + 0.05f && p.x < r.y - 0.05f && p.y > r.z + 0.05f && p.y < r.w - 0.05f) return false;
+            return true;
+        }
+
+        /// <summary>True when most of a block side, from a to b, looks out on open ground just beyond it along n.</summary>
+        static bool Faces(Vector2 a, Vector2 b, Vector2 n)
+        {
+            int open = 0;
+            foreach (float k in new[] { 0.2f, 0.5f, 0.8f })
+                if (Open(Vector2.Lerp(a, b, k) + n * 1.0f)) open++;
+            return open >= 2;
+        }
+
+        /// <summary>The painted Maya buildings (Art/Maya/build_backstreet.py): name, width and depth of the main block.</summary>
+        static readonly (string name, float w, float d)[] Houses =
+        {
+            ("Shophouse", 5.2f, 6f), ("Tenement", 10f, 7f), ("Workshop", 9f, 8f), ("BrickWalkup", 7f, 6.5f), ("Stacked", 6f, 6f),
+            ("CornerBar", 8f, 8f), ("Kiosk", 4.5f, 4.5f), ("Bathhouse", 8f, 8f), ("Clinic", 6.5f, 7f), ("Stepped", 9f, 7f),
+        };
+
+        /// <summary>How far a front from p0 to p1 can come out along n before its clutter (1.4 m of it) meets a lane.</summary>
+        static float Clearance(Vector2 p0, Vector2 p1, Vector2 n)
+        {
+            var t = p1 - p0;
+            float len = t.magnitude;
+            t /= len;
+            float best = 99f;
+            foreach (var (a, b, r) in Lanes)
+            {
+                int steps = Mathf.Max(1, Mathf.CeilToInt(Vector2.Distance(a, b) / 0.3f));
+                for (int k = 0; k <= steps; k++)
+                {
+                    var rel = Vector2.Lerp(a, b, k / (float)steps) - p0;
+                    float u = Vector2.Dot(rel, t), v = Vector2.Dot(rel, n);
+                    if (u < -r || u > len + r || v < -1f) continue;
+                    best = Mathf.Min(best, v - r);
+                }
+            }
+            return best;
+        }
+
+        /// <summary>
+        /// Lines a block side with the Maya buildings, shoulder to shoulder, each a prefab instance stepped a little in
+        /// or out of the line and turned a degree or two, so the street wanders. Never next to a twin, scaled along the
+        /// street so the row fills the side exactly; the clutter in front of each one stays off everybody's paths.
+        /// </summary>
+        static void FillFace(Transform root, Vector3 baseCenter, Vector3 normal, float width)
+        {
+            if (width < 3.6f) return;
+            var picks = new List<int>();
+            float sum = 0f;
+            for (int tries = 0; tries < 40; tries++)
+            {
+                picks.Clear();
+                sum = 0f;
+                while (sum < width - 2.5f)
+                {
+                    int i = rng.Next(Houses.Length);
+                    if (picks.Count > 0 && picks[^1] == i) continue;
+                    picks.Add(i);
+                    sum += Houses[i].w;
+                }
+                float s = width / sum;
+                if (s >= 0.82f && s <= 1.22f) break;
+            }
+            float scale = Mathf.Clamp(width / sum, 0.7f, 1.4f);
+            var along = Vector3.Cross(Vector3.up, normal).normalized;
+            var n2 = new Vector2(normal.x, normal.z);
+            float x = -width * 0.5f;
+            foreach (int i in picks)
+            {
+                var (name, w, d) = Houses[i];
+                float ww = w * scale;
+                var mid = baseCenter + along * (x + ww * 0.5f);
+                x += ww;
+                var m2 = new Vector2(mid.x, mid.z);
+                var a2 = new Vector2(along.x, along.z) * (ww * 0.5f);
+                float clear = Clearance(m2 - a2, m2 + a2, n2);
+                float jut = Mathf.Clamp(Mathf.Min(Range(-0.9f, 1.8f), clear - 1.4f), -2f, 2.2f);
+                var rot = Quaternion.LookRotation(-normal) * Quaternion.Euler(0f, Range(-3f, 3f), 0f);
+                var centre = mid + normal * (jut - d * 0.5f);
+                const string dir = "Assets/_Prescript/Models/Buildings/";
+                var go = LowPoly.MayaProp(root, name, dir + name + ".fbx", new Vector3(centre.x, 0f, centre.z), rot.eulerAngles.y, $"M_{name}Paint", dir + name + "_Paint.png");
+                go.transform.localScale = new Vector3(scale, 1f, 1f);
+                float top = 0f;
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>()) top = Mathf.Max(top, mf.sharedMesh.bounds.max.y);
+                var box = go.AddComponent<BoxCollider>();
+                box.center = new Vector3(0f, top * 0.5f, 0f);
+                box.size = new Vector3(w, top, d);
+                foreach (var t in go.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = true;
+                buildingCount++;
+                // Its footprint and the clutter in front, so people, props and lamps keep off them.
+                var front = mid + normal * jut;
+                var f2 = new Vector2(front.x, front.z);
+                var b2 = new Vector2(normal.x, normal.z);
+                Annexes.Add(new[] { f2 - a2 - b2 * d, f2 + a2 - b2 * d, f2 + a2 + b2 * 1.3f, f2 - a2 + b2 * 1.3f });
+                for (float o = -ww * 0.5f + 1.2f; o <= ww * 0.5f - 1.2f; o += 3.2f)
+                    PropSpots.Add((front + normal * 2.0f + along * o, normal, along));
+            }
+        }
         static readonly List<(Vector2 a, Vector2 b, float r)> Lanes = new();
         static readonly List<Vector2[]> Annexes = new();
         static readonly List<(Vector3 pos, Vector3 facing, Vector3 along)> PropSpots = new();
@@ -528,6 +646,8 @@ namespace Prescript.EditorTools
             L(5.5f, V(110.5f, 2), V(110.5f, 78)); // the Thumb's street, barricades and all
             L(3.2f, V(25, -14), V(25, 8));        // the back alley
             L(4.5f, V(35, 72));                   // the yard gate
+            L(1.2f, V(54, 32), V(34, 32), V(34, 50), V(16, 50));   // the gutter alley
+            L(1.2f, V(82, 16), V(82, 40), V(90, 40), V(90, 64));   // the pipe alley
         }
 
         static float StreetWidth(Vector2 p, Vector2 n)
@@ -580,9 +700,8 @@ namespace Prescript.EditorTools
         }
 
         /// <summary>
-        /// A building's street face. Where the street has room and nobody's path runs, the building steps out into it
-        /// at a slight angle, a floor or two lower or full height, so the street narrows, bends and widens again
-        /// rather than running ruler-straight. Narrow streets get cables strung across, and now and then a bridge.
+        /// A block side that looks onto a street or alley: a row of the Maya buildings (see FillFace). Narrow streets
+        /// get cables strung across, and now and then a bridge.
         /// </summary>
         static void StreetFace(Transform root, Vector3 baseCenter, Vector3 normal, float width, float h)
         {
@@ -590,41 +709,14 @@ namespace Prescript.EditorTools
             var n = new Vector2(normal.x, normal.z);
             var t = new Vector2(-n.y, n.x);
             float w = StreetWidth(c + n * 0.05f, n);
-            float limit = Mathf.Min(3.6f, (w - 5f) * 0.5f);
             float d = 0f;
-            if (limit > 0.8f && Chance(0.9f))
-                d = MaxJut(c - t * (width * 0.5f), c + t * (width * 0.5f), n, Range(0.8f, limit));
-            if (d >= 0.6f)
-            {
-                float yaw = Range(-9f, 9f);
-                float aw = width - Range(0.3f, 1.4f);
-                float ah = Chance(0.55f) ? h : Mathf.Max(4.2f, h - 3.2f * rng.Next(1, 3));
-                var rot = Quaternion.Euler(0f, Quaternion.LookRotation(normal).eulerAngles.y + yaw, 0f);
-                string[] wallMats = { "M_Concrete", "M_ConcreteDark", "M_Brick" };
-                var annexCenter = baseCenter + normal * (d * 0.5f) + Vector3.up * (ah * 0.5f);
-                Box("Annex", root, annexCenter, new Vector3(aw, ah, d + 0.3f), M(wallMats[rng.Next(wallMats.Length)]), true, rot.eulerAngles);
-                Box("AnnexCornice", root, annexCenter + Vector3.up * (ah * 0.5f + 0.2f), new Vector3(aw + 0.4f, 0.4f, d + 0.6f), M("M_Trim"), false, rot.eulerAngles);
-                Facade(root, baseCenter + normal * d, rot * Vector3.forward, aw, ah);
-                Vector3 fx = rot * Vector3.right * (aw * 0.5f), fz = rot * Vector3.forward * ((d + 0.3f) * 0.5f);
-                var ac = annexCenter;
-                Annexes.Add(new[] { ac - fx - fz, ac + fx - fz, ac + fx + fz, ac - fx + fz }.Select(v => new Vector2(v.x, v.z)).ToArray());
-            }
-            else Facade(root, baseCenter, normal, width, h);
-
-            // Room along the pavement in front, for street life to fill later.
-            {
-                var front = baseCenter + normal * d;
-                var along = new Vector3(t.x, 0f, t.y);
-                float usable = (d >= 0.6f ? width - 1.4f : width) * 0.5f - 1f;
-                for (float o = -usable; o <= usable; o += 3.2f)
-                    PropSpots.Add((front + normal * 0.75f + along * o, normal, along));
-            }
+            FillFace(root, baseCenter, normal, width);
 
             // Across narrow streets: sagging cables, and the odd enclosed bridge between the upper floors.
             if (w < 16f && w > 4f)
             {
-                var from = baseCenter + normal * d;
-                float span = w - d;
+                var from = baseCenter - normal * 1.5f;   // from inside the fronts, wherever they stand
+                float span = w + 3f;
                 for (int k = 0, m = Chance(0.5f) ? rng.Next(1, 3) : 0; k < m; k++)
                 {
                     float y = Range(5.4f, 7.6f);
@@ -921,68 +1013,28 @@ namespace Prescript.EditorTools
         }
 
         /// <summary>A piece of pavement clutter, merged into one mesh with a collider where it should stop the player.</summary>
+        /// <summary>The painted Maya street props (Art/Maya/build_props.py) the pavements are cluttered with.</summary>
+        static readonly string[] Clutter = { "TrashPile", "Crates", "Drums", "Dumpster", "Planters", "Bench", "VendingMachine", "NoticeBoard", "TrashPile", "Crates", "PhoneBooth", "FoodCart" };
+
         static void StreetProp(Transform g, Vector3 pos, Vector3 facing, Vector3 along, int n)
         {
-            var root = new GameObject("Prop").transform;
-            root.SetParent(g, false);
-            root.position = pos - facing * 0.35f;
-            root.rotation = Quaternion.LookRotation(facing) * Quaternion.Euler(0f, Range(-15f, 15f), 0f);
-            Material wood = M("M_Wood"), rust = M("M_Rust"), metal = M("M_Metal"), black = M("M_Formal");
-            int kind = rng.Next(7);
-            Vector3 size;
-            switch (kind)
+            string name = Clutter[rng.Next(Clutter.Length)];
+            const string dir = "Assets/_Prescript/Models/Props/";
+            var rot = Quaternion.LookRotation(-facing) * Quaternion.Euler(0f, Range(-12f, 12f), 0f);
+            var p = pos - facing * 0.35f;
+            var go = LowPoly.MayaProp(g, name, dir + name + ".fbx", p, rot.eulerAngles.y, $"M_{name}Paint", dir + name + "_Paint.png");
+            go.transform.position = p;
+            var bounds = new Bounds();
+            bool first = true;
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
             {
-                case 0: // bin bags
-                    for (int i = 0; i < 3 + rng.Next(3); i++)
-                        LowPoly.Part("Bag", root, LowPoly.Ball(3, 6, Range(0.22f, 0.32f)), black, new Vector3(Range(-0.5f, 0.5f), 0.22f, Range(-0.2f, 0.2f)), new Vector3(0f, Range(0f, 180f), 0f), new Vector3(1f, Range(0.75f, 1f), 1f));
-                    size = new Vector3(1.3f, 0.5f, 0.7f);
-                    break;
-                case 1: // crates
-                    LowPoly.Cube("Crate", root, wood, new Vector3(0f, 0.3f, 0f), new Vector3(0.6f, 0.6f, 0.6f));
-                    LowPoly.Cube("Crate", root, wood, new Vector3(0.55f, 0.25f, 0.05f), new Vector3(0.5f, 0.5f, 0.5f), new Vector3(0f, 14f, 0f));
-                    if (Chance(0.6f)) LowPoly.Cube("Crate", root, wood, new Vector3(0.1f, 0.83f, 0f), new Vector3(0.45f, 0.45f, 0.45f), new Vector3(0f, -9f, 0f));
-                    size = new Vector3(1.2f, 1.1f, 0.7f);
-                    break;
-                case 2: // drums
-                    for (int i = 0; i < 2; i++)
-                        LowPoly.Part("Drum", root, LowPoly.Prism(8, 0.28f, 0.28f, 0.9f), rust, new Vector3(i * 0.6f - 0.3f, 0f, 0f));
-                    size = new Vector3(1.2f, 0.9f, 0.6f);
-                    break;
-                case 3: // a bicycle against the wall
-                    foreach (float x in new[] { -0.5f, 0.5f })
-                        LowPoly.Part("Wheel", root, LowPoly.Prism(12, 0.33f, 0.33f, 0.04f), black, new Vector3(x, 0.33f, -0.1f), new Vector3(0f, 0f, 90f));
-                    LowPoly.Cube("Frame", root, rust, new Vector3(0f, 0.55f, -0.1f), new Vector3(0.9f, 0.04f, 0.04f), new Vector3(0f, 0f, 8f));
-                    LowPoly.Cube("Seat", root, black, new Vector3(-0.25f, 0.8f, -0.1f), new Vector3(0.2f, 0.05f, 0.08f));
-                    LowPoly.Cube("Bars", root, metal, new Vector3(0.42f, 0.85f, -0.1f), new Vector3(0.04f, 0.04f, 0.45f));
-                    size = Vector3.zero;
-                    break;
-                case 4: // vending machine, its panel lit
-                    LowPoly.Cube("Machine", root, M("M_Trim"), new Vector3(0f, 0.95f, -0.05f), new Vector3(0.85f, 1.9f, 0.65f));
-                    LowPoly.Cube("Panel", root, M("M_WindowTeal"), new Vector3(-0.08f, 1.15f, 0.28f), new Vector3(0.55f, 1.0f, 0.02f));
-                    LowPoly.Cube("Slot", root, black, new Vector3(0f, 0.3f, 0.28f), new Vector3(0.5f, 0.15f, 0.03f));
-                    size = new Vector3(0.9f, 1.9f, 0.7f);
-                    break;
-                case 5: // potted plant, scraggly
-                    LowPoly.Part("Pot", root, LowPoly.Prism(8, 0.2f, 0.26f, 0.4f), rust, Vector3.zero);
-                    for (int i = 0; i < 4; i++)
-                        LowPoly.Cube("Leaf", root, M("M_Shawl"), new Vector3(Range(-0.1f, 0.1f), 0.6f, Range(-0.1f, 0.1f)), new Vector3(0.06f, 0.5f, 0.02f), new Vector3(Range(-25f, 25f), Range(0f, 180f), Range(-25f, 25f)));
-                    size = new Vector3(0.55f, 0.9f, 0.55f);
-                    break;
-                default: // a sandwich board, chalked
-                    LowPoly.Cube("Board", root, black, new Vector3(0f, 0.45f, 0.12f), new Vector3(0.55f, 0.9f, 0.03f), new Vector3(-12f, 0f, 0f));
-                    LowPoly.Cube("Board", root, black, new Vector3(0f, 0.45f, -0.12f), new Vector3(0.55f, 0.9f, 0.03f), new Vector3(12f, 0f, 0f));
-                    LowPoly.Cube("Chalk", root, M("M_Paper"), new Vector3(0f, 0.55f, 0.145f), new Vector3(0.4f, 0.03f, 0.005f), new Vector3(-12f, 0f, 0f));
-                    LowPoly.Cube("Chalk", root, M("M_Paper"), new Vector3(0f, 0.45f, 0.13f), new Vector3(0.3f, 0.03f, 0.005f), new Vector3(-12f, 0f, 0f));
-                    size = Vector3.zero;
-                    break;
+                if (first) bounds = mf.sharedMesh.bounds; else bounds.Encapsulate(mf.sharedMesh.bounds);
+                first = false;
             }
-            LowPoly.MergeStatic(root, "Props", $"Prop_{n}");
-            if (size != Vector3.zero)
-            {
-                var box = root.gameObject.AddComponent<BoxCollider>();
-                box.center = new Vector3(kind == 1 ? 0.25f : 0f, size.y * 0.5f, 0f);
-                box.size = size;
-            }
+            var box = go.AddComponent<BoxCollider>();
+            box.center = bounds.center;
+            box.size = bounds.size;
+            foreach (var t in go.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = true;
         }
 
         static float[] Slices(float length, int count)
@@ -999,7 +1051,6 @@ namespace Prescript.EditorTools
             var root = Group("Block_" + b.name, parent);
             var xs = Slices(b.x1 - b.x0, b.cellsX);
             var zs = Slices(b.z1 - b.z0, b.cellsZ);
-            string[] wallMats = { "M_Concrete", "M_ConcreteDark", "M_Brick" };
             float cx = b.x0;
             for (int i = 0; i < b.cellsX; i++)
             {
@@ -1007,17 +1058,23 @@ namespace Prescript.EditorTools
                 for (int j = 0; j < b.cellsZ; j++)
                 {
                     float x0 = cx, x1 = cx + xs[i], z0 = cz, z1 = cz + zs[j];
-                    float h = Mathf.Round(Range(b.minH, b.maxH));
-                    Rect($"Building_{i}_{j}", root, x0, x1, z0, z1, 0, h, M(wallMats[rng.Next(wallMats.Length)]));
-                    buildingCount++;
-                    // Cornice: the bevel cheat that reads as built, not extruded.
-                    Rect("Cornice", root, x0 - 0.25f, x1 + 0.25f, z0 - 0.25f, z1 + 0.25f, h, h + 0.45f, M("M_Trim"), false);
-                    if (Chance(0.3f)) RoofTank(root, new Vector3(Range(x0 + 1.5f, x1 - 1.5f), h + 0.45f, Range(z0 + 1.5f, z1 - 1.5f)));
+                    bool s = Faces(new Vector2(x0, z0), new Vector2(x1, z0), Vector2.down);
+                    bool nn = Faces(new Vector2(x0, z1), new Vector2(x1, z1), Vector2.up);
+                    bool w = Faces(new Vector2(x0, z0), new Vector2(x0, z1), Vector2.left);
+                    bool e = Faces(new Vector2(x1, z0), new Vector2(x1, z1), Vector2.right);
+                    // The mass behind the fronts, stepped back so the fronts can step back too, and kept low.
+                    const float inset = 2.5f;
+                    float h = Mathf.Round(Range(6f, 10f));
+                    Rect($"Mass_{i}_{j}", root, x0 + (w ? inset : 0f), x1 - (e ? inset : 0f), z0 + (s ? inset : 0f), z1 - (nn ? inset : 0f), 0, h, M("M_ConcreteDark"));
+                    if (!(s || nn || w || e) && Chance(0.3f)) RoofTank(root, new Vector3(Range(x0 + 1.5f, x1 - 1.5f), h, Range(z0 + 1.5f, z1 - 1.5f)));
 
-                    if (b.south && j == 0) StreetFace(root, new Vector3((x0 + x1) / 2, 0, z0), Vector3.back, x1 - x0, h);
-                    if (b.north && j == b.cellsZ - 1) StreetFace(root, new Vector3((x0 + x1) / 2, 0, z1), Vector3.forward, x1 - x0, h);
-                    if (b.west && i == 0) StreetFace(root, new Vector3(x0, 0, (z0 + z1) / 2), Vector3.left, z1 - z0, h);
-                    if (b.east && i == b.cellsX - 1) StreetFace(root, new Vector3(x1, 0, (z0 + z1) / 2), Vector3.right, z1 - z0, h);
+                    // Rows along x run the full side; rows along z stop short of a corner the other row already turns.
+                    const float corner = 7f;
+                    if (s) StreetFace(root, new Vector3((x0 + x1) / 2, 0, z0), Vector3.back, x1 - x0, h);
+                    if (nn) StreetFace(root, new Vector3((x0 + x1) / 2, 0, z1), Vector3.forward, x1 - x0, h);
+                    float za = z0 + (s ? corner : 0f), zb = z1 - (nn ? corner : 0f);
+                    if (w && zb - za > 3.6f) StreetFace(root, new Vector3(x0, 0, (za + zb) / 2), Vector3.left, zb - za, h);
+                    if (e && zb - za > 3.6f) StreetFace(root, new Vector3(x1, 0, (za + zb) / 2), Vector3.right, zb - za, h);
                     cz = z1;
                 }
                 cx += xs[i];
@@ -1025,102 +1082,6 @@ namespace Prescript.EditorTools
         }
 
         static int facadeCount;
-
-        /// <summary>
-        /// Street face, dressed like the approved sample building: a plinth and floor ledges, framed windows on every
-        /// floor (most dark, a few warm, the odd teal TV), shopfronts with roller shutters and awnings on the ground
-        /// floor, AC units, balconies with laundry, a drainpipe and now and then a hanging neon sign. The pieces are
-        /// merged into one mesh per face.
-        /// </summary>
-        static void Facade(Transform parent, Vector3 baseCenter, Vector3 normal, float width, float height)
-        {
-            var f = new GameObject("Facade").transform;
-            f.SetParent(parent, false);
-            f.position = baseCenter;
-            f.rotation = Quaternion.LookRotation(normal);
-            Material dark = M("M_ConcreteDark"), trim = M("M_Trim"), metal = M("M_Metal"), shutter = M("M_Shutter");
-            void C(string n, Material m, float x, float y, float z, float w, float h, float d, float roll = 0f, float pitch = 0f) =>
-                LowPoly.Cube(n, f, m, new Vector3(x, y, z), new Vector3(w, h, d), new Vector3(pitch, 0f, roll));
-            float half = width * 0.5f;
-
-            C("Plinth", dark, 0f, 0.3f, 0.05f, width, 0.6f, 0.1f);
-            for (float y = 3.2f; y < height - 1f; y += 3.2f)
-                C("Ledge", trim, 0f, y, 0.08f, width, 0.18f, 0.16f);
-
-            // Ground floor: shop bays.
-            int bays = Mathf.Max(1, Mathf.FloorToInt(width / 4f));
-            for (int i = 0; i < bays; i++)
-            {
-                float x = -half + (i + 0.5f) * width / bays;
-                float bw = Mathf.Min(width / bays - 0.6f, 3.4f);
-                double roll = rng.NextDouble();
-                if (roll < 0.55)
-                {
-                    C("Shutter", shutter, x, 1.35f, 0.04f, bw, 2.4f, 0.08f);
-                    for (int r = 0; r < 8; r++) C("Rib", metal, x, 0.35f + r * 0.3f, 0.09f, bw, 0.05f, 0.04f);
-                    C("ShutterBox", metal, x, 2.68f, 0.17f, bw + 0.2f, 0.3f, 0.3f);
-                    if (Chance(0.45f))
-                    {
-                        string[] cloth = { "M_ThumbCrimson", "M_Rust", "M_LocalCoatAlt", "M_Apron" };
-                        C("Awning", M(cloth[rng.Next(cloth.Length)]), x, 2.95f, 0.62f, bw + 0.5f, 0.08f, 1.2f, 0f, 16f);
-                    }
-                }
-                else if (roll < 0.75)
-                {
-                    bool lit = Chance(0.5f);
-                    C("Door", lit ? M("M_WindowWarm") : shutter, x, 1.2f, 0.03f, 1.1f, 2.2f, 0.06f);
-                    C("DoorFrame", trim, x, 2.38f, 0.07f, 1.35f, 0.16f, 0.12f);
-                    if (lit) windowCount++;
-                }
-            }
-
-            // Upper floors: a window per slot, sill and lintel; some with AC units or a balcony.
-            int slots = Mathf.Max(1, Mathf.FloorToInt(width / 2.4f));
-            for (float y = 4.7f; y < height - 1.2f; y += 3.2f)
-            for (int s = 0; s < slots; s++)
-            {
-                if (!Chance(0.88f)) continue;
-                float x = -half + (s + 0.5f) * width / slots;
-                double roll = rng.NextDouble();
-                Material glass = roll < 0.14 ? M("M_WindowWarm") : roll < 0.18 ? M("M_WindowTeal") : shutter;
-                if (glass != shutter) windowCount++;
-                C("Window", glass, x, y, 0.03f, 1.1f, 1.5f, 0.05f);
-                C("Mullion", trim, x, y, 0.06f, 0.06f, 1.5f, 0.05f);
-                C("Sill", trim, x, y - 0.82f, 0.12f, 1.35f, 0.1f, 0.22f);
-                C("Lintel", trim, x, y + 0.82f, 0.08f, 1.3f, 0.12f, 0.14f);
-                if (Chance(0.12f))
-                {
-                    C("AC", metal, x + 0.2f, y - 1.2f, 0.3f, 0.9f, 0.55f, 0.55f);
-                    C("Grille", dark, x + 0.2f, y - 1.2f, 0.58f, 0.6f, 0.4f, 0.02f);
-                }
-                else if (y < 12f && Chance(0.07f))
-                {
-                    C("Balcony", dark, x, y - 0.95f, 0.55f, 2.0f, 0.16f, 1.1f);
-                    for (int r = 0; r <= 7; r++) C("Rail", metal, x - 0.93f + r * 0.266f, y - 0.55f, 1.07f, 0.035f, 0.8f, 0.035f);
-                    C("RailTop", metal, x, y - 0.14f, 1.07f, 2.0f, 0.06f, 0.06f);
-                    if (Chance(0.6f))
-                    {
-                        string[] wash = { "M_Shawl", "M_Paper", "M_LocalCoat", "M_Cloak" };
-                        C("Line", trim, x, y + 0.6f, 1.0f, 1.9f, 0.02f, 0.02f);
-                        for (int k = 0; k < 3; k++)
-                            C("Laundry", M(wash[rng.Next(wash.Length)]), x - 0.65f + k * 0.65f, y + 0.28f, 1.0f, 0.45f, 0.62f, 0.03f, k * 3f - 3f);
-                    }
-                }
-            }
-
-            if (Chance(0.6f)) LowPoly.Part("Drainpipe", f, LowPoly.Prism(6, 0.07f, 0.07f, height), metal, new Vector3(Chance(0.5f) ? -half + 0.25f : half - 0.25f, 0f, 0.12f));
-            if (Chance(0.3f))
-            {
-                float x = Range(-half * 0.7f, half * 0.7f), y = Range(4.5f, Mathf.Min(8f, height - 1.5f));
-                C("SignArm", metal, x, y + 0.75f, 0.5f, 0.06f, 0.06f, 1.0f);
-                C("Sign", trim, x, y, 0.95f, 0.12f, 1.4f, 0.6f);
-                C("Neon", Chance(0.5f) ? M("M_NeonTeal") : M("M_NeonRose"), x, y, 0.95f, 0.14f, 1.2f, 0.12f);
-            }
-            for (int k = 0, n = rng.Next(0, 3); k < n; k++)
-                C("Cable", M("M_Formal"), Range(-half, half), height - 0.9f - k * 0.3f, 0.08f, 0.025f, 1.4f + k * 0.5f, 0.025f, Range(-10f, 10f));
-
-            LowPoly.MergeStatic(f, "Facades", $"Facade_{facadeCount++}");
-        }
 
         /// <summary>A rusty water tank on legs, sat on some roofs.</summary>
         static void RoofTank(Transform parent, Vector3 at)
@@ -1143,16 +1104,17 @@ namespace Prescript.EditorTools
             Rect("DeadEnd", a, 22, 28, -14, -12, 0, 14, M("M_ConcreteDark"));
             Box("ShutteredDoor", a, new Vector3(25, 1.3f, -11.94f), new Vector3(2.2f, 2.6f, 0.1f), M("M_Shutter"), false);
             // Pipes along both walls.
-            Prim(PrimitiveType.Cylinder, "Pipe", a, new Vector3(22.2f, 4f, -4f), new Vector3(0.18f, 8f, 0.18f), M("M_Metal"), collider: false);
-            Prim(PrimitiveType.Cylinder, "Pipe", a, new Vector3(27.8f, 3f, -8f), new Vector3(0.25f, 6f, 0.25f), M("M_Rust"), collider: false);
-            Prim(PrimitiveType.Cylinder, "PipeRun", a, new Vector3(27.8f, 5.8f, -3f), new Vector3(0.15f, 5f, 0.15f), M("M_Metal"), new Vector3(90, 0, 0), collider: false);
+            // The fronts stand back from the familia's line (x 20.5 and 29.5); the pipes run on them.
+            Prim(PrimitiveType.Cylinder, "Pipe", a, new Vector3(20.7f, 4f, -4f), new Vector3(0.18f, 8f, 0.18f), M("M_Metal"), collider: false);
+            Prim(PrimitiveType.Cylinder, "Pipe", a, new Vector3(29.3f, 3f, -8f), new Vector3(0.25f, 6f, 0.25f), M("M_Rust"), collider: false);
+            Prim(PrimitiveType.Cylinder, "PipeRun", a, new Vector3(29.3f, 5.8f, -3f), new Vector3(0.15f, 5f, 0.15f), M("M_Metal"), new Vector3(90, 0, 0), collider: false);
             Box("Dumpster", a, new Vector3(27f, 0.7f, 1.2f), new Vector3(1.6f, 1.4f, 2.4f), M("M_Rust"));
             Box("Crate", a, new Vector3(22.9f, 0.45f, 0.5f), new Vector3(0.9f, 0.9f, 0.9f), M("M_Wood"), euler: new Vector3(0, 12, 0));
             Box("Crate", a, new Vector3(23.0f, 1.25f, 0.6f), new Vector3(0.7f, 0.7f, 0.7f), M("M_Wood"), euler: new Vector3(0, -20, 0));
             Prim(PrimitiveType.Cylinder, "Puddle_Cloaks", a, new Vector3(25f, 0.005f, -6.5f), new Vector3(3.4f, 0.005f, 2.6f), M("M_Puddle"), collider: false);
             // Wall lamp over the familia.
-            Box("WallLamp", a, new Vector3(22.25f, 3.4f, -6f), new Vector3(0.3f, 0.2f, 0.5f), M("M_Sodium"), false);
-            AddLight(a, "WallLampLight", new Vector3(22.8f, 3.3f, -6f), Palette.Sodium, 4f, 9f, LightType.Point);
+            Box("WallLamp", a, new Vector3(20.75f, 3.4f, -6f), new Vector3(0.3f, 0.2f, 0.5f), M("M_Sodium"), false);
+            AddLight(a, "WallLampLight", new Vector3(21.4f, 3.3f, -6f), Palette.Sodium, 4f, 9f, LightType.Point);
         }
 
         class IntersectionRefs
@@ -1204,6 +1166,8 @@ namespace Prescript.EditorTools
 
             // P1's loophole: a street mural on the south wall, a painted paper lantern that glows forever and
             // can never change. Facade at z = 4 faces north, over the crossing.
+            Rect("MuralWall", a, 49.2f, 53.8f, 1.6f, 4.1f, 0f, 6.4f, M("M_Concrete"));
+            Rect("MuralWallCap", a, 49.0f, 54.0f, 1.4f, 4.3f, 6.4f, 6.6f, M("M_Trim"), false);
             var mural = new GameObject("LanternMural").transform;
             mural.SetParent(a, false);
             mural.position = new Vector3(51.5f, 0f, 4.13f);
@@ -1865,26 +1829,17 @@ namespace Prescript.EditorTools
                 var pos = spot;
                 for (int k = 0; k < 20 && Annexes.Any(q => Mathf.Min(PointQuad(new Vector2(pos.x, pos.z), q), PointQuad(new Vector2(pos.x, pos.z), q.Reverse().ToArray())) < 0.5f); k++)
                     pos += dir * 0.4f;
-                var root = new GameObject("StreetLight").transform;
-                root.SetParent(g, false);
-                root.localPosition = pos;
-                root.localRotation = Quaternion.LookRotation(dir);
-                // The approved sample lamp, scaled up to street height: hex pole, junction box, flyers, a shaded head.
-                Material metal = M("M_Metal"), dark = M("M_Trim");
-                LowPoly.Part("Base", root, LowPoly.Prism(6, 0.18f, 0.13f, 0.4f), dark, Vector3.zero);
-                LowPoly.Part("Pole", root, LowPoly.Prism(6, 0.08f, 0.06f, 5.55f), metal, new Vector3(0f, 0.4f, 0f));
-                LowPoly.Cube("Arm", root, metal, new Vector3(0f, 5.92f, 0.7f), new Vector3(0.08f, 0.08f, 1.5f), new Vector3(-6f, 0f, 0f));
-                LowPoly.Part("Head", root, LowPoly.Prism(6, 0.3f, 0.1f, 0.22f), dark, new Vector3(0f, 5.66f, 1.4f));
-                LowPoly.Part("Bulb", root, LowPoly.Ball(3, 6, 0.13f), M("M_Sodium"), new Vector3(0f, 5.66f, 1.4f));
-                LowPoly.Cube("JunctionBox", root, metal, new Vector3(0f, 1.5f, -0.11f), new Vector3(0.24f, 0.36f, 0.12f));
-                if (Chance(0.7f)) LowPoly.Cube("Flyer", root, M("M_Paper"), new Vector3(0f, 1.95f, -0.08f), new Vector3(0.18f, 0.24f, 0.01f), new Vector3(0f, 0f, Range(-8f, 8f)));
-                if (Chance(0.5f)) LowPoly.Cube("Flyer", root, M("M_Paper"), new Vector3(0.04f, 2.22f, -0.077f), new Vector3(0.14f, 0.2f, 0.01f), new Vector3(0f, 0f, Range(-8f, 8f)));
-                LowPoly.MergeStatic(root, "Facades", $"Lamp_{facadeCount++}");
-                var poleCol = root.gameObject.AddComponent<CapsuleCollider>();
-                poleCol.center = new Vector3(0f, 3f, 0f);
-                poleCol.radius = 0.12f;
-                poleCol.height = 6f;
-                var l = AddLight(root, "Sodium", new Vector3(0, 5.38f, 1.4f), Palette.Sodium, 52f, 22f, LightType.Spot);
+                // The detailed Maya lamp (Art/Maya/build_lamp.py), its head reaching out over the road.
+                const string lampDir = "Assets/_Prescript/Models/Props/";
+                var lamp = LowPoly.MayaProp(g, "StreetLight", lampDir + "StreetLamp.fbx", pos, Quaternion.LookRotation(-dir).eulerAngles.y, "M_StreetLampPaint", lampDir + "StreetLamp_Paint.png");
+                var root = lamp.transform;
+                root.localScale = Vector3.one * 1.3f;
+                foreach (var t in lamp.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = true;
+                var poleCol = lamp.AddComponent<CapsuleCollider>();
+                poleCol.center = new Vector3(0f, 2.3f, 0f);
+                poleCol.radius = 0.1f;
+                poleCol.height = 4.6f;
+                var l = AddLight(root, "Sodium", new Vector3(0f, 3.9f, -0.95f), Palette.Sodium, 52f, 22f, LightType.Spot);
                 StreetLamps.Add(l);
                 l.transform.localRotation = Quaternion.Euler(90, 0, 0);
                 l.spotAngle = 125f;
@@ -2050,7 +2005,12 @@ namespace Prescript.EditorTools
                 Add("Proselyte_B", new Vector3(23.4f, 0f, -4.4f), 90f, FigureKind.Proselyte, out _),
                 Add("Proselyte_C", new Vector3(23.4f, 0f, -2.9f), 90f, FigureKind.Proselyte, out _),
             };
-            refs.celine = Add("Celine", new Vector3(26.9f, 0f, -5.2f), 215f, FigureKind.Proxy, out var celineTorso);
+            // Celine is the Maya model too (Art/Maya/build_character.py), the long open cape over the suit.
+            var celineBody = LowPoly.MayaCeline(g, "Celine", new Vector3(26.9f, 0f, -5.2f), 215f);
+            celineBody.torso.gameObject.AddComponent<IdleBreathe>();
+            var celineTorso = celineBody.torso;
+            refs.celine = celineTorso.parent.gameObject.AddComponent<Actor>();
+            Wire(refs.celine, "torso", celineTorso);
             // Drawn for the chase: held forward, out of the sheath at her side.
             refs.celineSword = LowPoly.Longsword("DrawnSword", celineTorso);
             refs.celineSword.localPosition = new Vector3(0.3f, 1.0f, 0.32f);
