@@ -36,6 +36,7 @@ namespace Prescript.EditorTools
             MayaCeline(null, "CelineMaya", new Vector3(6.8f, 0f, -1.7f), 186f);
             BuildThumb("ThumbSoldier", new Vector3(-5.6f, 0f, -1.3f), 168f, false);
             BuildThumb("ThumbCapo", new Vector3(-7.6f, 0f, -1.5f), 176f, true);
+            MayaThumb(null, "ThumbMaya", new Vector3(-9.8f, 0f, -1.4f), 172f);
             BuildBuilding(new Vector3(1.5f, 0f, 3.2f));
             BuildLamp(new Vector3(-3.6f, 0f, -2.5f));
             // The Maya building in both painted levels: detailed on the left, plain on the right of the code-built one.
@@ -316,6 +317,17 @@ namespace Prescript.EditorTools
             Vector3 both = (p.position + code.position) / 2f + Vector3.up * 1.0f;
             Shot("celinemaya_compare", both + p.forward * 5.2f + Vector3.up * 0.15f, both, 35f);
             Motion(p, "celinemaya", 1.6f);
+            return "Shots in " + ShotDir;
+        }
+
+        /// <summary>The Maya Thumb Soldato from all sides, in motion, and beside the code-built one.</summary>
+        public static string ThumbMayaShots()
+        {
+            var p = TurnShots("ThumbMaya", "thumbmaya", 1.04f / 0.97f);
+            var code = GameObject.Find("ThumbSoldier").transform;
+            Vector3 both = (p.position + code.position) / 2f + Vector3.up * 1.0f;
+            Shot("thumbmaya_compare", both + Vector3.back * 6.2f + Vector3.up * 0.15f, both, 35f);
+            Motion(p, "thumbmaya", 1.7f);
             return "Shots in " + ShotDir;
         }
 

@@ -32,6 +32,10 @@ SPECS = {
                 suit="proselyte", belt=True, buttons=(0.98, 1.05, 1.12), detail="hero"),
     "proselyte": dict(name="Proselyte", height=1.0, width=1.05, blindfold=True, cape="short", slit=(-34.0, -14.0),
                       brooch=True, suit="proselyte", belt=True, buttons=(1.0, 1.08, 1.16), detail="npc"),
+    # The Thumb's Soldato: no Index, so no cape, no blindfold and no gold. A crimson coat with sleeves, its skirt from
+    # the belt to the knees and open down the front; a fedora; a stockier build.
+    "thumb": dict(name="Thumb", height=1.04, width=1.12, blindfold=False, cape="coat", slit=(-22.0, 22.0), brooch=False,
+                  suit="thumb", belt=True, buttons=(1.0, 1.1, 1.2, 1.3), detail="npc", hat=True),
     "celine": dict(name="Celine", height=1.06, width=1.0, blindfold=False, cape="long", slit=(-30.0, 30.0),
                    brooch=False, suit="proxy", belt=False, buttons=(1.08, 1.17, 1.235, 1.3), detail="hero"),
 }
@@ -47,6 +51,7 @@ MA = os.path.join(HERE, NAME + ".ma")
 H = SPEC["height"] * 100.0           # the height scale, in cm
 W = SPEC["width"]
 LONG = SPEC["cape"] == "long"
+COAT = SPEC["cape"] == "coat"          # a coat's skirt: from the belt down, on the same swinging bones as a cape
 HIP_Y = 6.0 + 0.78 * H
 KNEE_Y = HIP_Y - 0.36 * H
 SHOULDER_Y = 1.4 * H
@@ -60,9 +65,14 @@ CAPE_TOP, CAPE_SHOULDER = 1.47 * H, 1.395 * H
 CAPE_MID, CAPE_HEM = (0.8 * H, 0.13 * H) if LONG else (1.25 * H, 1.12 * H)
 CAPE_FLARE = (6.5, 7.5) if LONG else (2.5, 3.0)   # how much wider and deeper the cape is at the hem than the shoulder
 CAPE_RX, CAPE_RZ = 28.0 * W, 20.0 * W   # the cape's half-width and half-depth at the shoulder
+if COAT:
+    CAPE_TOP = CAPE_SHOULDER = 0.97 * H
+    CAPE_MID, CAPE_HEM = 0.7 * H, 0.42 * H
+    CAPE_FLARE = (6.0, 4.5)
+    CAPE_RX, CAPE_RZ = 16.5 * W, 13.8 * W
 CAPE_COLS = 16
 SLIT = SPEC["slit"]                  # the cape parts here: under Pip's brooch (Maya -X is the right), or down the front
-OPEN_BELOW = CAPE_TOP - 4.0 if LONG else CAPE_SHOULDER - 1.0   # the parting runs from this height to the hem
+OPEN_BELOW = CAPE_TOP + 1.0 if COAT else CAPE_TOP - 4.0 if LONG else CAPE_SHOULDER - 1.0   # the parting runs from this height to the hem
 
 
 # ---------------------------------------------------------------- materials (names match the game's materials)
@@ -78,7 +88,7 @@ def material(name, rgb):
 
 FORMAL = material("M_Formal", (0.05, 0.05, 0.07))
 CLOAK = material("M_Cloak", (0.9, 0.9, 0.86))
-GOLD = material("M_GoldTrim", (0.85, 0.68, 0.3))
+GOLD = material("M_GoldTrim", (0.85, 0.68, 0.3)) if SPEC["suit"] != "thumb" else material("M_Metal", (0.4, 0.4, 0.4))
 SKIN = material("M_Skin", (0.87, 0.7, 0.55))
 PAINT = material("M_%sPaint" % NAME, (1.0, 1.0, 1.0))   # one painted texture for the whole model (paint_character.py)
 PNG = os.path.join(CHARS, NAME + "_Paint.png")
@@ -262,7 +272,7 @@ for side in (1, -1):
 def cape_point(phi, y):
     """phi in degrees around the body, 0 = front. From the collar the yoke slopes out over the shoulders, then the
     skirt falls past the arms, flaring a little to the hem."""
-    if y >= CAPE_SHOULDER:
+    if y >= CAPE_SHOULDER and not COAT:
         drop = (CAPE_TOP - y) / (CAPE_TOP - CAPE_SHOULDER)
         t = (math.acos(max(-1.0, min(1.0, 1.0 - drop))) / (math.pi / 2)) ** 0.7
         rx, rz = 10.5 + (CAPE_RX - 10.5) * t, 8.6 + (CAPE_RZ - 8.6) * t
@@ -274,7 +284,10 @@ def cape_point(phi, y):
 
 
 cape_rows = [CAPE_TOP, CAPE_TOP - 0.6, CAPE_TOP - 2.2, CAPE_TOP - 4.6, CAPE_SHOULDER + 2.0, CAPE_SHOULDER + 0.5, CAPE_SHOULDER]
-if LONG:                               # more rows down the long skirt, so it bends smoothly where its bones meet
+if COAT:
+    cape_rows = [CAPE_TOP] + [CAPE_TOP - (CAPE_TOP - CAPE_MID) * k / 3 for k in (1, 2)] + [CAPE_MID]
+    cape_rows += [CAPE_MID - (CAPE_MID - CAPE_HEM) * k / 3 for k in (1, 2)] + [CAPE_HEM]
+elif LONG:                               # more rows down the long skirt, so it bends smoothly where its bones meet
     cape_rows += [CAPE_SHOULDER - (CAPE_SHOULDER - CAPE_MID) * k / 4 for k in (1, 2, 3)] + [CAPE_MID]
     cape_rows += [CAPE_MID - (CAPE_MID - CAPE_HEM) * k / 5 for k in (1, 2, 3, 4)] + [CAPE_HEM]
 else:
@@ -303,8 +316,12 @@ cape = mesh("Cape", verts, faces, uvs)
 RINGS["Cape"] = list(zip(reversed(cape_rows), reversed(cv)))
 mc.polyMergeVertex(cape, distance=0.01, constructionHistory=False)   # close the back seam
 assign(cape, CLOAK)
-collar = lathe("Collar", [(CAPE_TOP - 1.0, 10.6), (CAPE_TOP + 2.8, 10.2)], 16, zscale=0.82, cap_bottom=False, cap_top=False)
-assign(collar, CLOAK)
+if COAT:                               # the black shirt's mandarin collar, standing round the neck
+    collar = lathe("Collar", [(1.425 * H, 7.4), (1.47 * H + 2.6, 6.4)], 16, zscale=0.92, cap_bottom=False, cap_top=False)
+    assign(collar, FORMAL)
+else:
+    collar = lathe("Collar", [(CAPE_TOP - 1.0, 10.6), (CAPE_TOP + 2.8, 10.2)], 16, zscale=0.82, cap_bottom=False, cap_top=False)
+    assign(collar, CLOAK)
 collar_gold = lathe("CollarGold", [(CAPE_TOP + 2.4, 10.5), (CAPE_TOP + 3.4, 10.4)], 16, zscale=0.84, cap_bottom=False, cap_top=False)
 assign(collar_gold, GOLD)
 hem_gold = []
@@ -321,7 +338,11 @@ for c in range(cape_cols):
     faces.append([2 * c, 2 * c + 2, 2 * c + 3, 2 * c + 1])
 hem = mesh("HemGold", verts, faces, [(c / cape_cols, dy) for c in range(cape_cols + 1) for dy in (0.0, 1.0)])
 assign(hem, GOLD)
-parts += [cape, collar, collar_gold, hem]
+if COAT:                               # no gold edges: a plain hem, the cloth's own
+    mc.delete(collar_gold, hem)
+    parts += [cape, collar]
+else:
+    parts += [cape, collar, collar_gold, hem]
 if SPEC["brooch"]:
     bx, by, bz = cape_point(-22.0, CAPE_SHOULDER + 2.0)
     brooch = lathe("Brooch", [(0.0, 2.6), (0.9, 2.6), (1.3, 1.6)], 12, (0, 0, 0), cap_bottom=True, cap_top=True)
@@ -341,6 +362,20 @@ if SPEC["blindfold"]:
         mc.makeIdentity(g, apply=True, translate=True, rotate=True)
         assign(g, GOLD)
         blind_parts.append(g)
+if SPEC.get("hat"):                    # a fedora, drawn for the 16 cm skull like the blindfold and shrunk with it
+    Y = HEAD_Y
+    brim = lathe("Brim", [(Y + 5.2, 16.0), (Y + 5.0, 21.5), (Y + 5.6, 25.0), (Y + 6.4, 25.2), (Y + 6.4, 21.5), (Y + 6.8, 16.0)],
+                 20, zscale=1.08, cap_bottom=False, cap_top=False)
+    crown = lathe("Crown", [(Y + 6.0, 16.6), (Y + 12.0, 16.3), (Y + 17.0, 15.0), (Y + 19.6, 12.6), (Y + 20.6, 8.0)],
+                  20, zscale=1.08, cap_bottom=False, cap_top=True)
+    band = lathe("HatBand", [(Y + 6.4, 16.9), (Y + 9.6, 16.75)], 20, zscale=1.08, cap_bottom=False, cap_top=False)
+    for hp in (brim, crown):
+        assign(hp, FORMAL)
+    assign(band, FORMAL)
+    for hp in (brim, crown, band):              # tipped a little forward over the eyes
+        mc.xform(hp, rotation=(7, 0, 0), pivots=(0, Y, 0), worldSpace=True)
+        mc.makeIdentity(hp, apply=True, rotate=True)
+    blind_parts = [brim, crown, band]
 # ---------------------------------------------------------------- the texture atlas: each part its own rectangle
 ATLAS = 2048
 TILES = {                              # part: (x, y, w, h) in pixels from the top left, and what it is painted as
@@ -363,8 +398,16 @@ for i, x in enumerate((1952, 1984, 2016, 1920)[:len(SPEC["buttons"])]):
     TILES["Button%d" % i] = ((x, 1024, 32, 32), "gold")
 if SPEC["suit"] == "proxy":
     TILES["Collar"] = (TILES["Collar"][0], "gold")         # the Proxy's collar is gold
+if SPEC["suit"] == "thumb":
+    for k in ("Body", "UpperL", "UpperR", "ForeL", "ForeR", "Cape"):
+        TILES[k] = (TILES[k][0], "crimson")
+    TILES["Collar"] = (TILES["Collar"][0], "cloth")
+    for k in [k for k, (_, kind) in TILES.items() if kind == "gold"]:
+        TILES[k] = (TILES[k][0], "leather" if k.startswith("Sole") else "metal")
+    TILES.update({"Crown": ((1024, 1280, 512, 256), "crimson"), "Brim": ((1536, 1280, 512, 256), "crimson"),
+                  "HatBand": ((1024, 1536, 512, 64), "cloth")})
 TILES = {k: v for k, v in TILES.items() if mc.objExists(k)}
-TILES["Lining"] = ((0, 1344, 1024, 512), "white")   # the cape's inside, made from the cape after it faces outward
+TILES["Lining"] = ((0, 1344, 1024, 512), "cloth" if COAT else "white")   # the cape's inside, made from the cape after it faces outward
 RINGS["Lining"] = RINGS["Cape"]
 PAD = 3
 
@@ -391,13 +434,13 @@ with open(ATLAS_JSON, "w") as f:
                            "belt": 0.905 * H, "jacket_hem": 0.835 * H, "slit": SLIT, "head_k": HEAD_K,
                            "h": H, "buttons": [y * H for y in SPEC["buttons"]], "open_below": OPEN_BELOW,
                            "slit_edges": SLIT_EDGES},
-               "style": {"suit": SPEC["suit"], "cape": SPEC["cape"], "blindfold": SPEC["blindfold"],
+               "style": {"suit": SPEC["suit"], "cape": SPEC["cape"], "blindfold": SPEC["blindfold"], "hat": SPEC.get("hat", False),
                          "belt": SPEC["belt"]}}, f, indent=1)
 import paint_character
 paint_character.paint(ATLAS_JSON, PNG, detail=SPEC["detail"])
 blindfold = None
 if blind_parts:
-    blindfold = mc.polyUnite(*blind_parts, name="Blindfold_Mesh", constructionHistory=False)[0]
+    blindfold = mc.polyUnite(*blind_parts, name="Hat_Mesh" if SPEC.get("hat") else "Blindfold_Mesh", constructionHistory=False)[0]
     mc.xform(blindfold, scale=(HEAD_K, HEAD_K, HEAD_K), scalePivot=(0, HEAD_Y, 0), worldSpace=True)
     mc.makeIdentity(blindfold, apply=True, scale=True)
 

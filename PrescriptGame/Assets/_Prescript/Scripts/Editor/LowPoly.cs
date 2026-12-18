@@ -1010,6 +1010,30 @@ namespace Prescript.EditorTools
             return b;
         }
 
+        /// <summary>
+        /// A Thumb Soldato, as modelled in Maya (Art/Maya/build_character.py thumb): the crimson coat on the cape's
+        /// bones, the fedora on the Head bone, cropped hair painted on, the bayonet rifle grounded at the right foot.
+        /// </summary>
+        public static Body MayaThumb(Transform parent, string name, Vector3 localPos, float yaw, bool rifle = true)
+        {
+            const float h = 1.04f;
+            var b = MayaBody(parent, name, "Thumb", localPos, yaw);
+            var go = b.torso.parent.gameObject;
+            b.face = Face(b.head, 0.165f, true);
+            FitHeadPieces(go, b);
+            MayaCape(go, b, 0.5f);
+            if (rifle)
+            {
+                var r = Rifle("Rifle", b.armR.Find("Elbow"));
+                var down = Quaternion.Euler(0f, 0f, -7f) * Vector3.down;
+                r.localPosition = new Vector3(0f, -0.32f * h, 0.03f) + down * 0.7f;
+                r.localRotation = Quaternion.Euler(0f, 0f, -7f);
+            }
+            MayaCollider(go, h);
+            b.face.SetMood(FaceMood.Stern);
+            return b;
+        }
+
         /// <summary>Celine, the Proxy, as modelled in Maya: the long open cape, the three-piece suit, silver hair in a low ponytail.</summary>
         public static Body MayaCeline(Transform parent, string name, Vector3 localPos, float yaw)
         {

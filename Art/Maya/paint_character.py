@@ -22,6 +22,10 @@ PALETTE = {
     "white":   {"base": "#efece3", "shade": "#bcb8c9", "ink": "#3d3946"},
     "gold":    {"base": "#d9b25b", "shade": "#a47934", "ink": "#5a3b14"},
     "skin":    {"base": "#f2d3b8", "shade": "#d9a68d", "ink": "#8b5a48"},
+    # The Thumb: crimson wool, gunmetal buttons and buckle (gold belongs to the Index), dark cropped hair.
+    "crimson": {"base": "#7c2a2d", "shade": "#4b181b", "ink": "#1c0708"},
+    "metal":   {"base": "#8a8884", "shade": "#55534f", "ink": "#211f1d"},
+    "hair":    {"base": "#2b2420", "shade": "#18130f", "ink": "#060403"},
 }
 # The Proxy's three-piece suit: a true black jacket and trousers, a charcoal waistcoat, a white shirt and black tie.
 PROXY = {
@@ -229,6 +233,22 @@ def paint_body(t, H, hero=False):
             t.dashes([(u + 0.02, hem + 0.04), (u + 0.02, cape - 0.02)], alpha=0.35)
 
 
+def paint_thumb_front(t, H):
+    """The Thumb's coat stands open above the belt on the black mandarin-collar shirt, buttoned in gunmetal."""
+    belt = t.v_at(H["belt"])
+    Y = t.y_of(t.V)
+    du = np.abs(t.U - 0.5)
+    half = 0.025 + 0.045 * np.clip((t.V - belt) / max(1.0 - belt, 1e-3), 0, 1)   # wider toward the collar
+    shirt = np.clip((half - du) / 0.004, 0, 1) * np.clip((t.V - belt - 0.02) / 0.004, 0, 1)
+    t.fill(shirt, rgb(PALETTE["cloth"]["shade"]))
+    for side in (-1, 1):                                             # the coat's edges, folded back a little
+        t.stroke([(0.5 + side * (0.025 + 0.045 * k), belt + 0.02 + (1.0 - belt) * k) for k in np.linspace(0, 1, 12)], 1.8, 2.4)
+    metal = rgb(PALETTE["metal"]["base"])
+    for y in H["buttons"]:
+        v = t.v_at(y)
+        t.stroke([(0.497, v), (0.503, v)], 3.0, 3.0, metal, 1.0)
+
+
 def paint_proxy_body(t, H, hero=False):
     """The Proxy's three-piece suit: the jacket opens in a deep V over the waistcoat, which opens on the shirt and tie.
     The long cape hangs over the sides and back, so only the front is in the light."""
@@ -390,8 +410,20 @@ def paint_lining(t, H, hero=False):
     t.ring_line(0.012, 1.6, alpha=0.6)
 
 
-def paint_skull(t, H, hero=False, blindfold=True):
+def paint_skull(t, H, hero=False, blindfold=True, cropped=False):
     t.shade_ball(offset=-0.18)
+    if cropped:                                                      # short hair under the hat: the back and sides
+        hair = PALETTE["hair"]
+        back = np.abs(((t.U + 0.5) % 1.0) - 0.5)                     # 0 at the back of the head, 0.5 at the face
+        line = t.v_at(H["head"] - 4.0 * H["head_k"]) + np.clip(back - 0.15, 0, 1) * 1.05   # the nape, up to the forehead
+        cover = np.clip((t.V - line) / 0.01, 0, 1)
+        t.fill(cover, rgb(hair["base"]))
+        lat = (t.V - 0.5) * math.pi
+        a = 2 * math.pi * (t.U + 0.5)
+        lam = np.sin(a) * np.cos(lat) * LIGHT[0] + np.sin(lat) * LIGHT[1] + np.cos(a) * np.cos(lat) * LIGHT[2]
+        t.fill(cover * np.clip((0.05 - lam) / 0.03, 0, 1), rgb(hair["shade"]))
+        edge = t.v_at(H["head"] - 4.0 * H["head_k"])
+        t.stroke([(u, edge + max(0.0, abs(((u + 0.5) % 1.0) - 0.5) - 0.15) * 1.05) for u in np.linspace(0, 1, 96)], 1.2, 1.2, rgb(hair["ink"]), 0.8)
     if hero:                                                         # a lit plane on the cheek toward the light
         lat = (t.V - 0.5) * math.pi
         a = 2 * math.pi * (t.U + 0.5)
@@ -476,26 +508,30 @@ def paint(atlas_json, out_png, detail="npc"):
     proxy = style.get("suit") == "proxy"
     palette = dict(PALETTE, **PROXY) if proxy else PALETTE
     img = np.zeros((size, size, 3), np.float32)
+    # A coat has no cape over the shoulders: the body and arms get no cape shadow.
+    HB = dict(H, cape_hem=10.0 * H["h"]) if style.get("cape") == "coat" else H
     for name, spec in atlas["tiles"].items():
         t = Tile(img, spec["rect"], pad, spec["kind"], spec["rings"], palette)
         kind = spec["kind"]
         if name.startswith("Leg"):
             paint_leg(t, H, name.endswith("L"), hero)
         elif name == "Body":
-            (paint_proxy_body if proxy else paint_body)(t, H, hero)
+            (paint_proxy_body if proxy else paint_body)(t, HB, hero)
+            if style.get("suit") == "thumb":
+                paint_thumb_front(t, HB)
         elif name.startswith(("Upper", "Fore")):
-            paint_arm(t, H, name.endswith("L"), name.startswith("Fore"), hero, style)
+            paint_arm(t, HB, name.endswith("L"), name.startswith("Fore"), hero, style)
         elif name == "Cape":
             paint_cape(t, H, hero, style)
         elif name == "Lining":
             paint_lining(t, H, hero)
         elif name == "Skull":
-            paint_skull(t, H, hero, style.get("blindfold", True))
+            paint_skull(t, H, hero, style.get("blindfold", True), cropped=style.get("hat", False))
         elif name == "Neck":
             paint_neck(t)
         elif name == "Collar":
             paint_white_ring(t, hero)
-        elif kind == "gold":
+        elif kind in ("gold", "metal"):
             paint_gold(t, edges=name in ("Collar", "CollarGold", "HemGold", "BlindGold", "BlindGold1", "SoleL", "SoleR"))
         else:
             paint_small(t, name, hero, style)
