@@ -9,6 +9,7 @@ Maya's +X is Pip's left (Unity's ArmL and HipL sit at Maya +X).
 Bones carry the names the game looks for: Torso, HipL/Knee, HipR/Knee, ArmL/Elbow, ArmR/Elbow, Head, and the cape's
 chains Cape_00 .. Cape_15, two bones each, which the game swings.
 """
+import json
 import math
 import os
 
@@ -56,6 +57,9 @@ FORMAL = material("M_Formal", (0.05, 0.05, 0.07))
 CLOAK = material("M_Cloak", (0.9, 0.9, 0.86))
 GOLD = material("M_GoldTrim", (0.85, 0.68, 0.3))
 SKIN = material("M_Skin", (0.87, 0.7, 0.55))
+PAINT = material("M_PipPaint", (1.0, 1.0, 1.0))      # one painted texture for the whole of Pip (paint_pip.py)
+PNG = os.path.join(ROOT, "PrescriptGame", "Assets", "_Prescript", "Models", "Characters", "Pip_Paint.png")
+ATLAS_JSON = os.path.join(HERE, "Pip_atlas.json")
 
 
 def assign(node, mat):
@@ -63,11 +67,25 @@ def assign(node, mat):
 
 
 # ---------------------------------------------------------------- mesh helpers
-def mesh(name, verts, faces):
+RINGS = {}                            # part -> [(world y, v)], so the painter can find a height on a part
+
+
+def mesh(name, verts, faces, uvs=None, face_uvs=None):
     pts = om.MPointArray([om.MPoint(*v) for v in verts])
     fn = om.MFnMesh()
     obj = fn.create(pts, [len(f) for f in faces], [i for f in faces for i in f])
+    if uvs:
+        fn.setUVs([u for u, _ in uvs], [v for _, v in uvs])
+        fn.assignUVs([len(f) for f in faces], [i for f in (face_uvs or faces) for i in f])
     return mc.rename(om.MFnDependencyNode(obj).name(), name)
+
+
+def arc_v(rings, xs=1.0):
+    """v from 0 at the first ring to 1 at the last, by length along the profile."""
+    d = [0.0]
+    for (y0, r0), (y1, r1) in zip(rings, rings[1:]):
+        d.append(d[-1] + math.hypot(y1 - y0, (r1 - r0) * xs))
+    return [x / (d[-1] or 1.0) for x in d]
 
 
 def lathe(name, rings, sides=16, centre=(0.0, 0.0, 0.0), zscale=1.0, xscale=1.0, cap_bottom=True, cap_top=True):
@@ -83,18 +101,35 @@ def lathe(name, rings, sides=16, centre=(0.0, 0.0, 0.0), zscale=1.0, xscale=1.0,
         for s in range(sides):
             s1 = (s + 1) % sides
             faces.append([k * sides + s, k * sides + s1, (k + 1) * sides + s1, (k + 1) * sides + s])
+    vs = arc_v(rings)
+    half = sides // 2
+    col = lambda s: (s - half) % sides                  # the seam at the back, the front at u = 0.5
+    uvs = [(c / sides, vs[k]) for k in range(n) for c in range(sides + 1)]
+    g = lambda k, c: k * (sides + 1) + c
+    face_uvs = []
+    for k in range(n - 1):
+        for s in range(sides):
+            c = col(s)
+            face_uvs.append([g(k, c), g(k, c + 1), g(k + 1, c + 1), g(k + 1, c)])
     if cap_bottom:
         verts.append((cx, cy + rings[0][0], cz))
         p = len(verts) - 1
         for s in range(sides):
+            c = col(s)
+            uvs.append(((c + 0.5) / sides, 0.0))
             faces.append([p, (s + 1) % sides, s])
+            face_uvs.append([len(uvs) - 1, g(0, c + 1), g(0, c)])
     if cap_top:
         verts.append((cx, cy + rings[-1][0], cz))
         p = len(verts) - 1
         top = (n - 1) * sides
         for s in range(sides):
+            c = col(s)
+            uvs.append(((c + 0.5) / sides, 1.0))
             faces.append([p, top + s, top + (s + 1) % sides])
-    return mesh(name, verts, faces)
+            face_uvs.append([len(uvs) - 1, g(n - 1, c), g(n - 1, c + 1)])
+    RINGS[name] = [(cy + y, v) for (y, _), v in zip(rings, vs)]
+    return mesh(name, verts, faces, uvs, face_uvs)
 
 
 def ball(name, r, centre, scale=(1, 1, 1), sides=16, rows=12):
@@ -227,7 +262,11 @@ for k in range(len(cape_rows) - 1):
         if cape_rows[k + 1] < CAPE_SHOULDER - 1 and SLIT[0] < phi < SLIT[1]:
             continue
         faces.append([index[(k, c)], index[(k, c + 1)], index[(k + 1, c + 1)], index[(k + 1, c)]])
-cape = mesh("Cape", verts, faces)
+prof = [(y, math.hypot(*cape_point(0.0, y)[0::2])) for y in reversed(cape_rows)]
+cv = list(reversed(arc_v(prof)))
+uvs = [(c / cape_cols, cv[k]) for k in range(len(cape_rows)) for c in range(cape_cols + 1)]
+cape = mesh("Cape", verts, faces, uvs)
+RINGS["Cape"] = list(zip(reversed(cape_rows), reversed(cv)))
 mc.polyMergeVertex(cape, distance=0.01, constructionHistory=False)   # close the back seam
 assign(cape, CLOAK)
 collar = lathe("Collar", [(CAPE_TOP - 1.0, 10.6), (CAPE_TOP + 2.8, 10.2)], 16, zscale=0.82, cap_bottom=False, cap_top=False)
@@ -246,7 +285,7 @@ for c in range(cape_cols):
     if SLIT[0] < phi < SLIT[1]:
         continue
     faces.append([2 * c, 2 * c + 2, 2 * c + 3, 2 * c + 1])
-hem = mesh("HemGold", verts, faces)
+hem = mesh("HemGold", verts, faces, [(c / cape_cols, dy) for c in range(cape_cols + 1) for dy in (0.0, 1.0)])
 assign(hem, GOLD)
 bx, by, bz = cape_point(-22.0, CAPE_SHOULDER + 2.0)
 brooch = lathe("Brooch", [(0.0, 2.6), (0.9, 2.6), (1.3, 1.6)], 12, (0, 0, 0), cap_bottom=True, cap_top=True)
@@ -265,6 +304,51 @@ for tilt in (8.0, -8.0):
     mc.makeIdentity(g, apply=True, translate=True, rotate=True)
     assign(g, GOLD)
     crosses.append(g)
+# ---------------------------------------------------------------- the texture atlas: each part its own rectangle
+ATLAS = 2048
+TILES = {                              # part: (x, y, w, h) in pixels from the top left, and what it is painted as
+    "Cape": ((0, 0, 1024, 512), "white"), "Body": ((1024, 0, 1024, 512), "cloth"),
+    "LegL": ((0, 512, 512, 512), "cloth"), "LegR": ((512, 512, 512, 512), "cloth"),
+    "Skull": ((1024, 512, 512, 512), "skin"),
+    "UpperL": ((1536, 512, 256, 256), "cloth"), "UpperR": ((1792, 512, 256, 256), "cloth"),
+    "ForeL": ((1536, 768, 256, 256), "cloth"), "ForeR": ((1792, 768, 256, 256), "cloth"),
+    "Collar": ((0, 1024, 512, 128), "white"), "CollarGold": ((512, 1024, 512, 64), "gold"),
+    "HemGold": ((512, 1088, 512, 64), "gold"), "Belt": ((0, 1152, 512, 64), "cloth"),
+    "Neck": ((0, 1216, 256, 128), "skin"), "Blindfold": ((512, 1152, 512, 128), "cloth"),
+    "BlindGold": ((1024, 1024, 256, 32), "gold"), "BlindGold1": ((1024, 1056, 256, 32), "gold"),
+    "ShoeL": ((1024, 1088, 256, 128), "leather"), "ShoeR": ((1280, 1088, 256, 128), "leather"),
+    "SoleL": ((1024, 1216, 256, 32), "gold"), "SoleR": ((1280, 1216, 256, 32), "gold"),
+    "HandL": ((1536, 1024, 128, 128), "cloth"), "HandR": ((1664, 1024, 128, 128), "cloth"),
+    "ThumbL": ((1792, 1024, 64, 64), "cloth"), "ThumbR": ((1856, 1024, 64, 64), "cloth"),
+    "Buckle": ((1920, 1024, 32, 32), "gold"), "Button0": ((1952, 1024, 32, 32), "gold"),
+    "Button1": ((1984, 1024, 32, 32), "gold"), "Button2": ((2016, 1024, 32, 32), "gold"),
+    "Brooch": ((1536, 1152, 128, 128), "gold"),
+}
+PAD = 3
+
+
+def place(node):
+    """Moves the part's 0-1 UVs into its rectangle of the atlas."""
+    (x, y, w, h), _ = TILES[node]
+    sel = om.MSelectionList(); sel.add(node)
+    fn = om.MFnMesh(sel.getDagPath(0))
+    us, vs = fn.getUVs()
+    u0, u1 = (x + PAD) / ATLAS, (x + w - PAD) / ATLAS
+    v0, v1 = 1 - (y + h - PAD) / ATLAS, 1 - (y + PAD) / ATLAS
+    fn.setUVs([u0 + (u1 - u0) * u for u in us], [v0 + (v1 - v0) * v for v in vs])
+    assign(node, PAINT)
+
+
+for node in parts + [band] + crosses:
+    place(node)
+with open(ATLAS_JSON, "w") as f:
+    json.dump({"size": ATLAS, "pad": PAD,
+               "tiles": {k: {"rect": r, "kind": kind, "rings": RINGS.get(k, [])} for k, (r, kind) in TILES.items()},
+               "heights": {"knee": KNEE_Y, "elbow": ELBOW_Y, "wrist": WRIST_Y, "hip": HIP_Y, "head": HEAD_Y,
+                           "cape_top": CAPE_TOP, "cape_shoulder": CAPE_SHOULDER, "cape_hem": CAPE_HEM,
+                           "belt": 0.905 * H, "jacket_hem": 0.835 * H, "slit": SLIT, "head_k": HEAD_K}}, f, indent=1)
+import paint_pip
+paint_pip.paint(ATLAS_JSON, PNG)
 blindfold = mc.polyUnite(band, *crosses, name="Blindfold_Mesh", constructionHistory=False)[0]
 mc.xform(blindfold, scale=(HEAD_K, HEAD_K, HEAD_K), scalePivot=(0, HEAD_Y, 0), worldSpace=True)
 mc.makeIdentity(blindfold, apply=True, scale=True)

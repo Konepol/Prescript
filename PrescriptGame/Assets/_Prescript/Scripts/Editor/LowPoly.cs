@@ -380,6 +380,33 @@ namespace Prescript.EditorTools
             return m;
         }
 
+        /// <summary>
+        /// A model whose texture was hand-painted with it (light, shadow and ink lines in the texture): the stylized
+        /// shader shows it as painted and only adds the outline, highlight and rim.
+        /// </summary>
+        public static Material PaintedTexture(string name, string texturePath)
+        {
+            EnsureFolder(PaintDir);
+            string path = $"{PaintDir}/{name}.mat";
+            var shader = Shader.Find("ToonShade/Stylized");
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!m)
+            {
+                m = new Material(shader);
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.shader = shader;
+            Painted(m, Color.white, Color.black, true);
+            AssetDatabase.ImportAsset(texturePath);
+            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath));
+            m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_PaintedLight", 1f);
+            m.SetFloat("_StrokeStrength", 0f);
+            m.SetFloat("_HatchStrength", 0f);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
         /// <summary>Hair gets its own painted copy: flat colour, no specular dabs, lighter streaks.</summary>
         public static Material PaintHair(Material src)
         {
@@ -847,7 +874,7 @@ namespace Prescript.EditorTools
             foreach (var r in go.GetComponentsInChildren<Renderer>())
             {
                 var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++) mats[i] = PMat(mats[i].name);
+                for (int i = 0; i < mats.Length; i++) mats[i] = mats[i].name == "M_PipPaint" ? PaintedTexture("M_PipPaint", "Assets/_Prescript/Models/Characters/Pip_Paint.png") : PMat(mats[i].name);
                 r.sharedMaterials = mats;
                 if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
             }

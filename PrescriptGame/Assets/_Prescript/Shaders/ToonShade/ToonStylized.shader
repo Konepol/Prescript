@@ -13,6 +13,7 @@ Shader "ToonShade/Stylized"
         _BaseMap ("Texture", 2D) = "white" {}
         _BaseColor ("Tint", Color) = (1, 1, 1, 1)
         [Toggle] _UseVertexColor ("Use Vertex Colour", Float) = 0
+        _PaintedLight ("Painted Texture (light and shadow are in the texture)", Range(0, 1)) = 0
 
         [Header(Light)]
         _LightWarmth ("Lit Side Warm Tint", Color) = (1.0, 0.96, 0.88, 1)
@@ -106,6 +107,7 @@ Shader "ToonShade/Stylized"
             half _CastSoftness, _ReceiveShadow, _ShadeAmount, _UseVertexColor, _ShadowHueShift, _ShadowSaturation, _ShadowDepth, _TerminatorPos, _TerminatorSoftness;
             half _CoreShadowPos, _CoreShadowStrength, _BounceStrength, _AmbientLift;
             half _SpecSize, _SpecSoftness, _SpecStrength, _RimPower, _RimStrength;
+            half _PaintedLight;
             half _OutlineFromAlbedo, _OutlineWidth, _OutlineSmooth, _OutlineDepthPush;
             half _OutlineVariation, _OutlineThinMin, _OutlineThickMax, _OutlineVarFreq, _OutlineShiftFromLight, _OutlineShiftAmount;
             half _OutlineShiftX, _OutlineShiftY, _OutlineFadeStart, _OutlineFarMin, _OutlineOffset;
@@ -258,6 +260,11 @@ Shader "ToonShade/Stylized"
                 half3 litCol = albedo * lerp(half3(1, 1, 1), _LightWarmth.rgb, 0.8) * (l.color * 0.9 + 0.1);
                 half3 col = lerp(darkSide, litCol, toLit);
                 col += albedo * sky * _AmbientLift * 0.5;
+
+                // A hand-painted texture already holds its light and shadow: show it as painted, only as bright as the
+                // scene (so it darkens at night), and let the lamps, highlight, rim and outline go on top.
+                half exposure = clamp(0.3 + Luma(l.color) * 0.55 + Luma(sky) * 0.8, 0.32, 1.05);
+                col = lerp(col, albedo * exposure, _PaintedLight);
 
                 // Street lamps and other lights: their own falloff, banded by facing with the same painted edge.
                 #if defined(_ADDITIONAL_LIGHTS)
