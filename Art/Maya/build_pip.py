@@ -146,6 +146,27 @@ def body_radius(y):
 
 
 body = lathe("Body", BODY, 16, zscale=BODY_Z)
+# Depth by height, so the side view has a chest in front and a seat behind instead of one flat slab.
+DEPTH = [(0.78 * H, 0.0, 0.0), (0.86 * H, 0.9, 2.6), (0.95 * H, 0.2, 0.4), (1.04 * H, 0.6, 0.0), (1.2 * H, 2.4, 0.4),
+         (1.3 * H, 2.0, 0.8), (1.4 * H, 0.6, 0.6), (1.47 * H, 0.0, 0.0)]       # (height, front push, back push) in cm
+
+
+def depth_push(y):
+    for (y0, f0, b0), (y1, f1, b1) in zip(DEPTH, DEPTH[1:]):
+        if y0 <= y <= y1:
+            t = (y - y0) / (y1 - y0)
+            t = t * t * (3 - 2 * t)
+            return f0 + (f1 - f0) * t, b0 + (b1 - b0) * t
+    return 0.0, 0.0
+
+
+sel = om.MSelectionList(); sel.add(body)
+fn_body = om.MFnMesh(sel.getDagPath(0))
+pts = fn_body.getPoints(om.MSpace.kWorld)
+for i, q in enumerate(pts):
+    front, back = depth_push(q.y)
+    q.z += front * max(0.0, q.z) / 12.0 if q.z > 0 else -back * max(0.0, -q.z) / 12.0
+fn_body.setPoints(pts, om.MSpace.kWorld)
 assign(body, FORMAL); parts.append(body)
 belt = lathe("Belt", [(0.88 * H, body_radius(0.88 * H) + 0.5), (0.93 * H, body_radius(0.93 * H) + 0.5)], 16, zscale=0.72, cap_bottom=False, cap_top=False)
 assign(belt, FORMAL); parts.append(belt)
