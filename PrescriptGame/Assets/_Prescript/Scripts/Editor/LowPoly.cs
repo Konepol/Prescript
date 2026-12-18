@@ -992,6 +992,24 @@ namespace Prescript.EditorTools
             return b;
         }
 
+        /// <summary>
+        /// A familia Proselyte, as modelled in Maya: Pip's build a little taller and broader, the plain (npc) painting,
+        /// the spiky cut, the blindfold always on.
+        /// </summary>
+        public static Body MayaProselyte(Transform parent, string name, Vector3 localPos, float yaw, Material hair)
+        {
+            const float h = 1f;
+            var b = MayaBody(parent, name, "Proselyte", localPos, yaw);
+            var go = b.torso.parent.gameObject;
+            Part("HairMass", b.head, SpikyHair(), PaintHair(hair), Vector3.zero);
+            b.face = Face(b.head, 0.165f, false);
+            FitHeadPieces(go, b);
+            SheathedSword(b, h);
+            MayaCape(go, b, 0.8f);
+            MayaCollider(go, h);
+            return b;
+        }
+
         /// <summary>Celine, the Proxy, as modelled in Maya: the long open cape, the three-piece suit, silver hair in a low ponytail.</summary>
         public static Body MayaCeline(Transform parent, string name, Vector3 localPos, float yaw)
         {

@@ -1985,13 +1985,6 @@ namespace Prescript.EditorTools
         static FamiliaRefs BuildFamilia()
         {
             var g = new GameObject("Familia").transform;
-            Actor Add(string name, Vector3 pos, float yaw, FigureKind kind, out Transform torso)
-            {
-                var fig = Figure(name, g, pos, yaw, kind, out torso);
-                var actor = fig.AddComponent<Actor>();
-                Wire(actor, "torso", torso);
-                return actor;
-            }
             var refs = new FamiliaRefs();
             // Pip is the Maya model (Art/Maya/build_character.py), placed as a prefab instance.
             var pipBody = LowPoly.MayaPip(g, "Pip", new Vector3(23.4f, 0f, -7.4f), 90f);
@@ -1999,12 +1992,16 @@ namespace Prescript.EditorTools
             pipBody.face.mood = FaceMood.Smile;
             refs.pip = pipBody.torso.parent.gameObject.AddComponent<Actor>();
             Wire(refs.pip, "torso", pipBody.torso);
-            refs.others = new[]
+            // The rest of the familia: the Maya Proselyte, each with their own hair colour.
+            Actor Proselyte(string name, float z, string hair)
             {
-                Add("Proselyte_A", new Vector3(23.4f, 0f, -5.9f), 90f, FigureKind.Proselyte, out _),
-                Add("Proselyte_B", new Vector3(23.4f, 0f, -4.4f), 90f, FigureKind.Proselyte, out _),
-                Add("Proselyte_C", new Vector3(23.4f, 0f, -2.9f), 90f, FigureKind.Proselyte, out _),
-            };
+                var body = LowPoly.MayaProselyte(g, name, new Vector3(23.4f, 0f, z), 90f, M(hair));
+                body.torso.gameObject.AddComponent<IdleBreathe>();
+                var actor = body.torso.parent.gameObject.AddComponent<Actor>();
+                Wire(actor, "torso", body.torso);
+                return actor;
+            }
+            refs.others = new[] { Proselyte("Proselyte_A", -5.9f, "M_Trim"), Proselyte("Proselyte_B", -4.4f, "M_Formal"), Proselyte("Proselyte_C", -2.9f, "M_ConcreteDark") };
             // Celine is the Maya model too (Art/Maya/build_character.py), the long open cape over the suit.
             var celineBody = LowPoly.MayaCeline(g, "Celine", new Vector3(26.9f, 0f, -5.2f), 215f);
             celineBody.torso.gameObject.AddComponent<IdleBreathe>();

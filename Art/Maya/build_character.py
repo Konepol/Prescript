@@ -30,6 +30,8 @@ import maya.api.OpenMayaAnim as oma
 SPECS = {
     "pip": dict(name="Pip", height=0.97, width=1.0, blindfold=True, cape="short", slit=(-34.0, -14.0), brooch=True,
                 suit="proselyte", belt=True, buttons=(0.98, 1.05, 1.12), detail="hero"),
+    "proselyte": dict(name="Proselyte", height=1.0, width=1.05, blindfold=True, cape="short", slit=(-34.0, -14.0),
+                      brooch=True, suit="proselyte", belt=True, buttons=(1.0, 1.08, 1.16), detail="npc"),
     "celine": dict(name="Celine", height=1.06, width=1.0, blindfold=False, cape="long", slit=(-30.0, 30.0),
                    brooch=False, suit="proxy", belt=False, buttons=(1.08, 1.17, 1.235, 1.3), detail="hero"),
 }
