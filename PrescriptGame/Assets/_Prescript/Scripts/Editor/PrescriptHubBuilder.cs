@@ -1884,8 +1884,14 @@ namespace Prescript.EditorTools
             (new Vector3(52, 0.15f, 4.8f), Vector3.forward), (new Vector3(84, 0.15f, 4.8f), Vector3.forward), (new Vector3(102, 0.15f, 4.8f), Vector3.forward),
             (new Vector3(24, 0.15f, 65.2f), Vector3.forward), (new Vector3(46, 0.15f, 65.2f), Vector3.forward),
             (new Vector3(76, 0.15f, 65.2f), Vector3.forward), (new Vector3(98, 0.15f, 65.2f), Vector3.forward),
-            (new Vector3(4.8f, 0.15f, 22), Vector3.right), (new Vector3(4.8f, 0.15f, 60), Vector3.right),
+            (new Vector3(4.8f, 0.15f, 22), Vector3.right), (new Vector3(4.8f, 0.15f, 54), Vector3.right),
             (new Vector3(55.2f, 0.15f, 36), Vector3.right), (new Vector3(64.8f, 0.15f, 52), Vector3.left),
+            // The far kerbs, so the night streets are pools of light a few steps apart, not one lamp a block.
+            (new Vector3(26, 0.15f, 15.2f), Vector3.back), (new Vector3(72, 0.15f, 15.2f), Vector3.back), (new Vector3(94, 0.15f, 15.2f), Vector3.back),
+            (new Vector3(15.2f, 0.15f, 40), Vector3.left), (new Vector3(64.8f, 0.15f, 22), Vector3.left), (new Vector3(55.2f, 0.15f, 61), Vector3.right),
+            (new Vector3(10, 0.15f, 74.8f), Vector3.back), (new Vector3(60, 0.15f, 74.8f), Vector3.back), (new Vector3(88, 0.15f, 74.8f), Vector3.back),
+            // Thumb street.
+            (new Vector3(104.8f, 0.15f, 26), Vector3.right), (new Vector3(115.2f, 0.15f, 40), Vector3.left), (new Vector3(104.8f, 0.15f, 54), Vector3.right),
         };
 
         static void BuildStreetLights(Transform env)
@@ -1908,7 +1914,7 @@ namespace Prescript.EditorTools
                 poleCol.center = new Vector3(0f, 2.3f, 0f);
                 poleCol.radius = 0.1f;
                 poleCol.height = 4.6f;
-                var l = AddLight(root, "Sodium", new Vector3(0f, 3.9f, -0.95f), Palette.Sodium, 52f, 22f, LightType.Spot);
+                var l = AddLight(root, "Sodium", new Vector3(0f, 3.9f, -0.95f), Palette.Sodium, 115f, 22f, LightType.Spot);
                 StreetLamps.Add(l);
                 l.transform.localRotation = Quaternion.Euler(90, 0, 0);
                 l.spotAngle = 125f;
