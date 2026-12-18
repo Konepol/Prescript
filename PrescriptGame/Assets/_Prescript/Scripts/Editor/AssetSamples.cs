@@ -33,6 +33,7 @@ namespace Prescript.EditorTools
             BuildPip(new Vector3(2.7f, 0f, -1.6f), 186f);
             BuildPipMaya(new Vector3(10.5f, 0f, -1.5f), 180f);
             BuildCeline(new Vector3(4.6f, 0f, -1.7f), 192f);
+            MayaCeline(null, "CelineMaya", new Vector3(6.8f, 0f, -1.7f), 186f);
             BuildThumb("ThumbSoldier", new Vector3(-5.6f, 0f, -1.3f), 168f, false);
             BuildThumb("ThumbCapo", new Vector3(-7.6f, 0f, -1.5f), 176f, true);
             BuildBuilding(new Vector3(1.5f, 0f, 3.2f));
@@ -187,6 +188,30 @@ namespace Prescript.EditorTools
 
         public static string PipMayaShots()
         {
+            var p = TurnShots("PipMaya", "pipmaya", 1f);
+            var wearer = p.GetComponent<BlindfoldWearer>();
+            Vector3 head = p.position + Vector3.up * 1.6f;
+            wearer.Wear(false);
+            Shot("pipmaya_dusk", head + p.forward * 1.1f + p.right * 0.25f + Vector3.up * 0.04f, head + Vector3.up * 0.02f, 35f);
+            wearer.Wear(true);
+            Motion(p, "pipmaya", 1.5f);
+            return "Shots in " + ShotDir;
+        }
+
+        /// <summary>The Maya Celine from all sides, posed and in motion, and beside the code-built one.</summary>
+        public static string CelineMayaShots()
+        {
+            var p = TurnShots("CelineMaya", "celinemaya", 1.06f / 0.97f);
+            var code = GameObject.Find("Celine").transform;
+            Vector3 both = (p.position + code.position) / 2f + Vector3.up * 1.0f;
+            Shot("celinemaya_compare", both + p.forward * 5.2f + Vector3.up * 0.15f, both, 35f);
+            Motion(p, "celinemaya", 1.6f);
+            return "Shots in " + ShotDir;
+        }
+
+        /// <summary>Front, three-quarter, side, back and face of a Maya character, then a pose that bends the rig.</summary>
+        static Transform TurnShots(string objName, string prefix, float k)
+        {
             Build();
             Directory.CreateDirectory(ShotDir);
             var sun = GameObject.Find("Sun").GetComponent<Light>();
@@ -194,13 +219,14 @@ namespace Prescript.EditorTools
             Afternoon(sun);
             Shot("warmup", new Vector3(0f, 2f, -8f), Vector3.zero, 50f);
             File.Delete($"{ShotDir}/warmup.png");
-            var p = GameObject.Find("PipMaya").transform;
-            Vector3 mid = p.position + Vector3.up * 0.95f, head = p.position + Vector3.up * 1.6f;
-            Shot("pipmaya_front", mid + p.forward * 3.6f + Vector3.up * 0.1f, mid, 35f);
-            Shot("pipmaya_three", mid + (p.forward + p.right).normalized * 3.6f + Vector3.up * 0.2f, mid, 35f);
-            Shot("pipmaya_side", mid + p.right * 3.6f, mid, 35f);
-            Shot("pipmaya_back", mid - p.forward * 3.6f + Vector3.up * 0.3f, mid, 35f);
-            Shot("pipmaya_face", head + p.forward * 1.1f + p.right * 0.25f + Vector3.up * 0.08f, head + Vector3.up * 0.03f, 35f);
+            var p = GameObject.Find(objName).transform;
+            Vector3 mid = p.position + Vector3.up * 0.95f * k, head = p.position + Vector3.up * 1.6f * k;
+            float d = 3.6f * k;
+            Shot(prefix + "_front", mid + p.forward * d + Vector3.up * 0.1f, mid, 35f);
+            Shot(prefix + "_three", mid + (p.forward + p.right).normalized * d + Vector3.up * 0.2f, mid, 35f);
+            Shot(prefix + "_side", mid + p.right * d, mid, 35f);
+            Shot(prefix + "_back", mid - p.forward * 2.0f * k + Vector3.up * 0.3f, mid, 55f);   // close, so the buildings behind stay out of it
+            Shot(prefix + "_face", head + p.forward * 1.1f + p.right * 0.25f + Vector3.up * 0.08f, head + Vector3.up * 0.03f, 35f);
             // The rig bends where the game bends it: a step, a raised forearm, a turned head.
             var t = p.Find("Torso");
             Transform hipL = t.Find("HipL"), kneeL = t.Find("HipL/Knee"), armR = t.Find("ArmR"), elbowR = t.Find("ArmR/Elbow"), headB = t.Find("Head");
@@ -210,14 +236,9 @@ namespace Prescript.EditorTools
             armR.localRotation *= Quaternion.Euler(-35f, 0f, 0f);
             elbowR.localRotation *= Quaternion.Euler(-80f, 0f, 0f);
             headB.localRotation *= Quaternion.Euler(0f, 30f, 0f);
-            BakedShot(p, "pipmaya_pose", mid + (p.forward - p.right).normalized * 3.4f + Vector3.up * 0.2f, mid, 35f);
+            BakedShot(p, prefix + "_pose", mid + (p.forward - p.right).normalized * 3.4f * k + Vector3.up * 0.2f, mid, 35f);
             hipL.localRotation = rest[0]; kneeL.localRotation = rest[1]; armR.localRotation = rest[2]; elbowR.localRotation = rest[3]; headB.localRotation = rest[4];
-            var wearer = p.GetComponent<BlindfoldWearer>();
-            wearer.Wear(false);
-            Shot("pipmaya_dusk", head + p.forward * 1.1f + p.right * 0.25f + Vector3.up * 0.04f, head + Vector3.up * 0.02f, 35f);
-            wearer.Wear(true);
-            Motion(p, "pipmaya", 1.5f);
-            return "Shots in " + ShotDir;
+            return p;
         }
 
         static void BuildPip(Vector3 pos, float yaw)

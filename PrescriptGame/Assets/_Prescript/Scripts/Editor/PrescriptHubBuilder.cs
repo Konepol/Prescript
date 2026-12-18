@@ -2038,7 +2038,7 @@ namespace Prescript.EditorTools
                 return actor;
             }
             var refs = new FamiliaRefs();
-            // Pip is the Maya model (Art/Maya/build_pip.py), placed as a prefab instance.
+            // Pip is the Maya model (Art/Maya/build_character.py), placed as a prefab instance.
             var pipBody = LowPoly.MayaPip(g, "Pip", new Vector3(23.4f, 0f, -7.4f), 90f);
             pipBody.torso.gameObject.AddComponent<IdleBreathe>();
             pipBody.face.mood = FaceMood.Smile;

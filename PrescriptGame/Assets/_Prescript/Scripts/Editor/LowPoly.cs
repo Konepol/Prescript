@@ -867,7 +867,7 @@ namespace Prescript.EditorTools
         }
 
         /// <summary>
-        /// Pip as modelled in Maya (Art/Maya/build_pip.py): one skinned body on the game's bone names, the blindfold
+        /// Pip as modelled in Maya (Art/Maya/build_character.py): one skinned body on the game's bone names, the blindfold
         /// its own skinned piece. The scene holds the FBX as a prefab instance, so it can be moved and scaled by hand;
         /// the hair, face images and sword attach here as separate pieces, and the names the game looks for
         /// (Torso, Head, LookPoint, Torso/Sheath/SheathedSword) are all there.
@@ -896,10 +896,13 @@ namespace Prescript.EditorTools
             return go;
         }
 
-        public static Body MayaPip(Transform parent, string name, Vector3 localPos, float yaw)
+        /// <summary>
+        /// A character modelled in Maya (Art/Maya/build_character.py), placed as a prefab instance: one skinned body
+        /// on the game's bone names with its painted texture. The caller adds hair, face, sword and the rest.
+        /// </summary>
+        static Body MayaBody(Transform parent, string name, string who, Vector3 localPos, float yaw)
         {
-            const string fbx = "Assets/_Prescript/Models/Characters/Pip.fbx";
-            const float h = 0.97f;
+            string fbx = $"Assets/_Prescript/Models/Characters/{who}.fbx";
             AssetDatabase.ImportAsset(fbx);
             var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(fbx));
             go.name = name;
@@ -907,10 +910,12 @@ namespace Prescript.EditorTools
             root.SetParent(parent, false);
             root.localPosition = localPos;
             root.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            string paint = $"M_{who}Paint";
             foreach (var r in go.GetComponentsInChildren<Renderer>())
             {
                 var mats = r.sharedMaterials;
-                for (int i = 0; i < mats.Length; i++) mats[i] = mats[i].name == "M_PipPaint" ? PaintedTexture("M_PipPaint", "Assets/_Prescript/Models/Characters/Pip_Paint.png") : PMat(mats[i].name);
+                for (int i = 0; i < mats.Length; i++)
+                    mats[i] = mats[i].name == paint ? PaintedTexture(paint, $"Assets/_Prescript/Models/Characters/{who}_Paint.png") : PMat(mats[i].name);
                 r.sharedMaterials = mats;
                 if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
                 PrefabUtility.RecordPrefabInstancePropertyModifications(r);
@@ -922,9 +927,15 @@ namespace Prescript.EditorTools
             b.lookPoint = new GameObject("LookPoint").transform;
             b.lookPoint.SetParent(b.torso, false);
             b.lookPoint.position = b.head.position;
-            b.hair = MessyHairRig(root, b, PaintHair(Mat("M_Rust")));
-            b.face = Face(b.head, 0.165f, true);
-            // The Maya skull is 14 cm, not 16 (six heads tall), so the hair and face images shrink with it about the head.
+            return b;
+        }
+
+        /// <summary>
+        /// The Maya skull is 14 cm, not 16 (six heads tall), so hair and face pieces drawn for 16 cm shrink with it,
+        /// along with the springs' head colliders.
+        /// </summary>
+        static void FitHeadPieces(GameObject go, Body b)
+        {
             const float headK = 14f / 16f;
             foreach (Transform piece in b.head)
             {
@@ -938,15 +949,38 @@ namespace Prescript.EditorTools
                         spring.colliderOffsets[i] *= headK;
                         spring.colliderRadii[i] *= headK;
                     }
-            SheathedSword(b, h);
+        }
 
+        static void MayaCape(GameObject go, Body b, float depth)
+        {
             var sway = go.AddComponent<CloakSway>();
             sway.body = b.torso;
             var chains = new List<Transform>();
             for (int i = 0; i < 16; i++) chains.Add(b.torso.Find($"Cape_{i:00}"));
             sway.chains = chains.ToArray();
-            sway.depth = 0.8f;
+            sway.depth = depth;
             sway.arms = new[] { b.armL, b.armR };
+        }
+
+        static void MayaCollider(GameObject go, float h)
+        {
+            var col = go.AddComponent<CapsuleCollider>();
+            col.center = new Vector3(0f, 0.9f * h, 0f);
+            col.height = 1.8f * h;
+            col.radius = 0.26f;
+        }
+
+        public static Body MayaPip(Transform parent, string name, Vector3 localPos, float yaw)
+        {
+            const float h = 0.97f;
+            var b = MayaBody(parent, name, "Pip", localPos, yaw);
+            var root = b.torso.parent;
+            var go = root.gameObject;
+            b.hair = MessyHairRig(root, b, PaintHair(Mat("M_Rust")));
+            b.face = Face(b.head, 0.165f, true);
+            FitHeadPieces(go, b);
+            SheathedSword(b, h);
+            MayaCape(go, b, 0.8f);
 
             var wearer = go.AddComponent<BlindfoldWearer>();
             wearer.blindfold = root.Find("Blindfold_Mesh").gameObject;     // skinned to the Head bone in Maya
@@ -954,11 +988,24 @@ namespace Prescript.EditorTools
             wearer.fringe = b.head.Find("HairFringe_0");
             wearer.hair = b.hair;
             wearer.Wear(true);
+            MayaCollider(go, h);
+            return b;
+        }
 
-            var col = go.AddComponent<CapsuleCollider>();
-            col.center = new Vector3(0f, 0.9f * h, 0f);
-            col.height = 1.8f * h;
-            col.radius = 0.26f;
+        /// <summary>Celine, the Proxy, as modelled in Maya: the long open cape, the three-piece suit, silver hair in a low ponytail.</summary>
+        public static Body MayaCeline(Transform parent, string name, Vector3 localPos, float yaw)
+        {
+            const float h = 1.06f;
+            var b = MayaBody(parent, name, "Celine", localPos, yaw);
+            var root = b.torso.parent;
+            var go = root.gameObject;
+            b.hair = PonytailRig(root, b, PaintHair(Mat("M_HairSilver")), h);
+            b.face = Face(b.head, 0.165f, true);
+            FitHeadPieces(go, b);
+            SheathedSword(b, h);
+            MayaCape(go, b, 1.4f);
+            MayaCollider(go, h);
+            b.face.SetMood(FaceMood.Neutral);
             return b;
         }
 

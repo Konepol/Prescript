@@ -1,6 +1,6 @@
 """Paints the atlas of a static model (a building or a prop) from the JSON its Maya script writes.
 
-Like paint_pip.py, the light, shadow and ink are painted into the texture; the game only adds the outline, highlights
+Like paint_character.py, the light, shadow and ink are painted into the texture; the game only adds the outline, highlights
 and lamps. Buildings can be turned any way in the game, so the painted light comes from above (tops lighter, the
 lower wall and the undersides darker, shadows under every ledge) rather than from one side.
 

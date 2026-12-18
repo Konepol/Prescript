@@ -1,11 +1,12 @@
 """
-Paints Pip's texture atlas (Pip_Paint.png) in the manner of Library of Ruina's character art: a flat base colour, one
-painted shadow shape with a slightly wobbly edge, a soft airbrush toward the bottom, and dark ink lines for folds,
-creases, seams and hems. The light is painted in, from Pip's left, in front and above; Unity only adds the outline and
-highlights. Called by build_pip.py with the atlas layout it writes (Pip_atlas.json).
+Paints a character's texture atlas (<Name>_Paint.png) in the manner of Library of Ruina's character art: a flat base
+colour, one painted shadow shape with a slightly wobbly edge, a soft airbrush toward the bottom, and dark ink lines for
+folds, creases, seams and hems. The light is painted in, from the character's left, in front and above; Unity only adds
+the outline and highlights. Called by build_character.py with the atlas layout it writes (<Name>_atlas.json), whose
+"style" says which costume to paint.
 
-UVs of a tube part: u runs around it with the front at 0.5 and the seam at the back (u = 0.25 is Pip's right side,
-0.75 Pip's left); v runs along it from its first ring (0) to its last (1). Image rows run from the top down.
+UVs of a tube part: u runs around it with the front at 0.5 and the seam at the back (u = 0.25 is the character's right
+side, 0.75 the left); v runs along it from its first ring (0) to its last (1). Image rows run from the top down.
 """
 import json
 import math
@@ -22,6 +23,11 @@ PALETTE = {
     "gold":    {"base": "#d9b25b", "shade": "#a47934", "ink": "#5a3b14"},
     "skin":    {"base": "#f2d3b8", "shade": "#d9a68d", "ink": "#8b5a48"},
 }
+# The Proxy's three-piece suit: a true black jacket and trousers, a charcoal waistcoat, a white shirt and black tie.
+PROXY = {
+    "cloth":   {"base": "#2a2a31", "shade": "#15151a", "ink": "#040406"},
+    "vest":    {"base": "#4a4a55", "shade": "#2b2b33", "ink": "#08080b"},
+}
 LIGHT = np.array([0.62, 0.5, 0.6])          # x (Pip's left), y (up), z (front)
 LIGHT = LIGHT / np.linalg.norm(LIGHT)
 INK = 2.4                                   # line weight, so the ink still reads at play distance
@@ -34,10 +40,10 @@ def rgb(hexstr):
 class Tile:
     """One part's rectangle of the atlas, painted in its own u, v."""
 
-    def __init__(self, img, rect, pad, kind, rings):
+    def __init__(self, img, rect, pad, kind, rings, palette=PALETTE):
         x, y, w, h = rect
         self.img, self.x, self.y, self.w, self.h, self.pad = img, x, y, w, h, pad
-        self.pal = {k: rgb(v) for k, v in PALETTE[kind].items()}
+        self.pal = {k: rgb(v) for k, v in palette[kind].items()}
         self.pal["light"] = self.pal["base"] + (1.0 - self.pal["base"]) * 0.16
         self.pal["core"] = self.pal["shade"] * 0.72
         self.rings = rings
@@ -46,6 +52,11 @@ class Tile:
         py = 1.0 - (np.arange(h) + 0.5 - pad) / (h - 2 * pad)
         self.U, self.V = np.meshgrid(px, py)
         self.col = np.ones((h, w, 3), np.float32) * self.pal["base"]
+
+    def y_of(self, v):
+        """The world height of each v on this part: the inverse of v_at."""
+        r = sorted(self.rings, key=lambda yv: yv[1])
+        return np.interp(v, [b for _, b in r], [a for a, _ in r])
 
     def v_at(self, y):
         """The v of a world height on this part (its rings run bottom to top, or top to bottom for the cape)."""
@@ -218,7 +229,62 @@ def paint_body(t, H, hero=False):
             t.dashes([(u + 0.02, hem + 0.04), (u + 0.02, cape - 0.02)], alpha=0.35)
 
 
-def paint_arm(t, H, left, fore, hero=False):
+def paint_proxy_body(t, H, hero=False):
+    """The Proxy's three-piece suit: the jacket opens in a deep V over the waistcoat, which opens on the shirt and tie.
+    The long cape hangs over the sides and back, so only the front is in the light."""
+    h = H["h"]
+    hem = t.v_at(H["jacket_hem"])
+    Y = t.y_of(t.V)
+    du = np.abs(t.U - 0.5)
+
+    def vee(top_y, bottom_y, half):                     # a V opening, from half-width `half` at the top to a point
+        return np.clip((Y - bottom_y) / (top_y - bottom_y), 0, 1) * half
+
+    t.shade_tube()
+    if hero:
+        t.core_tube()
+        t.light_tube()
+        t.grain(seed=21)
+    t.airbrush(0.12)
+    lit = 1.0 - 0.4 * np.clip((-0.12 - t._lam_tube()) / 0.025, 0, 1)   # the same painted shadow, on what shows in the V
+    vest, white, black = rgb(PROXY["vest"]["base"]), rgb(PALETTE["white"]["base"]), rgb(PROXY["cloth"]["shade"]) * 0.8
+    jacket_v = vee(1.45 * h, 1.10 * h, 0.105)
+    vest_v = vee(1.45 * h, 1.33 * h, 0.06)
+    open_jacket = (du < jacket_v) & (Y < 1.46 * h)
+    t.fill(open_jacket, vest * lit[..., None])
+    shirt = (du < vest_v) & (Y < 1.46 * h)
+    t.fill(shirt, white * (0.75 + 0.25 * lit)[..., None])
+    tie = (du < 0.011 + 0.006 * np.clip((Y - 1.4 * h) / (0.04 * h), 0, 1)) & (Y > 1.33 * h) & (Y < 1.46 * h)
+    t.fill(tie, black)
+    lapel = (du >= jacket_v) & (du < jacket_v + 0.032) & (Y > 1.2 * h) & (Y < 1.46 * h)
+    t.fill(lapel, t.pal["base"] * 1.35, 0.85)         # the silk facing of the lapels, a touch lighter
+    # the cape's shadow over the sides and back; only the front stays in the light
+    edge = 0.115 + 0.01 * np.sin(t.V * 23.0)
+    t.fill(np.clip((du - edge) / 0.02, 0, 1), t.pal["shade"], 0.9)
+    # ink: the lapel edges and notches, the waistcoat's and shirt's V, the jacket's hem and closing below the V
+    for side in (-1, 1):
+        top, mid, bot = t.v_at(1.45 * h), t.v_at(1.2 * h), t.v_at(1.10 * h)
+        t.stroke([(0.5 + side * 0.105, top), (0.5, bot)], 1.6, 1.2)
+        t.stroke([(0.5 + side * 0.137, top), (0.5 + side * 0.137 - side * 0.032 * 0.9, t.v_at(1.25 * h)), (0.5 + side * 0.03, mid)], 1.2, 0.8)
+        t.stroke([(0.5 + side * 0.06, top), (0.5, t.v_at(1.33 * h))], 1.2, 1.0)
+        t.stroke([(0.5 + side * 0.13, t.v_at(1.37 * h)), (0.5 + side * 0.105 * 0.78, t.v_at(1.37 * h) - 0.01)], 1.2, 0.8)   # the notch
+    t.stroke([(0.5, t.v_at(1.10 * h)), (0.5, hem)], 1.6, 1.6)
+    t.ring_line(hem, 2.0, wobble=0.004)
+    t.stroke([(0.489, t.v_at(1.4 * h)), (0.511, t.v_at(1.4 * h))], 1.0, 1.0)  # the tie's knot
+    if hero:
+        for side in (-1, 1):                                          # straight pocket flaps at the hips
+            u0 = 0.5 + side * 0.09
+            y = t.v_at(0.93 * h)
+            t.stroke([(u0, y), (u0 + side * 0.085, y)], 1.6, 1.6)
+            t.stroke([(u0, y), (u0 + side * 0.004, y - 0.035), (u0 + side * 0.081, y - 0.035), (u0 + side * 0.085, y)], 0.6, 0.6, alpha=0.6)
+        y = t.v_at(1.31 * h)                                          # the breast pocket on the left
+        t.stroke([(0.64, y), (0.7, y + 0.006)], 1.4, 1.4)
+        t.dashes([(0.5 + 0.12, t.v_at(1.45 * h)), (0.5 + 0.03, t.v_at(1.2 * h))], alpha=0.35)   # lapel stitching
+        t.dashes([(0.5 - 0.12, t.v_at(1.45 * h)), (0.5 - 0.03, t.v_at(1.2 * h))], alpha=0.35)
+        t.dashes([(0.0, hem + 0.025), (1.0, hem + 0.025)], alpha=0.4)
+
+
+def paint_arm(t, H, left, fore, hero=False, style=None):
     inner = 0.25 if left else 0.75                 # the side facing the body
     outer = 0.75 if left else 0.25
     t.shade_tube(offset=0.05)
@@ -227,6 +293,10 @@ def paint_arm(t, H, left, fore, hero=False):
         t.light_tube()
         t.grain(seed=31 + 2 * left + fore)
     t.airbrush(0.14)
+    style = style or {}
+    proxy = style.get("suit") == "proxy"
+    if style.get("cape") == "long":
+        t.band(-0.2, 1.3, t.pal["shade"], 0.0, amount=0.45)          # the long cape hangs over the whole arm
     if fore:
         e = 0.95
         t.ring_line(0.07, 1.8)                                     # the cuff
@@ -234,7 +304,10 @@ def paint_arm(t, H, left, fore, hero=False):
         for dv in (0.0, 0.05):
             t.stroke([(inner - 0.08, e - dv), (inner, e - dv - 0.04), (inner + 0.08, e - dv - 0.01)], 0.8, 2.0)
         t.stroke([(inner + 0.12, 0.45), (inner + 0.05, 0.3)], 1.8, 0.5)
-        if hero:
+        if proxy:
+            t.band(0.0, 0.045, rgb(PALETTE["white"]["base"]) * 0.85, 0.0)   # the shirt cuff showing past the sleeve
+            t.ring_line(0.045, 1.0, alpha=0.7)
+        if hero and not proxy:
             gold = rgb(PALETTE["gold"]["base"])
             t.stroke([(0.0, 0.11), (1.0, 0.11)], 0.9, 0.9, gold, 0.9)          # gold piping above the cuff
             for dv in (0.035, 0.075):                                            # two cuff buttons on the outside
@@ -242,16 +315,17 @@ def paint_arm(t, H, left, fore, hero=False):
             t.dashes([(inner, 0.13), (inner + 0.01, 0.9)], alpha=0.35)          # the inner seam
     else:
         cape = t.v_at(H["cape_hem"])
-        t.band(cape - 0.05, 1.3, t.pal["shade"], 0.015)            # under the cape
+        if style.get("cape") != "long":
+            t.band(cape - 0.05, 1.3, t.pal["shade"], 0.015)        # under the cape
         for dv in (0.03, 0.08):
             t.stroke([(inner - 0.07, dv + 0.03), (inner, dv), (inner + 0.07, dv + 0.025)], 0.8, 2.0)
         t.stroke([(inner + 0.02, 0.35), (inner - 0.04, 0.18)], 1.6, 0.5)
         if hero:
-            t.dashes([(inner, 0.05), (inner + 0.01, cape - 0.05)], alpha=0.35)
+            t.dashes([(inner, 0.05), (inner + 0.01, min(cape, 1.0) - 0.05)], alpha=0.35)
 
 
-def paint_cape(t, H, hero=False):
-    shoulder, slit = t.v_at(H["cape_shoulder"]), H["slit"]
+def paint_cape(t, H, hero=False, style=None):
+    shoulder, slit = t.v_at(H["cape_shoulder"]), H.get("slit_edges", H["slit"])
     s0, s1 = (slit[0] + 180) / 360, (slit[1] + 180) / 360
     t.shade_tube(offset=0.08)
     if hero:
@@ -281,8 +355,14 @@ def paint_cape(t, H, hero=False):
         t.stroke([(u, 0.0), (u + bend, top * 0.5), (u + bend * 0.4, top)], 2.6, 0.4)
         if k % 3 == 1:
             t.stroke([(u + 0.025, 0.0), (u + 0.02, top * 0.35)], 1.6, 0.3)
-    for u in (s0, s1):                                               # the edges of the parting under the brooch
-        t.stroke([(u, 0.0), (u, shoulder)], 2.2, 1.2)
+    style = style or {}
+    open_to = t.v_at(H["open_below"]) if "open_below" in H else shoulder
+    if style.get("suit") == "proxy":                                 # gold trim down the open front
+        gold = rgb(PALETTE["gold"]["base"])
+        for u, d in ((s0, -1), (s1, 1)):
+            t.stroke([(u + d * 0.012, 0.0), (u + d * 0.012, open_to)], 2.4, 2.4, gold, 1.0)
+    for u in (s0, s1):                                               # the edges of the parting
+        t.stroke([(u, 0.0), (u, open_to)], 2.2, 1.2)
     t.ring_line(shoulder + 0.02, 1.0, alpha=0.35, wobble=0.005)      # where the yoke turns over the shoulder
     t.ring_line(0.012, 2.4)
     if hero:
@@ -290,16 +370,35 @@ def paint_cape(t, H, hero=False):
         t.stroke([(u, 0.07 + 0.004 * math.sin(u * 40)) for u in np.linspace(0, 1, 96)], 1.0, 1.0, gold, 0.95)   # a gold line inside the hem
         t.dashes([(0.0, 0.1), (1.0, 0.1)], alpha=0.3)
         for u in (s0, s1):
-            t.dashes([(u + (0.012 if u == s1 else -0.012), 0.02), (u + (0.012 if u == s1 else -0.012), shoulder)], alpha=0.35)
+            t.dashes([(u + (0.024 if u == s1 else -0.024), 0.02), (u + (0.024 if u == s1 else -0.024), open_to)], alpha=0.35)
 
 
-def paint_skull(t, H, hero=False):
+def paint_lining(t, H, hero=False):
+    """The inside of the cape: the same white, in its own shadow, with soft fold valleys."""
+    t.fill(np.ones_like(t.U), t.pal["base"] * 0.55 + t.pal["shade"] * 0.45)
+    shoulder = t.v_at(H["cape_shoulder"])
+    fade = np.clip((shoulder - t.V) / max(shoulder, 1e-3), 0, 1) ** 0.8
+    valley = np.zeros_like(t.U)
+    for k in range(12):
+        u = (k + 0.5) / 12
+        d = np.abs(((t.U - u + 0.5) % 1.0) - 0.5)
+        valley = np.maximum(valley, np.clip(1 - d / 0.03, 0, 1))
+    t.fill(valley * fade, t.pal["shade"] * 0.85, 0.7)
+    if hero:
+        t.grain(0.03, seed=43)
+    t.airbrush(0.08, high=0.12)                                      # darkest up under the shoulders
+    t.ring_line(0.012, 1.6, alpha=0.6)
+
+
+def paint_skull(t, H, hero=False, blindfold=True):
     t.shade_ball(offset=-0.18)
     if hero:                                                         # a lit plane on the cheek toward the light
         lat = (t.V - 0.5) * math.pi
         a = 2 * math.pi * (t.U + 0.5)
         lam = np.sin(a) * np.cos(lat) * LIGHT[0] + np.sin(lat) * LIGHT[1] + np.cos(a) * np.cos(lat) * LIGHT[2]
         t.fill(np.clip((lam - 0.7) / 0.03, 0, 1), t.pal["light"], 0.6)
+    if not blindfold:
+        return
     # a thin shadow the blindfold casts just below itself
     eye = t.v_at(H["head"] - 1.0 * H["head_k"])
     t.band(eye - 0.03, eye + 0.02, t.pal["shade"], 0.004, soft=0.005, amount=0.8)
@@ -329,9 +428,16 @@ def paint_white_ring(t, hero=False):
         t.dashes([(0.0, 0.2), (1.0, 0.2)], alpha=0.3)
 
 
-def paint_small(t, name, hero):
+def paint_small(t, name, hero, style=None):
     """Hands (gloves), thumbs, shoes, the belt and the blindfold band."""
     t.shade_tube(offset=0.05)
+    if name.startswith("Shoe") and (style or {}).get("suit") == "proxy":   # the Proxies' gold toe caps
+        gold = PALETTE["gold"]
+        cap = np.clip((0.15 - np.abs(t.U - 0.5)) / 0.01, 0, 1) * np.clip((0.7 - t.V) / 0.01, 0, 1)
+        t.fill(cap, rgb(gold["base"]))
+        lam = t._lam_tube()
+        t.fill(cap * np.clip((-0.1 - lam) / 0.03, 0, 1), rgb(gold["shade"]))
+        t.stroke([(0.35, 0.0), (0.35, 0.7), (0.5, 0.72), (0.65, 0.7), (0.65, 0.0)], 1.2, 1.2, rgb(gold["ink"]))
     if hero:
         t.core_tube(offset=0.05)
         t.light_tube(amount=0.9 if name.startswith("Shoe") else 0.6)
@@ -348,7 +454,8 @@ def paint_small(t, name, hero):
         for u in (0.02, 0.06, 0.94, 0.98):
             t.stroke([(u, 0.2), (u + 0.02, 0.8)], 0.8, 0.4, alpha=0.6)
     elif name.startswith("Shoe"):
-        t.stroke([(0.38, 0.62), (0.5, 0.7), (0.62, 0.62)], 1.2, 1.2)  # the toe cap
+        if (style or {}).get("suit") != "proxy":
+            t.stroke([(0.38, 0.62), (0.5, 0.7), (0.62, 0.62)], 1.2, 1.2)  # the toe cap
         t.stroke([(0.5, 0.75), (0.5, 0.97)], 1.0, 1.0, alpha=0.7)     # the laces
         for dv in (0.8, 0.88):
             t.stroke([(0.47, dv), (0.53, dv + 0.02)], 0.9, 0.9, alpha=0.8)
@@ -365,28 +472,33 @@ def paint(atlas_json, out_png, detail="npc"):
     with open(atlas_json) as f:
         atlas = json.load(f)
     size, pad, H = atlas["size"], atlas["pad"], atlas["heights"]
+    style = atlas.get("style", {})
+    proxy = style.get("suit") == "proxy"
+    palette = dict(PALETTE, **PROXY) if proxy else PALETTE
     img = np.zeros((size, size, 3), np.float32)
     for name, spec in atlas["tiles"].items():
-        t = Tile(img, spec["rect"], pad, spec["kind"], spec["rings"])
+        t = Tile(img, spec["rect"], pad, spec["kind"], spec["rings"], palette)
         kind = spec["kind"]
         if name.startswith("Leg"):
             paint_leg(t, H, name.endswith("L"), hero)
         elif name == "Body":
-            paint_body(t, H, hero)
+            (paint_proxy_body if proxy else paint_body)(t, H, hero)
         elif name.startswith(("Upper", "Fore")):
-            paint_arm(t, H, name.endswith("L"), name.startswith("Fore"), hero)
+            paint_arm(t, H, name.endswith("L"), name.startswith("Fore"), hero, style)
         elif name == "Cape":
-            paint_cape(t, H, hero)
+            paint_cape(t, H, hero, style)
+        elif name == "Lining":
+            paint_lining(t, H, hero)
         elif name == "Skull":
-            paint_skull(t, H, hero)
+            paint_skull(t, H, hero, style.get("blindfold", True))
         elif name == "Neck":
             paint_neck(t)
         elif name == "Collar":
             paint_white_ring(t, hero)
         elif kind == "gold":
-            paint_gold(t, edges=name in ("CollarGold", "HemGold", "BlindGold", "BlindGold1", "SoleL", "SoleR"))
+            paint_gold(t, edges=name in ("Collar", "CollarGold", "HemGold", "BlindGold", "BlindGold1", "SoleL", "SoleR"))
         else:
-            paint_small(t, name, hero)
+            paint_small(t, name, hero, style)
         t.commit()
     write_png(out_png, np.clip(img, 0, 1))
 

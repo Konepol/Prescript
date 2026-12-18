@@ -1,17 +1,19 @@
-"""Builds Pip in Maya: the body, suit, gloves and high-collared cape as one connected model on the game's skeleton,
-plus the blindfold as its own piece (it comes off at dusk). Hair is HairPip.fbx; the sword stays a Unity piece.
+"""Builds a character in Maya: the body, suit, gloves and cape as one connected model on the game's skeleton, plus a
+blindfold as its own piece for those who wear one (Pip's comes off at dusk). Hair and swords are separate pieces.
 
-Run headless:  mayapy build_pip.py
-Writes Art/Maya/Pip.ma (open it in Maya to edit by hand) and PrescriptGame/Assets/_Prescript/Models/Characters/Pip.fbx.
+Run headless:  mayapy build_character.py pip      (or celine)
+Writes Art/Maya/<Name>.ma (open it in Maya to edit by hand), PrescriptGame/Assets/_Prescript/Models/Characters/<Name>.fbx
+and <Name>_Paint.png. Each character's size and costume is one entry of SPECS.
 
-Units are centimetres, feet on the ground at the origin, +Y up, +Z the way Pip faces. Unity mirrors X on import, so
-Maya's +X is Pip's left (Unity's ArmL and HipL sit at Maya +X).
+Units are centimetres, feet on the ground at the origin, +Y up, +Z the way the character faces. Unity mirrors X on import, so
+Maya's +X is the character's left (Unity's ArmL and HipL sit at Maya +X).
 Bones carry the names the game looks for: Torso, HipL/Knee, HipR/Knee, ArmL/Elbow, ArmR/Elbow, Head, and the cape's
 chains Cape_00 .. Cape_15, two bones each, which the game swings.
 """
 import json
 import math
 import os
+import sys
 
 import maya.standalone
 
@@ -21,12 +23,28 @@ import maya.mel as mel
 import maya.api.OpenMaya as om
 import maya.api.OpenMayaAnim as oma
 
+# height: the game's h (1 = 1.8 m tall). width: scales the body, limbs and cape across, for stockier or slimmer people.
+# cape: "short" ends at the elbows, parted under a brooch; "long" falls to the ankles, open down the front.
+# suit: "proselyte" (belted jacket, gold piping) or "proxy" (three-piece suit: lapels, waistcoat, shirt and tie, gold
+# toe caps). buttons: heights of the gold buttons down the front, in h.
+SPECS = {
+    "pip": dict(name="Pip", height=0.97, width=1.0, blindfold=True, cape="short", slit=(-34.0, -14.0), brooch=True,
+                suit="proselyte", belt=True, buttons=(0.98, 1.05, 1.12), detail="hero"),
+    "celine": dict(name="Celine", height=1.06, width=1.0, blindfold=False, cape="long", slit=(-30.0, 30.0),
+                   brooch=False, suit="proxy", belt=False, buttons=(1.08, 1.17, 1.235, 1.3), detail="hero"),
+}
+SPEC = SPECS[sys.argv[1] if len(sys.argv) > 1 else "pip"]
+NAME = SPEC["name"]
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
-FBX = os.path.join(ROOT, "PrescriptGame", "Assets", "_Prescript", "Models", "Characters", "Pip.fbx")
-MA = os.path.join(HERE, "Pip.ma")
+CHARS = os.path.join(ROOT, "PrescriptGame", "Assets", "_Prescript", "Models", "Characters")
+FBX = os.path.join(CHARS, NAME + ".fbx")
+MA = os.path.join(HERE, NAME + ".ma")
 
-H = 0.97 * 100.0                     # Pip's height scale, in cm (the game's h = 0.97)
+H = SPEC["height"] * 100.0           # the height scale, in cm
+W = SPEC["width"]
+LONG = SPEC["cape"] == "long"
 HIP_Y = 6.0 + 0.78 * H
 KNEE_Y = HIP_Y - 0.36 * H
 SHOULDER_Y = 1.4 * H
@@ -35,11 +53,14 @@ WRIST_Y = ELBOW_Y - 0.27 * H
 HEAD_Y = 1.47 * H + 17.0
 HEAD_R = 14.0                        # skull radius: about six heads to the body (the art bible's proportions)
 HEAD_K = HEAD_R / 16.0               # the hair and blindfold were drawn for a 16 cm skull
-LEG_X, ARM_X = 7.6, 20.5             # hip and shoulder joints, off the centre line
-CAPE_TOP, CAPE_SHOULDER, CAPE_MID, CAPE_HEM = 1.47 * H, 1.395 * H, 1.25 * H, 1.12 * H
-CAPE_RX, CAPE_RZ = 28.0, 20.0     # the cape's half-width and half-depth at the shoulder
+LEG_X, ARM_X = 7.6 * W, 20.5 * W     # hip and shoulder joints, off the centre line
+CAPE_TOP, CAPE_SHOULDER = 1.47 * H, 1.395 * H
+CAPE_MID, CAPE_HEM = (0.8 * H, 0.13 * H) if LONG else (1.25 * H, 1.12 * H)
+CAPE_FLARE = (6.5, 7.5) if LONG else (2.5, 3.0)   # how much wider and deeper the cape is at the hem than the shoulder
+CAPE_RX, CAPE_RZ = 28.0 * W, 20.0 * W   # the cape's half-width and half-depth at the shoulder
 CAPE_COLS = 16
-SLIT = (-34.0, -14.0)                # the cape parts here, under the brooch on Pip's right (Maya -X)
+SLIT = SPEC["slit"]                  # the cape parts here: under Pip's brooch (Maya -X is the right), or down the front
+OPEN_BELOW = CAPE_TOP - 4.0 if LONG else CAPE_SHOULDER - 1.0   # the parting runs from this height to the hem
 
 
 # ---------------------------------------------------------------- materials (names match the game's materials)
@@ -57,9 +78,9 @@ FORMAL = material("M_Formal", (0.05, 0.05, 0.07))
 CLOAK = material("M_Cloak", (0.9, 0.9, 0.86))
 GOLD = material("M_GoldTrim", (0.85, 0.68, 0.3))
 SKIN = material("M_Skin", (0.87, 0.7, 0.55))
-PAINT = material("M_PipPaint", (1.0, 1.0, 1.0))      # one painted texture for the whole of Pip (paint_pip.py)
-PNG = os.path.join(ROOT, "PrescriptGame", "Assets", "_Prescript", "Models", "Characters", "Pip_Paint.png")
-ATLAS_JSON = os.path.join(HERE, "Pip_atlas.json")
+PAINT = material("M_%sPaint" % NAME, (1.0, 1.0, 1.0))   # one painted texture for the whole model (paint_character.py)
+PNG = os.path.join(CHARS, NAME + "_Paint.png")
+ATLAS_JSON = os.path.join(HERE, NAME + "_atlas.json")
 
 
 def assign(node, mat):
@@ -159,7 +180,7 @@ parts = []
 for side in (1, -1):                                   # +1 = Pip's left (Maya +X)
     x = LEG_X * side
     leg = lathe("Leg%s" % ("L" if side > 0 else "R"),
-                [(6.0 + d * H, r) for d, r in ((0.0, 4.0), (0.06, 4.4), (0.2, 5.6), (0.3, 4.9), (0.37, 5.2), (0.5, 6.3), (0.66, 7.0), (0.78, 7.4))],
+                [(6.0 + d * H, r * W) for d, r in ((0.0, 4.0), (0.06, 4.4), (0.2, 5.6), (0.3, 4.9), (0.37, 5.2), (0.5, 6.3), (0.66, 7.0), (0.78, 7.4))],
                 12, (x, 0.0, 0.0), cap_bottom=True, cap_top=False)
     assign(leg, FORMAL); parts.append(leg)
     shoe = lathe("Shoe%s" % ("L" if side > 0 else "R"), [(1.2, 4.2), (3.0, 5.0), (6.0, 4.9), (8.2, 3.7)], 12,
@@ -168,8 +189,8 @@ for side in (1, -1):                                   # +1 = Pip's left (Maya +
     sole = lathe("Sole%s" % ("L" if side > 0 else "R"), [(0.0, 4.4), (1.4, 4.55)], 12, (x, 0.0, 3.8), zscale=2.3)
     assign(sole, GOLD); parts.append(sole)
 
-BODY = [(0.8 * H, 14.6), (0.86 * H, 15.6), (0.95 * H, 13.6), (1.04 * H, 13.8), (1.16 * H, 15.8), (1.26 * H, 17.2),
-        (1.34 * H, 17.6), (1.4 * H, 16.6), (1.44 * H, 12.6), (1.47 * H, 7.0)]
+BODY = [(y, r * W) for y, r in ((0.8 * H, 14.6), (0.86 * H, 15.6), (0.95 * H, 13.6), (1.04 * H, 13.8), (1.16 * H, 15.8),
+                                 (1.26 * H, 17.2), (1.34 * H, 17.6), (1.4 * H, 16.6), (1.44 * H, 12.6), (1.47 * H, 7.0))]
 BODY_Z = 0.7
 
 
@@ -203,11 +224,12 @@ for i, q in enumerate(pts):
     q.z += front * max(0.0, q.z) / 12.0 if q.z > 0 else -back * max(0.0, -q.z) / 12.0
 fn_body.setPoints(pts, om.MSpace.kWorld)
 assign(body, FORMAL); parts.append(body)
-belt = lathe("Belt", [(0.88 * H, body_radius(0.88 * H) + 0.5), (0.93 * H, body_radius(0.93 * H) + 0.5)], 16, zscale=0.72, cap_bottom=False, cap_top=False)
-assign(belt, FORMAL); parts.append(belt)
-buckle = lathe("Buckle", [(0.885 * H, 2.4), (0.925 * H, 2.4)], 4, (0, 0, (body_radius(0.905 * H) + 0.5) * 0.72 + 0.3), zscale=0.35)
-assign(buckle, GOLD); parts.append(buckle)
-for i, y in enumerate((0.98, 1.05, 1.12)):
+if SPEC["belt"]:
+    belt = lathe("Belt", [(0.88 * H, body_radius(0.88 * H) + 0.5), (0.93 * H, body_radius(0.93 * H) + 0.5)], 16, zscale=0.72, cap_bottom=False, cap_top=False)
+    assign(belt, FORMAL); parts.append(belt)
+    buckle = lathe("Buckle", [(0.885 * H, 2.4), (0.925 * H, 2.4)], 4, (0, 0, (body_radius(0.905 * H) + 0.5) * 0.72 + 0.3), zscale=0.35)
+    assign(buckle, GOLD); parts.append(buckle)
+for i, y in enumerate(SPEC["buttons"]):
     b = ball("Button%d" % i, 1.0, (0.0, y * H, body_radius(y * H) * BODY_Z + 0.3), sides=8, rows=6)
     assign(b, GOLD); parts.append(b)
 neck = lathe("Neck", [(1.44 * H, 5.0), (HEAD_Y - 6.0, 4.6)], 10, cap_bottom=False, cap_top=False)
@@ -218,10 +240,10 @@ assign(head, SKIN); parts.append(head)
 for side in (1, -1):
     x = ARM_X * side
     tag = "L" if side > 0 else "R"
-    upper = lathe("Upper" + tag, [(ELBOW_Y, 4.5), (ELBOW_Y + 0.1 * H, 4.9), (ELBOW_Y + 0.22 * H, 5.5), (SHOULDER_Y - 1.0, 5.7),
-                                  (SHOULDER_Y + 0.8, 5.1), (SHOULDER_Y + 2.2, 3.1)],
+    upper = lathe("Upper" + tag, [(y, r * W) for y, r in ((ELBOW_Y, 4.5), (ELBOW_Y + 0.1 * H, 4.9), (ELBOW_Y + 0.22 * H, 5.5),
+                                                          (SHOULDER_Y - 1.0, 5.7), (SHOULDER_Y + 0.8, 5.1), (SHOULDER_Y + 2.2, 3.1))],
                   10, (x, 0.0, 0.0), cap_bottom=False, cap_top=True)
-    fore = lathe("Fore" + tag, [(WRIST_Y, 3.2), (WRIST_Y + 0.1 * H, 3.9), (WRIST_Y + 0.2 * H, 4.6), (ELBOW_Y + 0.5, 4.5)],
+    fore = lathe("Fore" + tag, [(y, r * W) for y, r in ((WRIST_Y, 3.2), (WRIST_Y + 0.1 * H, 3.9), (WRIST_Y + 0.2 * H, 4.6), (ELBOW_Y + 0.5, 4.5))],
                  10, (x, 0.0, 0.0), cap_bottom=False, cap_top=False)
     hand_y = ELBOW_Y - 0.32 * H
     hand = ball("Hand" + tag, 5.0, (x, hand_y + 1.0, 0.8), scale=(0.5, 1.2, 0.95), sides=10, rows=8)
@@ -233,7 +255,8 @@ for side in (1, -1):
         assign(p, FORMAL); parts.append(p)
 
 # ---------------------------------------------------------------- the cape: a stand-up collar, a yoke over the
-# shoulders, a skirt to the elbows, parted under the brooch. Gold edges the collar and the hem.
+# shoulders and a skirt, to the elbows and parted under the brooch, or to the ankles and open down the front. Gold
+# edges the collar and the hem.
 def cape_point(phi, y):
     """phi in degrees around the body, 0 = front. From the collar the yoke slopes out over the shoulders, then the
     skirt falls past the arms, flaring a little to the hem."""
@@ -243,12 +266,17 @@ def cape_point(phi, y):
         rx, rz = 10.5 + (CAPE_RX - 10.5) * t, 8.6 + (CAPE_RZ - 8.6) * t
     else:
         t = (CAPE_SHOULDER - y) / (CAPE_SHOULDER - CAPE_HEM)
-        rx, rz = CAPE_RX + 2.5 * t, CAPE_RZ + 3.0 * t
+        rx, rz = CAPE_RX + CAPE_FLARE[0] * t, CAPE_RZ + CAPE_FLARE[1] * t
     a = math.radians(phi)
     return (math.sin(a) * rx, y, math.cos(a) * rz)
 
 
-cape_rows = [CAPE_TOP, CAPE_TOP - 0.6, CAPE_TOP - 2.2, CAPE_TOP - 4.6, CAPE_SHOULDER + 2.0, CAPE_SHOULDER + 0.5, CAPE_SHOULDER, CAPE_MID + 6.0, CAPE_MID, CAPE_MID - 6.0, CAPE_HEM]
+cape_rows = [CAPE_TOP, CAPE_TOP - 0.6, CAPE_TOP - 2.2, CAPE_TOP - 4.6, CAPE_SHOULDER + 2.0, CAPE_SHOULDER + 0.5, CAPE_SHOULDER]
+if LONG:                               # more rows down the long skirt, so it bends smoothly where its bones meet
+    cape_rows += [CAPE_SHOULDER - (CAPE_SHOULDER - CAPE_MID) * k / 4 for k in (1, 2, 3)] + [CAPE_MID]
+    cape_rows += [CAPE_MID - (CAPE_MID - CAPE_HEM) * k / 5 for k in (1, 2, 3, 4)] + [CAPE_HEM]
+else:
+    cape_rows += [CAPE_MID + 6.0, CAPE_MID, CAPE_MID - 6.0, CAPE_HEM]
 cape_cols = CAPE_COLS * 2                               # two columns of faces per chain
 verts, faces, index = [], [], {}
 for k, y in enumerate(cape_rows):
@@ -259,9 +287,13 @@ for k, y in enumerate(cape_rows):
 for k in range(len(cape_rows) - 1):
     for c in range(cape_cols):
         phi = -180.0 + 360.0 * (c + 0.5) / cape_cols
-        if cape_rows[k + 1] < CAPE_SHOULDER - 1 and SLIT[0] < phi < SLIT[1]:
+        if cape_rows[k + 1] < OPEN_BELOW and SLIT[0] < phi < SLIT[1]:
             continue
         faces.append([index[(k, c)], index[(k, c + 1)], index[(k + 1, c + 1)], index[(k + 1, c)]])
+cut = [-180.0 + 360.0 * (c + 0.5) / cape_cols for c in range(cape_cols)]
+cut = [phi for phi in cut if SLIT[0] < phi < SLIT[1]]
+half_col = 180.0 / cape_cols
+SLIT_EDGES = (min(cut) - half_col, max(cut) + half_col)   # where the cloth really ends, on whole columns
 prof = [(y, math.hypot(*cape_point(0.0, y)[0::2])) for y in reversed(cape_rows)]
 cv = list(reversed(arc_v(prof)))
 uvs = [(c / cape_cols, cv[k]) for k in range(len(cape_rows)) for c in range(cape_cols + 1)]
@@ -287,23 +319,26 @@ for c in range(cape_cols):
     faces.append([2 * c, 2 * c + 2, 2 * c + 3, 2 * c + 1])
 hem = mesh("HemGold", verts, faces, [(c / cape_cols, dy) for c in range(cape_cols + 1) for dy in (0.0, 1.0)])
 assign(hem, GOLD)
-bx, by, bz = cape_point(-22.0, CAPE_SHOULDER + 2.0)
-brooch = lathe("Brooch", [(0.0, 2.6), (0.9, 2.6), (1.3, 1.6)], 12, (0, 0, 0), cap_bottom=True, cap_top=True)
-mc.xform(brooch, rotation=(90, -24, 0), translation=(bx * 1.03, by, bz * 1.03), worldSpace=True)
-mc.makeIdentity(brooch, apply=True, translate=True, rotate=True)
-assign(brooch, GOLD)
-parts += [cape, collar, collar_gold, hem, brooch]
+parts += [cape, collar, collar_gold, hem]
+if SPEC["brooch"]:
+    bx, by, bz = cape_point(-22.0, CAPE_SHOULDER + 2.0)
+    brooch = lathe("Brooch", [(0.0, 2.6), (0.9, 2.6), (1.3, 1.6)], 12, (0, 0, 0), cap_bottom=True, cap_top=True)
+    mc.xform(brooch, rotation=(90, -24, 0), translation=(bx * 1.03, by, bz * 1.03), worldSpace=True)
+    mc.makeIdentity(brooch, apply=True, translate=True, rotate=True)
+    assign(brooch, GOLD)
+    parts.append(brooch)
 
 # ---------------------------------------------------------------- the blindfold: its own piece, on the Head bone
-band = lathe("Blindfold", [(HEAD_Y - 1.0, 16.2), (HEAD_Y + 4.6, 16.4)], 20, zscale=1.0, xscale=0.96, cap_bottom=False, cap_top=False)
-assign(band, FORMAL)
-crosses = []
-for tilt in (8.0, -8.0):
-    g = lathe("BlindGold", [(-0.35, 16.7), (0.35, 16.7)], 20, (0, 0, 0), xscale=0.96, cap_bottom=False, cap_top=False)
-    mc.xform(g, rotation=(0, 0, tilt), translation=(0, HEAD_Y + 1.8, 0), worldSpace=True)
-    mc.makeIdentity(g, apply=True, translate=True, rotate=True)
-    assign(g, GOLD)
-    crosses.append(g)
+blind_parts = []
+if SPEC["blindfold"]:
+    blind_parts = [lathe("Blindfold", [(HEAD_Y - 1.0, 16.2), (HEAD_Y + 4.6, 16.4)], 20, zscale=1.0, xscale=0.96, cap_bottom=False, cap_top=False)]
+    assign(blind_parts[0], FORMAL)
+    for tilt in (8.0, -8.0):
+        g = lathe("BlindGold", [(-0.35, 16.7), (0.35, 16.7)], 20, (0, 0, 0), xscale=0.96, cap_bottom=False, cap_top=False)
+        mc.xform(g, rotation=(0, 0, tilt), translation=(0, HEAD_Y + 1.8, 0), worldSpace=True)
+        mc.makeIdentity(g, apply=True, translate=True, rotate=True)
+        assign(g, GOLD)
+        blind_parts.append(g)
 # ---------------------------------------------------------------- the texture atlas: each part its own rectangle
 ATLAS = 2048
 TILES = {                              # part: (x, y, w, h) in pixels from the top left, and what it is painted as
@@ -320,10 +355,15 @@ TILES = {                              # part: (x, y, w, h) in pixels from the t
     "SoleL": ((1024, 1216, 256, 32), "gold"), "SoleR": ((1280, 1216, 256, 32), "gold"),
     "HandL": ((1536, 1024, 128, 128), "cloth"), "HandR": ((1664, 1024, 128, 128), "cloth"),
     "ThumbL": ((1792, 1024, 64, 64), "cloth"), "ThumbR": ((1856, 1024, 64, 64), "cloth"),
-    "Buckle": ((1920, 1024, 32, 32), "gold"), "Button0": ((1952, 1024, 32, 32), "gold"),
-    "Button1": ((1984, 1024, 32, 32), "gold"), "Button2": ((2016, 1024, 32, 32), "gold"),
-    "Brooch": ((1536, 1152, 128, 128), "gold"),
+    "Buckle": ((1920, 1024, 32, 32), "gold"), "Brooch": ((1536, 1152, 128, 128), "gold"),
 }
+for i, x in enumerate((1952, 1984, 2016, 1920)[:len(SPEC["buttons"])]):
+    TILES["Button%d" % i] = ((x, 1024, 32, 32), "gold")
+if SPEC["suit"] == "proxy":
+    TILES["Collar"] = (TILES["Collar"][0], "gold")         # the Proxy's collar is gold
+TILES = {k: v for k, v in TILES.items() if mc.objExists(k)}
+TILES["Lining"] = ((0, 1344, 1024, 512), "white")   # the cape's inside, made from the cape after it faces outward
+RINGS["Lining"] = RINGS["Cape"]
 PAD = 3
 
 
@@ -339,19 +379,25 @@ def place(node):
     assign(node, PAINT)
 
 
-for node in parts + [band] + crosses:
+for node in parts + blind_parts:
     place(node)
 with open(ATLAS_JSON, "w") as f:
     json.dump({"size": ATLAS, "pad": PAD,
                "tiles": {k: {"rect": r, "kind": kind, "rings": RINGS.get(k, [])} for k, (r, kind) in TILES.items()},
                "heights": {"knee": KNEE_Y, "elbow": ELBOW_Y, "wrist": WRIST_Y, "hip": HIP_Y, "head": HEAD_Y,
                            "cape_top": CAPE_TOP, "cape_shoulder": CAPE_SHOULDER, "cape_hem": CAPE_HEM,
-                           "belt": 0.905 * H, "jacket_hem": 0.835 * H, "slit": SLIT, "head_k": HEAD_K}}, f, indent=1)
-import paint_pip
-paint_pip.paint(ATLAS_JSON, PNG, detail="hero")      # Pip is an important character: the detailed tier
-blindfold = mc.polyUnite(band, *crosses, name="Blindfold_Mesh", constructionHistory=False)[0]
-mc.xform(blindfold, scale=(HEAD_K, HEAD_K, HEAD_K), scalePivot=(0, HEAD_Y, 0), worldSpace=True)
-mc.makeIdentity(blindfold, apply=True, scale=True)
+                           "belt": 0.905 * H, "jacket_hem": 0.835 * H, "slit": SLIT, "head_k": HEAD_K,
+                           "h": H, "buttons": [y * H for y in SPEC["buttons"]], "open_below": OPEN_BELOW,
+                           "slit_edges": SLIT_EDGES},
+               "style": {"suit": SPEC["suit"], "cape": SPEC["cape"], "blindfold": SPEC["blindfold"],
+                         "belt": SPEC["belt"]}}, f, indent=1)
+import paint_character
+paint_character.paint(ATLAS_JSON, PNG, detail=SPEC["detail"])
+blindfold = None
+if blind_parts:
+    blindfold = mc.polyUnite(*blind_parts, name="Blindfold_Mesh", constructionHistory=False)[0]
+    mc.xform(blindfold, scale=(HEAD_K, HEAD_K, HEAD_K), scalePivot=(0, HEAD_Y, 0), worldSpace=True)
+    mc.makeIdentity(blindfold, apply=True, scale=True)
 
 # ---------------------------------------------------------------- one connected model, smoothed once
 for p in parts:
@@ -359,12 +405,33 @@ for p in parts:
     cx, cy, cz = (bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2, (bb[2] + bb[5]) / 2
     tall = (bb[4] - bb[1]) > 2.5 * max(bb[3] - bb[0], bb[5] - bb[2])
     face_out(p, (lambda c, cx=cx, cz=cz: om.MVector(cx, c.y, cz)) if tall else (lambda c, cx=cx, cy=cy, cz=cz: om.MVector(cx, cy, cz)))
+# ---------------------------------------------------------------- the cape's lining: a copy just inside it, facing in,
+# so the inside shows cloth (not the outline behind it) where the cape opens or swings
+lining = mc.duplicate(cape, name="Lining")[0]
+mc.polyNormal(lining, normalMode=0, userNormalMode=0, constructionHistory=False)
+sel = om.MSelectionList(); sel.add(lining)
+fn_lin = om.MFnMesh(sel.getDagPath(0))
+pts = fn_lin.getPoints(om.MSpace.kWorld)
+for q in pts:
+    r = math.hypot(q.x, q.z)
+    if r > 1e-3:
+        k = max(0.0, r - 0.6) / r
+        q.x *= k
+        q.z *= k
+fn_lin.setPoints(pts, om.MSpace.kWorld)
+us, vs = fn_lin.getUVs()
+(cx_, cy_, cw_, ch_), _ = TILES["Cape"]
+(lx_, ly_, lw_, lh_), _ = TILES["Lining"]
+fn_lin.setUVs([(lx_ + (u * ATLAS - cx_) * lw_ / cw_) / ATLAS for u in us],
+              [1 - (ly_ + ((1 - v) * ATLAS - cy_) * lh_ / ch_) / ATLAS for v in vs])
+assign(lining, PAINT)
+parts.append(lining)
 TAGS = {"cape": (1, 0, 0), "arm": (0, 1, 0), "head": (0, 0, 1), "leg": (1, 1, 0), "body": (0, 0, 0)}
 
 
 def tag_of(p):
-    if p in ("Cape", "Collar", "CollarGold", "HemGold", "Brooch"):
-        return "cape" if p in ("Cape", "HemGold") else "body"
+    if p in ("Cape", "Lining", "Collar", "CollarGold", "HemGold", "Brooch"):
+        return "cape" if p in ("Cape", "Lining", "HemGold") else "body"
     if p.startswith(("Upper", "Fore", "Hand", "Thumb")):
         return "arm"
     if p == "Skull":
@@ -376,10 +443,11 @@ def tag_of(p):
 
 for p in parts:
     mc.polyColorPerVertex(p, rgb=TAGS[tag_of(p)], colorDisplayOption=True)
-pip = mc.polyUnite(*parts, name="Pip_Body", constructionHistory=False)[0]
-mc.polySmooth(pip, divisions=1, keepBorder=True, constructionHistory=False)
-mc.polySoftEdge(pip, angle=60, constructionHistory=False)
-mc.polySoftEdge(blindfold, angle=60, constructionHistory=False)
+model = mc.polyUnite(*parts, name=NAME + "_Body", constructionHistory=False)[0]
+mc.polySmooth(model, divisions=1, keepBorder=True, constructionHistory=False)
+mc.polySoftEdge(model, angle=60, constructionHistory=False)
+if blindfold:
+    mc.polySoftEdge(blindfold, angle=60, constructionHistory=False)
 
 # ---------------------------------------------------------------- the skeleton
 mc.select(clear=True)
@@ -409,8 +477,8 @@ for j in mc.ls(type="joint"):
 
 # ---------------------------------------------------------------- skin weights, set by rule
 all_joints = mc.ls(type="joint", long=True)
-skin = mc.skinCluster(all_joints, pip, toSelectedBones=True, maximumInfluences=2, name="PipSkin")[0]
-sel = om.MSelectionList(); sel.add(pip); sel.add(skin)
+skin = mc.skinCluster(all_joints, model, toSelectedBones=True, maximumInfluences=2, name=NAME + "Skin")[0]
+sel = om.MSelectionList(); sel.add(model); sel.add(skin)
 dag = sel.getDagPath(0)
 fn_skin = oma.MFnSkinCluster(sel.getDependNode(1))
 infl = [p.fullPathName() for p in fn_skin.influenceObjects()]
@@ -443,7 +511,8 @@ for v, p in enumerate(points):
             i0 = int(math.floor(f)) % CAPE_COLS
             i1 = (i0 + 1) % CAPE_COLS
             t = f - math.floor(f)
-            low = smoothstep(CAPE_MID + 5, CAPE_MID - 5, p.y)
+            blend = 18.0 if LONG else 5.0
+            low = smoothstep(CAPE_MID + blend, CAPE_MID - blend, p.y)
             for i, wt in ((i0, 1 - t), (i1, t)):
                 b0, b1, _ = cape_bones[i]
                 w[jidx(b0)] = w.get(jidx(b0), 0.0) + wt * (1 - low)
@@ -475,10 +544,11 @@ vcomp = comp.create(om.MFn.kMeshVertComponent)
 comp.setCompleteData(len(points))
 fn_skin.setWeights(dag, vcomp, om.MIntArray(list(range(n_infl))), weights, normalize=False)
 
-print("Pip_Body faces", mc.polyEvaluate(pip, face=True), "verts", mc.polyEvaluate(pip, vertex=True), "bones", n_infl)
+print(NAME + "_Body faces", mc.polyEvaluate(model, face=True), "verts", mc.polyEvaluate(model, vertex=True), "bones", n_infl)
 
-mc.skinCluster([joints["Head"]], blindfold, toSelectedBones=True, maximumInfluences=1, name="BlindfoldSkin")
-for node in (pip,):
+if blindfold:
+    mc.skinCluster([joints["Head"]], blindfold, toSelectedBones=True, maximumInfluences=1, name="BlindfoldSkin")
+for node in (model,):
     for cs in mc.polyColorSet(node, query=True, allColorSets=True) or []:
         mc.polyColorSet(node, delete=True, colorSet=cs)
 mc.file(rename=MA)
@@ -486,7 +556,7 @@ mc.file(save=True, type="mayaAscii")
 
 os.makedirs(os.path.dirname(FBX), exist_ok=True)
 mc.loadPlugin("fbxmaya", quiet=True)
-mc.select([pip, blindfold, torso])
+mc.select([n for n in (model, blindfold, torso) if n])
 mel.eval("FBXResetExport")
 mel.eval("FBXExportSmoothingGroups -v true")
 mel.eval("FBXExportSkins -v true")
