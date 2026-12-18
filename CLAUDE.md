@@ -56,4 +56,4 @@ Solo first-person narrative fan game set in Project Moon's City: you are an Inde
 - Each character is one connected model. Anything that comes off stays a separate piece: swords, sheaths, held items, things removed in the story, and the face images.
 - Parts of a model should not clip through each other, or only slightly.
 - Show one small sample first. Move to a bigger sample or a rollout only after the developer confirms that style.
-- Everything the builders create must stay editable by hand in Unity, never code-only, and a rebuild must not wipe hand edits. (The hub builder still deletes and rebuilds the whole scene, so this is open work.)
+- Every element placed in the game (buildings, props, people, lights) is a clean, usable model, ideally a prefab, that can be moved, rotated and scaled by hand in Unity, and a rebuild keeps those changes. The meshes themselves needn't be editable in Unity; hair and other models may be made in Maya or another 3D app. (The hub builder still deletes and rebuilds the whole scene, so this is open work.)
