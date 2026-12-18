@@ -48,7 +48,7 @@ Solo first-person narrative fan game set in Project Moon's City: you are an Inde
 - Faces are separate eye and mouth images floating in front of the head, Roblox-style, with a blink and expression swaps at story beats.
 - Stylized adult proportions, about six heads tall.
 - Proselytes: no hood; short white cloak with a stand-up collar to the chin and gold trim, on bones so it swings; black blindfold with gold trim; longsword sheathed at the hip, drawn only while attack is held.
-- Celine: long white coat with gold, no blindfold, longsword.
+- Celine: a Proxy's black three-piece suit and gloves under a long, open white cape with a gold collar; no blindfold; longsword.
 - Subtitles at the bottom; on story lines the camera turns to the speaker for about half a second, then lets go.
 - Music is only a low ambient drone at key beats. Any free font is allowed (Noto family, for Thai).
 

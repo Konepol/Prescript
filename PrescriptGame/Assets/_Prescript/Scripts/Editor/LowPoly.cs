@@ -1684,14 +1684,31 @@ namespace Prescript.EditorTools
             return r;
         }
 
-        /// <summary>The Proxy's gold collar and fastener over the coat (the long white coat itself is ProxyCoat).</summary>
+        /// <summary>The Proxy's gold collar, the waistcoat under the cape and gold toe caps.</summary>
         public static void ProxyCollar(Body b, float h)
         {
             Material gold = PMat("M_GoldTrim");
             var t = b.torso;
             Part("GoldCollar", t, Lathe(16, 1f, true, V(0f, 0.132f), V(0.03f, 0.13f)), gold, new Vector3(0f, 1.478f * h + 0.02f, 0f));
-            foreach (float y in new[] { 1.3f, 1.2f, 1.1f })
-                Cube("Fastener", t, gold, new Vector3(0f, y * h, 0.168f), new Vector3(0.07f, 0.014f, 0.012f));
+            // The three-piece suit's waistcoat, showing in the cape's open front: charcoal, cut low to a white shirt
+            // and black tie, gold buttons down the middle.
+            Material vest = PMat("M_Trim"), shirt = PMat("M_Cloak"), black = PMat("M_Formal");
+            Part("Waistcoat", t, Lathe(16, 0.8f, false, V(0.9f * h, 0.212f), V(1.05f * h, 0.208f), V(1.25f * h, 0.222f), V(1.36f * h, 0.205f)), vest, Vector3.zero);
+            Cube("ShirtFront", t, shirt, new Vector3(0f, 1.405f * h, 0.163f), new Vector3(0.11f, 0.13f, 0.01f));
+            Cube("Tie", t, black, new Vector3(0f, 1.395f * h, 0.17f), new Vector3(0.03f, 0.13f, 0.01f));
+            foreach (float sx in new[] { -1f, 1f })
+                Cube("VestLapel", t, vest, new Vector3(0.045f * sx, 1.39f * h, 0.168f), new Vector3(0.055f, 0.16f, 0.012f), new Vector3(0f, 0f, -16f * sx));
+            foreach (float y in new[] { 1.28f, 1.19f, 1.1f, 1.01f })
+                Part("VestButton", t, Ball(2, 6, 0.012f), gold, new Vector3(0f, y * h, 0.18f));
+            // Gold toe caps, as the Proxies wear them.
+            foreach (var hip in new[] { "HipL", "HipR" })
+            {
+                var knee = t.Find(hip + "/Knee");
+                if (!knee) continue;
+                float hipY = 0.06f + 0.78f * h;
+                Part("ToeCap", knee, Lathe(10, 1f, false, V(0f, 0.05f), V(0.035f, 0.046f), V(0.065f, 0f)), gold,
+                    new Vector3(0f, -hipY + 0.36f * h, 0.128f), default, new Vector3(1.2f, 1f, 1.25f));
+            }
         }
 
         public static Transform Longsword(string name, Transform parent)
