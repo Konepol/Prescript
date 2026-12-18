@@ -32,7 +32,11 @@ SHOULDER_Y = 1.4 * H
 ELBOW_Y = SHOULDER_Y - 0.3 * H
 WRIST_Y = ELBOW_Y - 0.27 * H
 HEAD_Y = 1.47 * H + 17.0
-CAPE_TOP, CAPE_SHOULDER, CAPE_MID, CAPE_HEM = 1.47 * H, 1.41 * H, 1.25 * H, 1.12 * H
+HEAD_R = 14.0                        # skull radius: about six heads to the body (the art bible's proportions)
+HEAD_K = HEAD_R / 16.0               # the hair and blindfold were drawn for a 16 cm skull
+LEG_X, ARM_X = 7.6, 20.5             # hip and shoulder joints, off the centre line
+CAPE_TOP, CAPE_SHOULDER, CAPE_MID, CAPE_HEM = 1.47 * H, 1.395 * H, 1.25 * H, 1.12 * H
+CAPE_RX, CAPE_RZ = 28.0, 20.0     # the cape's half-width and half-depth at the shoulder
 CAPE_COLS = 16
 SLIT = (-34.0, -14.0)                # the cape parts here, under the brooch on Pip's right (Maya -X)
 
@@ -118,41 +122,58 @@ def face_out(node, centre_fn):
 parts = []
 
 for side in (1, -1):                                   # +1 = Pip's left (Maya +X)
-    x = 10.0 * side
+    x = LEG_X * side
     leg = lathe("Leg%s" % ("L" if side > 0 else "R"),
-                [(6.0 + d * H, r) for d, r in ((0.0, 6.0), (0.12, 6.8), (0.28, 8.3), (0.42, 7.6), (0.56, 8.8), (0.78, 9.8))],
+                [(6.0 + d * H, r) for d, r in ((0.0, 4.0), (0.06, 4.4), (0.2, 5.6), (0.3, 4.9), (0.37, 5.2), (0.5, 6.3), (0.66, 7.0), (0.78, 7.4))],
                 12, (x, 0.0, 0.0), cap_bottom=True, cap_top=False)
     assign(leg, FORMAL); parts.append(leg)
-    shoe = lathe("Shoe%s" % ("L" if side > 0 else "R"), [(1.2, 5.2), (3.0, 6.3), (6.0, 6.2), (8.5, 4.6)], 12,
-                 (x, 0.0, 3.5), zscale=1.85)
+    shoe = lathe("Shoe%s" % ("L" if side > 0 else "R"), [(1.2, 4.2), (3.0, 5.0), (6.0, 4.9), (8.2, 3.7)], 12,
+                 (x, 0.0, 3.8), zscale=2.25)
     assign(shoe, FORMAL); parts.append(shoe)
-    sole = lathe("Sole%s" % ("L" if side > 0 else "R"), [(0.0, 5.4), (1.4, 5.6)], 12, (x, 0.0, 3.5), zscale=1.9)
+    sole = lathe("Sole%s" % ("L" if side > 0 else "R"), [(0.0, 4.4), (1.4, 4.55)], 12, (x, 0.0, 3.8), zscale=2.3)
     assign(sole, GOLD); parts.append(sole)
 
-body = lathe("Body", [(0.8 * H, 18.6), (0.88 * H, 19.4), (0.94 * H, 18.4), (1.06 * H, 18.0), (1.24 * H, 21.4),
-                      (1.36 * H, 23.6), (1.42 * H, 23.0), (1.45 * H, 18.0), (1.47 * H, 9.0)], 16, zscale=0.7)
+BODY = [(0.8 * H, 14.6), (0.86 * H, 15.6), (0.95 * H, 13.6), (1.04 * H, 13.8), (1.16 * H, 15.8), (1.26 * H, 17.2),
+        (1.34 * H, 17.6), (1.4 * H, 16.6), (1.44 * H, 12.6), (1.47 * H, 7.0)]
+BODY_Z = 0.7
+
+
+def body_radius(y):
+    for (y0, r0), (y1, r1) in zip(BODY, BODY[1:]):
+        if y0 <= y <= y1:
+            return r0 + (r1 - r0) * (y - y0) / (y1 - y0)
+    return BODY[-1][1]
+
+
+body = lathe("Body", BODY, 16, zscale=BODY_Z)
 assign(body, FORMAL); parts.append(body)
-belt = lathe("Belt", [(0.88 * H, 19.9), (0.93 * H, 19.5)], 16, zscale=0.72, cap_bottom=False, cap_top=False)
+belt = lathe("Belt", [(0.88 * H, body_radius(0.88 * H) + 0.5), (0.93 * H, body_radius(0.93 * H) + 0.5)], 16, zscale=0.72, cap_bottom=False, cap_top=False)
 assign(belt, FORMAL); parts.append(belt)
-buckle = lathe("Buckle", [(0.885 * H, 2.4), (0.925 * H, 2.4)], 4, (0, 0, 14.0), zscale=0.35)
+buckle = lathe("Buckle", [(0.885 * H, 2.4), (0.925 * H, 2.4)], 4, (0, 0, (body_radius(0.905 * H) + 0.5) * 0.72 + 0.3), zscale=0.35)
 assign(buckle, GOLD); parts.append(buckle)
 for i, y in enumerate((0.98, 1.05, 1.12)):
-    b = ball("Button%d" % i, 1.1, (0.0, y * H, 13.2), sides=8, rows=6)
+    b = ball("Button%d" % i, 1.0, (0.0, y * H, body_radius(y * H) * BODY_Z + 0.3), sides=8, rows=6)
     assign(b, GOLD); parts.append(b)
-neck = lathe("Neck", [(1.44 * H, 5.6), (1.47 * H + 8.0, 5.3)], 10, cap_bottom=False, cap_top=False)
+neck = lathe("Neck", [(1.44 * H, 5.0), (HEAD_Y - 6.0, 4.6)], 10, cap_bottom=False, cap_top=False)
 assign(neck, SKIN); parts.append(neck)
-head = ball("Skull", 16.0, (0.0, HEAD_Y, 0.0), scale=(0.95, 1.05, 0.98))
+head = ball("Skull", HEAD_R, (0.0, HEAD_Y, 0.0), scale=(0.95, 1.05, 0.98))
 assign(head, SKIN); parts.append(head)
 
 for side in (1, -1):
-    x = 26.5 * side
+    x = ARM_X * side
     tag = "L" if side > 0 else "R"
-    upper = lathe("Upper" + tag, [(ELBOW_Y, 5.6), (ELBOW_Y + 0.1 * H, 6.0), (ELBOW_Y + 0.22 * H, 7.0), (SHOULDER_Y, 7.2)],
+    upper = lathe("Upper" + tag, [(ELBOW_Y, 4.5), (ELBOW_Y + 0.1 * H, 4.9), (ELBOW_Y + 0.22 * H, 5.5), (SHOULDER_Y - 1.0, 5.7),
+                                  (SHOULDER_Y + 0.8, 5.1), (SHOULDER_Y + 2.2, 3.1)],
                   10, (x, 0.0, 0.0), cap_bottom=False, cap_top=True)
-    fore = lathe("Fore" + tag, [(WRIST_Y, 4.6), (WRIST_Y + 0.1 * H, 5.0), (WRIST_Y + 0.2 * H, 5.8), (ELBOW_Y + 0.5, 5.7)],
+    fore = lathe("Fore" + tag, [(WRIST_Y, 3.2), (WRIST_Y + 0.1 * H, 3.9), (WRIST_Y + 0.2 * H, 4.6), (ELBOW_Y + 0.5, 4.5)],
                  10, (x, 0.0, 0.0), cap_bottom=False, cap_top=False)
-    hand = ball("Hand" + tag, 6.2, (x, ELBOW_Y - 0.32 * H, 1.0), scale=(0.8, 1.15, 0.95), sides=10, rows=8)
-    for p in (upper, fore, hand):
+    hand_y = ELBOW_Y - 0.32 * H
+    hand = ball("Hand" + tag, 5.0, (x, hand_y + 1.0, 0.8), scale=(0.5, 1.2, 0.95), sides=10, rows=8)
+    # the thumb: a short capsule on the front of the hand, angled in toward the body and forward
+    thumb = lathe("Thumb" + tag, [(-3.4, 0.5), (-2.9, 1.3), (0.0, 1.5), (0.7, 1.2)], 8, (0, 0, 0))
+    mc.xform(thumb, rotation=(28, 0, 22 * side), translation=(x - 1.4 * side, hand_y + 2.2, 3.6), worldSpace=True)
+    mc.makeIdentity(thumb, apply=True, translate=True, rotate=True)
+    for p in (upper, fore, hand, thumb):
         assign(p, FORMAL); parts.append(p)
 
 # ---------------------------------------------------------------- the cape: a stand-up collar, a yoke over the
@@ -161,16 +182,17 @@ def cape_point(phi, y):
     """phi in degrees around the body, 0 = front. From the collar the yoke slopes out over the shoulders, then the
     skirt falls past the arms, flaring a little to the hem."""
     if y >= CAPE_SHOULDER:
-        t = math.sin((y - CAPE_SHOULDER) / (CAPE_TOP - CAPE_SHOULDER) * math.pi / 2)
-        rx, rz = 36.0 + (10.5 - 36.0) * t, 24.0 + (8.6 - 24.0) * t
+        drop = (CAPE_TOP - y) / (CAPE_TOP - CAPE_SHOULDER)
+        t = (math.acos(max(-1.0, min(1.0, 1.0 - drop))) / (math.pi / 2)) ** 0.7
+        rx, rz = 10.5 + (CAPE_RX - 10.5) * t, 8.6 + (CAPE_RZ - 8.6) * t
     else:
         t = (CAPE_SHOULDER - y) / (CAPE_SHOULDER - CAPE_HEM)
-        rx, rz = 36.0 + 3.5 * t, 24.0 + 3.5 * t
+        rx, rz = CAPE_RX + 2.5 * t, CAPE_RZ + 3.0 * t
     a = math.radians(phi)
     return (math.sin(a) * rx, y, math.cos(a) * rz)
 
 
-cape_rows = [CAPE_TOP, CAPE_TOP - 1.5, CAPE_TOP - 4.0, CAPE_SHOULDER + 1.5, CAPE_SHOULDER, CAPE_MID + 6.0, CAPE_MID, CAPE_MID - 6.0, CAPE_HEM]
+cape_rows = [CAPE_TOP, CAPE_TOP - 0.6, CAPE_TOP - 2.2, CAPE_TOP - 4.6, CAPE_SHOULDER + 2.0, CAPE_SHOULDER + 0.5, CAPE_SHOULDER, CAPE_MID + 6.0, CAPE_MID, CAPE_MID - 6.0, CAPE_HEM]
 cape_cols = CAPE_COLS * 2                               # two columns of faces per chain
 verts, faces, index = [], [], {}
 for k, y in enumerate(cape_rows):
@@ -187,9 +209,9 @@ for k in range(len(cape_rows) - 1):
 cape = mesh("Cape", verts, faces)
 mc.polyMergeVertex(cape, distance=0.01, constructionHistory=False)   # close the back seam
 assign(cape, CLOAK)
-collar = lathe("Collar", [(CAPE_TOP - 1.0, 10.6), (CAPE_TOP + 4.0, 10.2)], 16, zscale=0.82, cap_bottom=False, cap_top=False)
+collar = lathe("Collar", [(CAPE_TOP - 1.0, 10.6), (CAPE_TOP + 2.8, 10.2)], 16, zscale=0.82, cap_bottom=False, cap_top=False)
 assign(collar, CLOAK)
-collar_gold = lathe("CollarGold", [(CAPE_TOP + 3.6, 10.5), (CAPE_TOP + 4.8, 10.4)], 16, zscale=0.84, cap_bottom=False, cap_top=False)
+collar_gold = lathe("CollarGold", [(CAPE_TOP + 2.4, 10.5), (CAPE_TOP + 3.4, 10.4)], 16, zscale=0.84, cap_bottom=False, cap_top=False)
 assign(collar_gold, GOLD)
 hem_gold = []
 verts, faces = [], []
@@ -205,7 +227,7 @@ for c in range(cape_cols):
     faces.append([2 * c, 2 * c + 2, 2 * c + 3, 2 * c + 1])
 hem = mesh("HemGold", verts, faces)
 assign(hem, GOLD)
-bx, by, bz = cape_point(-22.0, CAPE_SHOULDER + 1.0)
+bx, by, bz = cape_point(-22.0, CAPE_SHOULDER + 2.0)
 brooch = lathe("Brooch", [(0.0, 2.6), (0.9, 2.6), (1.3, 1.6)], 12, (0, 0, 0), cap_bottom=True, cap_top=True)
 mc.xform(brooch, rotation=(90, -24, 0), translation=(bx * 1.03, by, bz * 1.03), worldSpace=True)
 mc.makeIdentity(brooch, apply=True, translate=True, rotate=True)
@@ -223,6 +245,8 @@ for tilt in (8.0, -8.0):
     assign(g, GOLD)
     crosses.append(g)
 blindfold = mc.polyUnite(band, *crosses, name="Blindfold_Mesh", constructionHistory=False)[0]
+mc.xform(blindfold, scale=(HEAD_K, HEAD_K, HEAD_K), scalePivot=(0, HEAD_Y, 0), worldSpace=True)
+mc.makeIdentity(blindfold, apply=True, scale=True)
 
 # ---------------------------------------------------------------- one connected model, smoothed once
 for p in parts:
@@ -236,7 +260,7 @@ TAGS = {"cape": (1, 0, 0), "arm": (0, 1, 0), "head": (0, 0, 1), "leg": (1, 1, 0)
 def tag_of(p):
     if p in ("Cape", "Collar", "CollarGold", "HemGold", "Brooch"):
         return "cape" if p in ("Cape", "HemGold") else "body"
-    if p.startswith(("Upper", "Fore", "Hand")):
+    if p.startswith(("Upper", "Fore", "Hand", "Thumb")):
         return "arm"
     if p == "Skull":
         return "head"
@@ -258,12 +282,12 @@ torso = mc.joint(name="Torso", position=(0, 0, 0))
 joints = {"Torso": torso}
 for side, tag in ((1, "L"), (-1, "R")):
     mc.select(torso)
-    hip = mc.joint(name="Hip" + tag, position=(10.0 * side, HIP_Y, 0))
-    knee = mc.joint(name="Knee", position=(10.0 * side, KNEE_Y, 0))
+    hip = mc.joint(name="Hip" + tag, position=(LEG_X * side, HIP_Y, 0))
+    knee = mc.joint(name="Knee", position=(LEG_X * side, KNEE_Y, 0))
     joints["Hip" + tag], joints["Knee" + tag] = hip, mc.ls(knee, long=True)[0]
     mc.select(torso)
-    arm = mc.joint(name="Arm" + tag, position=(26.5 * side, SHOULDER_Y, 0))
-    elbow = mc.joint(name="Elbow", position=(26.5 * side, ELBOW_Y, 0))
+    arm = mc.joint(name="Arm" + tag, position=(ARM_X * side, SHOULDER_Y, 0))
+    elbow = mc.joint(name="Elbow", position=(ARM_X * side, ELBOW_Y, 0))
     joints["Arm" + tag], joints["Elbow" + tag] = arm, mc.ls(elbow, long=True)[0]
 mc.select(torso)
 joints["Head"] = mc.joint(name="Head", position=(0, HEAD_Y, 0))
@@ -309,7 +333,7 @@ for v, p in enumerate(points):
         if p.y > CAPE_SHOULDER + 0.5:
             w[jidx(torso)] = 1.0
         else:
-            phi = math.degrees(math.atan2(p.x / 36.0, p.z / 24.0))
+            phi = math.degrees(math.atan2(p.x / CAPE_RX, p.z / CAPE_RZ))
             f = (phi + 180.0) / (360.0 / CAPE_COLS) - 0.5
             i0 = int(math.floor(f)) % CAPE_COLS
             i1 = (i0 + 1) % CAPE_COLS

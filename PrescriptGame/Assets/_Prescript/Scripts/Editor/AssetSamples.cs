@@ -31,7 +31,7 @@ namespace Prescript.EditorTools
             BuildHwan(new Vector3(-1.2f, 0f, -1.4f), 200f);
             BuildProselyte(new Vector3(0.9f, 0f, -1.5f), 192f);
             BuildPip(new Vector3(2.7f, 0f, -1.6f), 186f);
-            BuildPipMaya(new Vector3(-3.4f, 0f, 1.2f), 180f);
+            BuildPipMaya(new Vector3(10.5f, 0f, -1.5f), 180f);
             BuildCeline(new Vector3(4.6f, 0f, -1.7f), 192f);
             BuildThumb("ThumbSoldier", new Vector3(-5.6f, 0f, -1.3f), 168f, false);
             BuildThumb("ThumbCapo", new Vector3(-7.6f, 0f, -1.5f), 176f, true);
@@ -147,6 +147,20 @@ namespace Prescript.EditorTools
             b.armR = b.torso.Find("ArmR");
             b.hair = MessyHairRig(root, b, PaintHair(Mat("M_Rust")));
             b.face = Face(b.head, 0.165f, true);
+            // The Maya skull is 14 cm, not 16 (six heads tall), so the hair and face images shrink with it about the head.
+            const float headK = 14f / 16f;
+            foreach (Transform piece in b.head)
+            {
+                piece.localPosition *= headK;
+                piece.localScale *= headK;
+            }
+            foreach (var spring in go.GetComponentsInChildren<SpringChain>())
+                for (int i = 0; i < spring.colliderBones.Length; i++)
+                    if (spring.colliderBones[i] == b.head)
+                    {
+                        spring.colliderOffsets[i] *= headK;
+                        spring.colliderRadii[i] *= headK;
+                    }
             var blindfold = root.Find("Blindfold_Mesh");     // skinned to the Head bone in Maya
             SheathedSword(b, 0.97f);
 
@@ -184,6 +198,21 @@ namespace Prescript.EditorTools
             Shot("pipmaya_side", mid + p.right * 3.6f, mid, 35f);
             Shot("pipmaya_back", mid - p.forward * 3.6f + Vector3.up * 0.3f, mid, 35f);
             Shot("pipmaya_face", head + p.forward * 1.1f + p.right * 0.25f + Vector3.up * 0.08f, head + Vector3.up * 0.03f, 35f);
+            // The rig bends where the game bends it: a step, a raised forearm, a turned head.
+            var t = p.Find("Torso");
+            Transform hipL = t.Find("HipL"), kneeL = t.Find("HipL/Knee"), armR = t.Find("ArmR"), elbowR = t.Find("ArmR/Elbow"), headB = t.Find("Head");
+            var rest = new[] { hipL.localRotation, kneeL.localRotation, armR.localRotation, elbowR.localRotation, headB.localRotation };
+            hipL.localRotation *= Quaternion.Euler(-40f, 0f, 0f);
+            kneeL.localRotation *= Quaternion.Euler(55f, 0f, 0f);
+            armR.localRotation *= Quaternion.Euler(-35f, 0f, 0f);
+            elbowR.localRotation *= Quaternion.Euler(-80f, 0f, 0f);
+            headB.localRotation *= Quaternion.Euler(0f, 30f, 0f);
+            BakedShot(p, "pipmaya_pose", mid + (p.forward - p.right).normalized * 3.4f + Vector3.up * 0.2f, mid, 35f);
+            hipL.localRotation = rest[0]; kneeL.localRotation = rest[1]; armR.localRotation = rest[2]; elbowR.localRotation = rest[3]; headB.localRotation = rest[4];
+            var wearer = p.GetComponent<BlindfoldWearer>();
+            wearer.Wear(false);
+            Shot("pipmaya_dusk", head + p.forward * 1.1f + p.right * 0.25f + Vector3.up * 0.04f, head + Vector3.up * 0.02f, 35f);
+            wearer.Wear(true);
             Motion(p, "pipmaya", 1.5f);
             return "Shots in " + ShotDir;
         }
@@ -597,18 +626,26 @@ namespace Prescript.EditorTools
         /// <summary>Editor renders reuse the last skinning, so the swung cloak is baked into a plain mesh for the shot.</summary>
         static void BakedShot(Transform who, string name, Vector3 from, Vector3 to, float fov)
         {
-            var skin = who.GetComponentInChildren<SkinnedMeshRenderer>();
-            var baked = new Mesh();
-            skin.BakeMesh(baked, true);
-            var go = new GameObject("BakedCloak", typeof(MeshFilter), typeof(MeshRenderer));
-            go.transform.SetPositionAndRotation(skin.transform.position, skin.transform.rotation);
-            go.GetComponent<MeshFilter>().sharedMesh = baked;
-            go.GetComponent<MeshRenderer>().sharedMaterials = skin.sharedMaterials;
-            skin.enabled = false;
+            // Skinned meshes don't follow their bones in an Edit-mode still, so each is baked into the pose first.
+            var stand = new List<(SkinnedMeshRenderer skin, GameObject go, Mesh baked)>();
+            foreach (var skin in who.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                var baked = new Mesh();
+                skin.BakeMesh(baked, true);
+                var go = new GameObject("Baked" + skin.name, typeof(MeshFilter), typeof(MeshRenderer));
+                go.transform.SetPositionAndRotation(skin.transform.position, skin.transform.rotation);
+                go.GetComponent<MeshFilter>().sharedMesh = baked;
+                go.GetComponent<MeshRenderer>().sharedMaterials = skin.sharedMaterials;
+                skin.enabled = false;
+                stand.Add((skin, go, baked));
+            }
             Shot(name, from, to, fov);
-            skin.enabled = true;
-            Object.DestroyImmediate(go);
-            Object.DestroyImmediate(baked);
+            foreach (var (skin, go, baked) in stand)
+            {
+                skin.enabled = true;
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(baked);
+            }
         }
 
         static void Settle(CloakSway sway, Transform who, Vector3 velocity)
