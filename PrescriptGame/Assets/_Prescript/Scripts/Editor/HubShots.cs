@@ -14,7 +14,7 @@ namespace Prescript.EditorTools
         static readonly (string name, Vector3 eye, Vector3 at)[] Views =
         {
             ("alley", new Vector3(25f, 1.7f, -12f), new Vector3(25f, 2.5f, 2f)),
-            ("intersection", new Vector3(48f, 1.7f, 4f), new Vector3(58f, 2.5f, 12f)),
+            ("intersection", new Vector3(48f, 1.7f, 6.5f), new Vector3(58f, 2.5f, 12f)),
             ("bakery", new Vector3(10f, 1.7f, 36f), new Vector3(-2f, 3f, 44f)),
             ("bread_street", new Vector3(10f, 1.7f, 12f), new Vector3(10f, 3f, 40f)),
             ("scrapyard", new Vector3(30f, 2f, 74f), new Vector3(40f, 3f, 90f)),

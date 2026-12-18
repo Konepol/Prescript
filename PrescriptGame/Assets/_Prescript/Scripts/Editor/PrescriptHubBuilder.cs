@@ -1019,12 +1019,16 @@ namespace Prescript.EditorTools
 
         static void StreetProp(Transform g, Vector3 pos, Vector3 facing, Vector3 along, int n)
         {
-            string name = Clutter[rng.Next(Clutter.Length)];
-            const string dir = "Assets/_Prescript/Models/Props/";
             var rot = Quaternion.LookRotation(-facing) * Quaternion.Euler(0f, Range(-12f, 12f), 0f);
-            var p = pos - facing * 0.35f;
-            var go = LowPoly.MayaProp(g, name, dir + name + ".fbx", p, rot.eulerAngles.y, $"M_{name}Paint", dir + name + "_Paint.png");
-            go.transform.position = p;
+            MayaClutter(g, Clutter[rng.Next(Clutter.Length)], pos - facing * 0.35f, rot.eulerAngles.y);
+        }
+
+        /// <summary>One of the painted Maya props, standing at pos turned to yaw, with a box collider round it.</summary>
+        static void MayaClutter(Transform g, string name, Vector3 pos, float yaw)
+        {
+            const string dir = "Assets/_Prescript/Models/Props/";
+            var go = LowPoly.MayaProp(g, name, dir + name + ".fbx", pos, yaw, $"M_{name}Paint", dir + name + "_Paint.png");
+            go.transform.position = pos;
             var bounds = new Bounds();
             bool first = true;
             foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
@@ -1547,6 +1551,15 @@ namespace Prescript.EditorTools
                 for (int k = 0; k < 3; k++)
                     Prim(PrimitiveType.Cylinder, "Tire", a, basePos + Vector3.up * (0.15f + k * 0.3f), new Vector3(0.9f, 0.13f, 0.9f), M("M_Formal"));
             }
+            // Scrap along the walls, out of the stray's way: drums, crates, bin bags and a dumpster or two.
+            foreach (var (name, x, z, yaw) in new[]
+            {
+                ("Drums", 21.1f, 86f, 90f), ("Crates", 21.0f, 91.5f, 90f), ("TrashPile", 21.2f, 95.5f, 90f),
+                ("Dumpster", 49.0f, 82f, 270f), ("Drums", 48.9f, 89.5f, 270f), ("Crates", 49.0f, 94f, 270f),
+                ("Dumpster", 30f, 101.0f, 180f), ("Crates", 35.5f, 101.1f, 180f), ("TrashPile", 39.5f, 101.2f, 180f),
+            })
+                MayaClutter(a, name, new Vector3(x, 0f, z), yaw + Range(-8f, 8f));
+
             // Bell tower above the rooftops.
             var tower = Group("BellTower", a);
             Rect("Shaft", tower, 54, 58, 97, 101, 0, 24, M("M_ConcreteDark"));
