@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -31,6 +32,8 @@ namespace Prescript.EditorTools
             BuildProselyte(new Vector3(0.9f, 0f, -1.5f), 192f);
             BuildPip(new Vector3(2.7f, 0f, -1.6f), 186f);
             BuildCeline(new Vector3(4.6f, 0f, -1.7f), 192f);
+            BuildThumb("ThumbSoldier", new Vector3(-5.6f, 0f, -1.3f), 168f, false);
+            BuildThumb("ThumbCapo", new Vector3(-7.6f, 0f, -1.5f), 176f, true);
             BuildBuilding(new Vector3(1.5f, 0f, 3.2f));
             BuildLamp(new Vector3(-3.6f, 0f, -2.5f));
 
@@ -74,6 +77,7 @@ namespace Prescript.EditorTools
                 top = Mat("M_LocalCoatAlt"),
                 skin = PMat("M_Skin"),
                 hair = Mat("M_Formal"),
+                hairStyle = HairStyle.SidePart,
             });
             // Baker: apron front and bib, rolled sleeves (bare forearms), a flour-pale cap.
             var t = body.torso;
@@ -102,6 +106,8 @@ namespace Prescript.EditorTools
                 hair = Mat("M_Trim"),
                 eyes = false,
                 bangs = true,
+                hairStyle = HairStyle.Spiky,
+                gloves = Mat("M_Formal"),
             });
             ProselyteCostume(body);
             SheathedSword(body);
@@ -128,6 +134,7 @@ namespace Prescript.EditorTools
                 skin = PMat("M_Skin"),
                 hair = Mat("M_Rust"),
                 hairStyle = HairStyle.MessyShort,
+                gloves = Mat("M_Formal"),
             });
             ProselyteCostume(body, 0.97f);
             SheathedSword(body);
@@ -158,12 +165,94 @@ namespace Prescript.EditorTools
                 skin = PMat("M_Skin"),
                 hair = Mat("M_HairSilver"),
                 hairStyle = HairStyle.LowPonytail,
+                gloves = Mat("M_Formal"),
             });
             ProselyteCostume(body, h, blindfold: false);
             ProxyCoat(body, h);
+            ProxyCollar(body, h);
             SheathedSword(body, h);
             MergeBody(root, "Celine", root.Find("Torso/Sheath/SheathedSword"));
             body.face.SetMood(FaceMood.Neutral);
+        }
+
+        /// <summary>
+        /// Each character from the same angle as its wiki reference: full length, from the front and a little to
+        /// the character's left (the viewer's right), at chest height, with a narrow lens. One image per character.
+        /// </summary>
+        public static string RefShots()
+        {
+            Build();
+            Directory.CreateDirectory(ShotDir);
+            var sun = GameObject.Find("Sun").GetComponent<Light>();
+            GameObject.Find("LampLight").GetComponent<Light>().enabled = false;
+            Afternoon(sun);
+            Shot("warmup", new Vector3(0f, 2f, -8f), Vector3.zero, 50f);
+            File.Delete($"{ShotDir}/warmup.png");
+            foreach (var name in new[] { "Proselyte", "Pip", "Celine", "ThumbSoldier", "ThumbCapo", "Hwan" })
+            {
+                var c = GameObject.Find(name).transform;
+                // Hide everyone else so the figure stands alone, as in the reference sheets.
+                var others = new List<GameObject>();
+                foreach (var o in new[] { "Proselyte", "Pip", "Celine", "ThumbSoldier", "ThumbCapo", "Hwan" })
+                    if (o != name) { var g = GameObject.Find(o); g.SetActive(false); others.Add(g); }
+                var dir = Quaternion.AngleAxis(-22f, Vector3.up) * c.forward;
+                Shot($"ref_{name}", c.position + dir * 5.4f + Vector3.up * 1.05f, c.position + Vector3.up * 0.95f, 24f);
+                foreach (var g in others) g.SetActive(true);
+            }
+            return "Shots in " + ShotDir;
+        }
+
+        /// <summary>A Thumb soldier, or their Capo, glaring.</summary>
+        static void BuildThumb(string name, Vector3 pos, float yaw, bool capo)
+        {
+            float h = capo ? 1.05f : 1.03f;
+            var root = new GameObject(name).transform;
+            root.position = pos;
+            root.rotation = Quaternion.Euler(0f, yaw, 0f);
+            var body = Person(root, new Look
+            {
+                height = h,
+                legs = Mat("M_Formal"),
+                shoes = Mat("M_Formal"),
+                top = Mat("M_Formal"),
+                skin = PMat("M_Skin"),
+                hair = Mat(capo ? "M_ConcreteDark" : "M_Formal"),
+                hairStyle = capo ? HairStyle.SlickBack : HairStyle.Cap,
+            });
+            ThumbCostume(body, h, capo);
+            MergeBody(root, name);
+            body.face.SetMood(FaceMood.Stern);
+        }
+
+        /// <summary>The Thumb pair: full length, close on the soldier's cap and badge, the Capo's coat from behind.</summary>
+        public static string ThumbShots()
+        {
+            Build();
+            Directory.CreateDirectory(ShotDir);
+            var sun = GameObject.Find("Sun").GetComponent<Light>();
+            GameObject.Find("LampLight").GetComponent<Light>().enabled = false;
+            Afternoon(sun);
+            Shot("warmup", new Vector3(0f, 2f, -8f), Vector3.zero, 50f);
+            File.Delete($"{ShotDir}/warmup.png");
+            var sol = GameObject.Find("ThumbSoldier").transform;
+            var capo = GameObject.Find("ThumbCapo").transform;
+            var mid = (sol.position + capo.position) * 0.5f;
+            Shot("thumb_pair", mid + Vector3.back * 4.2f + Vector3.up * 1.2f + Vector3.right * 0.3f, mid + Vector3.up * 0.95f, 40f);
+            Shot("thumb_soldier_close", sol.position + sol.forward * 1.3f + sol.right * 0.3f + Vector3.up * 1.6f, sol.position + Vector3.up * 1.45f, 35f);
+            Shot("thumb_capo_back", capo.position - capo.forward * 2.6f + capo.right * 1.2f + Vector3.up * 1.5f, capo.position + Vector3.up * 1.1f, 40f);
+            var cel = GameObject.Find("Celine").transform;
+            var line = new Vector3(-1.5f, 1.55f, -1.5f);
+            Shot("hair_line_front", line + new Vector3(0f, 0.25f, -5.2f), line, 42f);
+            Shot("hair_line_back", line + new Vector3(0f, 0.6f, 4.2f), line, 42f);
+            var hw = GameObject.Find("Hwan").transform;
+            Shot("hwan_face", hw.position + hw.forward * 1.2f + Vector3.up * 1.65f, hw.position + Vector3.up * 1.6f, 35f);
+            var pr = GameObject.Find("Proselyte").transform;
+            Shot("proselyte_face", pr.position + pr.forward * 1.2f + Vector3.up * 1.65f, pr.position + Vector3.up * 1.6f, 35f);
+            Shot("capo_face", capo.position + capo.forward * 1.2f + Vector3.up * 1.7f, capo.position + Vector3.up * 1.65f, 35f);
+            var pro = GameObject.Find("Proselyte").transform;
+            Shot("proselyte_blindfold", pro.position + Quaternion.AngleAxis(-22f, Vector3.up) * pro.forward * 1.3f + Vector3.up * 1.68f, pro.position + Vector3.up * 1.62f, 30f);
+            Shot("celine_collar", cel.position + cel.forward * 1.5f + Vector3.up * 1.55f, cel.position + Vector3.up * 1.4f, 35f);
+            return "Shots in " + ShotDir;
         }
 
         /// <summary>
