@@ -348,7 +348,7 @@ with open(ATLAS_JSON, "w") as f:
                            "cape_top": CAPE_TOP, "cape_shoulder": CAPE_SHOULDER, "cape_hem": CAPE_HEM,
                            "belt": 0.905 * H, "jacket_hem": 0.835 * H, "slit": SLIT, "head_k": HEAD_K}}, f, indent=1)
 import paint_pip
-paint_pip.paint(ATLAS_JSON, PNG)
+paint_pip.paint(ATLAS_JSON, PNG, detail="hero")      # Pip is an important character: the detailed tier
 blindfold = mc.polyUnite(band, *crosses, name="Blindfold_Mesh", constructionHistory=False)[0]
 mc.xform(blindfold, scale=(HEAD_K, HEAD_K, HEAD_K), scalePivot=(0, HEAD_Y, 0), worldSpace=True)
 mc.makeIdentity(blindfold, apply=True, scale=True)
