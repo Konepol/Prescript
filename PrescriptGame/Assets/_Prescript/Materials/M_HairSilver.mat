@@ -65,6 +65,7 @@ Material:
     - _OutlineWidth: 4
     - _PaintAmount: 0.4
     - _PaintScale: 4
+    - _PaintedLight: 0
     - _ReceiveShadow: 1
     - _RimPower: 3
     - _RimStrength: 0.1

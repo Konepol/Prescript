@@ -114,6 +114,7 @@ Material:
     - _OutlineWidth: 4
     - _PaintAmount: 0.4
     - _PaintScale: 4
+    - _PaintedLight: 0
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadow: 1
