@@ -31,6 +31,7 @@ namespace Prescript.EditorTools
             BuildHwan(new Vector3(-1.2f, 0f, -1.4f), 200f);
             BuildProselyte(new Vector3(0.9f, 0f, -1.5f), 192f);
             BuildPip(new Vector3(2.7f, 0f, -1.6f), 186f);
+            BuildPipMaya(new Vector3(-3.4f, 0f, 1.2f), 180f);
             BuildCeline(new Vector3(4.6f, 0f, -1.7f), 192f);
             BuildThumb("ThumbSoldier", new Vector3(-5.6f, 0f, -1.3f), 168f, false);
             BuildThumb("ThumbCapo", new Vector3(-7.6f, 0f, -1.5f), 176f, true);
@@ -120,6 +121,73 @@ namespace Prescript.EditorTools
         /// Pip: the Proselyte costume with messy short hair on its own bones. The blindfold stays a separate piece so
         /// it can come off at dusk, showing the eyes under a lower fringe.
         /// </summary>
+        /// <summary>
+        /// Pip as modelled in Maya (Art/Maya/build_pip.py): one skinned body on the game's bone names, the blindfold
+        /// its own piece. The scene holds the FBX as a prefab instance, so it can be moved and scaled by hand; the
+        /// hair, face images and sword are attached here as separate pieces.
+        /// </summary>
+        static void BuildPipMaya(Vector3 pos, float yaw)
+        {
+            const string fbx = "Assets/_Prescript/Models/Characters/Pip.fbx";
+            AssetDatabase.ImportAsset(fbx);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(fbx));
+            go.name = "PipMaya";
+            var root = go.transform;
+            root.SetPositionAndRotation(pos, Quaternion.Euler(0f, yaw, 0f));
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++) mats[i] = PMat(mats[i].name);
+                r.sharedMaterials = mats;
+                if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
+            }
+            var b = new Body { torso = root.Find("Torso") };
+            b.head = b.torso.Find("Head");
+            b.armL = b.torso.Find("ArmL");
+            b.armR = b.torso.Find("ArmR");
+            b.hair = MessyHairRig(root, b, PaintHair(Mat("M_Rust")));
+            b.face = Face(b.head, 0.165f, true);
+            var blindfold = root.Find("Blindfold_Mesh");     // skinned to the Head bone in Maya
+            SheathedSword(b, 0.97f);
+
+            var sway = go.AddComponent<CloakSway>();
+            sway.body = b.torso;
+            var chains = new List<Transform>();
+            for (int i = 0; i < 16; i++) chains.Add(b.torso.Find($"Cape_{i:00}"));
+            sway.chains = chains.ToArray();
+            sway.depth = 0.8f;
+            sway.arms = new[] { b.armL, b.armR };
+
+            var wearer = go.AddComponent<BlindfoldWearer>();
+            wearer.blindfold = blindfold.gameObject;
+            wearer.eyes = b.face.eyes;
+            wearer.fringe = b.head.Find("HairFringe_0");
+            wearer.hair = b.hair;
+            wearer.Wear(true);
+            b.face.SetMood(FaceMood.Smile);
+        }
+
+        /// <summary>Front, three-quarter, side, back and face of the Maya Pip, then the cape in motion.</summary>
+        public static string PipMayaShots()
+        {
+            Build();
+            Directory.CreateDirectory(ShotDir);
+            var sun = GameObject.Find("Sun").GetComponent<Light>();
+            GameObject.Find("LampLight").GetComponent<Light>().enabled = false;
+            Afternoon(sun);
+            Shot("warmup", new Vector3(0f, 2f, -8f), Vector3.zero, 50f);
+            File.Delete($"{ShotDir}/warmup.png");
+            var p = GameObject.Find("PipMaya").transform;
+            Vector3 mid = p.position + Vector3.up * 0.95f, head = p.position + Vector3.up * 1.6f;
+            Shot("pipmaya_front", mid + p.forward * 3.6f + Vector3.up * 0.1f, mid, 35f);
+            Shot("pipmaya_three", mid + (p.forward + p.right).normalized * 3.6f + Vector3.up * 0.2f, mid, 35f);
+            Shot("pipmaya_side", mid + p.right * 3.6f, mid, 35f);
+            Shot("pipmaya_back", mid - p.forward * 3.6f + Vector3.up * 0.3f, mid, 35f);
+            Shot("pipmaya_face", head + p.forward * 1.1f + p.right * 0.25f + Vector3.up * 0.08f, head + Vector3.up * 0.03f, 35f);
+            Motion(p, "pipmaya", 1.5f);
+            return "Shots in " + ShotDir;
+        }
+
         static void BuildPip(Vector3 pos, float yaw)
         {
             var root = new GameObject("Pip").transform;

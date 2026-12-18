@@ -827,7 +827,7 @@ namespace Prescript.EditorTools
             throw new System.Exception($"No mesh {name} in {fbx}");
         }
 
-        static SpringChain MessyHairRig(Transform root, Body b, Material hair)
+        internal static SpringChain MessyHairRig(Transform root, Body b, Material hair)
         {
             // Modelled in Maya (Art/Maya/build_pip_hair.py): one smooth mass, the strands painted on by the hair shader.
             Part("HairMass", b.head, ModelMesh(PipHairFbx, "HairPip_Mass"), hair, Vector3.zero);
@@ -1757,7 +1757,7 @@ namespace Prescript.EditorTools
         }
 
         /// <summary>Eyes and mouth as floating images just in front of the head, facing forward.</summary>
-        static FaceDecal Face(Transform head, float radius, bool withEyes)
+        internal static FaceDecal Face(Transform head, float radius, bool withEyes)
         {
             var face = head.gameObject.AddComponent<FaceDecal>();
             var mat = FaceMaterial();
