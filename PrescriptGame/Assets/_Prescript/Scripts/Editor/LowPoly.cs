@@ -392,9 +392,16 @@ namespace Prescript.EditorTools
             m.SetShaderPassEnabled("ToonOutline", hullOutline);
             m.SetColor("_OutlineColor", Palette.Ink);
             m.SetFloat("_OutlineFromAlbedo", 0.2f);
-            m.SetFloat("_OutlineWidth", 6f);
-            m.SetFloat("_OutlineThinMin", 0.35f);
-            m.SetFloat("_OutlineThickMax", 1.8f);
+            // One even line around the whole figure: a strong thick/thin swing read as a shifted shadow copy
+            // on thin parts like hair strands.
+            m.SetFloat("_OutlineWidth", 4f);
+            m.SetFloat("_OutlineVariation", 0.3f);
+            m.SetFloat("_OutlineThinMin", 0.6f);
+            m.SetFloat("_OutlineThickMax", 1.4f);
+            m.SetFloat("_OutlineDepthPush", 2f);
+            // Every part of a figure shares group 1, so no line is drawn where hair meets hair or face; the world
+            // writes 0 and keeps the screen outline.
+            m.SetFloat("_OutlineGroup", hullOutline ? 1f : 0f);
             // Shadows cool toward the palette's blue-grey rather than the preset's violet.
             m.SetColor("_ShadowTint", new Color(0.74f, 0.78f, 0.92f));
             m.SetFloat("_ShadowHueShift", 0.35f);
@@ -606,50 +613,116 @@ namespace Prescript.EditorTools
         };
 
         /// <summary>
-        /// Pip's strands: from a whorl on the back of the crown, every strand runs away from it and falls with
-        /// gravity the further it gets, a little curled each step so it reads messy rather than combed.
+        /// The main mass of a hairstyle as one closed piece: locks fan out from a whorl and swirl a little, each lock a
+        /// raised ridge with a groove to its neighbours, ending in a point at the block's hem. The locks' stems are
+        /// part of the mass, so the hair reads as one shape with its locks carved in, not as loose pieces. It has a
+        /// thickness, so the hem shows an edge and the inside is closed.
+        /// </summary>
+        static Mesh HairMass(string key, HairBlock d, Vector3 whorl, int locks, int seed, float swirl, float ridge, float tipFlare) => Saved(key, (v, t) =>
+        {
+            var w = whorl.normalized;
+            var u = Vector3.Cross(w, Vector3.right).sqrMagnitude > 0.01f ? Vector3.Cross(w, Vector3.right).normalized : Vector3.Cross(w, Vector3.forward).normalized;
+            var vv = Vector3.Cross(w, u);
+            Vector3 Dir(float th, float ph)
+            {
+                float a = th * Mathf.Deg2Rad, b = (ph + swirl * th / 90f) * Mathf.Deg2Rad;
+                return (Mathf.Cos(a) * w + Mathf.Sin(a) * (Mathf.Cos(b) * u + Mathf.Sin(b) * vv)).normalized;
+            }
+            float HemTheta(float ph)
+            {
+                for (float th = 1f; th < 178f; th += 0.5f)
+                {
+                    LatLon(Dir(th, ph), out float lat, out float lon);
+                    if (lat >= d.hem(lon)) return th;
+                }
+                return 178f;
+            }
+            var rng = new System.Random(seed);
+            var jitter = new float[locks];
+            for (int k = 0; k < locks; k++) jitter[k] = (float)rng.NextDouble() * 2f - 1f;
+
+            const int sub = 4, rows = 12;
+            int cols = locks * sub;
+            var outer = new Vector3[rows + 1, cols + 1];
+            var inner = new Vector3[rows + 1, cols + 1];
+            for (int c = 0; c <= cols; c++)
+            {
+                int k = (c / sub) % locks;
+                float sIn = (c % sub) / (float)sub;
+                float ph = 360f * c / cols;
+                float prof = Mathf.Sin(sIn * Mathf.PI);              // 0 in a groove, 1 along a lock's spine
+                float point = 1f - Mathf.Abs(2f * sIn - 1f);          // pointed tip at the spine
+                float thHem = HemTheta(ph);
+                LatLon(Dir(thHem, ph), out _, out float hemLon);
+                float thEnd = thHem + point * (d.tooth(hemLon) * (1f + 0.35f * jitter[k])) - (sIn == 0f ? 2f : 0f);
+                for (int i = 0; i <= rows; i++)
+                {
+                    float f = (float)i / rows;
+                    float th = thEnd * f;
+                    var n = Dir(th, ph);
+                    LatLon(n, out float lat, out float lon);
+                    float m = 1f + ridge * prof * Mathf.SmoothStep(0f, 1f, f * 2.2f) * (1f + 0.3f * jitter[k])
+                              - 0.05f * f * f + tipFlare * point * Mathf.Pow(f, 4f);
+                    float r = d.R(lat, lon) * m;
+                    float thick = Mathf.Lerp(0.035f, 0.007f, f * f);
+                    outer[i, c] = d.centre + n * r;
+                    inner[i, c] = d.centre + n * (r - thick);
+                }
+            }
+            for (int c = 0; c < cols; c++)
+            {
+                for (int i = 0; i < rows; i++)
+                {
+                    Vector3 a = outer[i, c], b = outer[i, c + 1], cc = outer[i + 1, c + 1], e = outer[i + 1, c];
+                    Vector3 mid = (a + b + cc + e) * 0.25f - d.centre;
+                    if (i == 0) Tri(v, t, a, cc, e, mid);
+                    else Quad(v, t, a, b, cc, e, mid);
+                    a = inner[i, c]; b = inner[i, c + 1]; cc = inner[i + 1, c + 1]; e = inner[i + 1, c];
+                    if (i == 0) Tri(v, t, a, cc, e, -mid);
+                    else Quad(v, t, a, b, cc, e, -mid);
+                }
+                // The hem's edge, joining outside to inside.
+                Vector3 o0 = outer[rows, c], o1 = outer[rows, c + 1], i1 = inner[rows, c + 1], i0 = inner[rows, c];
+                Quad(v, t, o0, o1, i1, i0, (o0 + o1) * 0.5f - (outer[rows - 1, c] + outer[rows - 1, c + 1]) * 0.5f);
+            }
+        });
+
+        /// <summary>
+        /// Pip's loose strands: only the ends that hang free of the mass. Each starts under the mass's hem and falls,
+        /// curling a little.
         /// </summary>
         static List<StrandSpec> PipStrands()
         {
-            var d = PipBlock;
-            var whorl = Sphere(16f, 180f);
-            Vector3 Flow(Vector3 n)
-            {
-                LatLon(n, out float lat, out _);
-                var away = Tangent(n - whorl, n);
-                var fall = Tangent(Vector3.down, n);
-                return Vector3.Lerp(away, fall, Smooth(30f, 90f, lat) * 0.8f).normalized;
-            }
+            // Close over the skin, so the loose ends lie on the head under the mass instead of floating off it.
+            var d = new HairBlock { centre = PipBlock.centre, radius = 0.168f, hem = PipBlock.hem, fullness = (lat, lon) => 1f, tooth = PipBlock.tooth };
+            Vector3 Down(Vector3 n) => Tangent(Vector3.down + 0.25f * n, n);
             var rng = new System.Random(11);
             float J(float a) => ((float)rng.NextDouble() * 2f - 1f) * a;
             var list = new List<StrandSpec>();
             void Add(string g, float lat, float lon, float len, float lift, float w, float curl) =>
-                list.Add(new StrandSpec { group = g, path = Walk(d, lat, lon, len, Flow, lift, curl), width = w, thick = 0.014f });
+                list.Add(new StrandSpec { group = g, path = Walk(d, lat, lon, len, Down, lift, curl, 6), width = w, thick = 0.01f });
 
-            for (int i = 0; i < 7; i++) // fringe over the blindfold
-                Add("Fringe", 30f + J(5f), -48f + i * 16f + J(4f), 0.16f + J(0.02f), 0.012f, 0.03f + J(0.005f), J(5f));
-            foreach (float s in new[] { -1f, 1f }) // over the temples and ears
-                for (int i = 0; i < 4; i++)
-                    Add(s < 0 ? "Left" : "Right", 38f + J(5f), s * (62f + i * 20f + J(5f)), 0.14f + J(0.02f), 0.012f, 0.032f, J(5f));
-            for (int i = 0; i < 5; i++) // back of the head, ending above the band
-                Add("Back", 34f + J(5f), 140f + i * 20f + J(5f), 0.11f + J(0.015f), 0.01f, 0.034f, J(6f));
-            for (int i = 0; i < 4; i++) // crown: a few short flicks lifting off near the whorl
-                Add("Crown", 20f + J(4f), 120f + i * 40f + J(10f), 0.07f + J(0.01f), 0.016f, 0.024f, J(9f));
+            foreach (float lon in new[] { -22f, 4f, 27f })                 // over the blindfold
+                Add("Fringe", 66f + J(3f), lon + J(3f), 0.085f + J(0.015f), 0.01f, 0.017f, J(6f));
+            foreach (float sgn in new[] { -1f, 1f })                        // in front of the ears
+                Add(sgn < 0 ? "Left" : "Right", 70f, sgn * 62f, 0.075f, 0.002f, 0.016f, sgn * 3f);
+            foreach (float lon in new[] { 160f, 182f, 203f })              // below the band at the nape, roots under it
+                Add("Back", 103f, lon + J(4f), 0.04f + J(0.006f), 0.001f, 0.018f, J(5f));
             return list;
         }
 
         /// <summary>
-        /// Pip's messy short hair, built as a blockout plus strands: the block and nape ride the head; the strands
-        /// ride five bones (crown, left, right, back, fringe) with a short stiff bounce, and the strand on the crown is
-        /// a two-bone chain that bobs more. Returns the strands' spring.
+        /// Pip's messy short hair: one mass whose locks swirl out from the crown (on the head), the loose ends on
+        /// four small bones that bounce, and the strand that will not lie down on its own two-bone chain.
+        /// Returns the loose strands' spring.
         /// </summary>
         static SpringChain MessyHairRig(Transform root, Body b, Material hair)
         {
-            Part("HairBlock", b.head, HairShell("HairPip_Block", PipBlock), hair, Vector3.zero);
+            Part("HairMass", b.head, HairMass("HairPip_Mass", PipBlock, Sphere(18f, 180f), 15, 7, 28f, 0.07f, 0.12f), hair, Vector3.zero);
             Part("HairNape", b.head, HairShell("HairPip_Nape", PipNape, 100f, 3), hair, Vector3.zero);
             var strands = PipStrands();
             var roots = new List<Transform>();
-            foreach (var g in new[] { "Crown", "Right", "Left", "Back", "Fringe" })
+            foreach (var g in new[] { "Right", "Left", "Back", "Fringe" })
             {
                 var mine = strands.FindAll(x => x.group == g);
                 Vector3 pivot = Vector3.zero, tips = Vector3.zero;
@@ -659,7 +732,7 @@ namespace Prescript.EditorTools
                 var bone = Bone(b.head, $"Hair{g}_0", pivot);
                 Bone(bone, $"Hair{g}_End", tips - pivot);
                 var c = PipBlock.centre;
-                Part("Strands", bone, Saved($"HairPip_{g}", (v, t) =>
+                Part("Strands", bone, Saved($"HairPip_Loose{g}", (v, t) =>
                 {
                     foreach (var x in mine) Ribbon(v, t, c, x.path, x.width, x.thick);
                 }), hair, -pivot);
@@ -678,7 +751,7 @@ namespace Prescript.EditorTools
             }), hair, -a0);
 
             HairSpring(root, b, "AhogeSpring", 0.1f, 0.12f, 0.3f, 0.6f, 28f, s0);
-            return HairSpring(root, b, "HairSpring", 0.2f, 0.25f, 0.4f, 0.4f, 9f, roots.ToArray());
+            return HairSpring(root, b, "HairSpring", 0.2f, 0.25f, 0.4f, 0.4f, 12f, roots.ToArray());
         }
 
         /// <summary>

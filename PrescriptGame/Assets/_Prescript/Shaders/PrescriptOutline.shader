@@ -6,6 +6,9 @@ Shader "Prescript/Outline"
     {
         Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" }
         ZWrite Off ZTest Always Blend Off Cull Off
+        // Characters mark the stencil with their outline group and draw their own outline around the silhouette
+        // only, so the screen outline leaves them alone: no second, offset line, and no lines inside the hair.
+        Stencil { Ref 0 Comp Equal }
 
         Pass
         {

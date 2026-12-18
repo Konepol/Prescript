@@ -128,22 +128,22 @@ Material:
     - _HatchThickness: 0.5
     - _Metallic: 0
     - _OcclusionStrength: 1
-    - _OutlineDepthPush: 6
+    - _OutlineDepthPush: 2
     - _OutlineFadeStart: 8
     - _OutlineFarMin: 0.15
     - _OutlineFromAlbedo: 0.2
-    - _OutlineGroup: 1
+    - _OutlineGroup: 0
     - _OutlineOffset: 0
     - _OutlineShiftAmount: 1
     - _OutlineShiftFromLight: 0
     - _OutlineShiftX: 0
     - _OutlineShiftY: 0
     - _OutlineSmooth: 0.6
-    - _OutlineThickMax: 1.8
-    - _OutlineThinMin: 0.35
+    - _OutlineThickMax: 1.4
+    - _OutlineThinMin: 0.6
     - _OutlineVarFreq: 2.5
-    - _OutlineVariation: 1
-    - _OutlineWidth: 6
+    - _OutlineVariation: 0.3
+    - _OutlineWidth: 4
     - _PaintAmount: 0.4
     - _PaintScale: 4
     - _Parallax: 0.005

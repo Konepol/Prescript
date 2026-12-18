@@ -144,5 +144,5 @@ MonoBehaviour:
   requirements: 7
   passMaterial: {fileID: 2100000, guid: 7ad079a9109c3b24cb73cfdada54a430, type: 2}
   passIndex: 0
-  bindDepthStencilAttachment: 0
+  bindDepthStencilAttachment: 1
   m_Version: 1
