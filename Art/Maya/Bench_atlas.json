@@ -1,0 +1,196 @@
+{
+ "size": 1024,
+ "pad": 3,
+ "tiles": {
+  "concrete": {
+   "rect": [
+    0,
+    0,
+    168,
+    56
+   ],
+   "kind": "concrete",
+   "swatch": true
+  },
+  "concrete_dark": {
+   "rect": [
+    168,
+    0,
+    168,
+    56
+   ],
+   "kind": "concrete_dark",
+   "swatch": true
+  },
+  "trim": {
+   "rect": [
+    336,
+    0,
+    168,
+    56
+   ],
+   "kind": "trim",
+   "swatch": true
+  },
+  "metal": {
+   "rect": [
+    504,
+    0,
+    168,
+    56
+   ],
+   "kind": "metal",
+   "swatch": true
+  },
+  "shutter": {
+   "rect": [
+    672,
+    0,
+    168,
+    56
+   ],
+   "kind": "shutter",
+   "swatch": true
+  },
+  "rust": {
+   "rect": [
+    840,
+    0,
+    168,
+    56
+   ],
+   "kind": "rust",
+   "swatch": true
+  },
+  "crimson": {
+   "rect": [
+    0,
+    56,
+    168,
+    56
+   ],
+   "kind": "crimson",
+   "swatch": true
+  },
+  "wood": {
+   "rect": [
+    168,
+    56,
+    168,
+    56
+   ],
+   "kind": "wood",
+   "swatch": true
+  },
+  "paper": {
+   "rect": [
+    336,
+    56,
+    168,
+    56
+   ],
+   "kind": "paper",
+   "swatch": true
+  },
+  "coat": {
+   "rect": [
+    504,
+    56,
+    168,
+    56
+   ],
+   "kind": "coat",
+   "swatch": true
+  },
+  "formal": {
+   "rect": [
+    672,
+    56,
+    168,
+    56
+   ],
+   "kind": "formal",
+   "swatch": true
+  },
+  "glass": {
+   "rect": [
+    840,
+    56,
+    168,
+    56
+   ],
+   "kind": "glass",
+   "swatch": true
+  },
+  "teal_paint": {
+   "rect": [
+    0,
+    112,
+    168,
+    56
+   ],
+   "kind": "teal_paint",
+   "swatch": true
+  },
+  "ochre": {
+   "rect": [
+    168,
+    112,
+    168,
+    56
+   ],
+   "kind": "ochre",
+   "swatch": true
+  },
+  "corrugated": {
+   "rect": [
+    336,
+    112,
+    168,
+    56
+   ],
+   "kind": "corrugated",
+   "swatch": true
+  },
+  "leaf": {
+   "rect": [
+    504,
+    112,
+    168,
+    56
+   ],
+   "kind": "leaf",
+   "swatch": true
+  },
+  "canvas": {
+   "rect": [
+    672,
+    112,
+    168,
+    56
+   ],
+   "kind": "canvas",
+   "swatch": true
+  },
+  "sand": {
+   "rect": [
+    840,
+    112,
+    168,
+    56
+   ],
+   "kind": "sand",
+   "swatch": true
+  },
+  "shawl": {
+   "rect": [
+    0,
+    168,
+    168,
+    56
+   ],
+   "kind": "shawl",
+   "swatch": true
+  }
+ }
+}

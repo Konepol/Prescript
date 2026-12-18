@@ -58,6 +58,7 @@ namespace Prescript.EditorTools
             }
 
             BuildVariantStreet();
+            BuildPropLine();
 
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
@@ -79,6 +80,56 @@ namespace Prescript.EditorTools
             ("Shophouse", 5.2f), ("Tenement", 10f), ("Workshop", 9f), ("BrickWalkup", 7f), ("Stacked", 6f), ("CornerBar", 8f),
             ("Kiosk", 4.5f), ("Bathhouse", 8f), ("Clinic", 6.5f), ("Stepped", 9f),
         };
+
+        /// <summary>The street props (Art/Maya/build_props.py), in a line on the pavement across the road from the variants.</summary>
+        public static readonly (string name, float width)[] Props =
+        {
+            ("Dumpster", 2.2f), ("TrashPile", 2.4f), ("Crates", 2.0f), ("Drums", 2.2f), ("VendingMachine", 1.3f), ("FoodCart", 3.0f),
+            ("Bench", 2.0f), ("UtilityPole", 2.8f), ("NoticeBoard", 2.0f), ("Barricade", 3.6f), ("Planters", 2.0f), ("PhoneBooth", 1.5f),
+        };
+
+        static void BuildPropLine()
+        {
+            const string dir = "Assets/_Prescript/Models/Props/";
+            float total = 0f;
+            foreach (var v in Props) total += v.width;
+            float x = -total * 0.5f;
+            foreach (var (n, w) in Props)
+            {
+                MayaProp(null, "Prop_" + n, dir + n + ".fbx", new Vector3(x + w * 0.5f, 0f, 8.2f), 0f, $"M_{n}Paint", dir + n + "_Paint.png");
+                x += w;
+            }
+        }
+
+        /// <summary>The street props in daylight, in two halves and close, and at night. Temp/AssetSamples/props_*.png.</summary>
+        public static string PropShots()
+        {
+            Build();
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            Directory.CreateDirectory(ShotDir);
+            var sun = GameObject.Find("Sun").GetComponent<Light>();
+            Afternoon(sun);
+            foreach (var go in scene.GetRootGameObjects())
+                if (!go.name.StartsWith("Prop_") && !go.name.StartsWith("Variant") && go.name != "Sun" && go.name != "Volume") go.SetActive(false);
+            Shot("warmup", new Vector3(0f, 2f, -8f), Vector3.zero, 50f);
+            File.Delete($"{ShotDir}/warmup.png");
+            Shot("props_left", new Vector3(-7.5f, 2.2f, 1.5f), new Vector3(-7.5f, 1.0f, 8.2f), 52f);
+            Shot("props_right", new Vector3(7.5f, 2.2f, 1.5f), new Vector3(7.5f, 1.3f, 8.2f), 52f);
+            foreach (var (n, w) in Props)
+            {
+                var c = GameObject.Find("Prop_" + n).transform.position;
+                float h = n == "UtilityPole" ? 4.2f : n == "PhoneBooth" || n == "VendingMachine" || n == "FoodCart" ? 1.2f : 0.6f;
+                float d = n == "UtilityPole" ? 7.5f : 2.6f + w * 0.3f;
+                Shot("props_" + n, c + new Vector3(d * 0.45f, h + 0.6f, -d), c + Vector3.up * h, 45f);
+            }
+            sun.intensity = 0.05f;
+            sun.color = Palette.Moon;
+            RenderSettings.ambientSkyColor = Palette.AmbientSky;
+            RenderSettings.ambientEquatorColor = Palette.AmbientEquator;
+            RenderSettings.ambientGroundColor = Palette.AmbientGround;
+            Shot("props_night", new Vector3(3f, 2.2f, 1.5f), new Vector3(3f, 1.3f, 8.2f), 60f);
+            return "Shots in " + ShotDir;
+        }
 
         static void BuildVariantStreet()
         {
