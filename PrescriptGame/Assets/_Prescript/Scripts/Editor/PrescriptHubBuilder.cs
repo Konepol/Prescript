@@ -74,6 +74,7 @@ namespace Prescript.EditorTools
             var yard = BuildScrapyard(env);
             var thumb = BuildThumbStreet(env);
             BuildUnderpass(env);
+            BuildPassageAndWashing(env);
             BuildStreetLights(env);
 
             var player = BuildPlayer(out var cam, out var arms, out var input, out var interactor);
@@ -1797,6 +1798,48 @@ namespace Prescript.EditorTools
             mood.sharedProfile = moodProfile;
             Wire(refs.territory, "mood", mood);
             return refs;
+        }
+
+        /// <summary>
+        /// From the map: the lane north of the bakery runs under a building, a dark covered passage with a lamp in it;
+        /// and the yard street is strung with washing from side to side.
+        /// </summary>
+        static void BuildPassageAndWashing(Transform env)
+        {
+            var a = Group("Area_BakeryPassage", env);
+            Rect("PassageHouse", a, 3.6f, 16.4f, 58f, 64f, 4.4f, 11f, M("M_ConcreteDark"));
+            Rect("PassageCornice", a, 3.4f, 16.6f, 57.8f, 64.2f, 11f, 11.35f, M("M_Trim"), false);
+            Rect("PassageLintel_S", a, 3.6f, 16.4f, 57.7f, 58.1f, 3.9f, 4.5f, M("M_Trim"), false);
+            Rect("PassageLintel_N", a, 3.6f, 16.4f, 63.9f, 64.3f, 3.9f, 4.5f, M("M_Trim"), false);
+            foreach (float x in new[] { 3.9f, 16.1f })
+                foreach (float z in new[] { 58.3f, 63.7f })
+                    Rect("PassagePier", a, x - 0.3f, x + 0.3f, z - 0.3f, z + 0.3f, 0f, 4.4f, M("M_Concrete"));
+            foreach (float face in new[] { 57.95f, 64.05f })
+                for (int i = 0; i < 4; i++)
+                {
+                    float x = 5.4f + i * 3.05f;
+                    bool lit = Chance(0.35f);
+                    Box("PassageWindow", a, new Vector3(x, 6.2f, face), new Vector3(1.1f, 1.4f, 0.06f), M(lit ? "M_WindowWarm" : "M_Shutter"), false);
+                    Box("PassageWindow", a, new Vector3(x, 9.0f, face), new Vector3(1.1f, 1.4f, 0.06f), M(Chance(0.25f) ? "M_WindowWarm" : "M_Shutter"), false);
+                    Box("PassageSill", a, new Vector3(x, 5.42f, face), new Vector3(1.35f, 0.1f, 0.2f), M("M_Trim"), false);
+                }
+            Box("PassageLamp", a, new Vector3(10f, 4.25f, 61f), new Vector3(0.45f, 0.14f, 0.45f), M("M_Sodium"), false);
+            AddLight(a, "PassageLampLight", new Vector3(10f, 4.0f, 61f), Palette.Sodium, 5f, 8f, LightType.Point);
+
+            var w = Group("Washing", env);
+            string[] wash = { "M_Shawl", "M_Paper", "M_LocalCoat", "M_Cloak", "M_Apron", "M_LocalCoatAlt" };
+            foreach (float x in new[] { 19f, 27f, 45f, 53f, 71f, 79f, 97f })
+            {
+                float y = Range(5.6f, 7.2f), tilt = Range(-3f, 3f);
+                Box("WashLine", w, new Vector3(x, y, 70f), new Vector3(0.025f, 0.025f, 11.8f), M("M_Formal"), false, new Vector3(0f, tilt, 0f));
+                for (float z = 65.6f; z < 74.6f; z += Range(0.7f, 1.4f))
+                {
+                    if (!Chance(0.7f)) continue;
+                    float len = Range(0.45f, 1.0f);
+                    Box("Washing", w, new Vector3(x + (z - 70f) * Mathf.Tan(tilt * Mathf.Deg2Rad), y - len * 0.5f, z), new Vector3(0.02f, len, Range(0.4f, 0.75f)),
+                        M(wash[rng.Next(wash.Length)]), false, new Vector3(Range(-4f, 4f), tilt, 0f));
+                }
+            }
         }
 
         static void BuildUnderpass(Transform env)
