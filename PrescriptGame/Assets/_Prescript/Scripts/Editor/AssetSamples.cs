@@ -61,6 +61,7 @@ namespace Prescript.EditorTools
 
             BuildVariantStreet();
             BuildPropLine();
+            BuildBakerySample();
 
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
@@ -180,6 +181,87 @@ namespace Prescript.EditorTools
             RenderSettings.ambientEquatorColor = Palette.AmbientEquator;
             RenderSettings.ambientGroundColor = Palette.AmbientGround;
             Shot("variant_night", new Vector3(19f, 7f, -10f), new Vector3(19f, 7f, 18f), 55f);
+            return "Shots in " + ShotDir;
+        }
+
+        // ---------------------------------------------------------------- the bakery (Art/Maya/build_bakery.py)
+
+        static readonly Vector3 BakeryAt = new Vector3(-75f, 0f, -2f);
+
+        /// <summary>Hwan's bakery on a street of its own, west of the samples: the house, and the pieces the story moves.</summary>
+        static void BuildBakerySample()
+        {
+            const string bld = "Assets/_Prescript/Models/Buildings/";
+            const string mat = "M_BakeryPaint", png = bld + "Bakery_Paint.png";
+            Cube("BakeryStreet", null, Mat("M_Sidewalk"), BakeryAt + new Vector3(0f, -0.05f, -8f), new Vector3(30f, 0.1f, 36f)).gameObject.isStatic = true;
+            Cube("BakeryRoad", null, Mat("M_Asphalt"), BakeryAt + new Vector3(0f, -0.04f, -16f), new Vector3(30f, 0.1f, 6f));
+            Cube("BakeryCurb", null, Mat("M_ConcreteDark"), BakeryAt + new Vector3(0f, 0.02f, -13f), new Vector3(30f, 0.14f, 0.25f));
+            var house = MayaProp(null, "Bakery", bld + "Bakery.fbx", BakeryAt, 0f, mat, png).transform;
+
+            // The cupboard on the left wall, its front to the shop, doors on their hinges, a little open.
+            var cup = MayaProp(house, "BakeryCupboard", bld + "BakeryCupboard.fbx", new Vector3(-5.38f, 0.15f, -2.6f), -90f, mat, png).transform;
+            var doorL = MayaProp(cup, "DoorL", bld + "BakeryCupboardDoor.fbx", new Vector3(-0.62f, 0.05f, -0.32f), 0f, mat, png).transform;
+            var doorR = MayaProp(cup, "DoorR", bld + "BakeryCupboardDoor.fbx", new Vector3(0.62f, 0.05f, -0.32f), 0f, mat, png).transform;
+            doorR.localScale = new Vector3(-1f, 1f, 1f);
+            doorL.localRotation = Quaternion.Euler(0f, 18f, 0f);
+            MayaProp(house, "BakeryCurtain", bld + "BakeryCurtain.fbx", new Vector3(5.15f, 2.45f, -1.08f), 0f, mat, png);
+            MayaProp(house, "FlourSack", bld + "FlourSack.fbx", new Vector3(4.7f, 0.15f, -7.4f), 20f, mat, png);
+            MayaProp(house, "FlourSack2", bld + "FlourSack.fbx", new Vector3(4.0f, 0.15f, -7.6f), -35f, mat, png);
+            MayaProp(house, "FlourSack3", bld + "FlourSack.fbx", new Vector3(4.45f, 0.62f, -7.45f), 80f, mat, png).transform.localScale = Vector3.one * 0.9f;
+            MayaProp(house, "BakeryMailbox", bld + "BakeryMailbox.fbx", new Vector3(-4.9f, 0f, -9.8f), 0f, mat, png);
+
+            // The words on the cream fascia are set in the game, not painted, so they can be translated.
+            var sign = new GameObject("BakerySign").AddComponent<TMPro.TextMeshPro>();
+            sign.transform.SetParent(house, false);
+            sign.transform.localPosition = new Vector3(0f, 3.45f, -9.13f);
+            sign.text = "HWAN'S BAKERY  ·  OPEN 4 AM";
+            sign.color = Palette.Ink;
+            sign.alignment = TMPro.TextAlignmentOptions.Center;
+            sign.enableAutoSizing = true;
+            sign.fontSizeMin = 0.5f;
+            sign.fontSizeMax = 6f;
+            sign.rectTransform.sizeDelta = new Vector2(9.8f, 0.6f);
+
+            var warm = new GameObject("InteriorWarm").AddComponent<Light>();
+            warm.transform.SetParent(house, false);
+            warm.transform.localPosition = new Vector3(0f, 3.2f, -4.8f);
+            warm.type = LightType.Point;
+            warm.color = Palette.BakeryWarm;
+            warm.range = 11f;
+            warm.intensity = 10f;
+            warm.shadows = LightShadows.Soft;
+
+            BuildHwan(BakeryAt + new Vector3(0.6f, 0.15f, -3.5f), 180f);
+            foreach (var go in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+                if (go.name == "Hwan" && (go.transform.position - BakeryAt).sqrMagnitude < 40f) go.transform.SetParent(house, true);
+        }
+
+        /// <summary>The bakery sample by day, at dusk with the shop lit, inside, and the hiding places. Temp/AssetSamples/bakery_*.png.</summary>
+        public static string BakeryShots()
+        {
+            Build();
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            Directory.CreateDirectory(ShotDir);
+            var sun = GameObject.Find("Sun").GetComponent<Light>();
+            Afternoon(sun);
+            foreach (var go in scene.GetRootGameObjects())
+                if (!go.name.StartsWith("Bakery") && go.name != "Sun" && go.name != "Volume") go.SetActive(false);
+            var b = BakeryAt;
+            Shot("warmup", b + new Vector3(0f, 2f, -20f), b, 50f);
+            File.Delete($"{ShotDir}/warmup.png");
+            Shot("bakery_front", b + new Vector3(0f, 4.5f, -24f), b + new Vector3(0f, 4.2f, -9f), 50f);
+            Shot("bakery_three", b + new Vector3(-12f, 3f, -21f), b + new Vector3(0f, 4f, -5f), 52f);
+            Shot("bakery_street", b + new Vector3(9f, 1.7f, -15.5f), b + new Vector3(0f, 2.6f, -9f), 60f);
+            Shot("bakery_door", b + new Vector3(0.3f, 1.6f, -12.5f), b + new Vector3(0f, 1.4f, -3f), 58f);
+            Shot("bakery_inside", b + new Vector3(-4.6f, 1.7f, -8.2f), b + new Vector3(2.5f, 1.2f, -2f), 68f);
+            Shot("bakery_counter", b + new Vector3(4.2f, 1.7f, -7.6f), b + new Vector3(-3.5f, 1.2f, -2.4f), 68f);
+            Shot("bakery_roof", b + new Vector3(-16f, 16f, -14f), b + new Vector3(0f, 5f, 0f), 50f);
+            sun.intensity = 0.05f;
+            sun.color = Palette.Moon;
+            RenderSettings.ambientSkyColor = Palette.AmbientSky;
+            RenderSettings.ambientEquatorColor = Palette.AmbientEquator;
+            RenderSettings.ambientGroundColor = Palette.AmbientGround;
+            Shot("bakery_night", b + new Vector3(-6f, 2.2f, -20f), b + new Vector3(0f, 3f, -7f), 55f);
             return "Shots in " + ShotDir;
         }
 

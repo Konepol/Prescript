@@ -1,0 +1,496 @@
+{
+ "size": 2048,
+ "pad": 3,
+ "tiles": {
+  "UpperFront": {
+   "rect": [
+    0,
+    0,
+    1200,
+    459
+   ],
+   "kind": "brick",
+   "size_m": [
+    12.0,
+    4.6
+   ],
+   "brick_patches": 0,
+   "cracks": 3,
+   "features": {
+    "openings": [
+     [
+      1.7999999999999998,
+      0.9000000000000001,
+      3.0,
+      2.5
+     ],
+     [
+      5.4,
+      0.9000000000000001,
+      6.6,
+      2.5
+     ],
+     [
+      9.0,
+      0.9000000000000001,
+      10.2,
+      2.5
+     ]
+    ],
+    "ledges": [
+     0.15
+    ],
+    "overhangs": [
+     [
+      4.8,
+      7.2,
+      0.8000000000000002
+     ]
+    ],
+    "posters": [],
+    "bands": [],
+    "painted_signs": []
+   }
+  },
+  "UpperSide": {
+   "rect": [
+    1200,
+    0,
+    400,
+    229
+   ],
+   "kind": "brick",
+   "size_m": [
+    8.0,
+    4.6
+   ],
+   "brick_patches": 0,
+   "cracks": 2,
+   "features": {
+    "openings": [
+     [
+      3.4,
+      1.0,
+      4.6,
+      2.6
+     ]
+    ],
+    "ledges": [
+     0.15
+    ]
+   }
+  },
+  "BackSide": {
+   "rect": [
+    0,
+    459,
+    500,
+    430
+   ],
+   "kind": "brick",
+   "size_m": [
+    10,
+    8.6
+   ],
+   "brick_patches": 0,
+   "cracks": 3,
+   "features": {
+    "ledges": [
+     0.6,
+     3.91
+    ],
+    "painted_signs": [
+     [
+      1.0,
+      5.0,
+      8.5,
+      7.6,
+      "ochre"
+     ]
+    ],
+    "openings": [
+     [
+      2.0,
+      0.1,
+      3.1,
+      2.3
+     ]
+    ]
+   }
+  },
+  "BackBack": {
+   "rect": [
+    500,
+    459,
+    360,
+    258
+   ],
+   "kind": "brick",
+   "size_m": [
+    12.0,
+    8.6
+   ],
+   "brick_patches": 0,
+   "cracks": 1,
+   "features": {
+    "ledges": [
+     0.6
+    ]
+   }
+  },
+  "ShopBack": {
+   "rect": [
+    860,
+    459,
+    720,
+    240
+   ],
+   "kind": "plaster",
+   "size_m": [
+    12.0,
+    4.0
+   ],
+   "brick_patches": 1,
+   "cracks": 2,
+   "features": {
+    "openings": [
+     [
+      10.6,
+      0.15,
+      11.7,
+      2.3
+     ]
+    ],
+    "bands": [
+     [
+      0.0,
+      0.0,
+      12.0,
+      1.15,
+      "teal_paint"
+     ]
+    ],
+    "ledges": [
+     1.15
+    ]
+   }
+  },
+  "ShopSideIn": {
+   "rect": [
+    0,
+    889,
+    480,
+    240
+   ],
+   "kind": "plaster",
+   "size_m": [
+    8.0,
+    4.0
+   ],
+   "brick_patches": 1,
+   "cracks": 2,
+   "features": {
+    "bands": [
+     [
+      0.0,
+      0.0,
+      8.0,
+      1.15,
+      "teal_paint"
+     ]
+    ],
+    "ledges": [
+     1.15
+    ]
+   }
+  },
+  "ShopSideOut": {
+   "rect": [
+    480,
+    889,
+    400,
+    200
+   ],
+   "kind": "brick",
+   "size_m": [
+    8.0,
+    4.0
+   ],
+   "brick_patches": 0,
+   "cracks": 2,
+   "features": {
+    "ledges": [
+     0.6
+    ],
+    "posters": [
+     [
+      1.2,
+      0.9,
+      1.8,
+      1.6
+     ],
+     [
+      5.6,
+      1.0,
+      6.1,
+      1.7
+     ]
+    ]
+   }
+  },
+  "Awning": {
+   "rect": [
+    880,
+    889,
+    840,
+    168
+   ],
+   "kind": "canvas",
+   "size_m": [
+    12.0,
+    2.4
+   ],
+   "brick_patches": 0,
+   "cracks": 0,
+   "fabric": true,
+   "features": {
+    "bands": [
+     [
+      0.0,
+      0.0,
+      0.5,
+      2.4,
+      "paper"
+     ],
+     [
+      1.0,
+      0.0,
+      1.5,
+      2.4,
+      "paper"
+     ],
+     [
+      2.0,
+      0.0,
+      2.5,
+      2.4,
+      "paper"
+     ],
+     [
+      3.0,
+      0.0,
+      3.5,
+      2.4,
+      "paper"
+     ],
+     [
+      4.0,
+      0.0,
+      4.5,
+      2.4,
+      "paper"
+     ],
+     [
+      5.0,
+      0.0,
+      5.5,
+      2.4,
+      "paper"
+     ],
+     [
+      6.0,
+      0.0,
+      6.5,
+      2.4,
+      "paper"
+     ],
+     [
+      7.0,
+      0.0,
+      7.5,
+      2.4,
+      "paper"
+     ],
+     [
+      8.0,
+      0.0,
+      8.5,
+      2.4,
+      "paper"
+     ],
+     [
+      9.0,
+      0.0,
+      9.5,
+      2.4,
+      "paper"
+     ],
+     [
+      10.0,
+      0.0,
+      10.5,
+      2.4,
+      "paper"
+     ],
+     [
+      11.0,
+      0.0,
+      11.5,
+      2.4,
+      "paper"
+     ]
+    ]
+   }
+  },
+  "concrete_dark": {
+   "rect": [
+    1720,
+    889,
+    144,
+    48
+   ],
+   "kind": "concrete_dark",
+   "swatch": true
+  },
+  "trim": {
+   "rect": [
+    1864,
+    889,
+    144,
+    48
+   ],
+   "kind": "trim",
+   "swatch": true
+  },
+  "metal": {
+   "rect": [
+    0,
+    1129,
+    144,
+    48
+   ],
+   "kind": "metal",
+   "swatch": true
+  },
+  "glass": {
+   "rect": [
+    144,
+    1129,
+    144,
+    48
+   ],
+   "kind": "glass",
+   "swatch": true
+  },
+  "wood": {
+   "rect": [
+    288,
+    1129,
+    144,
+    48
+   ],
+   "kind": "wood",
+   "swatch": true
+  },
+  "teal_paint": {
+   "rect": [
+    432,
+    1129,
+    144,
+    48
+   ],
+   "kind": "teal_paint",
+   "swatch": true
+  },
+  "paper": {
+   "rect": [
+    576,
+    1129,
+    144,
+    48
+   ],
+   "kind": "paper",
+   "swatch": true
+  },
+  "ochre": {
+   "rect": [
+    720,
+    1129,
+    144,
+    48
+   ],
+   "kind": "ochre",
+   "swatch": true
+  },
+  "brick": {
+   "rect": [
+    864,
+    1129,
+    144,
+    48
+   ],
+   "kind": "brick",
+   "swatch": true
+  },
+  "plaster": {
+   "rect": [
+    1008,
+    1129,
+    144,
+    48
+   ],
+   "kind": "plaster",
+   "swatch": true
+  },
+  "canvas": {
+   "rect": [
+    1152,
+    1129,
+    144,
+    48
+   ],
+   "kind": "canvas",
+   "swatch": true
+  },
+  "bread": {
+   "rect": [
+    1296,
+    1129,
+    144,
+    48
+   ],
+   "kind": "bread",
+   "swatch": true
+  },
+  "leaf": {
+   "rect": [
+    1440,
+    1129,
+    144,
+    48
+   ],
+   "kind": "leaf",
+   "swatch": true
+  },
+  "rust": {
+   "rect": [
+    1584,
+    1129,
+    144,
+    48
+   ],
+   "kind": "rust",
+   "swatch": true
+  },
+  "sand": {
+   "rect": [
+    1728,
+    1129,
+    144,
+    48
+   ],
+   "kind": "sand",
+   "swatch": true
+  }
+ }
+}

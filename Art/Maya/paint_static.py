@@ -19,7 +19,7 @@ PALETTE = {                                   # the game's material colours (sRG
     "shutter": "#3a3f47", "rust": "#5a4636", "crimson": "#5c1f22", "wood": "#5e4632", "paper": "#efe6cf",
     "shawl": "#5d5148", "coat": "#3b3e44", "formal": "#16171b", "glass": "#15191f",
     "brick": "#6b4136", "plaster": "#6b6155", "teal_paint": "#33494a", "corrugated": "#474c51", "ochre": "#7a6440",
-    "leaf": "#3f5a3a", "canvas": "#6d6a5a", "sand": "#7a6e55",
+    "leaf": "#3f5a3a", "canvas": "#6d6a5a", "sand": "#7a6e55", "bread": "#9a6332",
 }
 BRICK = "#6b4136"
 MORTAR = "#3a3330"
@@ -122,7 +122,9 @@ def paint_wall(r, spec, hero, seed):
     shade = base * 0.62
     r.col[:] = base
     r.col *= (1.0 + 0.24 * np.clip(r.V, 0, 1))[..., None]                     # light from above
-    r.darken(np.clip(1 - r.Y / 1.3, 0, 1) ** 1.4, 0.3)                          # damp and dirt near the ground
+    fabric = spec.get("fabric", False)                                           # canvas: no damp, flaking or patching
+    if not fabric:
+        r.darken(np.clip(1 - r.Y / 1.3, 0, 1) ** 1.4, 0.3)                      # damp and dirt near the ground
     r.darken(np.clip(1 - r.X / 0.35, 0, 1) + np.clip(1 - (r.wm - r.X) / 0.35, 0, 1), 0.22)   # the corners
     rng = np.random.default_rng(seed)
     f = spec.get("features", {})
@@ -147,13 +149,13 @@ def paint_wall(r, spec, hero, seed):
     for (x0, y0, x1, y1, kind) in f.get("bands", []):                           # a storey painted another colour
         band = rgb(PALETTE[kind]) * (1.0 + 0.2 * np.clip(r.V, 0, 1))[..., None]
         m = r.box_mask(x0, y0, x1, y1, 0.01)
-        if hero:
+        if hero and not fabric:
             m = m * np.clip((noise(r.h, r.w, 25, seed + 13) - 0.18) / 0.05, 0, 1)   # flaking at the edges
         r.col = r.col * (1 - m[..., None]) + band * m[..., None]
     if hero:
         r.col *= (1 + (fbm(r.h, r.w, 3, seed) - 0.5) * 0.34)[..., None]         # big blotches of damp and patching
         r.col *= (1 + (noise(r.h, r.w, 90, seed + 5) - 0.5) * 0.07)[..., None]  # fine grain of the plaster
-        for _ in range(3):                                                       # patched, repainted squares
+        for _ in range(0 if fabric else 3):                                      # patched, repainted squares
             pw, ph = rng.uniform(0.6, 1.6), rng.uniform(0.5, 1.2)
             px, py = rng.uniform(0, r.wm - pw), rng.uniform(1.0, r.hm - ph)
             r.fill(r.box_mask(px, py, px + pw, py + ph, 0.02), base * rng.uniform(0.9, 1.12), 0.55)
