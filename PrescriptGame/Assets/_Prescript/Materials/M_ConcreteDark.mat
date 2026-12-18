@@ -106,6 +106,12 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
+    - _HairBand: 0
+    - _HairBandHeight: 0.45
+    - _HairBandLift: 0.45
+    - _HairBandWidth: 0.12
+    - _HairStrandFreq: 34
+    - _HairStrands: 0
     - _HatchAngle: 45
     - _HatchGap: 0.18
     - _HatchSpacing: 9

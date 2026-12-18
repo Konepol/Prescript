@@ -58,6 +58,14 @@ Shader "ToonShade/Stylized"
         _RimPower ("Rim Power", Range(0.5, 8)) = 3
         _RimStrength ("Rim Strength", Range(0, 2)) = 0.25
 
+        [Header(Hair)]
+        _HairStrands ("Hair: Painted Strand Lines (0 = off)", Range(0, 1)) = 0
+        _HairStrandFreq ("Hair: Strand Count Around Head", Range(4, 80)) = 34
+        _HairBand ("Hair: Highlight Band Strength (0 = off)", Range(0, 1)) = 0
+        _HairBandHeight ("Hair: Band Height (normal facing up)", Range(-0.5, 1)) = 0.45
+        _HairBandWidth ("Hair: Band Width", Range(0.02, 0.5)) = 0.12
+        _HairBandLift ("Hair: Band Brightness", Range(0, 1)) = 0.45
+
         [Header(Outline)]
         _OutlineColor ("Outline Colour", Color) = (0.1, 0.08, 0.2, 1)
         _OutlineFromAlbedo ("Outline Takes Albedo Colour", Range(0, 1)) = 0.6
@@ -104,6 +112,7 @@ Shader "ToonShade/Stylized"
             half4 _HatchColor;
             half _ShadowStyle, _PaintAmount, _PaintScale, _StrokeStrength, _StrokeScale;
             half _HatchStrength, _HatchSpacing, _HatchAngle, _HatchThickness, _HatchStart, _HatchGap;
+            half _HairStrands, _HairStrandFreq, _HairBand, _HairBandHeight, _HairBandWidth, _HairBandLift;
         CBUFFER_END
         ENDHLSL
 
@@ -281,6 +290,22 @@ Shader "ToonShade/Stylized"
                 half spec = pow(saturate(dot(n, hv)), lerp(300.0, 8.0, _SpecSize));
                 spec = smoothstep(0.5 - _SpecSoftness, 0.5 + _SpecSoftness, spec) * toLit * cast;
                 col = lerp(col, _SpecColor2.rgb, spec * _SpecStrength);
+
+                // Hair: the strands are painted, not modelled. Streaks run down from the crown (around the head's vertical
+                // axis), and a comb-toothed highlight band sits where the hair turns up toward the viewer, like anime hair.
+                if (_HairStrands > 0.001 || _HairBand > 0.001)
+                {
+                    half3 nOS = TransformWorldToObjectDir(n);
+                    float az = atan2(nOS.x, nOS.z) / 6.2832 + 0.5;
+                    float streak = Noise3(float3(az * _HairStrandFreq, nOS.y * 1.6, 0.7)) * 0.7 + Noise3(float3(az * _HairStrandFreq * 2.3, nOS.y * 3.0, 3.1)) * 0.3;
+                    half gap = smoothstep(0.36, 0.22, streak);
+                    col *= 1.0 - gap * _HairStrands * 0.45;
+                    half ny = dot(n, half3(0, 1, 0)) + (streak - 0.5) * 0.22;
+                    half band = saturate(1.0 - abs(ny - _HairBandHeight) / _HairBandWidth);
+                    band = smoothstep(0.35, 0.6, band) * saturate(dot(n, v) * 1.5) * (1.0 - gap);
+                    half3 shine = lerp(albedo * (1.0 + _HairBandLift), half3(0.8, 0.86, 1.0), _HairBandLift * 0.45);
+                    col = lerp(col, shine * (l.color * 0.7 + 0.3), band * _HairBand * lerp(0.45, 1.0, toLit));
+                }
 
                 // rim light that respects the light direction
                 half rim = pow(1.0 - saturate(dot(n, v)), _RimPower);

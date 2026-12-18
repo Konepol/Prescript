@@ -34,6 +34,12 @@ Material:
     - _CastSoftness: 0.8
     - _CoreShadowPos: 0.22
     - _CoreShadowStrength: 0.35
+    - _HairBand: 0
+    - _HairBandHeight: 0.45
+    - _HairBandLift: 0.45
+    - _HairBandWidth: 0.12
+    - _HairStrandFreq: 34
+    - _HairStrands: 0
     - _HatchAngle: 45
     - _HatchGap: 0.18
     - _HatchSpacing: 9

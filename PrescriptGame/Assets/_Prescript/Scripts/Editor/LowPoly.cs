@@ -398,6 +398,12 @@ namespace Prescript.EditorTools
             Painted(m, src.GetColor("_BaseColor"), Color.black, true);
             m.SetFloat("_SpecStrength", 0f);
             m.SetFloat("_StrokeStrength", 0.08f);
+            m.SetFloat("_HairStrands", 0.8f);
+            m.SetFloat("_HairStrandFreq", 34f);
+            m.SetFloat("_HairBand", 0.85f);
+            m.SetFloat("_HairBandHeight", 0.45f);
+            m.SetFloat("_HairBandWidth", 0.12f);
+            m.SetFloat("_HairBandLift", 0.45f);
             EditorUtility.SetDirty(m);
             return m;
         }
