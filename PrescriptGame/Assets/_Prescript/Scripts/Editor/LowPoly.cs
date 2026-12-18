@@ -165,6 +165,87 @@ namespace Prescript.EditorTools
             });
         }
 
+        /// <summary>
+        /// One thick, pointed lock of hair from root to tip, flat-faceted: wide across, thin toward the head, bowing
+        /// outward by bulge so it arcs over the head instead of cutting into it. Roots sink into the cap.
+        /// </summary>
+        static void Clump(List<Vector3> v, List<int> t, Vector3 root, Vector3 tip, Vector3 outHint, float w, float th, float bulge)
+        {
+            var axis = tip - root;
+            var ax = axis.normalized;
+            var o = (outHint - Vector3.Dot(outHint, ax) * ax).normalized;
+            var s = Vector3.Cross(ax, o).normalized;
+            Vector3[] Sec(Vector3 c, float ww, float tt) => new[] { c + s * ww, c + o * tt, c - s * ww, c - o * tt * 0.35f };
+            Vector3 c0 = root, c1 = root + axis * 0.45f + o * bulge;
+            var a = Sec(c0, w, th);
+            var b = Sec(c1, w * 0.85f, th * 0.8f);
+            for (int i = 0; i < 4; i++)
+            {
+                int j = (i + 1) % 4;
+                Quad(v, t, a[i], a[j], b[j], b[i], (a[i] + a[j] + b[i] + b[j]) * 0.25f - (c0 + c1) * 0.5f);
+                Tri(v, t, b[i], b[j], tip, (b[i] + b[j] + tip) / 3f - (c1 + tip) * 0.5f);
+            }
+            Quad(v, t, a[0], a[1], a[2], a[3], -ax);
+        }
+
+        // The hair cap's centre, radius and squash, matching Person's "Hair" part.
+        static readonly Vector3 CapCentre = new Vector3(0f, 0.006f, -0.006f);
+        const float CapR = 0.166f; // inside the blindfold band (0.165 across) so the band sits over the hair
+        static Vector3 OnCap(float latDeg, float lonDeg, float r)
+        {
+            float la = latDeg * Mathf.Deg2Rad, lo = lonDeg * Mathf.Deg2Rad;
+            return CapCentre + new Vector3(Mathf.Sin(la) * Mathf.Sin(lo) * 0.97f, Mathf.Cos(la) * 1.02f, Mathf.Sin(la) * Mathf.Cos(lo)) * r;
+        }
+
+        /// <summary>A lock rooted on the cap at (lat, lon) that falls along the head, lifted off it by `lift`.</summary>
+        static void FallingClump(List<Vector3> v, List<int> t, float lat, float lon, float len, float lift, float w, float th, Vector3 sway = default)
+        {
+            var root = OnCap(lat, lon, CapR * 0.96f);
+            var n = (root - CapCentre).normalized;
+            var down = Vector3.down - Vector3.Dot(Vector3.down, n) * n;
+            if (down.sqrMagnitude < 1e-4f) down = Vector3.back;
+            var dir = (down.normalized + n * lift + sway).normalized;
+            Clump(v, t, root, root + dir * len, n, w, th, len * 0.12f);
+        }
+
+        /// <summary>
+        /// Pip's hair: messy and short. Locks flick out at uneven angles around the crown and sides, a ragged nape,
+        /// a fringe that lies over the blindfold, and one strand standing up from the crown. Built around HairCap.
+        /// </summary>
+        public static Mesh MessyShortHair()
+        {
+            return Saved("Hair_MessyShort4", (v, t) =>
+            {
+                var rng = new System.Random(7);
+                float J(float a) => ((float)rng.NextDouble() * 2f - 1f) * a;
+
+                for (int i = 0; i < 8; i++) // crown: short locks flicking out
+                    FallingClump(v, t, 30f + J(6f), 22.5f + i * 45f + J(8f), 0.08f + J(0.012f), 0.3f + J(0.15f), 0.044f, 0.024f, new Vector3(J(0.15f), 0f, J(0.15f)));
+                for (int i = 0; i < 9; i++) // around the sides and back, skipping the face
+                {
+                    // Behind the ears the locks stop above the blindfold's knot line; the nape carries on below it.
+                    float lon = 45f + i * 33.75f + J(6f);
+                    bool back = lon > 105f && lon < 255f;
+                    FallingClump(v, t, 62f + J(6f), lon, back ? 0.05f + J(0.008f) : 0.1f + J(0.02f), 0.18f + J(0.1f), 0.044f, 0.022f, new Vector3(J(0.12f), 0f, 0f));
+                }
+                for (int i = 0; i < 9; i++) // ragged nape, round to behind the ears so the cap's edge never shows
+                    FallingClump(v, t, 90f + J(5f), 100f + i * 20f + J(5f), 0.075f + J(0.02f), 0.22f, 0.034f, 0.018f);
+                foreach (float side in new[] { -1f, 1f }) // in front of the ears
+                    FallingClump(v, t, 78f, 72f * side, 0.085f, 0.18f, 0.028f, 0.016f, new Vector3(0f, 0f, 0.3f));
+
+                for (int i = 0; i < 5; i++) // fringe: rooted at the hairline, tips resting on the blindfold
+                {
+                    float lon = -44f + i * 22f + J(4f), tipLon = (lon + J(7f)) * Mathf.Deg2Rad;
+                    var root = OnCap(38f, lon, CapR * 0.97f);
+                    var tip = new Vector3(Mathf.Sin(tipLon) * 0.186f * 0.97f, 0.035f + (float)rng.NextDouble() * 0.025f, Mathf.Cos(tipLon) * 0.186f);
+                    Clump(v, t, root, tip, (root - CapCentre).normalized, i == 2 ? 0.034f : 0.028f, 0.017f, 0.01f);
+                }
+
+                // The one strand that will not lie down.
+                Clump(v, t, new Vector3(0f, 0.17f, -0.03f), new Vector3(0.012f, 0.275f, 0.05f), Vector3.back, 0.014f, 0.01f, 0.035f);
+            });
+        }
+
         static void Quad(List<Vector3> v, List<int> t, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward)
         {
             Tri(v, t, a, b, c, outward);
@@ -330,12 +411,15 @@ namespace Prescript.EditorTools
 
         // ---------------------------------------------------------------- people
 
+        public enum HairStyle { Cap, MessyShort }
+
         public class Look
         {
             public float height = 1f;
             public Material legs, shoes, top, sleeves, skin, hair;
             public bool eyes = true; // false when a blindfold covers them
             public bool bangs;       // fringe falling over the forehead (and the blindfold)
+            public HairStyle hairStyle;
         }
 
         public class Body
@@ -382,7 +466,12 @@ namespace Prescript.EditorTools
             b.head.SetParent(torso, false);
             b.head.localPosition = new Vector3(0f, 1.47f * h + 0.17f, 0f);
             Part("Skull", b.head, Ball(8, 12, 0.16f), look.skin, Vector3.zero, default, new Vector3(0.95f, 1.05f, 0.98f));
-            if (look.hair)
+            if (look.hair && look.hairStyle == HairStyle.MessyShort)
+            {
+                Part("Hair", b.head, HairCap(7, 14, CapR), look.hair, CapCentre, default, new Vector3(0.97f, 1.02f, 1f));
+                Part("HairLocks", b.head, MessyShortHair(), look.hair, Vector3.zero);
+            }
+            else if (look.hair)
             {
                 Part("Hair", b.head, HairCap(7, 14, 0.176f), look.hair, new Vector3(0f, 0.006f, -0.006f), default, new Vector3(0.97f, 1.02f, 1f));
                 if (look.bangs)

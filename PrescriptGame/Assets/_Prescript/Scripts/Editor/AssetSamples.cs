@@ -29,6 +29,7 @@ namespace Prescript.EditorTools
 
             BuildHwan(new Vector3(-1.2f, 0f, -1.4f), 200f);
             BuildProselyte(new Vector3(0.9f, 0f, -1.5f), 192f);
+            BuildPip(new Vector3(2.7f, 0f, -1.6f), 186f);
             BuildBuilding(new Vector3(1.5f, 0f, 3.2f));
             BuildLamp(new Vector3(-3.6f, 0f, -2.5f));
 
@@ -106,6 +107,49 @@ namespace Prescript.EditorTools
             var drawn = Longsword("DrawnSword", body.armR);
             MergeBody(root, "Proselyte", drawn, root.Find("Torso/Sheath/SheathedSword"));
             drawn.gameObject.SetActive(false);
+        }
+
+        /// <summary>Pip: the Proselyte costume with messy short hair and one strand sticking up.</summary>
+        static void BuildPip(Vector3 pos, float yaw)
+        {
+            var root = new GameObject("Pip").transform;
+            root.position = pos;
+            root.rotation = Quaternion.Euler(0f, yaw, 0f);
+            var body = Person(root, new Look
+            {
+                height = 0.97f,
+                legs = Mat("M_Formal"),
+                shoes = Mat("M_Formal"),
+                top = Mat("M_Formal"),
+                skin = PMat("M_Skin"),
+                hair = Mat("M_Rust"),
+                eyes = false,
+                hairStyle = HairStyle.MessyShort,
+            });
+            ProselyteCostume(body, 0.97f);
+            SheathedSword(body);
+            MergeBody(root, "Pip", root.Find("Torso/Sheath/SheathedSword"));
+            body.face.SetMood(FaceMood.Smile);
+        }
+
+        /// <summary>Close-ups of Pip's hair from the front, the side, three-quarter back and full height.</summary>
+        public static string PipShots()
+        {
+            Build();
+            Directory.CreateDirectory(ShotDir);
+            var sun = GameObject.Find("Sun").GetComponent<Light>();
+            GameObject.Find("LampLight").GetComponent<Light>().enabled = false;
+            Afternoon(sun);
+            var pip = GameObject.Find("Pip").transform;
+            var head = pip.position + Vector3.up * 1.6f;
+            Shot("warmup", new Vector3(0f, 2f, -8f), Vector3.zero, 50f);
+            File.Delete($"{ShotDir}/warmup.png");
+            Shot("pip_face", head + pip.forward * 1.1f + pip.right * 0.25f + Vector3.up * 0.08f, head + Vector3.up * 0.03f, 35f);
+            Shot("pip_side", head + pip.right * 1.1f + Vector3.up * 0.05f, head + Vector3.up * 0.03f, 35f);
+            Shot("pip_back", head - pip.forward * 1.0f - pip.right * 0.5f + Vector3.up * 0.25f, head + Vector3.up * 0.03f, 35f);
+            Shot("pip_full", pip.position + pip.forward * 3.0f - pip.right * 0.6f + Vector3.up * 1.2f, pip.position + Vector3.up * 1.0f, 40f);
+            Shot("pip_with_proselyte", pip.position + pip.forward * 4.2f - pip.right * 1.6f + Vector3.up * 1.4f, pip.position - pip.right * 0.9f + Vector3.up * 1.1f, 40f);
+            return "Shots in " + ShotDir;
         }
 
         /// <summary>Right arm raised forward, the sword out of the sheath and angled up in the fist.</summary>
