@@ -1138,19 +1138,8 @@ namespace Prescript.EditorTools
             else if (look.hair && look.hairStyle == HairStyle.SlickBack)
                 Part("HairMass", b.head, LockHair("HairSlickBack", SlickBlock, SlickLocks()), look.hair, Vector3.zero);
             else if (look.hair)
-            {
-                Part("Hair", b.head, HairCap(7, 14, 0.176f, 66f), look.hair, new Vector3(0f, 0.006f, -0.006f), default, new Vector3(0.97f, 1.02f, 1f));
-                if (look.bangs)
-                    for (int i = 0; i < 5; i++)
-                    {
-                        // Broad strands rooted in the hair and lying on the forehead (or the blindfold): the root sits
-                        // inside the hair cap and the tip rests on the head's surface, so nothing floats off it.
-                        float a = -50f + i * 25f, len = i == 2 ? 0.1f : i % 2 == 1 ? 0.09f : 0.075f;
-                        float rad = a * Mathf.Deg2Rad;
-                        Part("Bang", b.head, Lathe(6, 0.3f, 30f, false, V(-len, 0.018f), V(-len * 0.6f, 0.036f), V(-len * 0.2f, 0.044f), V(0f, 0.044f)), look.hair,
-                            new Vector3(Mathf.Sin(rad) * 0.143f, 0.12f, Mathf.Cos(rad) * 0.146f), new Vector3(-18f, a, 0f));
-                    }
-            }
+                // Anything without a cut of its own gets the short side part: no character wears the old cap.
+                Part("HairMass", b.head, LockHair(look.bangs ? "HairSidePart_Bangs" : "HairSidePart", SidePartBlock(look.bangs), SidePartLocks(look.bangs)), look.hair, Vector3.zero);
             b.lookPoint = new GameObject("LookPoint").transform;
             b.lookPoint.SetParent(torso, false);
             b.lookPoint.localPosition = b.head.localPosition;

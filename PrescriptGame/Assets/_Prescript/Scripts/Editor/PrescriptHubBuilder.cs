@@ -1435,9 +1435,29 @@ namespace Prescript.EditorTools
                     FigureKind.LocalAlt or FigureKind.Baker or FigureKind.OldWoman => M("M_LocalCoatAlt"),
                     _ => M("M_LocalCoat"),
                 },
-                hair = kind == FigureKind.OldWoman ? M("M_Paper") : kind == FigureKind.Proxy ? M("M_Paper") : M(hairs[rng.Next(hairs.Length)]),
+                hair = kind switch
+                {
+                    FigureKind.OldWoman => M("M_Paper"),
+                    FigureKind.Proxy => M("M_HairSilver"),
+                    FigureKind.Pip => M("M_Rust"),
+                    FigureKind.Proselyte => M("M_Trim"),
+                    FigureKind.Soldier => M("M_Formal"),
+                    _ => M(hairs[rng.Next(hairs.Length)]),
+                },
                 eyes = !(kind == FigureKind.Proselyte || kind == FigureKind.Pip),
                 bangs = index || Chance(0.4f),
+                // The new lock-built cuts: each role its own, the locals a mix.
+                hairStyle = kind switch
+                {
+                    FigureKind.Pip => LowPoly.HairStyle.MessyShort,
+                    FigureKind.Proselyte => LowPoly.HairStyle.Spiky,
+                    FigureKind.Proxy => LowPoly.HairStyle.LowPonytail,
+                    FigureKind.OldWoman => LowPoly.HairStyle.SlickBack,
+                    FigureKind.Soldier or FigureKind.Baker => LowPoly.HairStyle.SidePart,
+                    _ => Chance(0.6f) ? LowPoly.HairStyle.SidePart : LowPoly.HairStyle.SlickBack,
+                },
+                gloves = index ? M("M_Formal") : null,
+                sleeves = kind == FigureKind.Soldier ? M("M_ThumbCrimson") : null,
             };
             var body = LowPoly.Person(root.transform, look);
             torso = body.torso;
@@ -1471,12 +1491,12 @@ namespace Prescript.EditorTools
             }
             else if (kind == FigureKind.Soldier)
             {
-                var uniform = LowPoly.Paint(M("M_ThumbUniform"));
-                var crimson = LowPoly.Paint(M("M_ThumbCrimson"));
-                LowPoly.Part("Cap", body.head, LowPoly.Prism(10, 0.185f, 0.19f, 0.09f), uniform, new Vector3(0f, 0.09f, 0f));
-                LowPoly.Part("CapBand", body.head, LowPoly.Prism(10, 0.19f, 0.19f, 0.03f), crimson, new Vector3(0f, 0.095f, 0f));
-                LowPoly.Part("Visor", body.head, LowPoly.Prism(8, 0.13f, 0.13f, 0.015f, 0.6f), uniform, new Vector3(0f, 0.1f, 0.12f), new Vector3(-12f, 0f, 0f));
-                LowPoly.Part("Armband", body.armL, LowPoly.Prism(8, 0.076f, 0.076f, 0.08f), crimson, new Vector3(0f, -0.16f, 0f));
+                // After the Limbus Soldato: crimson coat, fedora, a bayonet rifle in the right hand.
+                LowPoly.ThumbCostume(body, h, capo: false);
+                var rifle = LowPoly.Rifle("Rifle", body.armR.Find("Elbow"));
+                rifle.localPosition = new Vector3(0f, -0.32f * h, 0.03f) + Quaternion.Euler(0f, 0f, -7f) * Vector3.down * 0.7f;
+                rifle.localRotation = Quaternion.Euler(0f, 0f, -7f);
+                keepApart.Add(rifle);
             }
             else
             {
