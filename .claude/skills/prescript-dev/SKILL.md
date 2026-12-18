@@ -14,6 +14,11 @@ The game's design and art rules are in the repo's `CLAUDE.md`. This skill covers
 4. **Test what changed.** Test only the mechanic or look the change touches, and confirm it works. Run all five nights only when the developer asks.
 5. **Commit locally, one change per commit.** Never push, merge or publish unless asked. Leave `Prescript GDD.md` alone unless the developer confirmed the edit.
 
+## Painted models (Maya)
+- Texture detail by importance: important characters (Pip, Celine, Hwan, the player's hands) get the detailed painted texture; ordinary NPCs get the base painted texture; detail for buildings and props is decided with the developer piece by piece.
+- Models are built by Python scripts in `Art/Maya/` and run headless: `MAYA_APP_DIR='C:\Users\HP\maya' "/c/Program Files/Autodesk/Maya2026/bin/mayapy.exe" -u <script>.py`. Without `MAYA_APP_DIR`, Maya waits on a folder dialog (the Documents path has Thai letters).
+- The light, shadow and ink lines are painted into each model's texture (`paint_*.py`, numpy, `detail="hero"` or `"npc"`). In Unity the material uses ToonShade/Stylized with `_PaintedLight` 1, so the shader adds only the outline, highlights, rim and lamps.
+
 ## Where things are (`PrescriptGame/Assets/_Prescript`)
 - `Scripts/Editor/PrescriptHubBuilder.cs`: builds the hub scene (`Prescript ▸ Build Graybox Hub`).
 - `Scripts/Editor/LowPoly.cs`: the low-poly kit (`Person`, `MergeBody`, `MergeStatic`, `Lathe`, `Prism`, `Ball`, `Longsword`, painted materials). A character's merged skinned mesh is named `Model`; legs hang from `HipL`/`HipR`, and `Torso`, `Head` and `LookPoint` keep their names because runtime code finds them.
