@@ -36,6 +36,10 @@ SPECS = {
     # the belt to the knees and open down the front; a fedora; a stockier build.
     "thumb": dict(name="Thumb", height=1.04, width=1.12, blindfold=False, cape="coat", slit=(-22.0, 22.0), brooch=False,
                   suit="thumb", belt=True, buttons=(1.0, 1.1, 1.2, 1.3), detail="npc", hat=True),
+    # A local: a hip-length work jacket over a grey shirt, a stout build; hair is added in the game.
+    "local": dict(name="Local", height=0.98, width=1.16, blindfold=False, cape="coat", hem=0.79, slit=(-26.0, 26.0),
+                  brooch=False, suit="civilian", belt=False, buttons=(1.02, 1.12, 1.22), detail="npc",
+                  coat={"base": "#5a5148", "shade": "#36302a", "ink": "#100d0a"}, shirt="#8f8b82"),
     "celine": dict(name="Celine", height=1.06, width=1.0, blindfold=False, cape="long", slit=(-30.0, 30.0),
                    brooch=False, suit="proxy", belt=False, buttons=(1.08, 1.17, 1.235, 1.3), detail="hero"),
 }
@@ -67,7 +71,8 @@ CAPE_FLARE = (6.5, 7.5) if LONG else (2.5, 3.0)   # how much wider and deeper th
 CAPE_RX, CAPE_RZ = 28.0 * W, 20.0 * W   # the cape's half-width and half-depth at the shoulder
 if COAT:
     CAPE_TOP = CAPE_SHOULDER = 0.97 * H
-    CAPE_MID, CAPE_HEM = 0.7 * H, 0.42 * H
+    CAPE_HEM = SPEC.get("hem", 0.42) * H
+    CAPE_MID = (CAPE_TOP + CAPE_HEM) / 2
     CAPE_FLARE = (6.0, 4.5)
     CAPE_RX, CAPE_RZ = 16.5 * W, 13.8 * W
 CAPE_COLS = 16
@@ -88,7 +93,8 @@ def material(name, rgb):
 
 FORMAL = material("M_Formal", (0.05, 0.05, 0.07))
 CLOAK = material("M_Cloak", (0.9, 0.9, 0.86))
-GOLD = material("M_GoldTrim", (0.85, 0.68, 0.3)) if SPEC["suit"] != "thumb" else material("M_Metal", (0.4, 0.4, 0.4))
+CIVIL = SPEC["suit"] in ("thumb", "civilian")    # outside the Index: no gold anywhere
+GOLD = material("M_Metal", (0.4, 0.4, 0.4)) if CIVIL else material("M_GoldTrim", (0.85, 0.68, 0.3))
 SKIN = material("M_Skin", (0.87, 0.7, 0.55))
 PAINT = material("M_%sPaint" % NAME, (1.0, 1.0, 1.0))   # one painted texture for the whole model (paint_character.py)
 PNG = os.path.join(CHARS, NAME + "_Paint.png")
@@ -398,13 +404,13 @@ for i, x in enumerate((1952, 1984, 2016, 1920)[:len(SPEC["buttons"])]):
     TILES["Button%d" % i] = ((x, 1024, 32, 32), "gold")
 if SPEC["suit"] == "proxy":
     TILES["Collar"] = (TILES["Collar"][0], "gold")         # the Proxy's collar is gold
-if SPEC["suit"] == "thumb":
+if CIVIL:
     for k in ("Body", "UpperL", "UpperR", "ForeL", "ForeR", "Cape"):
-        TILES[k] = (TILES[k][0], "crimson")
+        TILES[k] = (TILES[k][0], "coat")
     TILES["Collar"] = (TILES["Collar"][0], "cloth")
     for k in [k for k, (_, kind) in TILES.items() if kind == "gold"]:
         TILES[k] = (TILES[k][0], "leather" if k.startswith("Sole") else "metal")
-    TILES.update({"Crown": ((1024, 1280, 512, 256), "crimson"), "Brim": ((1536, 1280, 512, 256), "crimson"),
+    TILES.update({"Crown": ((1024, 1280, 512, 256), "coat"), "Brim": ((1536, 1280, 512, 256), "coat"),
                   "HatBand": ((1024, 1536, 512, 64), "cloth")})
 TILES = {k: v for k, v in TILES.items() if mc.objExists(k)}
 TILES["Lining"] = ((0, 1344, 1024, 512), "cloth" if COAT else "white")   # the cape's inside, made from the cape after it faces outward
@@ -435,6 +441,7 @@ with open(ATLAS_JSON, "w") as f:
                            "h": H, "buttons": [y * H for y in SPEC["buttons"]], "open_below": OPEN_BELOW,
                            "slit_edges": SLIT_EDGES},
                "style": {"suit": SPEC["suit"], "cape": SPEC["cape"], "blindfold": SPEC["blindfold"], "hat": SPEC.get("hat", False),
+                         "coat": SPEC.get("coat"), "shirt": SPEC.get("shirt"),
                          "belt": SPEC["belt"]}}, f, indent=1)
 import paint_character
 paint_character.paint(ATLAS_JSON, PNG, detail=SPEC["detail"])

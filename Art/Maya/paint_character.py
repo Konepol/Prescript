@@ -23,7 +23,7 @@ PALETTE = {
     "gold":    {"base": "#d9b25b", "shade": "#a47934", "ink": "#5a3b14"},
     "skin":    {"base": "#f2d3b8", "shade": "#d9a68d", "ink": "#8b5a48"},
     # The Thumb: crimson wool, gunmetal buttons and buckle (gold belongs to the Index), dark cropped hair.
-    "crimson": {"base": "#7c2a2d", "shade": "#4b181b", "ink": "#1c0708"},
+    "coat":    {"base": "#7c2a2d", "shade": "#4b181b", "ink": "#1c0708"},   # crimson unless the spec says otherwise
     "metal":   {"base": "#8a8884", "shade": "#55534f", "ink": "#211f1d"},
     "hair":    {"base": "#2b2420", "shade": "#18130f", "ink": "#060403"},
 }
@@ -233,14 +233,14 @@ def paint_body(t, H, hero=False):
             t.dashes([(u + 0.02, hem + 0.04), (u + 0.02, cape - 0.02)], alpha=0.35)
 
 
-def paint_thumb_front(t, H):
-    """The Thumb's coat stands open above the belt on the black mandarin-collar shirt, buttoned in gunmetal."""
+def paint_open_front(t, H, shirt=None):
+    """A coat that stands open above the belt on the shirt (the Thumb's black mandarin collar), buttoned in gunmetal."""
     belt = t.v_at(H["belt"])
     Y = t.y_of(t.V)
     du = np.abs(t.U - 0.5)
     half = 0.025 + 0.045 * np.clip((t.V - belt) / max(1.0 - belt, 1e-3), 0, 1)   # wider toward the collar
-    shirt = np.clip((half - du) / 0.004, 0, 1) * np.clip((t.V - belt - 0.02) / 0.004, 0, 1)
-    t.fill(shirt, rgb(PALETTE["cloth"]["shade"]))
+    shirt_mask = np.clip((half - du) / 0.004, 0, 1) * np.clip((t.V - belt - 0.02) / 0.004, 0, 1)
+    t.fill(shirt_mask, rgb(shirt) if shirt else rgb(PALETTE["cloth"]["shade"]))
     for side in (-1, 1):                                             # the coat's edges, folded back a little
         t.stroke([(0.5 + side * (0.025 + 0.045 * k), belt + 0.02 + (1.0 - belt) * k) for k in np.linspace(0, 1, 12)], 1.8, 2.4)
     metal = rgb(PALETTE["metal"]["base"])
@@ -506,7 +506,9 @@ def paint(atlas_json, out_png, detail="npc"):
     size, pad, H = atlas["size"], atlas["pad"], atlas["heights"]
     style = atlas.get("style", {})
     proxy = style.get("suit") == "proxy"
-    palette = dict(PALETTE, **PROXY) if proxy else PALETTE
+    palette = dict(PALETTE, **PROXY) if proxy else dict(PALETTE)
+    if style.get("coat"):
+        palette["coat"] = style["coat"]
     img = np.zeros((size, size, 3), np.float32)
     # A coat has no cape over the shoulders: the body and arms get no cape shadow.
     HB = dict(H, cape_hem=10.0 * H["h"]) if style.get("cape") == "coat" else H
@@ -517,8 +519,8 @@ def paint(atlas_json, out_png, detail="npc"):
             paint_leg(t, H, name.endswith("L"), hero)
         elif name == "Body":
             (paint_proxy_body if proxy else paint_body)(t, HB, hero)
-            if style.get("suit") == "thumb":
-                paint_thumb_front(t, HB)
+            if style.get("suit") in ("thumb", "civilian"):
+                paint_open_front(t, HB, style.get("shirt"))
         elif name.startswith(("Upper", "Fore")):
             paint_arm(t, HB, name.endswith("L"), name.startswith("Fore"), hero, style)
         elif name == "Cape":

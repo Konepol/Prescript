@@ -1034,6 +1034,24 @@ namespace Prescript.EditorTools
             return b;
         }
 
+        /// <summary>
+        /// A local, as modelled in Maya (Art/Maya/build_character.py local): a stout build in a hip-length work jacket
+        /// open on a grey shirt, the jacket's skirt on the swinging bones, the short side part on top.
+        /// </summary>
+        public static Body MayaLocal(Transform parent, string name, Vector3 localPos, float yaw, Material hair)
+        {
+            const float h = 0.98f;
+            var b = MayaBody(parent, name, "Local", localPos, yaw);
+            var go = b.torso.parent.gameObject;
+            Part("HairMass", b.head, LockHair("HairSidePart", SidePartBlock(false), SidePartLocks(false)), PaintHair(hair), Vector3.zero);
+            b.face = Face(b.head, 0.165f, true);
+            FitHeadPieces(go, b);
+            MayaCape(go, b, 0.3f);
+            MayaCollider(go, h);
+            b.face.SetMood(FaceMood.Neutral);
+            return b;
+        }
+
         /// <summary>Celine, the Proxy, as modelled in Maya: the long open cape, the three-piece suit, silver hair in a low ponytail.</summary>
         public static Body MayaCeline(Transform parent, string name, Vector3 localPos, float yaw)
         {

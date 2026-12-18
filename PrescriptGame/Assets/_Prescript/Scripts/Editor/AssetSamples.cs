@@ -37,6 +37,7 @@ namespace Prescript.EditorTools
             BuildThumb("ThumbSoldier", new Vector3(-5.6f, 0f, -1.3f), 168f, false);
             BuildThumb("ThumbCapo", new Vector3(-7.6f, 0f, -1.5f), 176f, true);
             MayaThumb(null, "ThumbMaya", new Vector3(-9.8f, 0f, -1.4f), 172f);
+            MayaLocal(null, "LocalMaya", new Vector3(-11.8f, 0f, -1.3f), 176f, Mat("M_ConcreteDark"));
             BuildBuilding(new Vector3(1.5f, 0f, 3.2f));
             BuildLamp(new Vector3(-3.6f, 0f, -2.5f));
             // The Maya building in both painted levels: detailed on the left, plain on the right of the code-built one.
@@ -317,6 +318,17 @@ namespace Prescript.EditorTools
             Vector3 both = (p.position + code.position) / 2f + Vector3.up * 1.0f;
             Shot("celinemaya_compare", both + p.forward * 5.2f + Vector3.up * 0.15f, both, 35f);
             Motion(p, "celinemaya", 1.6f);
+            return "Shots in " + ShotDir;
+        }
+
+        /// <summary>The Maya local from all sides and in motion, beside the Maya Thumb for the difference in build.</summary>
+        public static string LocalMayaShots()
+        {
+            var p = TurnShots("LocalMaya", "localmaya", 1f);
+            var thumb = GameObject.Find("ThumbMaya").transform;
+            Vector3 both = (p.position + thumb.position) / 2f + Vector3.up * 1.0f;
+            Shot("localmaya_compare", both + Vector3.back * 5.6f + Vector3.up * 0.15f, both, 35f);
+            Motion(p, "localmaya", 1.55f);
             return "Shots in " + ShotDir;
         }
 
