@@ -205,3 +205,34 @@ def export_static(nodes, name, fbx, ma):
     mel.eval('FBXExport -f "{}" -s'.format(fbx.replace("\\", "/")))
     print(name, "faces", mc.polyEvaluate(node, face=True), "->", fbx)
     return node
+
+
+def solid(name, verts, faces, base, rot=(0, 0, 0)):
+    """A closed mesh from vertices in the game's metres (around its base point), each face wound to point outward."""
+    pts = [(-x * M, y * M, z * M) for x, y, z in verts]
+    cx = [sum(p[i] for p in pts) / len(pts) for i in range(3)]
+    fixed = []
+    for f in faces:
+        a, b, c = (pts[i] for i in f[:3])
+        u = [b[i] - a[i] for i in range(3)]
+        v = [c[i] - a[i] for i in range(3)]
+        n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        fc = [sum(pts[i][k] for i in f) / len(f) for k in range(3)]
+        out = sum(n[k] * (fc[k] - cx[k]) for k in range(3))
+        fixed.append(list(f) if out > 0 else list(reversed(f)))
+    fn = om.MFnMesh()
+    obj = fn.create(om.MPointArray([om.MPoint(*p) for p in pts]), [len(f) for f in fixed], [i for f in fixed for i in f])
+    node = mc.rename(om.MFnDependencyNode(obj).name(), name)
+    return _place(node, base, rot)
+
+
+def gable(name, w, d, rise, base, rot=(0, 0, 0)):
+    """A pitched roof w wide (its ridge runs along x) and d deep, standing on its base point."""
+    v = [(-w / 2, 0, -d / 2), (w / 2, 0, -d / 2), (w / 2, 0, d / 2), (-w / 2, 0, d / 2), (-w / 2, rise, 0), (w / 2, rise, 0)]
+    return solid(name, v, [[0, 1, 2, 3], [0, 1, 5, 4], [3, 2, 5, 4], [0, 4, 3], [1, 2, 5]], base, rot)
+
+
+def wedge(name, w, d, rise, base, rot=(0, 0, 0)):
+    """One sloping roof (a lean-to or a sawtooth): flat at the front edge, rise high along the back edge."""
+    v = [(-w / 2, 0, -d / 2), (w / 2, 0, -d / 2), (w / 2, 0, d / 2), (-w / 2, 0, d / 2), (-w / 2, rise, d / 2), (w / 2, rise, d / 2)]
+    return solid(name, v, [[0, 1, 2, 3], [0, 1, 5, 4], [3, 2, 5, 4], [0, 4, 3], [1, 2, 5]], base, rot)

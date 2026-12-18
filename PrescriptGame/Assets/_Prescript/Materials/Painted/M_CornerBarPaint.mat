@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_CornerBarPaint
+  m_Shader: {fileID: 4800000, guid: e254b59508c2f5b40b321b8bd602e8ee, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 947f6bb512ceaa24dbcc21f4d871dc85, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AmbientLift: 0.3
+    - _BounceStrength: 0.06
+    - _CastSoftness: 0.8
+    - _CoreShadowPos: 0.22
+    - _CoreShadowStrength: 0.35
+    - _HairBand: 0
+    - _HairBandHeight: 0.45
+    - _HairBandLift: 0.45
+    - _HairBandWidth: 0.12
+    - _HairStrandFreq: 34
+    - _HairStrands: 0
+    - _HatchAngle: 45
+    - _HatchGap: 0.18
+    - _HatchSpacing: 9
+    - _HatchStart: 0.5
+    - _HatchStrength: 0
+    - _HatchThickness: 0.5
+    - _OutlineDepthPush: 2
+    - _OutlineFadeStart: 8
+    - _OutlineFarMin: 0.15
+    - _OutlineFromAlbedo: 0.2
+    - _OutlineGroup: 1
+    - _OutlineOffset: 0
+    - _OutlineShiftAmount: 1
+    - _OutlineShiftFromLight: 0
+    - _OutlineShiftX: 0
+    - _OutlineShiftY: 0
+    - _OutlineSmooth: 0.6
+    - _OutlineThickMax: 1.4
+    - _OutlineThinMin: 0.6
+    - _OutlineVarFreq: 2.5
+    - _OutlineVariation: 0.3
+    - _OutlineWidth: 4
+    - _PaintAmount: 0.4
+    - _PaintScale: 9
+    - _PaintedLight: 1
+    - _ReceiveShadow: 1
+    - _RimPower: 3
+    - _RimStrength: 0.08
+    - _ShadeAmount: 1
+    - _ShadowDepth: 0.5
+    - _ShadowHueShift: 0.35
+    - _ShadowSaturation: 1.25
+    - _ShadowStyle: 2
+    - _SpecSize: 0.12
+    - _SpecSoftness: 0.03
+    - _SpecStrength: 0
+    - _StrokeScale: 18
+    - _StrokeStrength: 0
+    - _TerminatorPos: 0.5
+    - _TerminatorSoftness: 0.3
+    - _UseVertexColor: 0
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _BounceColor: {r: 0.75, g: 0.78, b: 0.9, a: 1}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _HatchColor: {r: 0.16, g: 0.1, b: 0.3, a: 1}
+    - _LightWarmth: {r: 1, g: 0.96, b: 0.88, a: 1}
+    - _OutlineColor: {r: 0.105882354, g: 0.101960786, b: 0.09019608, a: 1}
+    - _RimColor: {r: 0.8, g: 0.9, b: 1, a: 1}
+    - _ShadowTint: {r: 0.74, g: 0.78, b: 0.92, a: 1}
+    - _SpecColor2: {r: 1, g: 0.96999997, b: 0.9, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

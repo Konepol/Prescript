@@ -18,6 +18,7 @@ PALETTE = {                                   # the game's material colours (sRG
     "concrete": "#4a505a", "concrete_dark": "#353a43", "trim": "#2b2f36", "metal": "#3a3f47",
     "shutter": "#3a3f47", "rust": "#5a4636", "crimson": "#5c1f22", "wood": "#5e4632", "paper": "#efe6cf",
     "shawl": "#5d5148", "coat": "#3b3e44", "formal": "#16171b", "glass": "#15191f",
+    "brick": "#6b4136", "plaster": "#6b6155", "teal_paint": "#33494a", "corrugated": "#474c51", "ochre": "#7a6440",
 }
 BRICK = "#6b4136"
 MORTAR = "#3a3330"
@@ -124,6 +125,30 @@ def paint_wall(r, spec, hero, seed):
     r.darken(np.clip(1 - r.X / 0.35, 0, 1) + np.clip(1 - (r.wm - r.X) / 0.35, 0, 1), 0.22)   # the corners
     rng = np.random.default_rng(seed)
     f = spec.get("features", {})
+    if spec["kind"] == "brick":                                                  # courses of brick, both levels
+        course = 0.075
+        row = np.floor(r.Y / course)
+        mortar = (np.abs(r.Y / course - np.round(r.Y / course)) < 0.12) | \
+            (np.abs((r.X / 0.22 + 0.5 * (row % 2)) - np.round(r.X / 0.22 + 0.5 * (row % 2))) < 0.05)
+        vary = (0.9 + 0.2 * noise(r.h, r.w, 70, seed + 4)) if hero else 1.0
+        r.col = np.where(mortar[..., None], r.col * 0.55, r.col * (vary[..., None] if hero else 1.0))
+    if spec["kind"] == "corrugated":                                             # ribs of sheet metal and its seams
+        rib = 0.5 + 0.5 * np.sin(r.X / 0.12 * 2 * math.pi)
+        r.col *= (0.82 + 0.3 * rib)[..., None]
+        for y in np.arange(1.2, r.hm, 1.2):
+            r.line([(0, y), (r.wm, y)], 1.6, alpha=0.6)
+        if hero:
+            for _ in range(int(r.wm * 2)):                                       # rust running down from the seams
+                sx, sy = rng.uniform(0, r.wm), rng.choice(np.arange(1.2, r.hm + 0.01, 1.2))
+                streak = np.clip(1 - np.abs(r.X - sx) / rng.uniform(0.04, 0.12), 0, 1) * (r.Y < sy) * \
+                    np.clip(1 - (sy - r.Y) / rng.uniform(0.3, 1.0), 0, 1)
+                r.fill(streak, rgb(PALETTE["rust"]), 0.7)
+    for (x0, y0, x1, y1, kind) in f.get("bands", []):                           # a storey painted another colour
+        band = rgb(PALETTE[kind]) * (1.0 + 0.2 * np.clip(r.V, 0, 1))[..., None]
+        m = r.box_mask(x0, y0, x1, y1, 0.01)
+        if hero:
+            m = m * np.clip((noise(r.h, r.w, 25, seed + 13) - 0.18) / 0.05, 0, 1)   # flaking at the edges
+        r.col = r.col * (1 - m[..., None]) + band * m[..., None]
     if hero:
         r.col *= (1 + (fbm(r.h, r.w, 3, seed) - 0.5) * 0.34)[..., None]         # big blotches of damp and patching
         r.col *= (1 + (noise(r.h, r.w, 90, seed + 5) - 0.5) * 0.07)[..., None]  # fine grain of the plaster
@@ -195,6 +220,19 @@ def paint_wall(r, spec, hero, seed):
             for k in range(4):                                                   # lines of print
                 yy = y1 - 0.06 - k * (y1 - y0) / 5
                 r.line([(x0 + 0.04, yy), (x1 - 0.04 - rng.uniform(0, 0.1), yy)], 1.6, alpha=0.6)
+    for (x0, y0, x1, y1, kind) in f.get("painted_signs", []):                   # old painted adverts: a panel of blocky marks
+        r.fill(r.box_mask(x0, y0, x1, y1, 0.01), rgb(PALETTE[kind]) * (0.85 if hero else 1.0), 0.95)
+        r.outline_box(x0, y0, x1, y1, 1.8, 0.8)
+        rows = max(1, int((y1 - y0) / 0.35))
+        for k in range(rows):
+            yy = y1 - (k + 0.5) * (y1 - y0) / rows
+            xx = x0 + 0.12
+            while xx < x1 - 0.3:
+                gw = rng.uniform(0.12, 0.3)
+                r.fill(r.box_mask(xx, yy - 0.09, xx + gw, yy + 0.09, 0.01), rgb(PALETTE["paper"]) * 0.85, 0.85)
+                xx += gw + rng.uniform(0.06, 0.14)
+        if hero:
+            r.darken(np.clip(fbm(r.h, r.w, 6, seed + 17) - 0.45, 0, 1) * r.box_mask(x0, y0, x1, y1, 0.01), 0.8)
     r.line([(0.004 * r.wm, 0), (0.004 * r.wm, r.hm)], 2.4, alpha=0.7)          # the corners in ink
     r.line([(0.996 * r.wm, 0), (0.996 * r.wm, r.hm)], 2.4, alpha=0.7)
 

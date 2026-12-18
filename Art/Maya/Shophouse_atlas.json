@@ -1,0 +1,349 @@
+{
+ "size": 2048,
+ "pad": 3,
+ "tiles": {
+  "WallFront": {
+   "rect": [
+    0,
+    0,
+    520,
+    1280
+   ],
+   "kind": "plaster",
+   "size_m": [
+    5.2,
+    12.8
+   ],
+   "features": {
+    "ledges": [
+     0.6,
+     3.0100000000000002,
+     6.11,
+     9.21
+    ],
+    "openings": [
+     [
+      1.1,
+      4.012,
+      2.3,
+      5.412
+     ],
+     [
+      2.9000000000000004,
+      4.012,
+      4.1,
+      5.412
+     ],
+     [
+      1.1,
+      7.112,
+      2.3,
+      8.512
+     ],
+     [
+      2.9000000000000004,
+      7.112,
+      4.1,
+      8.512
+     ],
+     [
+      1.1,
+      10.212000000000002,
+      2.3,
+      11.612
+     ],
+     [
+      2.9000000000000004,
+      10.212000000000002,
+      4.1,
+      11.612
+     ],
+     [
+      0.5,
+      0.15,
+      3.5,
+      2.6
+     ],
+     [
+      3.75,
+      0.1,
+      4.75,
+      2.3
+     ]
+    ],
+    "overhangs": [
+     [
+      0.3999999999999999,
+      4.800000000000001,
+      2.85
+     ],
+     [
+      4.08,
+      4.92,
+      3.59
+     ],
+     [
+      2.2800000000000002,
+      3.12,
+      9.790000000000001
+     ]
+    ],
+    "posters": [],
+    "bands": [],
+    "painted_signs": []
+   },
+   "brick_patches": 2,
+   "cracks": 5
+  },
+  "WallSide": {
+   "rect": [
+    520,
+    0,
+    480,
+    1024
+   ],
+   "kind": "plaster",
+   "size_m": [
+    6.0,
+    12.8
+   ],
+   "features": {
+    "ledges": [
+     0.6,
+     3.0100000000000002,
+     6.11,
+     9.21
+    ],
+    "openings": [],
+    "painted_signs": [],
+    "overhangs": []
+   },
+   "brick_patches": 1,
+   "cracks": 3
+  },
+  "WallBack": {
+   "rect": [
+    1000,
+    0,
+    208,
+    512
+   ],
+   "kind": "plaster",
+   "size_m": [
+    5.2,
+    12.8
+   ],
+   "features": {
+    "ledges": [
+     0.6
+    ]
+   },
+   "brick_patches": 0,
+   "cracks": 1
+  },
+  "TopWall": {
+   "rect": [
+    1208,
+    0,
+    364,
+    217
+   ],
+   "kind": "plaster",
+   "size_m": [
+    5.2,
+    3.1
+   ],
+   "features": {
+    "openings": [
+     [
+      2.1,
+      0.9299999999999999,
+      3.1,
+      2.23
+     ]
+    ],
+    "ledges": []
+   }
+  },
+  "concrete_dark": {
+   "rect": [
+    1572,
+    0,
+    144,
+    48
+   ],
+   "kind": "concrete_dark",
+   "swatch": true
+  },
+  "trim": {
+   "rect": [
+    1716,
+    0,
+    144,
+    48
+   ],
+   "kind": "trim",
+   "swatch": true
+  },
+  "metal": {
+   "rect": [
+    1860,
+    0,
+    144,
+    48
+   ],
+   "kind": "metal",
+   "swatch": true
+  },
+  "shutter": {
+   "rect": [
+    0,
+    1280,
+    144,
+    48
+   ],
+   "kind": "shutter",
+   "swatch": true
+  },
+  "rust": {
+   "rect": [
+    144,
+    1280,
+    144,
+    48
+   ],
+   "kind": "rust",
+   "swatch": true
+  },
+  "crimson": {
+   "rect": [
+    288,
+    1280,
+    144,
+    48
+   ],
+   "kind": "crimson",
+   "swatch": true
+  },
+  "paper": {
+   "rect": [
+    432,
+    1280,
+    144,
+    48
+   ],
+   "kind": "paper",
+   "swatch": true
+  },
+  "shawl": {
+   "rect": [
+    576,
+    1280,
+    144,
+    48
+   ],
+   "kind": "shawl",
+   "swatch": true
+  },
+  "coat": {
+   "rect": [
+    720,
+    1280,
+    144,
+    48
+   ],
+   "kind": "coat",
+   "swatch": true
+  },
+  "formal": {
+   "rect": [
+    864,
+    1280,
+    144,
+    48
+   ],
+   "kind": "formal",
+   "swatch": true
+  },
+  "glass": {
+   "rect": [
+    1008,
+    1280,
+    144,
+    48
+   ],
+   "kind": "glass",
+   "swatch": true
+  },
+  "wood": {
+   "rect": [
+    1152,
+    1280,
+    144,
+    48
+   ],
+   "kind": "wood",
+   "swatch": true
+  },
+  "teal_paint": {
+   "rect": [
+    1296,
+    1280,
+    144,
+    48
+   ],
+   "kind": "teal_paint",
+   "swatch": true
+  },
+  "ochre": {
+   "rect": [
+    1440,
+    1280,
+    144,
+    48
+   ],
+   "kind": "ochre",
+   "swatch": true
+  },
+  "corrugated": {
+   "rect": [
+    1584,
+    1280,
+    144,
+    48
+   ],
+   "kind": "corrugated",
+   "swatch": true
+  },
+  "brick": {
+   "rect": [
+    1728,
+    1280,
+    144,
+    48
+   ],
+   "kind": "brick",
+   "swatch": true
+  },
+  "plaster": {
+   "rect": [
+    1872,
+    1280,
+    144,
+    48
+   ],
+   "kind": "plaster",
+   "swatch": true
+  },
+  "concrete": {
+   "rect": [
+    0,
+    1328,
+    144,
+    48
+   ],
+   "kind": "concrete",
+   "swatch": true
+  }
+ }
+}

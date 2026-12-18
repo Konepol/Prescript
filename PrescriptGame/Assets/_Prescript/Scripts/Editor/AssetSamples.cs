@@ -57,6 +57,8 @@ namespace Prescript.EditorTools
                 light.enabled = false;
             }
 
+            BuildVariantStreet();
+
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
             sun.shadows = LightShadows.Soft;
@@ -69,6 +71,60 @@ namespace Prescript.EditorTools
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
             return "Built " + ScenePath;
+        }
+
+        /// <summary>The Backstreets building variants (Art/Maya/build_backstreet.py) in a row behind the samples, shoulder to shoulder.</summary>
+        public static readonly (string name, float width)[] Variants =
+        {
+            ("Shophouse", 5.2f), ("Tenement", 10f), ("Workshop", 9f), ("BrickWalkup", 7f), ("Stacked", 6f), ("CornerBar", 8f),
+        };
+
+        static void BuildVariantStreet()
+        {
+            Cube("VariantGround", null, Mat("M_Sidewalk"), new Vector3(0f, -0.05f, 18f), new Vector3(60f, 0.1f, 16f)).gameObject.isStatic = true;
+            Cube("VariantRoad", null, Mat("M_Asphalt"), new Vector3(0f, -0.04f, 11.5f), new Vector3(60f, 0.1f, 3f));
+            const string bld = "Assets/_Prescript/Models/Buildings/";
+            float total = 0f;
+            foreach (var v in Variants) total += v.width + 0.15f;
+            float x = -total * 0.5f;
+            int i = 0;
+            foreach (var (n, w) in Variants)
+            {
+                float setback = i++ % 2 == 0 ? 0f : 0.6f;
+                MayaProp(null, "Variant_" + n, bld + n + ".fbx", new Vector3(x + w * 0.5f, 0f, 18f + setback), 0f, $"M_{n}Paint", bld + n + "_Paint.png");
+                x += w + 0.15f;
+            }
+        }
+
+        /// <summary>The building variants: the whole row by day and at dusk, and each one close. Temp/AssetSamples/variant_*.png.</summary>
+        public static string VariantShots()
+        {
+            Build();
+            var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            Directory.CreateDirectory(ShotDir);
+            var sun = GameObject.Find("Sun").GetComponent<Light>();
+            Afternoon(sun);
+            foreach (var go in scene.GetRootGameObjects())               // only the variant street in these shots
+                if (!go.name.StartsWith("Variant") && go.name != "Sun" && go.name != "Volume") go.SetActive(false);
+            Shot("warmup", new Vector3(0f, 2f, -8f), Vector3.zero, 50f);
+            File.Delete($"{ShotDir}/warmup.png");
+            Shot("variant_row", new Vector3(0f, 7f, -14f), new Vector3(0f, 7f, 18f), 55f);
+            Shot("variant_street", new Vector3(-25f, 1.7f, 10.5f), new Vector3(0f, 6f, 15.5f), 60f);
+            Shot("variant_street_back", new Vector3(25f, 1.7f, 10.5f), new Vector3(0f, 6f, 15.5f), 60f);
+            foreach (var (n, w) in Variants)
+            {
+                var t = GameObject.Find("Variant_" + n).transform;
+                var c = t.position;
+                float back = Mathf.Max(9f, w * 1.15f);
+                Shot("variant_" + n, c + new Vector3(w * 0.35f, 1.7f, -back), c + new Vector3(0f, 5f, -2f), 58f);
+            }
+            sun.intensity = 0.05f;
+            sun.color = Palette.Moon;
+            RenderSettings.ambientSkyColor = Palette.AmbientSky;
+            RenderSettings.ambientEquatorColor = Palette.AmbientEquator;
+            RenderSettings.ambientGroundColor = Palette.AmbientGround;
+            Shot("variant_night", new Vector3(0f, 7f, -14f), new Vector3(0f, 7f, 18f), 55f);
+            return "Shots in " + ShotDir;
         }
 
         static void Afternoon(Light sun)
