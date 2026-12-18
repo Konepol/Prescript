@@ -77,12 +77,13 @@ namespace Prescript.EditorTools
         public static readonly (string name, float width)[] Variants =
         {
             ("Shophouse", 5.2f), ("Tenement", 10f), ("Workshop", 9f), ("BrickWalkup", 7f), ("Stacked", 6f), ("CornerBar", 8f),
+            ("Kiosk", 4.5f), ("Bathhouse", 8f), ("Clinic", 6.5f), ("Stepped", 9f),
         };
 
         static void BuildVariantStreet()
         {
-            Cube("VariantGround", null, Mat("M_Sidewalk"), new Vector3(0f, -0.05f, 18f), new Vector3(60f, 0.1f, 16f)).gameObject.isStatic = true;
-            Cube("VariantRoad", null, Mat("M_Asphalt"), new Vector3(0f, -0.04f, 11.5f), new Vector3(60f, 0.1f, 3f));
+            Cube("VariantGround", null, Mat("M_Sidewalk"), new Vector3(0f, -0.05f, 18f), new Vector3(90f, 0.1f, 16f)).gameObject.isStatic = true;
+            Cube("VariantRoad", null, Mat("M_Asphalt"), new Vector3(0f, -0.04f, 11.5f), new Vector3(90f, 0.1f, 3f));
             const string bld = "Assets/_Prescript/Models/Buildings/";
             float total = 0f;
             foreach (var v in Variants) total += v.width + 0.15f;
@@ -108,9 +109,11 @@ namespace Prescript.EditorTools
                 if (!go.name.StartsWith("Variant") && go.name != "Sun" && go.name != "Volume") go.SetActive(false);
             Shot("warmup", new Vector3(0f, 2f, -8f), Vector3.zero, 50f);
             File.Delete($"{ShotDir}/warmup.png");
-            Shot("variant_row", new Vector3(0f, 7f, -14f), new Vector3(0f, 7f, 18f), 55f);
-            Shot("variant_street", new Vector3(-25f, 1.7f, 10.5f), new Vector3(0f, 6f, 15.5f), 60f);
-            Shot("variant_street_back", new Vector3(25f, 1.7f, 10.5f), new Vector3(0f, 6f, 15.5f), 60f);
+            Shot("variant_row", new Vector3(0f, 8f, -26f), new Vector3(0f, 8f, 18f), 55f);
+            Shot("variant_row_left", new Vector3(-17f, 7f, -10f), new Vector3(-17f, 7f, 18f), 55f);
+            Shot("variant_row_right", new Vector3(19f, 7f, -10f), new Vector3(19f, 7f, 18f), 55f);
+            Shot("variant_street", new Vector3(-38f, 1.7f, 10.5f), new Vector3(0f, 6f, 15.5f), 60f);
+            Shot("variant_street_back", new Vector3(38f, 1.7f, 10.5f), new Vector3(0f, 6f, 15.5f), 60f);
             foreach (var (n, w) in Variants)
             {
                 var t = GameObject.Find("Variant_" + n).transform;
@@ -123,7 +126,7 @@ namespace Prescript.EditorTools
             RenderSettings.ambientSkyColor = Palette.AmbientSky;
             RenderSettings.ambientEquatorColor = Palette.AmbientEquator;
             RenderSettings.ambientGroundColor = Palette.AmbientGround;
-            Shot("variant_night", new Vector3(0f, 7f, -14f), new Vector3(0f, 7f, 18f), 55f);
+            Shot("variant_night", new Vector3(19f, 7f, -10f), new Vector3(19f, 7f, 18f), 55f);
             return "Shots in " + ShotDir;
         }
 

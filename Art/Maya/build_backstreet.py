@@ -51,6 +51,21 @@ VARIANTS = {
                       lit={(1, 1): "M_WindowWarm", (2, 2): "M_WindowWarm"}, shutters=[(1, 0), (2, 0), (2, 1), (1, 2)],
                       band="teal_paint", awning=("crimson", -0.8, 5.4), ac=[(2, 2)], roof=["tank"], shape=("turret", 1.25),
                       side_windows=True, posters=3),
+    # A one-storey kiosk under a big billboard on stilts, paper lanterns along the front.
+    "Kiosk": dict(w=4.5, d=4.5, floors=1, floor_h=3.4, wall="concrete", ground="shop", cols=1, seed=71,
+                  shape=("billboard", "crimson"), pipes=[-2.05], posters=2, lanterns=True),
+    # An old bathhouse: two storeys and a tall round smokestack, a ticket window, a painted advert on the side.
+    "Bathhouse": dict(w=8.0, d=8.0, floors=2, floor_h=3.5, wall="concrete_dark", ground="doors", cols=3, seed=79,
+                      lit={(1, 1): "M_WindowTeal"}, bars=[(1, 0), (1, 2)], shape=("smokestack", 11.0),
+                      painted_sign=("side", "ochre"), band_sign="teal_paint", pipes=[3.8], posters=2),
+    # A narrow clinic painted teal, three storeys under a mansard roof with two dormers.
+    "Clinic": dict(w=6.5, d=7.0, floors=3, wall="teal_paint", ground="stoop", cols=2, seed=83,
+                   lit={(1, 0): "M_WindowWarm", (2, 1): "M_WindowWarm"}, shutters=[(2, 0)], bars=[(1, 1)],
+                   shape=("mansard", 2.4), ac=[(1, 0)], posters=1),
+    # Stepped blocks: a two-storey base, four storeys on the left, three on the right, a concrete stair up the front.
+    "Stepped": dict(w=9.0, d=7.0, floors=2, wall="concrete", ground="doors", cols=4, seed=89,
+                    lit={(1, 0): "M_WindowWarm", (1, 3): "M_WindowTeal"}, boards=[(1, 2)], shape=("stepped",),
+                    ac=[(1, 1)], laundry=[1], roof=["antenna"], posters=2),
 }
 
 
@@ -159,6 +174,12 @@ class Build:
                   features={"openings": [(aw * 0.5 - 0.6, self.fh * 0.35, aw * 0.5 + 0.6, self.fh * 0.35 + 1.2)]})
             a.add("AnnexSide", ad * 90, self.fh * 90, "corrugated", size_m=[ad, self.fh], features={})
         shape = self.s.get("shape", ("flat",))
+        if shape[0] == "stepped":
+            a.add("TopWall", self.W * 0.5 * 70, self.fh * 70, self.s["wall"], size_m=[self.W * 0.5, self.fh],
+                  features={"openings": [(self.W * 0.25 - 0.5, self.fh * 0.3, self.W * 0.25 + 0.5, self.fh * 0.3 + 1.3)], "ledges": []})
+        if shape[0] == "billboard":
+            a.add("Billboard", 600, 300, shape[1], size_m=[6.0, 3.0],
+                  features={"painted_signs": [(0.3, 0.3, 5.7, 2.7, "paper")]}, brick_patches=0, cracks=2)
         if shape[0] in ("setback", "skew", "tower"):
             tw = 3.0 if shape[0] == "tower" else self.W
             kind = "corrugated" if shape[0] == "skew" else self.s["wall"]
@@ -181,7 +202,7 @@ class Build:
         self.cube("Plinth", "concrete_dark", (0, 0.3, 0), (W + 0.1, 0.6, D + 0.1))
         for f in range(1, self.s["floors"]):
             self.cube("Ledge", "trim", (0, self.floor_y(f), 0), (W + 0.24, 0.16, D + 0.24))
-        if self.s.get("shape", ("flat",))[0] not in ("gable", "sawtooth"):
+        if self.s.get("shape", ("flat",))[0] not in ("gable", "sawtooth", "mansard"):
             self.cube("Parapet", "concrete_dark", (0, H + 0.25, 0), (W + 0.2, 0.5, D + 0.2))
             self.cube("Coping", "trim", (0, H + 0.52, 0), (W + 0.32, 0.08, D + 0.32))
         else:
@@ -319,6 +340,12 @@ class Build:
         for i in range(self.rng.randint(2, 4)):
             x = self.rng.uniform(-W * 0.4, W * 0.4)
             self.cube("Cable", "formal", (x, H - 0.8 - i * 0.3, F - 0.08), (0.025, 1.4 + i * 0.6, 0.025), (0, 0, self.rng.uniform(-12, 12)))
+        if s.get("lanterns"):                                          # paper lanterns strung along the front
+            self.cube("LanternLine", "formal", (0, 3.3, F - 1.0), (W + 0.6, 0.02, 0.02))
+            for k in range(4):
+                x = -W / 2 + 0.6 + k * (W - 1.2) / 3
+                self.part(kit.prism("Lantern", 8, 0.16, 0.16, 0.38, (x, 2.85, F - 1.0)), "crimson")
+                self.cube("LanternGlow", "M_NeonRose", (x, 3.04, F - 1.0), (0.2, 0.2, 0.2))
         if s.get("vsign"):
             kind, neon, x = s["vsign"]
             top = min(H - 0.6, self.fh * 2 + 1.2)
@@ -467,6 +494,61 @@ class Build:
             self.top = self.upper("Top", (0.3, H + 0.5, 0.4), (W - 0.8, fh * 0.9, D - 1.2), yaw)
             self.part(kit.wedge("Lean", W - 0.2, D - 0.6, 0.9, (0.3, self.top + 0.1, 0.4), (0, yaw, 0)), "rust")
             self.top += 1.0
+        elif kind == "billboard":                                      # a billboard on stilts, wider than the kiosk
+            bw, bh, by = 6.0, 3.0, H + 2.2
+            for x in (-2.0, 2.0):
+                self.cube("BillboardPost", "metal", (x, H + 1.1, D * 0.25), (0.14, 2.6, 0.14))
+                self.cube("BillboardBrace", "metal", (x, H + 1.0, D * 0.05), (0.08, 0.08, 1.4), (-40, 0, 0))
+            node = kit.box("Billboard", (0, by + bh / 2, D * 0.25), (bw, bh, 0.18), (0, 0, -2))
+            pick = {"front": "Billboard", "back": ("metal", "side"), "left": ("metal", "side"), "right": ("metal", "side"),
+                    "top": ("metal", "top"), "bottom": ("metal", "bottom")}
+            kit.paint_faces(node, self.atlas, lambda where: pick[where], self.paint)
+            self.parts.append(node)
+            self.cube("BillboardWalk", "metal", (0, by - 0.1, D * 0.25 - 0.45), (bw, 0.05, 0.6))
+            for k in range(3):
+                self.cube("BillboardLamp", "metal", (-2.0 + k * 2.0, by + bh + 0.25, D * 0.25 - 0.5), (0.08, 0.08, 0.8))
+                self.cube("BillboardBulb", "M_WindowWarm", (-2.0 + k * 2.0, by + bh + 0.15, D * 0.25 - 0.88), (0.3, 0.12, 0.18))
+            self.top = by + bh + 0.4
+        elif kind == "smokestack":                                     # a tall round chimney at the back corner
+            sh_h = sh[1]
+            sx, sz = W * 0.28, D * 0.22
+            self.part(kit.prism("Stack", 12, 0.75, 0.5, H + sh_h, (sx, 0, sz)), "brick")
+            for k in range(3):
+                y = H + 2.5 + k * 3.0
+                rr = 0.75 - (0.25 * y / (H + sh_h)) + 0.06
+                self.part(kit.prism("StackBand", 12, rr, rr, 0.18, (sx, y, sz)), "metal")
+            self.part(kit.prism("StackLip", 12, 0.62, 0.62, 0.3, (sx, H + sh_h - 0.1, sz)), "concrete_dark")
+            self.cube("Boiler", "rust", (-W * 0.15, H + 0.9, D * 0.1), (2.2, 1.4, 1.6))
+            self.cube("BoilerPipe", "metal", ((sx - W * 0.15) / 2 + 0.3, H + 1.3, D * 0.15), (sx + W * 0.15 - 0.6, 0.16, 0.16))
+            self.top = H + sh_h
+        elif kind == "mansard":                                        # steep roof sides, a flat top, dormers in front
+            rise = sh[1]
+            inset = 1.0
+            v = [(-W / 2 - 0.15, 0, -D / 2 - 0.15), (W / 2 + 0.15, 0, -D / 2 - 0.15), (W / 2 + 0.15, 0, D / 2 + 0.15), (-W / 2 - 0.15, 0, D / 2 + 0.15),
+                 (-W / 2 + inset, rise, -D / 2 + inset), (W / 2 - inset, rise, -D / 2 + inset), (W / 2 - inset, rise, D / 2 - inset), (-W / 2 + inset, rise, D / 2 - inset)]
+            f = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+            self.part(kit.solid("Mansard", v, f, (0, H + 0.05, 0)), "rust")
+            self.cube("MansardCornice", "trim", (0, H + 0.05, 0), (W + 0.45, 0.16, D + 0.45))
+            for x in (-W * 0.22, W * 0.22):
+                z = F + inset * 0.45
+                self.cube("Dormer", self.s["wall"] if False else "concrete_dark", (x, H + rise * 0.5, z), (1.2, 1.4, 1.0))
+                self.cube("DormerWindow", "M_WindowWarm" if x < 0 else "glass", (x, H + rise * 0.5, z - 0.51), (0.75, 0.9, 0.04))
+                self.part(kit.gable("DormerRoof", 1.5, 1.2, 0.55, (x, H + rise * 0.5 + 0.7, z)), "rust")
+            self.cube("Chimney", "brick", (W * 0.3, H + rise + 0.6, D * 0.2), (0.6, 1.4, 0.6))
+            self.top = H + rise + 1.3
+        elif kind == "stepped":                                        # higher on the left, a step lower on the right
+            hw = W * 0.5
+            y = self.upper("StepL1", (-hw / 2, H + 0.5, 0.3), (hw - 0.2, fh, D - 0.6), 0)
+            self.upper("StepL2", (-hw / 2, y + 0.4, 0.3), (hw - 0.2, fh, D - 0.6), 0)
+            self.upper("StepR1", (hw / 2, H + 0.5, 0.8), (hw - 0.2, fh, D - 1.6), 0)
+            run = 3.4
+            import math as _m
+            ang = _m.degrees(_m.atan2(self.fh, run))
+            self.cube("FrontStair", "concrete_dark", (W / 2 - 2.2, self.fh / 2, F - 0.75), (_m.hypot(run, self.fh), 0.3, 1.0), (0, 0, ang))
+            for k in range(6):
+                self.cube("StairRail", "metal", (W / 2 - 3.8 + k * 0.62, 0.95 + k * 0.58, F - 1.22), (0.03, 0.9, 0.03))
+            self.cube("StairLanding", "concrete_dark", (W / 2 - 0.3, self.fh - 0.1, F - 0.75), (0.8, 0.2, 1.0))
+            self.top = y + fh
         elif kind == "turret":                                         # a round corner tower with a pointed cap
             r = sh[1]
             cx, cz = W / 2 - r * 0.6, F + r * 0.6
