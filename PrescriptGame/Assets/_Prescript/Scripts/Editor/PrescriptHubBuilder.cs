@@ -1688,9 +1688,7 @@ namespace Prescript.EditorTools
                 Box("Banner", a, new Vector3(104.12f, 7f, z), new Vector3(0.12f, 5f, 1.5f), M("M_ThumbCrimson"), false);
 
             // The barricade at the south end, with a gap to walk through at x ≈ 110.5.
-            foreach (float x in new[] { 105.9f, 108.3f, 112.7f, 115.0f })
-                Box("Barrier", a, new Vector3(x, 0.55f, 13f), new Vector3(2.3f, 1.1f, 0.7f), M("M_Concrete"), euler: new Vector3(0, Range(-4, 4), 0));
-            Box("BarricadeBoard", a, new Vector3(107.1f, 1.6f, 12.6f), new Vector3(4.6f, 1.0f, 0.1f), M("M_ThumbCrimson"), false);
+            Barricades(a, 13f);
 
             // Tier 2: the Thumb's banner on a pole in the middle of the street.
             Prim(PrimitiveType.Cylinder, "BannerPole", a, new Vector3(110.5f, 2.6f, 45.4f), new Vector3(0.12f, 2.6f, 0.12f), M("M_Metal"));
@@ -1703,10 +1701,7 @@ namespace Prescript.EditorTools
 
             // --- Warnings: this street belongs to someone.
             // A barricade across the north mouth with one gap in the middle, crimson cloth on both halves.
-            foreach (float x in new[] { 105.6f, 107.9f, 113.1f, 115.4f })
-                Box("NorthBarrier", a, new Vector3(x, 0.55f, 64.2f), new Vector3(2.3f, 1.1f, 0.7f), M("M_Concrete"), euler: new Vector3(0, Range(-4, 4), 0));
-            Box("NorthBarrierCloth", a, new Vector3(106.75f, 1.25f, 63.82f), new Vector3(4.4f, 0.5f, 0.06f), M("M_ThumbCrimson"), false);
-            Box("NorthBarrierCloth", a, new Vector3(114.25f, 1.25f, 63.82f), new Vector3(4.4f, 0.5f, 0.06f), M("M_ThumbCrimson"), false);
+            Barricades(a, 64.2f);
             // Territory marks painted on the walls: a crimson ring struck through by a bar, our own sign for "kept".
             void Mark2(Vector3 pos, float yaw, float size)
             {
@@ -1839,6 +1834,24 @@ namespace Prescript.EditorTools
                     Box("Washing", w, new Vector3(x + (z - 70f) * Mathf.Tan(tilt * Mathf.Deg2Rad), y - len * 0.5f, z), new Vector3(0.02f, len, Range(0.4f, 0.75f)),
                         M(wash[rng.Next(wash.Length)]), false, new Vector3(Range(-4f, 4f), tilt, 0f));
                 }
+            }
+        }
+
+        /// <summary>
+        /// Two of the Maya barricades across Thumb street at z, a gap in the middle to walk through at x 110.5, the
+        /// traffic cones on the gap's side.
+        /// </summary>
+        static void Barricades(Transform a, float z)
+        {
+            const string dir = "Assets/_Prescript/Models/Props/";
+            foreach (var (x, yaw) in new[] { (107.0f, 0f), (114.0f, 180f) })
+            {
+                var go = LowPoly.MayaProp(a, "Barricade", dir + "Barricade.fbx", new Vector3(x, 0f, z), yaw + Range(-4f, 4f), "M_BarricadePaint", dir + "Barricade_Paint.png");
+                go.transform.localScale = Vector3.one * 1.1f;
+                var box = go.AddComponent<BoxCollider>();
+                box.center = new Vector3(0f, 0.6f, -0.2f);
+                box.size = new Vector3(3.2f, 1.2f, 0.9f);
+                foreach (var t in go.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = true;
             }
         }
 
