@@ -816,14 +816,21 @@ namespace Prescript.EditorTools
         /// small bone that bounces and drops at dusk, and the strand that will not lie down on its own two-bone chain.
         /// Returns the wisps' spring.
         /// </summary>
+        const string PipHairFbx = "Assets/_Prescript/Models/Hair/HairPip.fbx";
+
+        /// <summary>A mesh from a model made in a 3D app (FBX under Assets/_Prescript/Models), found by its object name.</summary>
+        static Mesh ModelMesh(string fbx, string name)
+        {
+            AssetDatabase.ImportAsset(fbx);
+            foreach (var a in AssetDatabase.LoadAllAssetsAtPath(fbx))
+                if (a is Mesh m && m.name == name) return m;
+            throw new System.Exception($"No mesh {name} in {fbx}");
+        }
+
         static SpringChain MessyHairRig(Transform root, Body b, Material hair)
         {
-            Part("HairMass", b.head, Saved("HairPip_Locks", (v, t) =>
-            {
-                SmoothCap(v, t, PipBlock, 0f, 1f, -180f, 180f, 0.975f);
-                SmoothCap(v, t, PipNapeBlock, 96f, 5f, 138f, 222f, 0.965f, 4, 12);
-                foreach (var (block, spec) in PipLocks()) SmoothLock(v, t, block, spec);
-            }), hair, Vector3.zero);
+            // Modelled in Maya (Art/Maya/build_pip_hair.py): one smooth mass, the strands painted on by the hair shader.
+            Part("HairMass", b.head, ModelMesh(PipHairFbx, "HairPip_Mass"), hair, Vector3.zero);
 
             // The two front bangs ride their own bone, so they bounce, and drop lower over the eyes at dusk.
             var bangs = PipLocks(fringeOnly: true);
@@ -833,10 +840,7 @@ namespace Prescript.EditorTools
             tips /= bangs.Count;
             var fringe = Bone(b.head, "HairFringe_0", pivot);
             Bone(fringe, "HairFringe_End", tips - pivot);
-            Part("Bangs", fringe, Saved("HairPip_Bangs", (v, t) =>
-            {
-                foreach (var (block, spec) in bangs) SmoothLock(v, t, block, spec);
-            }), hair, -pivot);
+            Part("Bangs", fringe, ModelMesh(PipHairFbx, "HairPip_Bangs"), hair, -pivot);
 
             // The strand that will not lie down: root, a bend, the tip.
             Vector3 a0 = new Vector3(0f, 0.19f, -0.06f), a1 = new Vector3(0.006f, 0.236f, -0.05f), a2 = new Vector3(0.022f, 0.258f, -0.004f);
