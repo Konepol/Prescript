@@ -827,6 +827,77 @@ namespace Prescript.EditorTools
             throw new System.Exception($"No mesh {name} in {fbx}");
         }
 
+        /// <summary>
+        /// Pip as modelled in Maya (Art/Maya/build_pip.py): one skinned body on the game's bone names, the blindfold
+        /// its own skinned piece. The scene holds the FBX as a prefab instance, so it can be moved and scaled by hand;
+        /// the hair, face images and sword attach here as separate pieces, and the names the game looks for
+        /// (Torso, Head, LookPoint, Torso/Sheath/SheathedSword) are all there.
+        /// </summary>
+        public static Body MayaPip(Transform parent, string name, Vector3 localPos, float yaw)
+        {
+            const string fbx = "Assets/_Prescript/Models/Characters/Pip.fbx";
+            const float h = 0.97f;
+            AssetDatabase.ImportAsset(fbx);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(fbx));
+            go.name = name;
+            var root = go.transform;
+            root.SetParent(parent, false);
+            root.localPosition = localPos;
+            root.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++) mats[i] = PMat(mats[i].name);
+                r.sharedMaterials = mats;
+                if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
+            }
+            var b = new Body { torso = root.Find("Torso") };
+            b.head = b.torso.Find("Head");
+            b.armL = b.torso.Find("ArmL");
+            b.armR = b.torso.Find("ArmR");
+            b.lookPoint = new GameObject("LookPoint").transform;
+            b.lookPoint.SetParent(b.torso, false);
+            b.lookPoint.position = b.head.position;
+            b.hair = MessyHairRig(root, b, PaintHair(Mat("M_Rust")));
+            b.face = Face(b.head, 0.165f, true);
+            // The Maya skull is 14 cm, not 16 (six heads tall), so the hair and face images shrink with it about the head.
+            const float headK = 14f / 16f;
+            foreach (Transform piece in b.head)
+            {
+                piece.localPosition *= headK;
+                piece.localScale *= headK;
+            }
+            foreach (var spring in go.GetComponentsInChildren<SpringChain>())
+                for (int i = 0; i < spring.colliderBones.Length; i++)
+                    if (spring.colliderBones[i] == b.head)
+                    {
+                        spring.colliderOffsets[i] *= headK;
+                        spring.colliderRadii[i] *= headK;
+                    }
+            SheathedSword(b, h);
+
+            var sway = go.AddComponent<CloakSway>();
+            sway.body = b.torso;
+            var chains = new List<Transform>();
+            for (int i = 0; i < 16; i++) chains.Add(b.torso.Find($"Cape_{i:00}"));
+            sway.chains = chains.ToArray();
+            sway.depth = 0.8f;
+            sway.arms = new[] { b.armL, b.armR };
+
+            var wearer = go.AddComponent<BlindfoldWearer>();
+            wearer.blindfold = root.Find("Blindfold_Mesh").gameObject;     // skinned to the Head bone in Maya
+            wearer.eyes = b.face.eyes;
+            wearer.fringe = b.head.Find("HairFringe_0");
+            wearer.hair = b.hair;
+            wearer.Wear(true);
+
+            var col = go.AddComponent<CapsuleCollider>();
+            col.center = new Vector3(0f, 0.9f * h, 0f);
+            col.height = 1.8f * h;
+            col.radius = 0.26f;
+            return b;
+        }
+
         internal static SpringChain MessyHairRig(Transform root, Body b, Material hair)
         {
             // Modelled in Maya (Art/Maya/build_pip_hair.py): one smooth mass, the strands painted on by the hair shader.
