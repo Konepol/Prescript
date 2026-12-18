@@ -27,6 +27,7 @@ namespace Prescript
         public static readonly Color Metal = Hex("#3A3F47");
         public static readonly Color Steel = Hex("#AEB6C0");
         public static readonly Color Rust = Hex("#5A4636");
+        public static readonly Color HairSilver = Hex("#A2A7AF");
         public static readonly Color Glass = Hex("#151A21");
         public static readonly Color Shadow = Hex("#0E1116");
         public static readonly Color NightSky = Hex("#0B0E13");

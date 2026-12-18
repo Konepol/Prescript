@@ -30,6 +30,7 @@ namespace Prescript.EditorTools
             BuildHwan(new Vector3(-1.2f, 0f, -1.4f), 200f);
             BuildProselyte(new Vector3(0.9f, 0f, -1.5f), 192f);
             BuildPip(new Vector3(2.7f, 0f, -1.6f), 186f);
+            BuildCeline(new Vector3(4.6f, 0f, -1.7f), 192f);
             BuildBuilding(new Vector3(1.5f, 0f, 3.2f));
             BuildLamp(new Vector3(-3.6f, 0f, -2.5f));
 
@@ -79,7 +80,7 @@ namespace Prescript.EditorTools
             Part("Apron", t, Prism(4, 0.2f, 0.17f, 0.62f, 0.16f), PMat("M_Apron"), new Vector3(0f, 0.6f, 0.15f));
             Part("Bib", t, Prism(4, 0.15f, 0.13f, 0.32f, 0.2f), PMat("M_Apron"), new Vector3(0f, 1.1f, 0.155f));
             foreach (var arm in new[] { body.armL, body.armR })
-                arm.Find("Fore").GetComponent<MeshRenderer>().sharedMaterial = PMat("M_Skin");
+                arm.Find("Elbow/Fore").GetComponent<MeshRenderer>().sharedMaterial = PMat("M_Skin");
             Part("Cap", body.head, Prism(8, 0.15f, 0.17f, 0.1f), PMat("M_Paper"), new Vector3(0f, 0.1f, -0.01f), new Vector3(-8f, 0f, 0f));
             MergeBody(root, "Hwan");
         }
@@ -109,7 +110,10 @@ namespace Prescript.EditorTools
             drawn.gameObject.SetActive(false);
         }
 
-        /// <summary>Pip: the Proselyte costume with messy short hair and one strand sticking up.</summary>
+        /// <summary>
+        /// Pip: the Proselyte costume with messy short hair on its own bones. The blindfold stays a separate piece so
+        /// it can come off at dusk, showing the eyes under a lower fringe.
+        /// </summary>
         static void BuildPip(Vector3 pos, float yaw)
         {
             var root = new GameObject("Pip").transform;
@@ -123,33 +127,109 @@ namespace Prescript.EditorTools
                 top = Mat("M_Formal"),
                 skin = PMat("M_Skin"),
                 hair = Mat("M_Rust"),
-                eyes = false,
                 hairStyle = HairStyle.MessyShort,
             });
             ProselyteCostume(body, 0.97f);
             SheathedSword(body);
-            MergeBody(root, "Pip", root.Find("Torso/Sheath/SheathedSword"));
+            var blindfold = body.head.Find("Blindfold");
+            MergeBody(root, "Pip", root.Find("Torso/Sheath/SheathedSword"), blindfold);
+            var wearer = root.gameObject.AddComponent<BlindfoldWearer>();
+            wearer.blindfold = blindfold.gameObject;
+            wearer.eyes = body.face.eyes;
+            wearer.fringe = body.head.Find("HairFringe_0");
+            wearer.hair = body.hair;
+            wearer.Wear(true);
             body.face.SetMood(FaceMood.Smile);
         }
 
-        /// <summary>Close-ups of Pip's hair from the front, the side, three-quarter back and full height.</summary>
-        public static string PipShots()
+        /// <summary>Celine: the Proxy's long white coat and cloak, no blindfold, silver hair in a low ponytail.</summary>
+        static void BuildCeline(Vector3 pos, float yaw)
+        {
+            const float h = 1.06f;
+            var root = new GameObject("Celine").transform;
+            root.position = pos;
+            root.rotation = Quaternion.Euler(0f, yaw, 0f);
+            var body = Person(root, new Look
+            {
+                height = h,
+                legs = Mat("M_Formal"),
+                shoes = Mat("M_Formal"),
+                top = Mat("M_Cloak"),
+                skin = PMat("M_Skin"),
+                hair = Mat("M_HairSilver"),
+                hairStyle = HairStyle.LowPonytail,
+            });
+            ProselyteCostume(body, h, blindfold: false);
+            ProxyCoat(body, h);
+            SheathedSword(body, h);
+            MergeBody(root, "Celine", root.Find("Torso/Sheath/SheathedSword"));
+            body.face.SetMood(FaceMood.Neutral);
+        }
+
+        /// <summary>
+        /// Hair close-ups: Pip and Celine from the front, side and back, Pip with the blindfold off, and both in
+        /// motion (running, stopping, turning) with the hair and cloak stepped by hand and baked for the shot.
+        /// </summary>
+        public static string HairShots()
         {
             Build();
             Directory.CreateDirectory(ShotDir);
             var sun = GameObject.Find("Sun").GetComponent<Light>();
             GameObject.Find("LampLight").GetComponent<Light>().enabled = false;
             Afternoon(sun);
-            var pip = GameObject.Find("Pip").transform;
-            var head = pip.position + Vector3.up * 1.6f;
             Shot("warmup", new Vector3(0f, 2f, -8f), Vector3.zero, 50f);
             File.Delete($"{ShotDir}/warmup.png");
-            Shot("pip_face", head + pip.forward * 1.1f + pip.right * 0.25f + Vector3.up * 0.08f, head + Vector3.up * 0.03f, 35f);
-            Shot("pip_side", head + pip.right * 1.1f + Vector3.up * 0.05f, head + Vector3.up * 0.03f, 35f);
-            Shot("pip_back", head - pip.forward * 1.0f - pip.right * 0.5f + Vector3.up * 0.25f, head + Vector3.up * 0.03f, 35f);
-            Shot("pip_full", pip.position + pip.forward * 3.0f - pip.right * 0.6f + Vector3.up * 1.2f, pip.position + Vector3.up * 1.0f, 40f);
-            Shot("pip_with_proselyte", pip.position + pip.forward * 4.2f - pip.right * 1.6f + Vector3.up * 1.4f, pip.position - pip.right * 0.9f + Vector3.up * 1.1f, 40f);
+
+            var pip = GameObject.Find("Pip").transform;
+            var ph = pip.position + Vector3.up * 1.6f;
+            Shot("pip_face", ph + pip.forward * 1.1f + pip.right * 0.25f + Vector3.up * 0.08f, ph + Vector3.up * 0.03f, 35f);
+            Shot("pip_side", ph + pip.right * 1.1f + Vector3.up * 0.05f, ph + Vector3.up * 0.03f, 35f);
+            Shot("pip_back", ph - pip.forward * 1.0f - pip.right * 0.5f + Vector3.up * 0.25f, ph + Vector3.up * 0.03f, 35f);
+            var wearer = pip.GetComponent<BlindfoldWearer>();
+            wearer.Wear(false);
+            Shot("pip_dusk", ph + pip.forward * 1.0f + pip.right * 0.2f + Vector3.up * 0.03f, ph + Vector3.up * 0.01f, 35f);
+            wearer.Wear(true);
+            Motion(pip, "pip", 1.5f);
+
+            var cel = GameObject.Find("Celine").transform;
+            var ch = cel.position + Vector3.up * 1.72f;
+            Shot("celine_face", ch + cel.forward * 1.2f + cel.right * 0.3f + Vector3.up * 0.05f, ch, 35f);
+            Shot("celine_side", ch + cel.right * 1.6f + Vector3.down * 0.15f, ch + Vector3.down * 0.25f, 40f);
+            Shot("celine_back", cel.position - cel.forward * 2.4f - cel.right * 0.9f + Vector3.up * 1.6f, cel.position + Vector3.up * 1.35f, 40f);
+            Shot("celine_full", cel.position + cel.forward * 3.2f - cel.right * 0.8f + Vector3.up * 1.2f, cel.position + Vector3.up * 1.0f, 40f);
+            Motion(cel, "celine", 1.7f);
             return "Shots in " + ShotDir;
+        }
+
+        /// <summary>Runs who forward, stops, then turns on the spot, stepping every spring and the cloak by hand.</summary>
+        static void Motion(Transform who, string name, float eye)
+        {
+            Vector3 home = who.position;
+            Quaternion facing = who.rotation;
+            var springs = who.GetComponentsInChildren<SpringChain>();
+            var cloak = who.GetComponentInChildren<CloakSway>();
+            void Step(Vector3 velocity)
+            {
+                who.position += velocity / 60f;
+                foreach (var s in springs) s.Simulate(1f / 60f);
+                if (cloak) cloak.Simulate(1f / 60f);
+            }
+            foreach (var s in springs) s.Init();
+            if (cloak) cloak.Init();
+            for (int i = 0; i < 50; i++) Step(who.forward * 4.5f);
+            BakedShot(who, name + "_run", who.position + who.right * 2.2f + Vector3.up * (eye - 0.2f), who.position + Vector3.up * (eye - 0.45f), 40f);
+            for (int i = 0; i < 10; i++) Step(Vector3.zero);
+            BakedShot(who, name + "_stop", who.position + who.right * 2.2f + Vector3.up * (eye - 0.2f), who.position + Vector3.up * (eye - 0.45f), 40f);
+            for (int i = 0; i < 90; i++) Step(Vector3.zero);
+            for (int i = 0; i < 18; i++)
+            {
+                who.Rotate(0f, 8f, 0f);
+                Step(Vector3.zero);
+            }
+            BakedShot(who, name + "_turn", who.position - who.forward * 2.0f + who.right * 1.2f + Vector3.up * (eye - 0.1f), who.position + Vector3.up * (eye - 0.45f), 40f);
+            who.SetPositionAndRotation(home, facing);
+            foreach (var s in springs) s.Init();
+            if (cloak) cloak.Init();
         }
 
         /// <summary>Right arm raised forward, the sword out of the sheath and angled up in the fist.</summary>

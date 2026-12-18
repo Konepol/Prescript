@@ -20,6 +20,25 @@ namespace Prescript.EditorTools
 
         static readonly Dictionary<string, Mesh> Cache = new Dictionary<string, Mesh>();
 
+        /// <summary>
+        /// Rig joints and how they blend: at merge, vertices within `blend` of a joint's pivot, measured along its
+        /// axis, share their weight between the joint and its parent bone, so elbows, knees and hair chains bend
+        /// smoothly instead of hinging like separate blocks. Two bones at most per vertex.
+        /// </summary>
+        static readonly Dictionary<Transform, (float blend, Vector3 axis)> Joints = new Dictionary<Transform, (float, Vector3)>();
+
+        /// <summary>Marks bone as a joint of its parent; axis is local, pointing from the joint away from the parent.</summary>
+        public static void Joint(Transform bone, float blend, Vector3 axis) => Joints[bone] = (blend, axis.normalized);
+
+        /// <summary>An empty bone under parent at localPos.</summary>
+        public static Transform Bone(Transform parent, string name, Vector3 localPos)
+        {
+            var b = new GameObject(name).transform;
+            b.SetParent(parent, false);
+            b.localPosition = localPos;
+            return b;
+        }
+
         // ---------------------------------------------------------------- meshes
 
         /// <summary>A tapered prism standing on y = 0: radius r0 at the bottom, r1 at the top, depth squashed by zScale.</summary>
@@ -136,114 +155,147 @@ namespace Prescript.EditorTools
         }
 
         /// <summary>
-        /// A ball of hair that sits over the skull: it covers the crown and the back of the head down to the nape,
-        /// and stops at a hairline across the forehead, so the face shows and the skull never pokes through.
+        /// A ball of hair that sits over the skull, down to a smooth hairline: frontLat degrees from the crown at the
+        /// forehead, round the ears at the sides and low at the nape. Every column ends exactly on the hairline, so the
+        /// edge is one clean curve instead of steps.
         /// </summary>
-        public static Mesh HairCap(int rings, int segments, float r)
+        public static Mesh HairCap(int rings, int segments, float r, float frontLat = 68f)
         {
-            return Saved($"HairCap_{rings}_{segments}_{r:0.###}", (v, t) =>
+            return Saved($"HairCapS_{rings}_{segments}_{r:0.###}_{frontLat:0}", (v, t) =>
             {
-                Vector3 P(int ring, int seg)
+                const float sideLat = 112f, backLat = 125f;
+                float a = ((frontLat + backLat) * 0.5f + sideLat) * 0.5f, b = (frontLat - backLat) * 0.5f, c = (frontLat + backLat) * 0.5f - a;
+                float Edge(float lon) => (a + b * Mathf.Cos(lon) + c * Mathf.Cos(2f * lon)) * Mathf.Deg2Rad;
+                Vector3 P(int ring, float lon)
                 {
-                    float lat = Mathf.PI * ring / rings, lon = Mathf.PI * 2f * (seg + 0.5f) / segments;
+                    float lat = Edge(lon) * ring / rings;
                     return new Vector3(Mathf.Sin(lat) * Mathf.Sin(lon), Mathf.Cos(lat), Mathf.Sin(lat) * Mathf.Cos(lon)) * r;
                 }
-                for (int i = 0; i < rings; i++)
                 for (int j = 0; j < segments; j++)
                 {
-                    Vector3 a = P(i, j), b = P(i, j + 1), c = P(i + 1, j + 1), d = P(i + 1, j);
-                    Vector3 mid = (a + b + c + d) * 0.25f, outward = mid.normalized;
-                    // Hairline: low at the nape, at the ears on the sides, high across the forehead.
-                    float lowest = Mathf.Lerp(-0.6f, 0.3f, Mathf.Clamp01((mid.z / r + 0.25f) / 1.0f)) * r;
-                    if (mid.y < lowest) continue;
-                    foreach (var side in new[] { outward, -outward })
+                    float lon0 = Mathf.PI * 2f * j / segments, lon1 = Mathf.PI * 2f * (j + 1) / segments;
+                    for (int i = 0; i < rings; i++)
                     {
-                        if (i == 0) Tri(v, t, a, c, d, side);
-                        else Quad(v, t, a, b, c, d, side);
+                        Vector3 p0 = P(i, lon0), p1 = P(i, lon1), p2 = P(i + 1, lon1), p3 = P(i + 1, lon0);
+                        Vector3 outward = ((p0 + p1 + p2 + p3) * 0.25f).normalized;
+                        foreach (var side in new[] { outward, -outward })
+                        {
+                            if (i == 0) Tri(v, t, p0, p2, p3, side);
+                            else Quad(v, t, p0, p1, p2, p3, side);
+                        }
                     }
                 }
             });
         }
 
-        /// <summary>
-        /// One thick, pointed lock of hair from root to tip, flat-faceted: wide across, thin toward the head, bowing
-        /// outward by bulge so it arcs over the head instead of cutting into it. Roots sink into the cap.
-        /// </summary>
-        static void Clump(List<Vector3> v, List<int> t, Vector3 root, Vector3 tip, Vector3 outHint, float w, float th, float bulge)
+        /// <summary>One thick, pointed lock of hair, from root to tip, and the bone group it rides.</summary>
+        public struct Lock
         {
-            var axis = tip - root;
+            public Vector3 root, tip, outHint;
+            public float w, th, bulge;
+            public string group;
+        }
+
+        /// <summary>
+        /// A lock as flat facets: wide across, thin toward the head, bowing outward by bulge so it arcs over the head
+        /// instead of cutting into it. The root sinks into the cap.
+        /// </summary>
+        static void Clump(List<Vector3> v, List<int> t, Lock l)
+        {
+            var axis = l.tip - l.root;
             var ax = axis.normalized;
-            var o = (outHint - Vector3.Dot(outHint, ax) * ax).normalized;
+            var o = (l.outHint - Vector3.Dot(l.outHint, ax) * ax).normalized;
             var s = Vector3.Cross(ax, o).normalized;
             Vector3[] Sec(Vector3 c, float ww, float tt) => new[] { c + s * ww, c + o * tt, c - s * ww, c - o * tt * 0.35f };
-            Vector3 c0 = root, c1 = root + axis * 0.45f + o * bulge;
-            var a = Sec(c0, w, th);
-            var b = Sec(c1, w * 0.85f, th * 0.8f);
+            Vector3 c0 = l.root, c1 = l.root + axis * 0.45f + o * l.bulge;
+            var a = Sec(c0, l.w, l.th);
+            var b = Sec(c1, l.w * 0.85f, l.th * 0.8f);
             for (int i = 0; i < 4; i++)
             {
                 int j = (i + 1) % 4;
                 Quad(v, t, a[i], a[j], b[j], b[i], (a[i] + a[j] + b[i] + b[j]) * 0.25f - (c0 + c1) * 0.5f);
-                Tri(v, t, b[i], b[j], tip, (b[i] + b[j] + tip) / 3f - (c1 + tip) * 0.5f);
+                Tri(v, t, b[i], b[j], l.tip, (b[i] + b[j] + l.tip) / 3f - (c1 + l.tip) * 0.5f);
             }
             Quad(v, t, a[0], a[1], a[2], a[3], -ax);
         }
 
-        // The hair cap's centre, radius and squash, matching Person's "Hair" part.
+        static Mesh LockMesh(string key, List<Lock> locks) => Saved(key, (v, t) =>
+        {
+            foreach (var l in locks) Clump(v, t, l);
+        });
+
+        // The hair cap's centre, radius and squash, matching the "Hair" part.
         static readonly Vector3 CapCentre = new Vector3(0f, 0.006f, -0.006f);
+        static readonly Vector3 CapScale = new Vector3(0.97f, 1.02f, 1f);
         const float CapR = 0.166f; // inside the blindfold band (0.165 across) so the band sits over the hair
         static Vector3 OnCap(float latDeg, float lonDeg, float r)
         {
             float la = latDeg * Mathf.Deg2Rad, lo = lonDeg * Mathf.Deg2Rad;
-            return CapCentre + new Vector3(Mathf.Sin(la) * Mathf.Sin(lo) * 0.97f, Mathf.Cos(la) * 1.02f, Mathf.Sin(la) * Mathf.Cos(lo)) * r;
+            return CapCentre + Vector3.Scale(new Vector3(Mathf.Sin(la) * Mathf.Sin(lo), Mathf.Cos(la), Mathf.Sin(la) * Mathf.Cos(lo)), CapScale) * r;
         }
 
         /// <summary>A lock rooted on the cap at (lat, lon) that falls along the head, lifted off it by `lift`.</summary>
-        static void FallingClump(List<Vector3> v, List<int> t, float lat, float lon, float len, float lift, float w, float th, Vector3 sway = default)
+        static Lock Falling(string group, float lat, float lon, float len, float lift, float w, float th, Vector3 sway = default)
         {
             var root = OnCap(lat, lon, CapR * 0.96f);
             var n = (root - CapCentre).normalized;
             var down = Vector3.down - Vector3.Dot(Vector3.down, n) * n;
             if (down.sqrMagnitude < 1e-4f) down = Vector3.back;
             var dir = (down.normalized + n * lift + sway).normalized;
-            Clump(v, t, root, root + dir * len, n, w, th, len * 0.12f);
+            return new Lock { root = root, tip = root + dir * len, outHint = n, w = w, th = th, bulge = len * 0.12f, group = group };
+        }
+
+        /// <summary>A lock lying back over the head from (lat, lon), as if combed toward the nape.</summary>
+        static Lock Swept(float lat, float lon, float len, float w, float th)
+        {
+            var root = OnCap(lat, lon, CapR * 0.9f); // buried, so only the combed length shows
+            var n = (root - CapCentre).normalized;
+            var back = Vector3.back - Vector3.Dot(Vector3.back, n) * n;
+            if (back.sqrMagnitude < 1e-4f) back = Vector3.down;
+            var dir = (back.normalized + n * 0.05f + Vector3.down * 0.1f).normalized;
+            return new Lock { root = root, tip = root + dir * len, outHint = n, w = w, th = th, bulge = len * 0.07f, group = "Swept" };
+        }
+
+        static string SideOf(float lon)
+        {
+            lon = Mathf.Repeat(lon, 360f);
+            return lon > 20f && lon < 160f ? "Right" : lon > 200f && lon < 340f ? "Left" : "Back";
         }
 
         /// <summary>
-        /// Pip's hair: messy and short. Locks flick out at uneven angles around the crown and sides, a ragged nape,
-        /// a fringe that lies over the blindfold, and one strand standing up from the crown. Built around HairCap.
+        /// Pip's hair, messy and short: locks flicking out unevenly around the crown and sides, a ragged nape, a fringe
+        /// over the blindfold and one strand that will not lie down. Grouped by the bone each rides.
         /// </summary>
-        public static Mesh MessyShortHair()
+        static List<Lock> PipLocks()
         {
-            return Saved("Hair_MessyShort4", (v, t) =>
+            var locks = new List<Lock>();
+            var rng = new System.Random(7);
+            float J(float a) => ((float)rng.NextDouble() * 2f - 1f) * a;
+
+            for (int i = 0; i < 8; i++)
+                locks.Add(Falling("Crown", 30f + J(6f), 22.5f + i * 45f + J(8f), 0.08f + J(0.012f), 0.3f + J(0.15f), 0.044f, 0.024f, new Vector3(J(0.15f), 0f, J(0.15f))));
+            for (int i = 0; i < 9; i++)
             {
-                var rng = new System.Random(7);
-                float J(float a) => ((float)rng.NextDouble() * 2f - 1f) * a;
-
-                for (int i = 0; i < 8; i++) // crown: short locks flicking out
-                    FallingClump(v, t, 30f + J(6f), 22.5f + i * 45f + J(8f), 0.08f + J(0.012f), 0.3f + J(0.15f), 0.044f, 0.024f, new Vector3(J(0.15f), 0f, J(0.15f)));
-                for (int i = 0; i < 9; i++) // around the sides and back, skipping the face
-                {
-                    // Behind the ears the locks stop above the blindfold's knot line; the nape carries on below it.
-                    float lon = 45f + i * 33.75f + J(6f);
-                    bool back = lon > 105f && lon < 255f;
-                    FallingClump(v, t, 62f + J(6f), lon, back ? 0.05f + J(0.008f) : 0.1f + J(0.02f), 0.18f + J(0.1f), 0.044f, 0.022f, new Vector3(J(0.12f), 0f, 0f));
-                }
-                for (int i = 0; i < 9; i++) // ragged nape, round to behind the ears so the cap's edge never shows
-                    FallingClump(v, t, 90f + J(5f), 100f + i * 20f + J(5f), 0.075f + J(0.02f), 0.22f, 0.034f, 0.018f);
-                foreach (float side in new[] { -1f, 1f }) // in front of the ears
-                    FallingClump(v, t, 78f, 72f * side, 0.085f, 0.18f, 0.028f, 0.016f, new Vector3(0f, 0f, 0.3f));
-
-                for (int i = 0; i < 5; i++) // fringe: rooted at the hairline, tips resting on the blindfold
-                {
-                    float lon = -44f + i * 22f + J(4f), tipLon = (lon + J(7f)) * Mathf.Deg2Rad;
-                    var root = OnCap(38f, lon, CapR * 0.97f);
-                    var tip = new Vector3(Mathf.Sin(tipLon) * 0.186f * 0.97f, 0.035f + (float)rng.NextDouble() * 0.025f, Mathf.Cos(tipLon) * 0.186f);
-                    Clump(v, t, root, tip, (root - CapCentre).normalized, i == 2 ? 0.034f : 0.028f, 0.017f, 0.01f);
-                }
-
-                // The one strand that will not lie down.
-                Clump(v, t, new Vector3(0f, 0.17f, -0.03f), new Vector3(0.012f, 0.275f, 0.05f), Vector3.back, 0.014f, 0.01f, 0.035f);
-            });
+                // Behind the ears the locks stop above the blindfold's knot line; the nape carries on below it.
+                float lon = 45f + i * 33.75f + J(6f);
+                bool back = lon > 105f && lon < 255f;
+                locks.Add(Falling(SideOf(lon), 62f + J(6f), lon, back ? 0.05f + J(0.008f) : 0.1f + J(0.02f), 0.18f + J(0.1f), 0.044f, 0.022f, new Vector3(J(0.12f), 0f, 0f)));
+            }
+            for (int i = 0; i < 9; i++)
+            {
+                float lon = 100f + i * 20f + J(5f);
+                locks.Add(Falling(SideOf(lon), 90f + J(5f), lon, 0.075f + J(0.02f), 0.22f, 0.034f, 0.018f));
+            }
+            foreach (float side in new[] { -1f, 1f })
+                locks.Add(Falling(side < 0 ? "Left" : "Right", 78f, 72f * side, 0.085f, 0.18f, 0.028f, 0.016f, new Vector3(0f, 0f, 0.3f)));
+            for (int i = 0; i < 5; i++)
+            {
+                float lon = -44f + i * 22f + J(4f), tipLon = (lon + J(7f)) * Mathf.Deg2Rad;
+                var root = OnCap(38f, lon, CapR * 0.97f);
+                var tip = new Vector3(Mathf.Sin(tipLon) * 0.186f * 0.97f, 0.035f + (float)rng.NextDouble() * 0.025f, Mathf.Cos(tipLon) * 0.186f);
+                locks.Add(new Lock { root = root, tip = tip, outHint = (root - CapCentre).normalized, w = i == 2 ? 0.034f : 0.028f, th = 0.017f, bulge = 0.01f, group = "Fringe" });
+            }
+            return locks;
         }
 
         static void Quad(List<Vector3> v, List<int> t, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 outward)
@@ -409,9 +461,168 @@ namespace Prescript.EditorTools
         public static Material Mat(string name) =>
             AssetDatabase.LoadAssetAtPath<Material>($"{MatDir}/{name}.mat") ?? throw new InvalidOperationException("Material not found: " + name);
 
+        // ---------------------------------------------------------------- hair rigs
+
+        static SpringChain HairSpring(Transform root, Body b, string name, float stiffness, float damping, float gravity, float flutter, float maxSwing, params Transform[] roots)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(b.head, false);
+            var sc = go.AddComponent<SpringChain>();
+            sc.roots = roots;
+            sc.body = root;
+            sc.stiffness = stiffness;
+            sc.damping = damping;
+            sc.gravity = gravity;
+            sc.flutter = flutter;
+            sc.maxSwing = maxSwing;
+            sc.colliderBones = new[] { b.head };
+            sc.colliderOffsets = new[] { Vector3.zero };
+            sc.colliderRadii = new[] { 0.15f };
+            return sc;
+        }
+
+        /// <summary>
+        /// Pip's messy short hair on its own bones: crown, left, right, back and fringe each ride one bone with a
+        /// short stiff bounce; the strand on the crown is a two-bone chain that bobs more. Returns the locks' spring.
+        /// </summary>
+        static SpringChain MessyHairRig(Transform root, Body b, Material hair)
+        {
+            Part("Hair", b.head, HairCap(7, 16, CapR, 68f), hair, CapCentre, default, CapScale);
+            var locks = PipLocks();
+            var roots = new List<Transform>();
+            foreach (var g in new[] { "Crown", "Right", "Left", "Back", "Fringe" })
+            {
+                var mine = locks.FindAll(l => l.group == g);
+                Vector3 pivot = Vector3.zero, tips = Vector3.zero;
+                foreach (var l in mine) { pivot += l.root; tips += l.tip; }
+                pivot /= mine.Count;
+                tips /= mine.Count;
+                if (g == "Crown") pivot = OnCap(0f, 0f, CapR * 0.9f);
+                var bone = Bone(b.head, $"Hair{g}_0", pivot);
+                Bone(bone, $"Hair{g}_End", tips - pivot);
+                Part("Locks", bone, LockMesh($"HairPip_{g}", mine), hair, -pivot);
+                roots.Add(bone);
+            }
+
+            // The strand that will not lie down: root, a bend, the tip.
+            Vector3 a0 = new Vector3(0f, 0.17f, -0.03f), a1 = new Vector3(0.005f, 0.225f, -0.005f), a2 = new Vector3(0.012f, 0.275f, 0.05f);
+            var s0 = Bone(b.head, "Ahoge_0", a0);
+            var s1 = Bone(s0, "Ahoge_1", a1 - a0);
+            Bone(s1, "Ahoge_End", a2 - a1);
+            Joint(s1, 0.02f, a2 - a1);
+            Part("Strand", s0, LockMesh("HairPip_Ahoge", new List<Lock>
+            {
+                new Lock { root = a0, tip = a2, outHint = Vector3.back, w = 0.014f, th = 0.01f, bulge = 0.035f },
+            }), hair, -a0);
+
+            HairSpring(root, b, "AhogeSpring", 0.1f, 0.12f, 0.3f, 0.6f, 28f, s0);
+            return HairSpring(root, b, "HairSpring", 0.2f, 0.25f, 0.4f, 0.4f, 9f, roots.ToArray());
+        }
+
+        /// <summary>
+        /// Celine's hair: swept back from the face over a high hairline, tied low at the nape in a gold band, the
+        /// tail a three-bone chain that rests on the cloak and swings when she turns or runs.
+        /// </summary>
+        static SpringChain PonytailRig(Transform root, Body b, Material hair, float h)
+        {
+            Part("Hair", b.head, HairCap(7, 16, CapR, 63f), hair, CapCentre, default, CapScale);
+            // Few, wide, flat locks combed straight back from the hairline: a sleek shape, not a messy one.
+            var locks = new List<Lock>();
+            foreach (float lon in new[] { -50f, -25f, 0f, 25f, 50f })
+                locks.Add(Swept(52f, lon, 0.13f, 0.055f, 0.012f));
+            foreach (float lon in new[] { -78f, -40f, 0f, 40f, 78f })
+                locks.Add(Swept(24f, lon, 0.12f, 0.06f, 0.012f));
+            foreach (float side in new[] { -1f, 1f })
+            {
+                locks.Add(Swept(80f, 92f * side, 0.11f, 0.05f, 0.012f));
+                locks.Add(Falling("Swept", 66f, 62f * side, 0.07f, 0.06f, 0.024f, 0.012f)); // one strand at each temple
+            }
+            Part("SweptLocks", b.head, LockMesh("HairCeline_Swept3", locks), hair, Vector3.zero);
+
+            // The tail: tied at the nape, then lying back over the collar and down the cloak.
+            Vector3[] p =
+            {
+                new Vector3(0f, -0.045f, -0.162f), new Vector3(0f, -0.181f, -0.264f),
+                new Vector3(0f, -0.33f, -0.323f), new Vector3(0f, -0.477f, -0.353f),
+            };
+            var t0 = Bone(b.head, "Ponytail_0", p[0]);
+            var t1 = Bone(t0, "Ponytail_1", p[1] - p[0]);
+            var t2 = Bone(t1, "Ponytail_2", p[2] - p[1]);
+            Bone(t2, "Ponytail_End", p[3] - p[2]);
+            Joint(t1, 0.05f, p[2] - p[1]);
+            Joint(t2, 0.05f, p[3] - p[2]);
+            Part("Tail", t0, Tube("Ponytail_Celine", p, new[] { 0.03f, 0.05f, 0.056f, 0.052f, 0.045f, 0.034f, 0.02f, 0f }, 8, 0.78f), hair, -p[0]);
+            var tie = PMat("M_GoldTrim");
+            var tieRot = Quaternion.FromToRotation(Vector3.up, p[0] - p[1]).eulerAngles;
+            Part("Tie", t0, Lathe(8, 1f, false, V(0f, 0.034f), V(0.024f, 0.034f)), tie, (p[0] - p[1]).normalized * 0.01f, tieRot);
+
+            var spring = HairSpring(root, b, "PonytailSpring", 0.07f, 0.1f, 2f, 0.5f, 40f, t0);
+            // Keep the tail on the cloak: spheres whose backs follow the cloak's back down the torso.
+            var bones = new List<Transform> { b.head };
+            var offsets = new List<Vector3> { Vector3.zero };
+            var radii = new List<float> { 0.16f };
+            foreach (float y in new[] { 1.5f, 1.38f, 1.25f, 1.12f })
+            {
+                const float R = 0.28f;
+                float back = -RadiusAt(CapeProfile, y) * CapeDepth;
+                bones.Add(b.torso);
+                offsets.Add(new Vector3(0f, y * h, back + R - 0.02f));
+                radii.Add(R);
+            }
+            spring.colliderBones = bones.ToArray();
+            spring.colliderOffsets = offsets.ToArray();
+            spring.colliderRadii = radii.ToArray();
+            return spring;
+        }
+
+        /// <summary>
+        /// A faceted tube along a polyline, two rings per segment, radii from root to tip (the last 0 closes it to a
+        /// point). Flattened front-to-back by zScale.
+        /// </summary>
+        static Mesh Tube(string key, Vector3[] path, float[] radii, int sides, float zScale) => Saved(key, (v, t) =>
+        {
+            int n = radii.Length;
+            var centres = new Vector3[n];
+            var dirs = new Vector3[n];
+            for (int i = 0; i < n; i++)
+            {
+                float u = (float)i / (n - 1) * (path.Length - 1);
+                int seg = Mathf.Min((int)u, path.Length - 2);
+                centres[i] = Vector3.Lerp(path[seg], path[seg + 1], u - seg);
+                dirs[i] = (path[seg + 1] - path[seg]).normalized;
+            }
+            Vector3[] Ring(int i)
+            {
+                var d = dirs[i];
+                var side = Vector3.Cross(d, Vector3.forward).normalized;
+                var back = Vector3.Cross(side, d).normalized;
+                var ring = new Vector3[sides];
+                for (int k = 0; k < sides; k++)
+                {
+                    float a = Mathf.PI * 2f * (k + 0.5f) / sides;
+                    ring[k] = centres[i] + (side * Mathf.Sin(a) + back * Mathf.Cos(a) * zScale) * radii[i];
+                }
+                return ring;
+            }
+            var prev = Ring(0);
+            for (int k = 1; k < sides - 1; k++) Tri(v, t, prev[0], prev[k], prev[k + 1], -dirs[0]);
+            for (int i = 1; i < n; i++)
+            {
+                var cur = Ring(i);
+                for (int k = 0; k < sides; k++)
+                {
+                    int m = (k + 1) % sides;
+                    Vector3 outward = (prev[k] + prev[m] + cur[k] + cur[m]) * 0.25f - (centres[i - 1] + centres[i]) * 0.5f;
+                    if (radii[i] > 0f) Quad(v, t, prev[k], prev[m], cur[m], cur[k], outward);
+                    else Tri(v, t, prev[k], prev[m], cur[0], outward);
+                }
+                prev = cur;
+            }
+        });
+
         // ---------------------------------------------------------------- people
 
-        public enum HairStyle { Cap, MessyShort }
+        public enum HairStyle { Cap, MessyShort, LowPonytail }
 
         public class Look
         {
@@ -425,6 +636,7 @@ namespace Prescript.EditorTools
         public class Body
         {
             public Transform torso, head, armL, armR, lookPoint;
+            public SpringChain hair;
             public FaceDecal face;
         }
 
@@ -453,8 +665,11 @@ namespace Prescript.EditorTools
                 var hip = new GameObject(s < 0 ? "HipL" : "HipR").transform;
                 hip.SetParent(torso, false);
                 hip.localPosition = new Vector3(0.1f * s, hipY, 0f);
-                Part(s < 0 ? "ShoeL" : "ShoeR", hip, Lathe(10, 1f, false, V(0f, 0.062f), V(0.05f, 0.064f), V(0.085f, 0.05f)), look.shoes,
-                    new Vector3(0f, -hipY, 0.035f), default, new Vector3(1f, 1f, 2f));
+                // Knee: a hinge at the narrow of the leg; the shin and shoe blend onto it.
+                var knee = Bone(hip, "Knee", new Vector3(0f, -0.36f * h, 0f));
+                Joint(knee, 0.05f, Vector3.down);
+                Part(s < 0 ? "ShoeL" : "ShoeR", knee, Lathe(10, 1f, false, V(0f, 0.062f), V(0.05f, 0.064f), V(0.085f, 0.05f)), look.shoes,
+                    new Vector3(0f, -hipY + 0.36f * h, 0.035f), default, new Vector3(1f, 1f, 2f));
                 Part(s < 0 ? "LegL" : "LegR", hip, Lathe(10, 1f, false, Leg(h)), look.legs, new Vector3(0f, 0.06f - hipY, 0f));
             }
             Part("Hips", torso, Lathe(12, 0.72f, false, V(0f, 0.188f), V(0.08f, 0.196f), V(0.16f * h, 0.186f)), look.legs, new Vector3(0f, 0.8f * h, 0f));
@@ -466,14 +681,11 @@ namespace Prescript.EditorTools
             b.head.SetParent(torso, false);
             b.head.localPosition = new Vector3(0f, 1.47f * h + 0.17f, 0f);
             Part("Skull", b.head, Ball(8, 12, 0.16f), look.skin, Vector3.zero, default, new Vector3(0.95f, 1.05f, 0.98f));
-            if (look.hair && look.hairStyle == HairStyle.MessyShort)
-            {
-                Part("Hair", b.head, HairCap(7, 14, CapR), look.hair, CapCentre, default, new Vector3(0.97f, 1.02f, 1f));
-                Part("HairLocks", b.head, MessyShortHair(), look.hair, Vector3.zero);
-            }
+            if (look.hair && look.hairStyle == HairStyle.MessyShort) b.hair = MessyHairRig(root, b, look.hair);
+            else if (look.hair && look.hairStyle == HairStyle.LowPonytail) b.hair = PonytailRig(root, b, look.hair, h);
             else if (look.hair)
             {
-                Part("Hair", b.head, HairCap(7, 14, 0.176f), look.hair, new Vector3(0f, 0.006f, -0.006f), default, new Vector3(0.97f, 1.02f, 1f));
+                Part("Hair", b.head, HairCap(7, 14, 0.176f, 66f), look.hair, new Vector3(0f, 0.006f, -0.006f), default, new Vector3(0.97f, 1.02f, 1f));
                 if (look.bangs)
                     for (int i = 0; i < 5; i++)
                     {
@@ -497,8 +709,10 @@ namespace Prescript.EditorTools
                 arm.localPosition = new Vector3(0.265f * side, 1.4f * h, 0f);
                 arm.localRotation = Quaternion.Euler(0f, 0f, 7f * side);
                 Part("Upper", arm, Lathe(8, 1f, false, V(0f, 0.056f), V(0.1f * h, 0.06f), V(0.22f * h, 0.07f), V(0.3f * h, 0.072f)), sleeves, new Vector3(0f, -0.3f * h, 0f));
-                Part("Fore", arm, Lathe(8, 1f, false, V(0f, 0.046f), V(0.1f * h, 0.05f), V(0.2f * h, 0.058f), V(0.28f * h, 0.057f)), sleeves, new Vector3(0f, -0.57f * h, 0f));
-                Part("Hand", arm, Ball(5, 8, 0.062f), look.skin, new Vector3(0f, -0.62f * h, 0.01f), default, new Vector3(0.8f, 1.15f, 0.95f));
+                var elbow = Bone(arm, "Elbow", new Vector3(0f, -0.3f * h, 0f));
+                Joint(elbow, 0.04f, Vector3.down);
+                Part("Fore", elbow, Lathe(8, 1f, false, V(0f, 0.046f), V(0.1f * h, 0.05f), V(0.2f * h, 0.058f), V(0.28f * h, 0.057f)), sleeves, new Vector3(0f, -0.27f * h, 0f));
+                Part("Hand", elbow, Ball(5, 8, 0.062f), look.skin, new Vector3(0f, -0.32f * h, 0.01f), default, new Vector3(0.8f, 1.15f, 0.95f));
                 return arm;
             }
             b.armL = Arm("ArmL", -1f);
@@ -525,6 +739,33 @@ namespace Prescript.EditorTools
         /// the cloak keeps its own swinging bones. Face images and anything under keepApart (a sword that is drawn
         /// and sheathed) stay separate. Saved as Meshes/Bodies/{id}.asset.
         /// </summary>
+        static void BlendJoints(Transform root, Matrix4x4 toBody, List<Vector3> verts, List<BoneWeight> weights, Func<Transform, int> boneOf)
+        {
+            int Depth(Transform t) { int d = 0; for (; t; t = t.parent) d++; return d; }
+            var ordered = new List<Transform>();
+            foreach (var j in Joints.Keys)
+                if (j && j != root && j.IsChildOf(root)) ordered.Add(j);
+            ordered.Sort((x, y) => Depth(x).CompareTo(Depth(y)));
+            foreach (var j in ordered)
+            {
+                var (blend, axisLocal) = Joints[j];
+                int iJ = boneOf(j), iP = boneOf(j.parent);
+                Vector3 pivot = toBody.MultiplyPoint3x4(j.position);
+                Vector3 axis = toBody.MultiplyVector(j.TransformDirection(axisLocal)).normalized;
+                for (int k = 0; k < verts.Count; k++)
+                {
+                    var w = weights[k];
+                    int dom = w.weight0 >= w.weight1 ? w.boneIndex0 : w.boneIndex1;
+                    if (dom != iP && dom != iJ) continue;
+                    float s = Vector3.Dot(verts[k] - pivot, axis);
+                    if (s <= -blend) continue;                // on the parent's side
+                    if (dom == iJ && s >= blend) continue;    // already the joint's
+                    float f = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-blend, blend, s));
+                    weights[k] = new BoneWeight { boneIndex0 = iJ, weight0 = f, boneIndex1 = iP, weight1 = 1f - f };
+                }
+            }
+        }
+
         public static SkinnedMeshRenderer MergeBody(Transform root, string id, params Transform[] keepApart)
         {
             var bodyGo = new GameObject("Model");
@@ -593,6 +834,7 @@ namespace Prescript.EditorTools
                 Object.DestroyImmediate(smr);
             }
             foreach (var go in dead) Object.DestroyImmediate(go);
+            BlendJoints(root, toBody, verts, weights, BoneOf);
 
             EnsureFolder(MeshDir + "/Bodies");
             string path = $"{MeshDir}/Bodies/{id}.asset";
@@ -708,9 +950,11 @@ namespace Prescript.EditorTools
             // Blindfold: a black band over the eyes with a gold line above and below.
             if (blindfold)
             {
-                Part("Blindfold", b.head, Lathe(12, 1f, false, V(0f, 0.17f), V(0.066f, 0.17f)), black, new Vector3(0f, -0.012f, 0f), default, new Vector3(0.97f, 1f, 1f));
+                // One group, so a character who takes it off (Pip) can keep it apart from the merged body.
+                var band = Bone(b.head, "Blindfold", Vector3.zero);
+                Part("Band", band, Lathe(12, 1f, false, V(0f, 0.17f), V(0.066f, 0.17f)), black, new Vector3(0f, -0.012f, 0f), default, new Vector3(0.97f, 1f, 1f));
                 foreach (float y in new[] { -0.016f, 0.05f })
-                    Part("BlindfoldTrim", b.head, Lathe(12, 1f, false, V(0f, 0.173f), V(0.01f, 0.173f)), gold, new Vector3(0f, y, 0f), default, new Vector3(0.97f, 1f, 1f));
+                    Part("Trim", band, Lathe(12, 1f, false, V(0f, 0.173f), V(0.01f, 0.173f)), gold, new Vector3(0f, y, 0f), default, new Vector3(0.97f, 1f, 1f));
             }
 
             Part("Belt", t, Lathe(12, 0.74f, false, V(0f, 0.21f), V(0.05f, 0.21f)), belt, new Vector3(0f, 0.9f * h, 0f));

@@ -251,6 +251,7 @@ namespace Prescript.EditorTools
             Mat("M_Metal", Palette.Metal, 0.5f, null, 0.6f);
             Mat("M_Steel", Palette.Steel, 0.75f, null, 0.7f);
             Mat("M_Rust", Palette.Rust, 0.25f, null, 0.3f);
+            Mat("M_HairSilver", Palette.HairSilver, 0.35f);
             Mat("M_Shutter", Palette.Metal, 0.35f, null, 0.4f);
             Mat("M_WindowWarm", Palette.Glass, 0.9f, Palette.HDR(Palette.WindowWarm, 1.1f));
             Mat("M_WindowTeal", Palette.Glass, 0.9f, Palette.HDR(Palette.NeonTeal, 0.9f));
@@ -1458,7 +1459,7 @@ namespace Prescript.EditorTools
                 LowPoly.Part("Apron", torso, LowPoly.Prism(4, 0.2f, 0.17f, 0.62f, 0.16f), LowPoly.Paint(M("M_Apron")), new Vector3(0f, 0.6f, 0.15f));
                 LowPoly.Part("Bib", torso, LowPoly.Prism(4, 0.15f, 0.13f, 0.32f, 0.2f), LowPoly.Paint(M("M_Apron")), new Vector3(0f, 1.1f, 0.155f));
                 foreach (var arm in new[] { body.armL, body.armR })
-                    arm.Find("Fore").GetComponent<MeshRenderer>().sharedMaterial = LowPoly.Paint(M("M_Skin"));
+                    arm.Find("Elbow/Fore").GetComponent<MeshRenderer>().sharedMaterial = LowPoly.Paint(M("M_Skin"));
                 LowPoly.Part("Cap", body.head, LowPoly.Prism(8, 0.15f, 0.17f, 0.1f), LowPoly.Paint(M("M_Paper")), new Vector3(0f, 0.1f, -0.01f), new Vector3(-8f, 0f, 0f));
             }
             else if (kind == FigureKind.OldWoman)
