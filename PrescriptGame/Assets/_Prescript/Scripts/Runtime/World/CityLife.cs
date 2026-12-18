@@ -35,10 +35,12 @@ namespace Prescript
         float[] lampNext;
         Slot[] bulbs;
         MaterialPropertyBlock block;
+        TimeOfDay tod;
 
         void Start()
         {
             block = new MaterialPropertyBlock();
+            tod = FindAnyObjectByType<TimeOfDay>();
             foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
             {
                 var mats = r.sharedMaterials;
@@ -70,14 +72,14 @@ namespace Prescript
             }
         }
 
-        /// <summary>
-        /// Scale a sub-mesh's glow against its material's current one (the time of day sets that), or clear the
-        /// override at full strength.
-        /// </summary>
-        void Set(Slot s, float k)
+        float WindowLevel => tod ? tod.WindowLevel : 1f;
+        float BulbLevel => tod ? Mathf.Lerp(0.04f, 1f, tod.LampLevel) : 1f;
+
+        /// <summary>Scale a sub-mesh's glow against its material's, times how far the time of day has it on.</summary>
+        void Set(Slot s, float k, float level)
         {
             block.Clear();
-            if (k < 0.999f) block.SetColor(Emission, s.m.GetColor(Emission) * k);
+            block.SetColor(Emission, s.m.GetColor(Emission) * (k * level));
             s.r.SetPropertyBlock(block, s.index);
         }
 
@@ -96,7 +98,7 @@ namespace Prescript
                 float k = now - s.phase;
                 bool dark = k < 0.9f && Mathf.PerlinNoise(now * 22f, i) < 0.45f;
                 if (dark != !s.on) s.on = !dark;
-                if (!s.on || dark) Set(s, 0.08f); else if (k < 1.2f) Set(s, 1f);
+                if (!s.on || dark) Set(s, 0.08f, WindowLevel); else if (k < 1.2f) Set(s, 1f, WindowLevel);
                 neonSlots[i] = s;
             }
             // Flats: someone gets home, someone goes to bed.
@@ -107,17 +109,17 @@ namespace Prescript
                 {
                     s.on = !s.on;
                     s.next = now + (s.on ? Random.Range(40f, 120f) : Random.Range(15f, 50f));
-                    if (s.on) Set(s, 1f);
+                    if (s.on) Set(s, 1f, WindowLevel);
                     windowSlots[i] = s;
                 }
-                if (!s.on) Set(s, 0.12f);
+                if (!s.on) Set(s, 0.12f, WindowLevel);
             }
             // Televisions: the glow shifts with the picture.
             for (int i = 0; i < tvSlots.Count; i++)
             {
                 var s = tvSlots[i];
                 float f = 0.55f + 0.45f * Mathf.PerlinNoise(now * 1.7f, s.phase);
-                Set(s, f);
+                Set(s, f, WindowLevel);
             }
             // Faulty lamps: a buzz of flicker, sometimes dark for a second.
             for (int i = 0; i < faultyLamps.Length; i++)
@@ -131,8 +133,9 @@ namespace Prescript
                     f = Mathf.PerlinNoise(now * 30f, i * 3.1f) > 0.5f ? 1f : 0.05f;
                     if (k > 1.6f) lampNext[i] = now + Random.Range(5f, 14f);
                 }
-                l.intensity = lampBase[i] * f;
-                if (bulbs[i].r) Set(bulbs[i], f);
+                // Against the time of day's level, not the intensity at Start: by day that is nought.
+                l.intensity = (tod ? tod.BaseIntensity(l) * tod.LampLevel : lampBase[i]) * f;
+                if (bulbs[i].r) Set(bulbs[i], f, BulbLevel);
             }
         }
     }

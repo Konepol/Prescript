@@ -368,13 +368,24 @@ namespace Prescript.EditorTools
             var windowMats = new HashSet<Material> { M("M_WindowWarm"), M("M_WindowTeal"), M("M_NeonTeal"), M("M_NeonRose") };
             var lampGlows = new List<Renderer>();
             var windowGlows = new List<Renderer>();
+            var lampSlots = new List<int>();
+            var windowSlots = new List<int>();
+            // Every glowing slot, so the Maya models' windows and lamp glass come on at dusk like the rest.
             foreach (var r in env.GetComponentsInChildren<Renderer>(true))
             {
-                if (lampMats.Contains(r.sharedMaterial)) lampGlows.Add(r);
-                else if (windowMats.Contains(r.sharedMaterial)) windowGlows.Add(r);
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    int slot = mats.Length == 1 ? -1 : i;
+                    if (lampMats.Contains(mats[i])) { lampGlows.Add(r); lampSlots.Add(slot); }
+                    else if (windowMats.Contains(mats[i])) { windowGlows.Add(r); windowSlots.Add(slot); }
+                }
             }
+            windowCount = windowGlows.Count;
             tod.lampGlows = lampGlows.ToArray();
             tod.windowGlows = windowGlows.ToArray();
+            tod.lampGlowSlots = lampSlots.ToArray();
+            tod.windowGlowSlots = windowSlots.ToArray();
             Wire(tod, "sun", sun);
             Wire(tod, "cam", cam);
             return tod;

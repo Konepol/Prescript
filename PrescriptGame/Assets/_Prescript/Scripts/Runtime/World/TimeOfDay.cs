@@ -34,9 +34,24 @@ namespace Prescript
         public Light[] lamps = Array.Empty<Light>();
         public Renderer[] lampGlows = Array.Empty<Renderer>();
         public Renderer[] windowGlows = Array.Empty<Renderer>();
+        [Tooltip("For each lamp glow, the material slot that glows (a Maya model carries its glass beside its paint); -1 for the whole renderer.")]
+        public int[] lampGlowSlots = Array.Empty<int>();
+        [Tooltip("For each window glow, the material slot that glows; -1 for the whole renderer.")]
+        public int[] windowGlowSlots = Array.Empty<int>();
         public float transitionSeconds = 8f;
 
         public DayPhase Phase { get; private set; }
+        /// <summary>How far the street lamps are on now, 0 by day to 1 at night.</summary>
+        public float LampLevel { get; private set; }
+        /// <summary>How brightly lit windows and signs glow now.</summary>
+        public float WindowLevel { get; private set; } = 1f;
+
+        /// <summary>A lamp's full night-time intensity, as the hub was built with it.</summary>
+        public float BaseIntensity(Light l)
+        {
+            int i = Array.IndexOf(lamps, l);
+            return i >= 0 && lampBase != null ? lampBase[i] : l.intensity;
+        }
         public float FogDensity { get; private set; } = 0.012f;
 
         static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
@@ -51,18 +66,21 @@ namespace Prescript
             block = new MaterialPropertyBlock();
             lampBase = new float[lamps.Length];
             for (int i = 0; i < lamps.Length; i++) lampBase[i] = lamps[i] ? lamps[i].intensity : 0f;
-            lampGlowBase = BaseEmission(lampGlows);
-            windowGlowBase = BaseEmission(windowGlows);
+            lampGlowBase = BaseEmission(lampGlows, lampGlowSlots);
+            windowGlowBase = BaseEmission(windowGlows, windowGlowSlots);
             current = from = Find(DayPhase.Afternoon);
             Apply(current);
         }
 
-        static Color[] BaseEmission(Renderer[] rs)
+        static int Slot(int[] slots, int i) => slots != null && i < slots.Length ? slots[i] : -1;
+
+        static Color[] BaseEmission(Renderer[] rs, int[] slots)
         {
             var c = new Color[rs.Length];
             for (int i = 0; i < rs.Length; i++)
             {
-                var m = rs[i] ? rs[i].sharedMaterial : null;
+                int s = Slot(slots, i);
+                var m = !rs[i] ? null : s < 0 ? rs[i].sharedMaterial : rs[i].sharedMaterials[s];
                 c[i] = m && m.HasProperty(EmissionId) ? m.GetColor(EmissionId) : Color.black;
             }
             return c;
@@ -140,18 +158,21 @@ namespace Prescript
                 lamps[i].intensity = lampBase[i] * p.lamps;
                 lamps[i].enabled = p.lamps > 0.01f;
             }
-            SetEmission(lampGlows, lampGlowBase, Mathf.Lerp(0.04f, 1f, p.lamps));
-            SetEmission(windowGlows, windowGlowBase, p.windows);
+            LampLevel = p.lamps;
+            WindowLevel = p.windows;
+            SetEmission(lampGlows, lampGlowSlots, lampGlowBase, Mathf.Lerp(0.04f, 1f, p.lamps));
+            SetEmission(windowGlows, windowGlowSlots, windowGlowBase, p.windows);
         }
 
-        void SetEmission(Renderer[] rs, Color[] baseColors, float k)
+        void SetEmission(Renderer[] rs, int[] slots, Color[] baseColors, float k)
         {
             for (int i = 0; i < rs.Length; i++)
             {
                 if (!rs[i]) continue;
-                rs[i].GetPropertyBlock(block);
+                int s = Slot(slots, i);
+                if (s < 0) rs[i].GetPropertyBlock(block); else rs[i].GetPropertyBlock(block, s);
                 block.SetColor(EmissionId, baseColors[i] * k);
-                rs[i].SetPropertyBlock(block);
+                if (s < 0) rs[i].SetPropertyBlock(block); else rs[i].SetPropertyBlock(block, s);
             }
         }
     }
