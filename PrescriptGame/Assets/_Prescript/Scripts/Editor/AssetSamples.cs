@@ -37,6 +37,10 @@ namespace Prescript.EditorTools
             BuildThumb("ThumbCapo", new Vector3(-7.6f, 0f, -1.5f), 176f, true);
             BuildBuilding(new Vector3(1.5f, 0f, 3.2f));
             BuildLamp(new Vector3(-3.6f, 0f, -2.5f));
+            // The Maya building in both painted levels: detailed on the left, plain on the right of the code-built one.
+            const string bld = "Assets/_Prescript/Models/Buildings/";
+            MayaProp(null, "BuildingMaya_Detailed", bld + "Building.fbx", new Vector3(-6.5f, 0f, 3.2f), 0f, "M_BuildingPaint", bld + "Building_Paint.png");
+            MayaProp(null, "BuildingMaya_Plain", bld + "Building.fbx", new Vector3(9.5f, 0f, 3.2f), 0f, "M_BuildingPaint_Npc", bld + "Building_Paint_Npc.png");
 
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
@@ -128,6 +132,23 @@ namespace Prescript.EditorTools
         }
 
         /// <summary>Front, three-quarter, side, back and face of the Maya Pip, then the cape in motion.</summary>
+        /// <summary>The Maya buildings, detailed and plain, beside the code-built one: Temp/AssetSamples/mayabld_*.png.</summary>
+        public static string BuildingShots()
+        {
+            Build();
+            Directory.CreateDirectory(ShotDir);
+            Afternoon(GameObject.Find("Sun").GetComponent<Light>());
+            Shot("warmup", new Vector3(0f, 2f, -8f), Vector3.zero, 50f);
+            File.Delete($"{ShotDir}/warmup.png");
+            foreach (var (n, x) in new[] { ("detailed", -6.5f), ("plain", 9.5f), ("code", 1.5f) })
+            {
+                Shot("mayabld_" + n, new Vector3(x + 3.5f, 2.6f, -9.5f), new Vector3(x, 4.6f, 1f), 50f);
+                Shot("mayabld_" + n + "_close", new Vector3(x + 1.2f, 2.0f, -4.2f), new Vector3(x - 1.2f, 2.4f, 0.7f), 50f);
+            }
+            Shot("mayabld_row", new Vector3(1.5f, 4.5f, -19f), new Vector3(1.5f, 4.2f, 3f), 55f);
+            return "Shots in " + ShotDir;
+        }
+
         public static string PipMayaShots()
         {
             Build();

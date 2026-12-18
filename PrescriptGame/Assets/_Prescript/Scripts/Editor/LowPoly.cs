@@ -384,7 +384,7 @@ namespace Prescript.EditorTools
         /// A model whose texture was hand-painted with it (light, shadow and ink lines in the texture): the stylized
         /// shader shows it as painted and only adds the outline, highlight and rim.
         /// </summary>
-        public static Material PaintedTexture(string name, string texturePath)
+        public static Material PaintedTexture(string name, string texturePath, bool matte = false)
         {
             EnsureFolder(PaintDir);
             string path = $"{PaintDir}/{name}.mat";
@@ -398,11 +398,23 @@ namespace Prescript.EditorTools
             m.shader = shader;
             Painted(m, Color.white, Color.black, true);
             AssetDatabase.ImportAsset(texturePath);
-            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath));
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            if (!tex)
+            {
+                AssetDatabase.Refresh();                    // a texture Maya just wrote may not be known yet
+                tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texturePath);
+            }
+            if (!tex) Debug.LogError("Painted texture not found: " + texturePath);
+            m.SetTexture("_BaseMap", tex);
             m.SetColor("_BaseColor", Color.white);
             m.SetFloat("_PaintedLight", 1f);
             m.SetFloat("_StrokeStrength", 0f);
             m.SetFloat("_HatchStrength", 0f);
+            if (matte)                                       // walls and props: a broad shine would wash a whole flat face white
+            {
+                m.SetFloat("_SpecStrength", 0f);
+                m.SetFloat("_RimStrength", 0.08f);
+            }
             EditorUtility.SetDirty(m);
             return m;
         }
@@ -860,6 +872,30 @@ namespace Prescript.EditorTools
         /// the hair, face images and sword attach here as separate pieces, and the names the game looks for
         /// (Torso, Head, LookPoint, Torso/Sheath/SheathedSword) are all there.
         /// </summary>
+        /// <summary>
+        /// A building or prop modelled and painted in Maya (Art/Maya/build_*.py), placed as a prefab instance so it can be
+        /// moved, turned and scaled by hand. Its painted material shows the given texture; its glowing parts (lit
+        /// windows, neon, bulbs) take the game's own materials of the same name.
+        /// </summary>
+        public static GameObject MayaProp(Transform parent, string name, string fbx, Vector3 localPos, float yaw, string paintMat, string paintPng)
+        {
+            AssetDatabase.ImportAsset(fbx);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(fbx));
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                    mats[i] = mats[i].name.EndsWith("Paint") ? PaintedTexture(paintMat, paintPng, matte: true) : Mat(mats[i].name);
+                r.sharedMaterials = mats;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(r);   // so a later import of the model keeps them
+            }
+            return go;
+        }
+
         public static Body MayaPip(Transform parent, string name, Vector3 localPos, float yaw)
         {
             const string fbx = "Assets/_Prescript/Models/Characters/Pip.fbx";
@@ -877,6 +913,7 @@ namespace Prescript.EditorTools
                 for (int i = 0; i < mats.Length; i++) mats[i] = mats[i].name == "M_PipPaint" ? PaintedTexture("M_PipPaint", "Assets/_Prescript/Models/Characters/Pip_Paint.png") : PMat(mats[i].name);
                 r.sharedMaterials = mats;
                 if (r is SkinnedMeshRenderer smr) smr.updateWhenOffscreen = true;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(r);
             }
             var b = new Body { torso = root.Find("Torso") };
             b.head = b.torso.Find("Head");

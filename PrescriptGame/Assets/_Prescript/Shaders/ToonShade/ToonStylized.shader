@@ -264,7 +264,7 @@ Shader "ToonShade/Stylized"
                 // A hand-painted texture already holds its light and shadow: show it as painted, only as bright as the
                 // scene (so it darkens at night), and let the lamps, highlight, rim and outline go on top.
                 half exposure = clamp(0.3 + Luma(l.color) * 0.55 + Luma(sky) * 0.8, 0.32, 1.05);
-                col = lerp(col, albedo * exposure, _PaintedLight);
+                col = lerp(col, albedo * exposure * lerp(0.62, 1.0, cast), _PaintedLight);   // the sun's cast shadows still fall on it
 
                 // Street lamps and other lights: their own falloff, banded by facing with the same painted edge.
                 #if defined(_ADDITIONAL_LIGHTS)
