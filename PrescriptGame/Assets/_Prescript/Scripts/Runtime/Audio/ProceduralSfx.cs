@@ -85,6 +85,95 @@ namespace Prescript
             return Make("CityHum", looped);
         }
 
+        static float[] Loop(float[] d, int fade)
+        {
+            var looped = new float[d.Length - fade];
+            for (int i = 0; i < looped.Length; i++) looped[i] = d[i];
+            for (int k = 0; k < fade; k++)
+            {
+                float t = k / (float)fade;
+                looped[k] = d[k] * t + d[d.Length - fade + k] * (1f - t);
+            }
+            return looped;
+        }
+
+        /// <summary>Two or three people talking low across a street: syllables of band-passed noise, with pauses.</summary>
+        public static AudioClip Murmur(float seconds = 9f)
+        {
+            int fade = Rate / 2;
+            int n = (int)(Rate * seconds) + fade;
+            var d = new float[n];
+            var rng = new System.Random(57);
+            float lp = 0f, lp2 = 0f, hp = 0f, env = 0f, target = 0f, pitch = 1f;
+            int nextSyllable = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (i >= nextSyllable)
+                {
+                    bool pause = rng.NextDouble() < 0.18;
+                    target = pause ? 0f : 0.4f + (float)rng.NextDouble() * 0.6f;
+                    pitch = 0.7f + (float)rng.NextDouble() * 0.6f;
+                    nextSyllable = i + (int)(Rate * (pause ? 0.35f + rng.NextDouble() * 0.5f : 0.09f + rng.NextDouble() * 0.12f));
+                }
+                env += (target - env) * 0.004f;
+                float w = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp += (w - lp) * 0.08f * pitch;
+                lp2 += (lp - lp2) * 0.12f * pitch;
+                hp += (lp2 - hp) * 0.01f;
+                d[i] = (lp2 - hp) * env;
+            }
+            var looped = Loop(d, fade);
+            Normalize(looped, 0.5f);
+            return Make("Murmur", looped);
+        }
+
+        /// <summary>A radio through an open window: a tinny little tune over a talking voice.</summary>
+        public static AudioClip Radio(float seconds = 10f)
+        {
+            int fade = Rate / 2;
+            int n = (int)(Rate * seconds) + fade;
+            var talk = Murmur(seconds + 0.5f);
+            var voice = new float[talk.samples];
+            talk.GetData(voice, 0);
+            var d = new float[n];
+            var rng = new System.Random(91);
+            float[] scale = { 220f, 247f, 277f, 330f, 370f, 440f };
+            float note = scale[0], phase = 0f, lp = 0f;
+            int nextNote = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (i >= nextNote) { note = scale[rng.Next(scale.Length)]; nextNote = i + Rate / 3; }
+                phase += 2f * Mathf.PI * note / Rate;
+                float tone = Mathf.Sin(phase) + 0.4f * Mathf.Sin(phase * 2f) + 0.2f * Mathf.Sin(phase * 3f);
+                float hiss = (float)(rng.NextDouble() * 2.0 - 1.0) * 0.06f;
+                float v = tone * 0.35f + voice[i % voice.Length] * 0.8f + hiss;
+                lp += (v - lp) * 0.35f;
+                d[i] = v - lp * 0.6f;
+            }
+            var looped = Loop(d, fade);
+            Normalize(looped, 0.35f);
+            return Make("Radio", looped);
+        }
+
+        /// <summary>A failing neon tube or street lamp: mains buzz with crackle.</summary>
+        public static AudioClip Buzz(float seconds = 4f)
+        {
+            int fade = Rate / 4;
+            int n = (int)(Rate * seconds) + fade;
+            var d = new float[n];
+            var rng = new System.Random(77);
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)Rate;
+                float b = Mathf.Sign(Mathf.Sin(2f * Mathf.PI * 120f * t)) * 0.3f + Mathf.Sin(2f * Mathf.PI * 240f * t) * 0.2f;
+                float crackle = rng.NextDouble() < 0.0006 ? (float)(rng.NextDouble() * 2.0 - 1.0) * 3f : 0f;
+                d[i] = b * (0.7f + 0.3f * Mathf.Sin(t * 3.1f)) + crackle;
+            }
+            var looped = Loop(d, fade);
+            Normalize(looped, 0.25f);
+            return Make("Buzz", looped);
+        }
+
         /// <summary>The gold stamp landing: a low thump with a paper slap on top.</summary>
         public static AudioClip Stamp()
         {

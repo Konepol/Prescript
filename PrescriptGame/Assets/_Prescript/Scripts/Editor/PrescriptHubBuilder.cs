@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using Unity.Cinemachine;
 using UnityEditor;
@@ -51,6 +52,7 @@ namespace Prescript.EditorTools
             rng = new System.Random(1213);
             windowCount = buildingCount = facadeCount = 0;
             if (AssetDatabase.IsValidFolder("Assets/_Prescript/Meshes/Facades")) AssetDatabase.DeleteAsset("Assets/_Prescript/Meshes/Facades");
+            if (AssetDatabase.IsValidFolder("Assets/_Prescript/Meshes/Props")) AssetDatabase.DeleteAsset("Assets/_Prescript/Meshes/Props");
             foreach (var guid in AssetDatabase.FindAssets("Hub_ t:Mesh", new[] { "Assets/_Prescript/Meshes/Bodies" })) AssetDatabase.DeleteAsset(AssetDatabase.GUIDToAssetPath(guid));
             Mats.Clear();
             EnsureFolder(Root + "/Scenes");
@@ -78,6 +80,7 @@ namespace Prescript.EditorTools
             var familia = BuildFamilia();
             var staging = BuildStaging(player, familia, bakery);
             var walkers = BuildBreadStreet(env);
+            BuildStreetLife(env);
             var volumes = BuildVolumes(cam, out var blindfold, out var hitVolume);
             var timeOfDay = BuildTimeOfDay(env, sun, cam);
             var rain = BuildRain(player.transform);
@@ -471,6 +474,9 @@ namespace Prescript.EditorTools
                 new Block { name = "North_East", x0 = 52, x1 = 134, z0 = 76, z1 = 94, south = true, cellsX = 7, cellsZ = 1, minH = 8, maxH = 16 },
                 new Block { name = "East_ThumbSide", x0 = 116, x1 = 134, z0 = 4, z1 = 66, west = true, cellsX = 1, cellsZ = 5, minH = 10, maxH = 20 },
             };
+            BlockRects.Clear();
+            foreach (var b in list) BlockRects.Add(new Vector4(b.x0, b.x1, b.z0, b.z1));
+            BuildLanes();
             foreach (var b in list) BuildBlock(b, blocks);
 
             // Sidewalks (0.15 m curbs) along every street face.
@@ -483,6 +489,500 @@ namespace Prescript.EditorTools
             Rect("Walk_North_W", walks, 4, 18, 74, 76, 0, 0.15f, M("M_Sidewalk"));
             Rect("Walk_North_E", walks, 52, 116, 74, 76, 0, 0.15f, M("M_Sidewalk"));
             Rect("Walk_East", walks, 114, 116, 6, 66, 0, 0.15f, M("M_Sidewalk"));
+        }
+
+        // ---------------------------------------------------------------- winding streets
+
+        static readonly List<Vector4> BlockRects = new(); // x0, x1, z0, z1
+        static readonly List<(Vector2 a, Vector2 b, float r)> Lanes = new();
+        static readonly List<Vector2[]> Annexes = new();
+        static readonly List<(Vector3 pos, Vector3 facing, Vector3 along)> PropSpots = new();
+        static readonly List<Light> StreetLamps = new();
+
+        /// <summary>
+        /// Every line someone has to walk: the locals' errands, Celine's chase, the playtest's routes, the lamps and
+        /// the places a Prescript happens. Buildings step out into the street only where they leave these clear.
+        /// </summary>
+        static void BuildLanes()
+        {
+            Lanes.Clear();
+            Annexes.Clear();
+            PropSpots.Clear();
+            StreetLamps.Clear();
+            void L(float r, params Vector3[] pts)
+            {
+                if (pts.Length == 1) Lanes.Add((new Vector2(pts[0].x, pts[0].z), new Vector2(pts[0].x, pts[0].z), r));
+                for (int i = 1; i < pts.Length; i++) Lanes.Add((new Vector2(pts[i - 1].x, pts[i - 1].z), new Vector2(pts[i].x, pts[i].z), r));
+            }
+            foreach (var sp in BreadStreetSpecs())
+                foreach (var e in sp.errands) L(1.1f, e.points);
+            var chase = new[] { V(25, -3), V(25, 10), V(10, 10), V(10, 40), V(10, 70), V(35, 70), V(60, 70), V(110.5f, 70), V(131, 70), V(60, 10), V(110.5f, 10), V(110.5f, 38), V(35, 86) };
+            foreach (var (x, y) in new[] { (0, 1), (1, 2), (1, 9), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 8), (9, 6), (9, 10), (10, 11), (11, 7), (5, 12) })
+                L(1.8f, chase[x], chase[y]);
+            L(1.4f, V(6.5f, 40), V(12.8f, 43), V(12.8f, 66.5f), V(22, 68.5f), V(34, 70), V(34.5f, 74.5f));
+            L(1.4f, V(6.5f, 40), V(8.8f, 47), V(8.8f, 52.6f));
+            L(1.4f, V(12.5f, 40), V(0.4f, 40));
+            L(1.2f, V(25, 5.5f), V(25, 2));
+            L(9.5f, V(60, 10));                   // the crossing and its bystanders
+            L(5.5f, V(8, 40));                    // the bakery's door
+            L(5.5f, V(110.5f, 2), V(110.5f, 78)); // the Thumb's street, barricades and all
+            L(3.2f, V(25, -14), V(25, 8));        // the back alley
+            L(4.5f, V(35, 72));                   // the yard gate
+        }
+
+        static float StreetWidth(Vector2 p, Vector2 n)
+        {
+            for (float s = 0.5f; s < 40f; s += 0.5f)
+            {
+                var q = p + n * s;
+                foreach (var r in BlockRects)
+                    if (q.x > r.x + 0.05f && q.x < r.y - 0.05f && q.y > r.z + 0.05f && q.y < r.w - 0.05f) return s;
+            }
+            return 40f;
+        }
+
+        static float PointQuad(Vector2 p, Vector2[] q)
+        {
+            bool inside = true;
+            float best = float.MaxValue;
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 a = q[i], b = q[(i + 1) % 4];
+                if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) < 0f) inside = false;
+                var ab = b - a;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+                best = Mathf.Min(best, Vector2.Distance(p, a + ab * t));
+            }
+            return inside ? 0f : best;
+        }
+
+        /// <summary>How far, up to want, a building can step out of the facade line p0..p1 along n with every lane clear.</summary>
+        static float MaxJut(Vector2 p0, Vector2 p1, Vector2 n, float want)
+        {
+            for (float d = want; d >= 0.6f; d -= 0.25f)
+            {
+                var t = (p1 - p0).normalized * 0.4f;
+                var q = new[] { p0 - t, p1 + t, p1 + t + n * (d + 0.4f), p0 - t + n * (d + 0.4f) };
+                if (Vector2.Dot(Vector3.Cross(new Vector3(q[1].x - q[0].x, 0, q[1].y - q[0].y), new Vector3(q[2].x - q[1].x, 0, q[2].y - q[1].y)), Vector2.up) > 0f)
+                    System.Array.Reverse(q);
+                bool clear = true;
+                foreach (var (a, b, r) in Lanes)
+                {
+                    float len = Vector2.Distance(a, b);
+                    int steps = Mathf.Max(1, Mathf.CeilToInt(len / 0.3f));
+                    for (int k = 0; k <= steps && clear; k++)
+                        if (PointQuad(Vector2.Lerp(a, b, k / (float)steps), q) < r) clear = false;
+                    if (!clear) break;
+                }
+                if (clear) return d;
+            }
+            return 0f;
+        }
+
+        /// <summary>
+        /// A building's street face. Where the street has room and nobody's path runs, the building steps out into it
+        /// at a slight angle, a floor or two lower or full height, so the street narrows, bends and widens again
+        /// rather than running ruler-straight. Narrow streets get cables strung across, and now and then a bridge.
+        /// </summary>
+        static void StreetFace(Transform root, Vector3 baseCenter, Vector3 normal, float width, float h)
+        {
+            var c = new Vector2(baseCenter.x, baseCenter.z);
+            var n = new Vector2(normal.x, normal.z);
+            var t = new Vector2(-n.y, n.x);
+            float w = StreetWidth(c + n * 0.05f, n);
+            float limit = Mathf.Min(3.6f, (w - 5f) * 0.5f);
+            float d = 0f;
+            if (limit > 0.8f && Chance(0.9f))
+                d = MaxJut(c - t * (width * 0.5f), c + t * (width * 0.5f), n, Range(0.8f, limit));
+            if (d >= 0.6f)
+            {
+                float yaw = Range(-9f, 9f);
+                float aw = width - Range(0.3f, 1.4f);
+                float ah = Chance(0.55f) ? h : Mathf.Max(4.2f, h - 3.2f * rng.Next(1, 3));
+                var rot = Quaternion.Euler(0f, Quaternion.LookRotation(normal).eulerAngles.y + yaw, 0f);
+                string[] wallMats = { "M_Concrete", "M_ConcreteDark", "M_Brick" };
+                var annexCenter = baseCenter + normal * (d * 0.5f) + Vector3.up * (ah * 0.5f);
+                Box("Annex", root, annexCenter, new Vector3(aw, ah, d + 0.3f), M(wallMats[rng.Next(wallMats.Length)]), true, rot.eulerAngles);
+                Box("AnnexCornice", root, annexCenter + Vector3.up * (ah * 0.5f + 0.2f), new Vector3(aw + 0.4f, 0.4f, d + 0.6f), M("M_Trim"), false, rot.eulerAngles);
+                Facade(root, baseCenter + normal * d, rot * Vector3.forward, aw, ah);
+                Vector3 fx = rot * Vector3.right * (aw * 0.5f), fz = rot * Vector3.forward * ((d + 0.3f) * 0.5f);
+                var ac = annexCenter;
+                Annexes.Add(new[] { ac - fx - fz, ac + fx - fz, ac + fx + fz, ac - fx + fz }.Select(v => new Vector2(v.x, v.z)).ToArray());
+            }
+            else Facade(root, baseCenter, normal, width, h);
+
+            // Room along the pavement in front, for street life to fill later.
+            {
+                var front = baseCenter + normal * d;
+                var along = new Vector3(t.x, 0f, t.y);
+                float usable = (d >= 0.6f ? width - 1.4f : width) * 0.5f - 1f;
+                for (float o = -usable; o <= usable; o += 3.2f)
+                    PropSpots.Add((front + normal * 0.75f + along * o, normal, along));
+            }
+
+            // Across narrow streets: sagging cables, and the odd enclosed bridge between the upper floors.
+            if (w < 16f && w > 4f)
+            {
+                var from = baseCenter + normal * d;
+                float span = w - d;
+                for (int k = 0, m = Chance(0.5f) ? rng.Next(1, 3) : 0; k < m; k++)
+                {
+                    float y = Range(5.4f, 7.6f);
+                    var mid = from + normal * (span * 0.5f) + t.x * Vector3.right * Range(-1f, 1f) + t.y * Vector3.forward * Range(-1f, 1f);
+                    Box("Cable", root, new Vector3(mid.x, y, mid.z), new Vector3(0.035f, 0.035f, span), M("M_Formal"), false, new Vector3(Range(-2f, 2f), Quaternion.LookRotation(normal).eulerAngles.y + Range(-8f, 8f), 0f));
+                }
+                if (w < 13f && d < 0.6f && h > 9f && Chance(0.1f))
+                {
+                    var mid = from + normal * (span * 0.5f);
+                    var yawB = Quaternion.LookRotation(normal).eulerAngles;
+                    Box("Bridge", root, new Vector3(mid.x, 7.4f, mid.z), new Vector3(2.6f, 2.4f, span + 0.4f), M("M_ConcreteDark"), false, yawB);
+                    Box("BridgeWindows", root, new Vector3(mid.x, 7.6f, mid.z), new Vector3(2.64f, 0.7f, span * 0.8f), M(Chance(0.5f) ? "M_WindowWarm" : "M_Shutter"), false, yawB);
+                    Box("BridgeTrim", root, new Vector3(mid.x, 6.15f, mid.z), new Vector3(2.8f, 0.14f, span + 0.4f), M("M_Trim"), false, yawB);
+                }
+            }
+        }
+
+        static Vector3 V(float x, float z) => new Vector3(x, 0f, z);
+
+        // ---------------------------------------------------------------- street life
+
+        /// <summary>True when a circle of radius r at p keeps clear of every lane and every stepped-out building.</summary>
+        static bool Clear(Vector3 p, float r)
+        {
+            var q = new Vector2(p.x, p.z);
+            foreach (var (a, b, lr) in Lanes)
+            {
+                var ab = b - a;
+                float k = ab.sqrMagnitude < 0.0001f ? 0f : Mathf.Clamp01(Vector2.Dot(q - a, ab) / ab.sqrMagnitude);
+                if (Vector2.Distance(q, a + ab * k) < lr + r) return false;
+            }
+            foreach (var quad in Annexes)
+                if (Mathf.Min(PointQuad(q, quad), PointQuad(q, quad.Reverse().ToArray())) < r) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// Places that belong to a Prescript keep their own people: the bakery street (P2's clue is who carries
+        /// what), the crossing, the Thumb's street, the back alley and the yard.
+        /// </summary>
+        static bool Reserved(Vector3 p) =>
+            (p.x < 17.5f && p.z > 5f && p.z < 77f) || p.x > 103f || (p.x > 20f && p.x < 30f && p.z < 6f) ||
+            Vector2.Distance(new Vector2(p.x, p.z), new Vector2(60f, 10f)) < 13f || (p.z > 73f && p.x > 17f && p.x < 53f);
+
+        /// <summary>
+        /// The city between the Prescripts: locals chatting, smoking, sitting, sweeping and selling; clutter along the
+        /// pavements; steam from the drains; crows round the bell tower; and the signs, lamps and windows that change.
+        /// </summary>
+        static void BuildStreetLife(Transform env)
+        {
+            var g = Group("StreetLife", env);
+            var spots = PropSpots.Where(sp => !Reserved(sp.pos)).OrderBy(_ => rng.Next()).ToList();
+            var used = new List<Vector3>();
+            bool Free(Vector3 p, float r) => Clear(p, r) && used.All(u => Vector3.Distance(u, p) > r + 1.2f);
+
+            // People, each where there is room for what they do.
+            var plan = new[] { LocalLife.Activity.Chat, LocalLife.Activity.Smoke, LocalLife.Activity.Vendor, LocalLife.Activity.Sit,
+                LocalLife.Activity.Chat, LocalLife.Activity.Sweep, LocalLife.Activity.Smoke, LocalLife.Activity.Sit, LocalLife.Activity.Chat };
+            int people = 0, next = 0;
+            foreach (var (pos, facing, along) in spots)
+            {
+                if (next >= plan.Length) break;
+                var act = plan[next];
+                float need = act == LocalLife.Activity.Chat || act == LocalLife.Activity.Vendor ? 1.6f : act == LocalLife.Activity.Sweep ? 1.8f : 0.9f;
+                if (!Free(pos, need)) continue;
+                used.Add(pos);
+                next++;
+                people += Locals(g, act, pos, facing, along, people);
+            }
+
+            // Clutter along the pavements.
+            int props = 0;
+            foreach (var (pos, facing, along) in spots)
+            {
+                if (!Chance(0.75f) || !Free(pos, 0.7f)) continue;
+                used.Add(pos);
+                StreetProp(g, pos, facing, along, props++);
+            }
+
+            // Steam from a few drains in the road.
+            var steamMat = SteamMat();
+            int vents = 0;
+            foreach (var p in new[] { V(40, 10), V(86, 9), V(60, 30), V(61, 56), V(44, 70), V(82, 71), V(10, 30), V(10, 62) })
+            {
+                var root = new GameObject("SteamVent").transform;
+                root.SetParent(g, false);
+                root.localPosition = p + Vector3.up * 0.01f;
+                LowPoly.Part("Grate", root, LowPoly.Prism(10, 0.42f, 0.42f, 0.02f), M("M_Metal"), Vector3.zero);
+                var ps = new GameObject("Steam").AddComponent<ParticleSystem>();
+                ps.transform.SetParent(root, false);
+                ps.transform.localRotation = Quaternion.Euler(-90f, 0f, 0f);
+                var main = ps.main;
+                main.startLifetime = new ParticleSystem.MinMaxCurve(3f, 5f);
+                main.startSpeed = new ParticleSystem.MinMaxCurve(0.7f, 1.1f);
+                main.startSize = new ParticleSystem.MinMaxCurve(1.0f, 1.8f);
+                main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+                main.maxParticles = 40;
+                main.simulationSpace = ParticleSystemSimulationSpace.World;
+                var em = ps.emission;
+                em.rateOverTime = 9f;
+                var shape = ps.shape;
+                shape.shapeType = ParticleSystemShapeType.Circle;
+                shape.radius = 0.35f;
+                var size = ps.sizeOverLifetime;
+                size.enabled = true;
+                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.6f, 1f, 2.2f));
+                var col = ps.colorOverLifetime;
+                col.enabled = true;
+                var grad = new Gradient();
+                grad.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                    new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.55f, 0.15f), new GradientAlphaKey(0f, 1f) });
+                col.color = grad;
+                var vel = ps.velocityOverLifetime;
+                vel.enabled = true;
+                vel.space = ParticleSystemSimulationSpace.World;
+                vel.x = new ParticleSystem.MinMaxCurve(0.15f, 0.35f);
+                vel.y = new ParticleSystem.MinMaxCurve(0f, 0f);
+                vel.z = new ParticleSystem.MinMaxCurve(0.05f, 0.15f);
+                var r = ps.GetComponent<ParticleSystemRenderer>();
+                r.sharedMaterial = steamMat;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                vents++;
+            }
+
+            // Crows round the bell tower.
+            var flock = new GameObject("Crows").transform;
+            flock.SetParent(g, false);
+            flock.localPosition = new Vector3(56f, 33f, 99f);
+            for (int i = 0; i < 7; i++)
+            {
+                var bird = new GameObject("Crow").transform;
+                bird.SetParent(flock, false);
+                LowPoly.Cube("Body", bird, M("M_Formal"), Vector3.zero, new Vector3(0.12f, 0.1f, 0.42f));
+                foreach (float sx in new[] { -1f, 1f })
+                {
+                    var wing = new GameObject(sx < 0 ? "WingL" : "WingR").transform;
+                    wing.SetParent(bird, false);
+                    wing.localPosition = new Vector3(0.05f * sx, 0.02f, 0f);
+                    LowPoly.Cube("Feathers", wing, M("M_Formal"), new Vector3(0.3f * sx, 0f, -0.03f), new Vector3(0.6f, 0.02f, 0.2f));
+                }
+            }
+            flock.gameObject.AddComponent<Birds>();
+
+            // Signs, lamps and windows that change; three lamps that buzz and drop out.
+            var life = env.gameObject.AddComponent<CityLife>();
+            life.neon = new[] { M("M_NeonTeal"), M("M_NeonRose") };
+            life.windowWarm = M("M_WindowWarm");
+            life.windowTeal = M("M_WindowTeal");
+            var faulty = StreetLamps.Where((_, i) => i % 4 == 1).Take(3).ToArray();
+            life.faultyLamps = faulty;
+            foreach (var l in faulty)
+            {
+                var buzz = l.gameObject.AddComponent<AmbientLoop>();
+                buzz.kind = AmbientLoop.Kind.Buzz;
+                buzz.volume = 0.25f;
+            }
+            Debug.Log($"[Hub] street life: {people} locals, {props} props, {vents} steam vents");
+        }
+
+        static Material SteamMat()
+        {
+            string path = $"{MatDir}/M_Steam.mat";
+            var shader = FindShader("Universal Render Pipeline/Particles/Unlit");
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!m)
+            {
+                m = new Material(shader);
+                AssetDatabase.CreateAsset(m, path);
+            }
+            m.shader = shader;
+            m.SetColor("_BaseColor", Palette.WithAlpha(Palette.CloakWhite, 0.5f));
+            m.SetFloat("_Surface", 1f);
+            m.SetFloat("_Blend", 0f);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0f);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)RenderQueue.Transparent;
+            var tex = AssetDatabase.GetBuiltinExtraResource<Texture2D>("Default-Particle.psd");
+            if (tex) m.SetTexture("_BaseMap", tex);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>One group of locals doing one thing. Returns how many people it placed.</summary>
+        static int Locals(Transform g, LocalLife.Activity act, Vector3 pos, Vector3 facing, Vector3 along, int n)
+        {
+            float yaw = Quaternion.LookRotation(facing).eulerAngles.y;
+            FigureKind Kind() => Chance(0.5f) ? FigureKind.Local : FigureKind.LocalAlt;
+            LocalLife Person(string name, Vector3 p, float y, out Transform torso)
+            {
+                var fig = Figure(name, g, p, y, Kind(), out torso);
+                var life = fig.AddComponent<LocalLife>();
+                life.activity = act;
+                Wire(life, "torso", torso);
+                return life;
+            }
+            switch (act)
+            {
+                case LocalLife.Activity.Chat:
+                {
+                    int count = Chance(0.4f) ? 3 : 2;
+                    var people = new List<LocalLife>();
+                    for (int i = 0; i < count; i++)
+                    {
+                        float a = i * Mathf.PI * 2f / count + 0.4f;
+                        var p = pos + (along * Mathf.Cos(a) + facing * Mathf.Sin(a)) * 0.6f;
+                        var toCentre = pos - p;
+                        people.Add(Person($"Local_Chat_{n + i}", p, Quaternion.LookRotation(toCentre).eulerAngles.y, out _));
+                    }
+                    for (int i = 0; i < count; i++) people[i].partner = people[(i + 1) % count].transform;
+                    var talk = people[0].gameObject.AddComponent<AmbientLoop>();
+                    talk.kind = AmbientLoop.Kind.Murmur;
+                    talk.volume = 0.35f;
+                    return count;
+                }
+                case LocalLife.Activity.Smoke:
+                {
+                    var life = Person($"Local_Smoker_{n}", pos - facing * 0.35f, yaw, out var torso);
+                    torso.localRotation *= Quaternion.Euler(-7f, 0f, 0f); // leaning back on the wall
+                    var hand = torso.Find("ArmR/Elbow");
+                    if (hand)
+                    {
+                        var ember = Box("Ember", hand, new Vector3(0.02f, -0.36f, 0.07f), new Vector3(0.025f, 0.025f, 0.025f), M("M_Sodium"), false, isStatic: false);
+                        Box("Cigarette", hand, new Vector3(0.02f, -0.36f, 0.04f), new Vector3(0.012f, 0.012f, 0.06f), M("M_Paper"), false, isStatic: false);
+                        life.ember = ember.transform;
+                    }
+                    return 1;
+                }
+                case LocalLife.Activity.Sit:
+                {
+                    var life = Person($"Local_Sitting_{n}", pos, yaw, out var torso);
+                    var hipL = torso.Find("HipL");
+                    float hipH = hipL ? hipL.position.y - pos.y : 0.9f;
+                    float seat = 0.46f;
+                    torso.position -= Vector3.up * (hipH - seat);
+                    foreach (var hip in new[] { "HipL", "HipR" })
+                    {
+                        var hp = torso.Find(hip);
+                        if (!hp) continue;
+                        hp.localRotation *= Quaternion.Euler(-84f, hip == "HipL" ? 6f : -6f, 0f);
+                        var knee = hp.Find("Knee");
+                        if (knee) knee.localRotation *= Quaternion.Euler(84f, 0f, 0f);
+                    }
+                    var crate = Box("Seat", life.transform, Vector3.zero, new Vector3(0.55f, seat - 0.02f, 0.5f), M("M_Wood"), true, isStatic: false);
+                    crate.transform.localPosition = new Vector3(0f, (seat - 0.02f) * 0.5f, -0.08f);
+                    crate.transform.localRotation = Quaternion.Euler(0f, Range(-12f, 12f), 0f);
+                    return 1;
+                }
+                case LocalLife.Activity.Sweep:
+                {
+                    var life = Person($"Local_Sweeper_{n}", pos, yaw, out var torso);
+                    life.sweepReach = 1.1f;
+                    var hand = torso.Find("ArmR/Elbow");
+                    if (hand)
+                    {
+                        var broom = new GameObject("Broom").transform;
+                        broom.SetParent(hand, false);
+                        broom.localPosition = new Vector3(0f, -0.34f, 0.05f);
+                        broom.localRotation = Quaternion.Euler(-35f, 0f, 0f);
+                        LowPoly.Cube("Handle", broom, M("M_Wood"), new Vector3(0f, -0.55f, 0f), new Vector3(0.03f, 1.25f, 0.03f));
+                        LowPoly.Cube("Bristles", broom, M("M_Apron"), new Vector3(0f, -1.2f, 0f), new Vector3(0.32f, 0.16f, 0.08f));
+                    }
+                    return 1;
+                }
+                default: // Vendor
+                {
+                    // A stall in front, the seller behind it, a radio on the counter.
+                    var stall = new GameObject("Stall").transform;
+                    stall.SetParent(g, false);
+                    stall.position = pos + facing * 0.55f;
+                    stall.rotation = Quaternion.LookRotation(facing);
+                    Material wood = M("M_Wood"), cloth = M(Chance(0.5f) ? "M_Apron" : "M_Rust"), metal = M("M_Metal");
+                    LowPoly.Cube("Counter", stall, wood, new Vector3(0f, 0.45f, 0f), new Vector3(1.7f, 0.9f, 0.6f));
+                    LowPoly.Cube("CounterTop", stall, M("M_Trim"), new Vector3(0f, 0.92f, 0.02f), new Vector3(1.8f, 0.05f, 0.68f));
+                    foreach (float sx in new[] { -0.82f, 0.82f })
+                        LowPoly.Cube("Post", stall, metal, new Vector3(sx, 1.25f, -0.25f), new Vector3(0.05f, 1.6f, 0.05f));
+                    LowPoly.Cube("Awning", stall, cloth, new Vector3(0f, 2.05f, 0.05f), new Vector3(1.95f, 0.05f, 1.0f), new Vector3(12f, 0f, 0f));
+                    for (int i = 0; i < 6; i++)
+                        LowPoly.Part("Fruit", stall, LowPoly.Ball(2, 5, 0.07f), M(i % 2 == 0 ? "M_Bread" : "M_Rust"), new Vector3(-0.6f + i * 0.24f, 1.0f, 0.12f));
+                    LowPoly.Cube("Radio", stall, M("M_Formal"), new Vector3(0.62f, 1.03f, -0.12f), new Vector3(0.26f, 0.16f, 0.1f));
+                    LowPoly.MergeStatic(stall, "Props", $"Stall_{n}");
+                    var box = stall.gameObject.AddComponent<BoxCollider>();
+                    box.center = new Vector3(0f, 0.6f, 0f);
+                    box.size = new Vector3(1.8f, 1.2f, 0.7f);
+                    var radio = stall.gameObject.AddComponent<AmbientLoop>();
+                    radio.kind = AmbientLoop.Kind.Radio;
+                    radio.volume = 0.3f;
+                    AddLight(stall, "StallBulb", new Vector3(0f, 1.85f, 0.1f), Palette.WindowWarm, 2.5f, 4.5f, LightType.Point);
+                    Person($"Local_Vendor_{n}", pos - facing * 0.25f, yaw, out _);
+                    return 1;
+                }
+            }
+        }
+
+        /// <summary>A piece of pavement clutter, merged into one mesh with a collider where it should stop the player.</summary>
+        static void StreetProp(Transform g, Vector3 pos, Vector3 facing, Vector3 along, int n)
+        {
+            var root = new GameObject("Prop").transform;
+            root.SetParent(g, false);
+            root.position = pos - facing * 0.35f;
+            root.rotation = Quaternion.LookRotation(facing) * Quaternion.Euler(0f, Range(-15f, 15f), 0f);
+            Material wood = M("M_Wood"), rust = M("M_Rust"), metal = M("M_Metal"), black = M("M_Formal");
+            int kind = rng.Next(7);
+            Vector3 size;
+            switch (kind)
+            {
+                case 0: // bin bags
+                    for (int i = 0; i < 3 + rng.Next(3); i++)
+                        LowPoly.Part("Bag", root, LowPoly.Ball(3, 6, Range(0.22f, 0.32f)), black, new Vector3(Range(-0.5f, 0.5f), 0.22f, Range(-0.2f, 0.2f)), new Vector3(0f, Range(0f, 180f), 0f), new Vector3(1f, Range(0.75f, 1f), 1f));
+                    size = new Vector3(1.3f, 0.5f, 0.7f);
+                    break;
+                case 1: // crates
+                    LowPoly.Cube("Crate", root, wood, new Vector3(0f, 0.3f, 0f), new Vector3(0.6f, 0.6f, 0.6f));
+                    LowPoly.Cube("Crate", root, wood, new Vector3(0.55f, 0.25f, 0.05f), new Vector3(0.5f, 0.5f, 0.5f), new Vector3(0f, 14f, 0f));
+                    if (Chance(0.6f)) LowPoly.Cube("Crate", root, wood, new Vector3(0.1f, 0.83f, 0f), new Vector3(0.45f, 0.45f, 0.45f), new Vector3(0f, -9f, 0f));
+                    size = new Vector3(1.2f, 1.1f, 0.7f);
+                    break;
+                case 2: // drums
+                    for (int i = 0; i < 2; i++)
+                        LowPoly.Part("Drum", root, LowPoly.Prism(8, 0.28f, 0.28f, 0.9f), rust, new Vector3(i * 0.6f - 0.3f, 0f, 0f));
+                    size = new Vector3(1.2f, 0.9f, 0.6f);
+                    break;
+                case 3: // a bicycle against the wall
+                    foreach (float x in new[] { -0.5f, 0.5f })
+                        LowPoly.Part("Wheel", root, LowPoly.Prism(12, 0.33f, 0.33f, 0.04f), black, new Vector3(x, 0.33f, -0.1f), new Vector3(0f, 0f, 90f));
+                    LowPoly.Cube("Frame", root, rust, new Vector3(0f, 0.55f, -0.1f), new Vector3(0.9f, 0.04f, 0.04f), new Vector3(0f, 0f, 8f));
+                    LowPoly.Cube("Seat", root, black, new Vector3(-0.25f, 0.8f, -0.1f), new Vector3(0.2f, 0.05f, 0.08f));
+                    LowPoly.Cube("Bars", root, metal, new Vector3(0.42f, 0.85f, -0.1f), new Vector3(0.04f, 0.04f, 0.45f));
+                    size = Vector3.zero;
+                    break;
+                case 4: // vending machine, its panel lit
+                    LowPoly.Cube("Machine", root, M("M_Trim"), new Vector3(0f, 0.95f, -0.05f), new Vector3(0.85f, 1.9f, 0.65f));
+                    LowPoly.Cube("Panel", root, M("M_WindowTeal"), new Vector3(-0.08f, 1.15f, 0.28f), new Vector3(0.55f, 1.0f, 0.02f));
+                    LowPoly.Cube("Slot", root, black, new Vector3(0f, 0.3f, 0.28f), new Vector3(0.5f, 0.15f, 0.03f));
+                    size = new Vector3(0.9f, 1.9f, 0.7f);
+                    break;
+                case 5: // potted plant, scraggly
+                    LowPoly.Part("Pot", root, LowPoly.Prism(8, 0.2f, 0.26f, 0.4f), rust, Vector3.zero);
+                    for (int i = 0; i < 4; i++)
+                        LowPoly.Cube("Leaf", root, M("M_Shawl"), new Vector3(Range(-0.1f, 0.1f), 0.6f, Range(-0.1f, 0.1f)), new Vector3(0.06f, 0.5f, 0.02f), new Vector3(Range(-25f, 25f), Range(0f, 180f), Range(-25f, 25f)));
+                    size = new Vector3(0.55f, 0.9f, 0.55f);
+                    break;
+                default: // a sandwich board, chalked
+                    LowPoly.Cube("Board", root, black, new Vector3(0f, 0.45f, 0.12f), new Vector3(0.55f, 0.9f, 0.03f), new Vector3(-12f, 0f, 0f));
+                    LowPoly.Cube("Board", root, black, new Vector3(0f, 0.45f, -0.12f), new Vector3(0.55f, 0.9f, 0.03f), new Vector3(12f, 0f, 0f));
+                    LowPoly.Cube("Chalk", root, M("M_Paper"), new Vector3(0f, 0.55f, 0.145f), new Vector3(0.4f, 0.03f, 0.005f), new Vector3(-12f, 0f, 0f));
+                    LowPoly.Cube("Chalk", root, M("M_Paper"), new Vector3(0f, 0.45f, 0.13f), new Vector3(0.3f, 0.03f, 0.005f), new Vector3(-12f, 0f, 0f));
+                    size = Vector3.zero;
+                    break;
+            }
+            LowPoly.MergeStatic(root, "Props", $"Prop_{n}");
+            if (size != Vector3.zero)
+            {
+                var box = root.gameObject.AddComponent<BoxCollider>();
+                box.center = new Vector3(kind == 1 ? 0.25f : 0f, size.y * 0.5f, 0f);
+                box.size = size;
+            }
         }
 
         static float[] Slices(float length, int count)
@@ -514,10 +1014,10 @@ namespace Prescript.EditorTools
                     Rect("Cornice", root, x0 - 0.25f, x1 + 0.25f, z0 - 0.25f, z1 + 0.25f, h, h + 0.45f, M("M_Trim"), false);
                     if (Chance(0.3f)) RoofTank(root, new Vector3(Range(x0 + 1.5f, x1 - 1.5f), h + 0.45f, Range(z0 + 1.5f, z1 - 1.5f)));
 
-                    if (b.south && j == 0) Facade(root, new Vector3((x0 + x1) / 2, 0, z0), Vector3.back, x1 - x0, h);
-                    if (b.north && j == b.cellsZ - 1) Facade(root, new Vector3((x0 + x1) / 2, 0, z1), Vector3.forward, x1 - x0, h);
-                    if (b.west && i == 0) Facade(root, new Vector3(x0, 0, (z0 + z1) / 2), Vector3.left, z1 - z0, h);
-                    if (b.east && i == b.cellsX - 1) Facade(root, new Vector3(x1, 0, (z0 + z1) / 2), Vector3.right, z1 - z0, h);
+                    if (b.south && j == 0) StreetFace(root, new Vector3((x0 + x1) / 2, 0, z0), Vector3.back, x1 - x0, h);
+                    if (b.north && j == b.cellsZ - 1) StreetFace(root, new Vector3((x0 + x1) / 2, 0, z1), Vector3.forward, x1 - x0, h);
+                    if (b.west && i == 0) StreetFace(root, new Vector3(x0, 0, (z0 + z1) / 2), Vector3.left, z1 - z0, h);
+                    if (b.east && i == b.cellsX - 1) StreetFace(root, new Vector3(x1, 0, (z0 + z1) / 2), Vector3.right, z1 - z0, h);
                     cz = z1;
                 }
                 cx += xs[i];
@@ -972,6 +1472,28 @@ namespace Prescript.EditorTools
             return refs;
         }
 
+        static Walker.Errand E(float linger, bool inside, params Vector3[] pts) => new Walker.Errand { points = pts, linger = linger, goInside = inside };
+        static (string name, FigureKind kind, Walker.Errand[] errands, float speed, float delay, string carry)[] BreadStreetSpecs() => new (string, FigureKind, Walker.Errand[], float, float, string)[]
+        {
+            // Home on the east side, shopping down south, back by the north corner.
+            ("Local_Man", FigureKind.Local, new[] {
+                E(14f, true, V(15.6f, 52f), V(10f, 49f), V(10f, 14f), V(14f, 9f), V(21f, 9f)),
+                E(18f, true, V(4.4f, 20f), V(8.6f, 23f), V(8.6f, 66f), V(12f, 72f), V(17.5f, 72.5f)) }, 1.2f, 0f, "bag"),
+            // Delivers a crate from the north corner to a shop on the west side, then fetches another.
+            ("Local_Porter", FigureKind.LocalAlt, new[] {
+                E(9f, true, V(12f, 73f), V(11.5f, 60f), V(11.5f, 30f), V(7f, 27.5f), V(4.4f, 27.5f)),
+                E(12f, true, V(4.4f, 62f), V(7.5f, 63f), V(11.5f, 69f), V(13f, 75f), V(17.5f, 75.5f)) }, 1.3f, 3f, "crate"),
+            // Walks slowly from her door to look at the bakery's bread, on to her sister's, and home again.
+            ("Old_Woman", FigureKind.OldWoman, new[] {
+                E(7f, false, V(4.4f, 58f), V(8.2f, 56f), V(8.2f, 43f), V(7.2f, 41.2f)),
+                E(20f, true, V(7.2f, 41.2f), V(8.4f, 37f), V(8.4f, 22f), V(4.4f, 19f)),
+                E(25f, true, V(4.4f, 19f), V(8.4f, 22f), V(8.4f, 56f), V(4.4f, 58f)) }, 0.85f, 4f, ""),
+            // Carries a parcel up from the crossing to an office on the east side, later back down.
+            ("Local_Clerk", FigureKind.Local, new[] {
+                E(16f, true, V(14f, 7f), V(12.5f, 12f), V(12.5f, 64f), V(15.6f, 66f)),
+                E(10f, true, V(15.6f, 33f), V(12.5f, 30f), V(12.5f, 10f), V(19f, 8.5f), V(23f, 8.5f)) }, 1.25f, 9f, "box"),
+        };
+
         /// <summary>
         /// Locals who walk the bakery street in a set pattern once the loaf is bought. The old woman is the third
         /// to pass the bakery door if the player waits there; the player still has to count for themselves.
@@ -981,28 +1503,7 @@ namespace Prescript.EditorTools
             var a = Group("BreadStreetLocals", env);
             // P2's clue: everyone in the street carries something, except the old woman.
             // Each runs their own errands: out of a door, somewhere, into another door. West facades at x 4, east at x 16.
-            static Walker.Errand E(float linger, bool inside, params Vector3[] pts) => new Walker.Errand { points = pts, linger = linger, goInside = inside };
-            static Vector3 V(float x, float z) => new Vector3(x, 0f, z);
-            var specs = new (string name, FigureKind kind, Walker.Errand[] errands, float speed, float delay, string carry)[]
-            {
-                // Home on the east side, shopping down south, back by the north corner.
-                ("Local_Man", FigureKind.Local, new[] {
-                    E(14f, true, V(15.6f, 52f), V(10f, 49f), V(10f, 14f), V(14f, 9f), V(21f, 9f)),
-                    E(18f, true, V(4.4f, 20f), V(8.6f, 23f), V(8.6f, 66f), V(12f, 72f), V(17.5f, 72.5f)) }, 1.2f, 0f, "bag"),
-                // Delivers a crate from the north corner to a shop on the west side, then fetches another.
-                ("Local_Porter", FigureKind.LocalAlt, new[] {
-                    E(9f, true, V(12f, 73f), V(11.5f, 60f), V(11.5f, 30f), V(7f, 27.5f), V(4.4f, 27.5f)),
-                    E(12f, true, V(4.4f, 62f), V(7.5f, 63f), V(11.5f, 69f), V(13f, 75f), V(17.5f, 75.5f)) }, 1.3f, 3f, "crate"),
-                // Walks slowly from her door to look at the bakery's bread, on to her sister's, and home again.
-                ("Old_Woman", FigureKind.OldWoman, new[] {
-                    E(7f, false, V(4.4f, 58f), V(8.2f, 56f), V(8.2f, 43f), V(7.2f, 41.2f)),
-                    E(20f, true, V(7.2f, 41.2f), V(8.4f, 37f), V(8.4f, 22f), V(4.4f, 19f)),
-                    E(25f, true, V(4.4f, 19f), V(8.4f, 22f), V(8.4f, 56f), V(4.4f, 58f)) }, 0.85f, 4f, ""),
-                // Carries a parcel up from the crossing to an office on the east side, later back down.
-                ("Local_Clerk", FigureKind.Local, new[] {
-                    E(16f, true, V(14f, 7f), V(12.5f, 12f), V(12.5f, 64f), V(15.6f, 66f)),
-                    E(10f, true, V(15.6f, 33f), V(12.5f, 30f), V(12.5f, 10f), V(19f, 8.5f), V(23f, 8.5f)) }, 1.25f, 9f, "box"),
-            };
+            var specs = BreadStreetSpecs();
             var walkers = new List<Walker>();
             foreach (var sp in specs)
             {
@@ -1343,21 +1844,27 @@ namespace Prescript.EditorTools
             Rect("Lintel", a, 115.6f, 116.2f, 65, 75, 4.2f, 5.0f, M("M_Trim"), false);
         }
 
+        // (position on the sidewalk, direction the arm reaches toward the road)
+        static readonly (Vector3, Vector3)[] LampSpots =
+        {
+            (new Vector3(14, 0.15f, 4.8f), Vector3.forward), (new Vector3(38, 0.15f, 4.8f), Vector3.forward),
+            (new Vector3(52, 0.15f, 4.8f), Vector3.forward), (new Vector3(84, 0.15f, 4.8f), Vector3.forward), (new Vector3(102, 0.15f, 4.8f), Vector3.forward),
+            (new Vector3(24, 0.15f, 65.2f), Vector3.forward), (new Vector3(46, 0.15f, 65.2f), Vector3.forward),
+            (new Vector3(76, 0.15f, 65.2f), Vector3.forward), (new Vector3(98, 0.15f, 65.2f), Vector3.forward),
+            (new Vector3(4.8f, 0.15f, 22), Vector3.right), (new Vector3(4.8f, 0.15f, 60), Vector3.right),
+            (new Vector3(55.2f, 0.15f, 36), Vector3.right), (new Vector3(64.8f, 0.15f, 52), Vector3.left),
+        };
+
         static void BuildStreetLights(Transform env)
         {
             var g = Group("StreetLights", env);
-            // (position on the sidewalk, direction the arm reaches toward the road)
-            var lights = new (Vector3, Vector3)[]
+            var lights = LampSpots;
+            foreach (var (spot, dir) in lights)
             {
-                (new Vector3(14, 0.15f, 4.8f), Vector3.forward), (new Vector3(38, 0.15f, 4.8f), Vector3.forward),
-                (new Vector3(52, 0.15f, 4.8f), Vector3.forward), (new Vector3(84, 0.15f, 4.8f), Vector3.forward), (new Vector3(102, 0.15f, 4.8f), Vector3.forward),
-                (new Vector3(24, 0.15f, 65.2f), Vector3.forward), (new Vector3(46, 0.15f, 65.2f), Vector3.forward),
-                (new Vector3(76, 0.15f, 65.2f), Vector3.forward), (new Vector3(98, 0.15f, 65.2f), Vector3.forward),
-                (new Vector3(4.8f, 0.15f, 22), Vector3.right), (new Vector3(4.8f, 0.15f, 60), Vector3.right),
-                (new Vector3(55.2f, 0.15f, 36), Vector3.right), (new Vector3(64.8f, 0.15f, 52), Vector3.left),
-            };
-            foreach (var (pos, dir) in lights)
-            {
+                // A building that steps out over the pavement pushes its lamp out to the kerb in front of it.
+                var pos = spot;
+                for (int k = 0; k < 20 && Annexes.Any(q => Mathf.Min(PointQuad(new Vector2(pos.x, pos.z), q), PointQuad(new Vector2(pos.x, pos.z), q.Reverse().ToArray())) < 0.5f); k++)
+                    pos += dir * 0.4f;
                 var root = new GameObject("StreetLight").transform;
                 root.SetParent(g, false);
                 root.localPosition = pos;
@@ -1378,6 +1885,7 @@ namespace Prescript.EditorTools
                 poleCol.radius = 0.12f;
                 poleCol.height = 6f;
                 var l = AddLight(root, "Sodium", new Vector3(0, 5.38f, 1.4f), Palette.Sodium, 52f, 22f, LightType.Spot);
+                StreetLamps.Add(l);
                 l.transform.localRotation = Quaternion.Euler(90, 0, 0);
                 l.spotAngle = 125f;
                 l.innerSpotAngle = 50f;

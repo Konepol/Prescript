@@ -25,6 +25,9 @@ namespace Prescript.EditorTools
             ("hwan", new Vector3(0.6f, 1.75f, 40.2f), new Vector3(-2.2f, 1.45f, 40f)),
             ("dog", new Vector3(37.3f, 0.95f, 84.2f), new Vector3(36f, 0.4f, 83f)),
             ("soldier", new Vector3(108.4f, 1.75f, 55.3f), new Vector3(106.6f, 1.6f, 55f)),
+            ("south_street", new Vector3(30f, 1.7f, 10f), new Vector3(90f, 3f, 10f)),
+            ("north_street", new Vector3(14f, 1.7f, 70f), new Vector3(80f, 3f, 70f)),
+            ("middle_street", new Vector3(60f, 1.7f, 18f), new Vector3(60f, 3f, 70f)),
         };
 
         public static string Shots(string only = null, string phase = null)
