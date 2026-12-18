@@ -34,7 +34,7 @@ SPECS = {
                       brooch=True, suit="proselyte", belt=True, buttons=(1.0, 1.08, 1.16), detail="npc"),
     # The Thumb's Soldato: no Index, so no cape, no blindfold and no gold. A crimson coat with sleeves, its skirt from
     # the belt to the knees and open down the front; a fedora; a stockier build.
-    "thumb": dict(name="Thumb", height=1.04, width=1.12, blindfold=False, cape="coat", slit=(-22.0, 22.0), brooch=False,
+    "thumb": dict(name="Thumb", height=1.04, width=1.12, blindfold=False, cape="coat", slit=(-12.0, 12.0), brooch=False,
                   suit="thumb", belt=True, buttons=(1.0, 1.1, 1.2, 1.3), detail="npc", hat=True),
     # A local: a hip-length work jacket over a grey shirt, a stout build; hair is added in the game.
     "local": dict(name="Local", height=0.98, width=1.16, blindfold=False, cape="coat", hem=0.79, slit=(-26.0, 26.0),
@@ -70,7 +70,7 @@ CAPE_MID, CAPE_HEM = (0.8 * H, 0.13 * H) if LONG else (1.25 * H, 1.12 * H)
 CAPE_FLARE = (6.5, 7.5) if LONG else (2.5, 3.0)   # how much wider and deeper the cape is at the hem than the shoulder
 CAPE_RX, CAPE_RZ = 28.0 * W, 20.0 * W   # the cape's half-width and half-depth at the shoulder
 if COAT:
-    CAPE_TOP = CAPE_SHOULDER = 0.97 * H
+    CAPE_TOP = CAPE_SHOULDER = 0.93 * H    # under the belt, where the coat's painted top half meets its skirt
     CAPE_HEM = SPEC.get("hem", 0.42) * H
     CAPE_MID = (CAPE_TOP + CAPE_HEM) / 2
     CAPE_FLARE = (6.0, 4.5)
@@ -275,10 +275,40 @@ for side in (1, -1):
 # ---------------------------------------------------------------- the cape: a stand-up collar, a yoke over the
 # shoulders and a skirt, to the elbows and parted under the brooch, or to the ankles and open down the front. Gold
 # edges the collar and the hem.
+def body_extent(y):
+    """The torso's half-width and its depth in front and behind at height y; below the torso, the two legs."""
+    if y < BODY[0][0]:
+        r = 7.4 * W
+        return LEG_X + r, r, r
+    r = body_radius(y)
+    front, back = depth_push(y)
+    return r, r * BODY_Z * (1 + front / 12.0), r * BODY_Z * (1 + back / 12.0)
+
+
+def coat_radii(y):
+    """A coat's skirt hangs from the body itself: snug at the belt, over the widest of the hips above it, then
+    flaring to the hem. Returns half-width, front depth and back depth."""
+    ex = ef = eb = 0.0
+    yy = CAPE_TOP
+    while yy >= y - 0.01:                              # the widest the body gets anywhere above: the cloth hangs over it
+        bx, bf, bb = body_extent(yy)
+        ex, ef, eb = max(ex, bx), max(ef, bf), max(eb, bb)
+        yy -= 1.0
+    t = max(0.0, (CAPE_TOP - y) / (CAPE_TOP - CAPE_HEM))
+    k = min(1.0, (CAPE_TOP - CAPE_HEM) / (0.5 * H))     # a short jacket hangs straight; only a long coat flares
+    off = 0.5 + 0.9 * t * k
+    fx, fz = CAPE_FLARE[0] * t * t * k, CAPE_FLARE[1] * t * t * k
+    return ex + off + fx, ef + off + fz, eb + off + fz
+
+
 def cape_point(phi, y):
     """phi in degrees around the body, 0 = front. From the collar the yoke slopes out over the shoulders, then the
     skirt falls past the arms, flaring a little to the hem."""
-    if y >= CAPE_SHOULDER and not COAT:
+    if COAT:
+        rx, zf, zb = coat_radii(y)
+        a = math.radians(phi)
+        return (math.sin(a) * rx, y, math.cos(a) * (zf if math.cos(a) > 0 else zb))
+    if y >= CAPE_SHOULDER:
         drop = (CAPE_TOP - y) / (CAPE_TOP - CAPE_SHOULDER)
         t = (math.acos(max(-1.0, min(1.0, 1.0 - drop))) / (math.pi / 2)) ** 0.7
         rx, rz = 10.5 + (CAPE_RX - 10.5) * t, 8.6 + (CAPE_RZ - 8.6) * t
@@ -290,9 +320,8 @@ def cape_point(phi, y):
 
 
 cape_rows = [CAPE_TOP, CAPE_TOP - 0.6, CAPE_TOP - 2.2, CAPE_TOP - 4.6, CAPE_SHOULDER + 2.0, CAPE_SHOULDER + 0.5, CAPE_SHOULDER]
-if COAT:
-    cape_rows = [CAPE_TOP] + [CAPE_TOP - (CAPE_TOP - CAPE_MID) * k / 3 for k in (1, 2)] + [CAPE_MID]
-    cape_rows += [CAPE_MID - (CAPE_MID - CAPE_HEM) * k / 3 for k in (1, 2)] + [CAPE_HEM]
+if COAT:                                 # closer rows over the hips, where the cloth turns from snug to hanging
+    cape_rows = [CAPE_TOP - (CAPE_TOP - CAPE_HEM) * (k / 10.0) ** 1.4 for k in range(11)]
 elif LONG:                               # more rows down the long skirt, so it bends smoothly where its bones meet
     cape_rows += [CAPE_SHOULDER - (CAPE_SHOULDER - CAPE_MID) * k / 4 for k in (1, 2, 3)] + [CAPE_MID]
     cape_rows += [CAPE_MID - (CAPE_MID - CAPE_HEM) * k / 5 for k in (1, 2, 3, 4)] + [CAPE_HEM]
@@ -558,7 +587,11 @@ for v, p in enumerate(points):
         if p.y > CAPE_SHOULDER + 0.5:
             w[jidx(torso)] = 1.0
         else:
-            phi = math.degrees(math.atan2(p.x / CAPE_RX, p.z / CAPE_RZ))
+            if COAT:
+                rx, zf, zb = coat_radii(p.y)
+                phi = math.degrees(math.atan2(p.x / rx, p.z / (zf if p.z > 0 else zb)))
+            else:
+                phi = math.degrees(math.atan2(p.x / CAPE_RX, p.z / CAPE_RZ))
             f = (phi + 180.0) / (360.0 / CAPE_COLS) - 0.5
             i0 = int(math.floor(f)) % CAPE_COLS
             i1 = (i0 + 1) % CAPE_COLS
