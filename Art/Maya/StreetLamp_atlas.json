@@ -1,0 +1,46 @@
+{
+ "size": 512,
+ "pad": 3,
+ "tiles": {
+  "trim": {
+   "rect": [
+    0,
+    0,
+    192,
+    64
+   ],
+   "kind": "trim",
+   "swatch": true
+  },
+  "metal": {
+   "rect": [
+    192,
+    0,
+    192,
+    64
+   ],
+   "kind": "metal",
+   "swatch": true
+  },
+  "paper": {
+   "rect": [
+    0,
+    64,
+    192,
+    64
+   ],
+   "kind": "paper",
+   "swatch": true
+  },
+  "formal": {
+   "rect": [
+    192,
+    64,
+    192,
+    64
+   ],
+   "kind": "formal",
+   "swatch": true
+  }
+ }
+}

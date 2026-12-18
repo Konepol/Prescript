@@ -225,6 +225,10 @@ def paint_swatch(img, spec, pad, hero, seed):
                 for k2 in range(5):
                     v = (k2 + 0.5) / 5
                     r.line([(0, v), (0.5, v + 0.02), (1, v - 0.01)], 1.0, alpha=0.4, metres=False)
+            if kind == "paper" and part == "side":                  # a flyer's lines of print
+                for k2 in range(5):
+                    v = 0.82 - k2 * 0.15
+                    r.line([(0.15, v), (0.85 - 0.1 * (k2 % 2), v)], 1.4, alpha=0.6, metres=False)
             if kind == "crimson" and part != "bottom":
                 r.darken(np.clip(1 - r.V, 0, 1) ** 2, 0.35)
         r.commit()

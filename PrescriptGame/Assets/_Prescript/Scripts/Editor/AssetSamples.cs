@@ -41,6 +41,20 @@ namespace Prescript.EditorTools
             const string bld = "Assets/_Prescript/Models/Buildings/";
             MayaProp(null, "BuildingMaya_Detailed", bld + "Building.fbx", new Vector3(-6.5f, 0f, 3.2f), 0f, "M_BuildingPaint", bld + "Building_Paint.png");
             MayaProp(null, "BuildingMaya_Plain", bld + "Building.fbx", new Vector3(9.5f, 0f, 3.2f), 0f, "M_BuildingPaint_Npc", bld + "Building_Paint_Npc.png");
+            const string prop = "Assets/_Prescript/Models/Props/";
+            foreach (var (n, x, mat, png) in new[] { ("StreetLampMaya_Detailed", -13f, "M_StreetLampPaint", "StreetLamp_Paint.png"), ("StreetLampMaya_Plain", -10.5f, "M_StreetLampPaint_Npc", "StreetLamp_Paint_Npc.png") })
+            {
+                var lamp = MayaProp(null, n, prop + "StreetLamp.fbx", new Vector3(x, 0f, -2.5f), 0f, mat, prop + png);
+                var light = new GameObject("LampLight").AddComponent<Light>();
+                light.transform.SetParent(lamp.transform, false);
+                light.transform.localPosition = new Vector3(0f, 4.05f, -0.95f);
+                light.type = LightType.Point;
+                light.color = Palette.Sodium;
+                light.range = 9f;
+                light.intensity = 16f;
+                light.shadows = LightShadows.Soft;
+                light.enabled = false;
+            }
 
             var sun = new GameObject("Sun").AddComponent<Light>();
             sun.type = LightType.Directional;
@@ -146,6 +160,28 @@ namespace Prescript.EditorTools
                 Shot("mayabld_" + n + "_close", new Vector3(x + 1.2f, 2.0f, -4.2f), new Vector3(x - 1.2f, 2.4f, 0.7f), 50f);
             }
             Shot("mayabld_row", new Vector3(1.5f, 4.5f, -19f), new Vector3(1.5f, 4.2f, 3f), 55f);
+            return "Shots in " + ShotDir;
+        }
+
+        /// <summary>The Maya street lamps, detailed and plain, by day and lit at night: Temp/AssetSamples/mayalamp_*.png.</summary>
+        public static string LampShots()
+        {
+            Build();
+            Directory.CreateDirectory(ShotDir);
+            var sun = GameObject.Find("Sun").GetComponent<Light>();
+            Afternoon(sun);
+            Shot("warmup", new Vector3(0f, 2f, -8f), Vector3.zero, 50f);
+            File.Delete($"{ShotDir}/warmup.png");
+            Shot("mayalamp_day", new Vector3(-11.75f, 2.2f, -8.5f), new Vector3(-11.75f, 2.4f, -2f), 45f);
+            Shot("mayalamp_detailed_close", new Vector3(-12.4f, 2.0f, -4.4f), new Vector3(-13f, 1.9f, -2.5f), 45f);
+            sun.intensity = 0.05f;
+            sun.color = Palette.Moon;
+            RenderSettings.ambientSkyColor = Palette.AmbientSky;
+            RenderSettings.ambientEquatorColor = Palette.AmbientEquator;
+            RenderSettings.ambientGroundColor = Palette.AmbientGround;
+            foreach (var l in Object.FindObjectsByType<Light>())
+                if (l.name == "LampLight" && l.transform.parent.name.StartsWith("StreetLampMaya")) l.enabled = true;
+            Shot("mayalamp_night", new Vector3(-11.75f, 2.2f, -9.5f), new Vector3(-11.75f, 2.4f, -2f), 50f);
             return "Shots in " + ShotDir;
         }
 
