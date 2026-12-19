@@ -1982,6 +1982,17 @@ namespace Prescript.EditorTools
         /// </summary>
         static GameObject Figure(string name, Transform parent, Vector3 pos, float yaw, FigureKind kind, out Transform torso)
         {
+            // The Thumb and the locals are the Maya models (Art/Maya/build_character.py), placed as prefab instances.
+            if (kind is FigureKind.Soldier or FigureKind.Local or FigureKind.LocalAlt)
+            {
+                string[] localHairs = { "M_Formal", "M_Trim", "M_Rust", "M_ConcreteDark" };
+                var maya = kind == FigureKind.Soldier
+                    ? LowPoly.MayaThumb(parent, name, pos, yaw)
+                    : LowPoly.MayaLocal(parent, name, pos, yaw, M(localHairs[rng.Next(localHairs.Length)]));
+                torso = maya.torso;
+                torso.gameObject.AddComponent<IdleBreathe>();
+                return torso.parent.gameObject;
+            }
             var root = new GameObject(name);
             root.transform.SetParent(parent, false);
             root.transform.localPosition = pos;
