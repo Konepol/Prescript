@@ -34,19 +34,36 @@ namespace Prescript
         public int Level { get; private set; }
 
         static readonly int SmoothnessId = Shader.PropertyToID("_Smoothness");
-        MaterialPropertyBlock block;
+        // One copy per street material, shared by every surface that uses it, so the streets stay batched.
+        readonly System.Collections.Generic.Dictionary<Material, Material> wetCopies = new();
+        Material[] wetMats;
         float[] baseGloss;
         Vector3[] puddleScale;
         float rate, volume, fog, wet;
 
         void Awake()
         {
-            block = new MaterialPropertyBlock();
-            baseGloss = new float[wetSurfaces.Length];
-            for (int i = 0; i < wetSurfaces.Length; i++)
+            foreach (var r in wetSurfaces)
             {
-                var m = wetSurfaces[i] ? wetSurfaces[i].sharedMaterial : null;
-                baseGloss[i] = m && m.HasProperty(SmoothnessId) ? m.GetFloat(SmoothnessId) : 0.5f;
+                if (!r) continue;
+                var mats = r.sharedMaterials;
+                for (int k = 0; k < mats.Length; k++)
+                {
+                    var m = mats[k];
+                    if (!m || !m.HasProperty(SmoothnessId)) continue;
+                    if (!wetCopies.TryGetValue(m, out var copy))
+                        wetCopies[m] = copy = new Material(m) { name = m.name + " (wet)" };
+                    mats[k] = copy;
+                }
+                r.sharedMaterials = mats;
+            }
+            wetMats = new Material[wetCopies.Count];
+            baseGloss = new float[wetCopies.Count];
+            int n = 0;
+            foreach (var kv in wetCopies)
+            {
+                wetMats[n] = kv.Value;
+                baseGloss[n++] = kv.Key.GetFloat(SmoothnessId);
             }
             puddleScale = new Vector3[puddles.Length];
             for (int i = 0; i < puddles.Length; i++) if (puddles[i]) puddleScale[i] = puddles[i].localScale;
@@ -100,14 +117,8 @@ namespace Prescript
             if (humAudio) humAudio.volume = humVolume * HumDuck;
             RenderSettings.fogDensity = (timeOfDay ? timeOfDay.FogDensity : 0.02f) + fog;
 
-            for (int i = 0; i < wetSurfaces.Length; i++)
-            {
-                var r = wetSurfaces[i];
-                if (!r) continue;
-                r.GetPropertyBlock(block);
-                block.SetFloat(SmoothnessId, Mathf.Lerp(baseGloss[i] * dryGloss, baseGloss[i], wet));
-                r.SetPropertyBlock(block);
-            }
+            for (int i = 0; i < wetMats.Length; i++)
+                wetMats[i].SetFloat(SmoothnessId, Mathf.Lerp(baseGloss[i] * dryGloss, baseGloss[i], wet));
             for (int i = 0; i < puddles.Length; i++)
             {
                 if (!puddles[i]) continue;
