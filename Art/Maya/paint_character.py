@@ -32,6 +32,7 @@ PROXY = {
     "cloth":   {"base": "#2a2a31", "shade": "#15151a", "ink": "#040406"},
     "vest":    {"base": "#4a4a55", "shade": "#2b2b33", "ink": "#08080b"},
 }
+CIVIL_SUITS = ("thumb", "civilian", "baker")   # outside the Index: no gold anywhere
 LIGHT = np.array([0.62, 0.5, 0.6])          # x (Pip's left), y (up), z (front)
 LIGHT = LIGHT / np.linalg.norm(LIGHT)
 INK = 2.4                                   # line weight, so the ink still reads at play distance
@@ -47,6 +48,7 @@ class Tile:
     def __init__(self, img, rect, pad, kind, rings, palette=PALETTE):
         x, y, w, h = rect
         self.img, self.x, self.y, self.w, self.h, self.pad = img, x, y, w, h, pad
+        self.palette = palette
         self.pal = {k: rgb(v) for k, v in palette[kind].items()}
         self.pal["light"] = self.pal["base"] + (1.0 - self.pal["base"]) * 0.16
         self.pal["core"] = self.pal["shade"] * 0.72
@@ -197,7 +199,7 @@ def paint_leg(t, H, left, hero=False):
         t.dashes([(0.0, 0.035), (1.0, 0.035)], alpha=0.4)                    # the hem stitching
 
 
-def paint_body(t, H, hero=False):
+def paint_body(t, H, hero=False, gold_trim=True):
     hem, belt, cape = t.v_at(H["jacket_hem"]), t.v_at(H["belt"]), t.v_at(H["cape_hem"])
     t.shade_tube()
     if hero:
@@ -217,7 +219,7 @@ def paint_body(t, H, hero=False):
     for u in (0.25, 0.75):                                          # side seams and the folds under the arms
         t.stroke([(u, hem), (u, cape)], 1.0, 1.0, alpha=0.6)
         t.stroke([(u - 0.03, cape - 0.02), (u + 0.01, cape - 0.12)], 1.8, 0.5)
-    if hero:
+    if hero and gold_trim:
         gold = rgb(PALETTE["gold"]["base"])
         t.stroke([(0.512, hem), (0.512, belt - 0.02)], 0.9, 0.9, gold, 0.9)        # gold piping beside the opening
         t.stroke([(0.514, belt + 0.03), (0.514, cape + 0.15)], 0.9, 0.9, gold, 0.9)
@@ -304,6 +306,63 @@ def paint_proxy_body(t, H, hero=False):
         t.dashes([(0.0, hem + 0.025), (1.0, hem + 0.025)], alpha=0.4)
 
 
+def paint_apron_bib(t, H, hero=False):
+    """Hwan's apron above the waistband: a bib up the chest, its straps over the shoulders and crossed down the back,
+    in the apron's off-white with the same painted shadow, and a dusting of flour."""
+    ap = {k: rgb(v) for k, v in t.palette["coat"].items()}
+    belt = t.v_at(H["belt"])
+    top = t.v_at(1.3 * H["h"])
+    lam = t._lam_tube()
+    lit = 1.0 - 0.32 * np.clip((-0.12 - lam) / 0.025, 0, 1)
+    k = np.clip((t.V - belt) / max(top - belt, 1e-3), 0, 1)
+    half = 0.105 - 0.025 * k                                         # narrower toward the top
+    du = np.abs(t.U - 0.5)
+    bib = np.clip((half - du) / 0.003, 0, 1) * np.clip((t.V - belt + 0.01) / 0.003, 0, 1) * np.clip((top - t.V) / 0.003, 0, 1)
+    straps = np.zeros_like(t.U)
+    for side in (-1, 1):
+        u_front = 0.5 + side * 0.07                                  # from the bib's top corners up over the shoulder
+        straps = np.maximum(straps, np.clip((0.016 - np.abs(t.U - u_front)) / 0.003, 0, 1) * np.clip((t.V - top + 0.01) / 0.003, 0, 1))
+        # down the back, crossing to the other side at the waist
+        u_back = (0.0 + side * 0.08) % 1.0
+        path = u_back - side * 0.16 * (1.0 - np.clip((t.V - belt) / max(1.0 - belt, 1e-3), 0, 1))
+        d = np.abs(((t.U - path + 0.5) % 1.0) - 0.5)
+        straps = np.maximum(straps, np.clip((0.016 - d) / 0.003, 0, 1) * np.clip((t.V - belt) / 0.003, 0, 1))
+    cover = np.maximum(bib, straps)
+    t.fill(cover, ap["base"] * lit[..., None] + ap["shade"] * (1 - lit[..., None]))
+    ink = ap["ink"]
+    for side in (-1, 1):                                             # the bib's edges and the straps' stitching
+        t.stroke([(0.5 + side * (0.105 - 0.025 * q), belt + (top - belt) * q) for q in np.linspace(0, 1, 10)], 1.6, 1.6, ink, 0.9)
+    t.stroke([(0.5 - 0.08, top), (0.5 + 0.08, top)], 1.6, 1.6, ink, 0.9)
+    t.stroke([(0.45, belt + 0.05), (0.55, belt + 0.05)], 1.0, 1.0, ink, 0.5)    # a pocket across the bib
+    t.stroke([(0.45, belt + 0.05), (0.45, belt + 0.12)], 1.0, 1.0, ink, 0.5)
+    t.stroke([(0.55, belt + 0.05), (0.55, belt + 0.12)], 1.0, 1.0, ink, 0.5)
+    if hero:                                                         # flour, wiped across the bib
+        rng = np.random.default_rng(5)
+        for _ in range(5):
+            cu, cv = 0.5 + (rng.random() - 0.5) * 0.15, belt + (top - belt) * rng.random()
+            dab = np.clip(1 - ((t.U - cu) / 0.03) ** 2 - ((t.V - cv) / 0.02) ** 2, 0, 1) * bib
+            t.fill(dab, np.array([1.0, 0.99, 0.96]), 0.55)
+
+
+def paint_bare_fore(t, H, left, hero=False):
+    """A bare forearm under a shirt sleeve rolled to the elbow, flour dusted at the wrist."""
+    inner = 0.25 if left else 0.75
+    t.shade_tube(offset=0.05)
+    if hero:
+        t.core_tube(offset=0.05)
+        t.light_tube()
+        t.grain(0.03, seed=33 + left)
+    t.airbrush(0.1)
+    shirt = {k: rgb(v) for k, v in t.palette["shirt"].items()}
+    t.band(0.84, 1.3, shirt["base"], 0.006)                         # the rolled cuff
+    t.band(0.84, 0.88, shirt["shade"], 0.004)
+    t.ring_line(0.84, 1.8, wobble=0.004)
+    t.ring_line(0.92, 1.0, alpha=0.6, wobble=0.004)
+    t.stroke([(inner - 0.05, 0.5), (inner + 0.02, 0.62)], 1.2, 0.4, alpha=0.5)   # a tendon line along the inside
+    if hero:
+        t.band(-0.2, 0.12, np.array([1.0, 0.99, 0.96]), 0.02, amount=0.35)   # flour at the wrist
+
+
 def paint_arm(t, H, left, fore, hero=False, style=None):
     inner = 0.25 if left else 0.75                 # the side facing the body
     outer = 0.75 if left else 0.25
@@ -327,7 +386,7 @@ def paint_arm(t, H, left, fore, hero=False, style=None):
         if proxy:
             t.band(0.0, 0.045, rgb(PALETTE["white"]["base"]) * 0.85, 0.0)   # the shirt cuff showing past the sleeve
             t.ring_line(0.045, 1.0, alpha=0.7)
-        if hero and not proxy:
+        if hero and not proxy and style.get("suit") not in CIVIL_SUITS:
             gold = rgb(PALETTE["gold"]["base"])
             t.stroke([(0.0, 0.11), (1.0, 0.11)], 0.9, 0.9, gold, 0.9)          # gold piping above the cuff
             for dv in (0.035, 0.075):                                            # two cuff buttons on the outside
@@ -346,7 +405,7 @@ def paint_arm(t, H, left, fore, hero=False, style=None):
 
 def paint_cape(t, H, hero=False, style=None):
     shoulder, slit = t.v_at(H["cape_shoulder"]), H.get("slit_edges", H["slit"])
-    s0, s1 = (slit[0] + 180) / 360, (slit[1] + 180) / 360
+    s0, s1 = ((slit[0] + 180) / 360) % 1.0, ((slit[1] + 180) / 360) % 1.0   # a parting across the back wraps round
     t.shade_tube(offset=0.08)
     if hero:
         t.core_tube(offset=0.08, amount=0.6)
@@ -385,7 +444,7 @@ def paint_cape(t, H, hero=False, style=None):
         t.stroke([(u, 0.0), (u, open_to)], 2.2, 1.2)
     t.ring_line(shoulder + 0.02, 1.0, alpha=0.35, wobble=0.005)      # where the yoke turns over the shoulder
     t.ring_line(0.012, 2.4)
-    if hero:
+    if hero and style.get("suit") not in CIVIL_SUITS:
         gold = rgb(PALETTE["gold"]["base"])
         t.stroke([(u, 0.07 + 0.004 * math.sin(u * 40)) for u in np.linspace(0, 1, 96)], 1.0, 1.0, gold, 0.95)   # a gold line inside the hem
         t.dashes([(0.0, 0.1), (1.0, 0.1)], alpha=0.3)
@@ -413,7 +472,7 @@ def paint_lining(t, H, hero=False):
 def paint_skull(t, H, hero=False, blindfold=True, cropped=False):
     t.shade_ball(offset=-0.18)
     if cropped:                                                      # short hair under the hat: the back and sides
-        hair = PALETTE["hair"]
+        hair = t.palette.get("hair", PALETTE["hair"])
         back = np.abs(((t.U + 0.5) % 1.0) - 0.5)                     # 0 at the back of the head, 0.5 at the face
         line = t.v_at(H["head"] - 4.0 * H["head_k"]) + np.clip(back - 0.15, 0, 1) * 1.05   # the nape, up to the forehead
         cover = np.clip((t.V - line) / 0.01, 0, 1)
@@ -492,6 +551,9 @@ def paint_small(t, name, hero, style=None):
         for dv in (0.8, 0.88):
             t.stroke([(0.47, dv), (0.53, dv + 0.02)], 0.9, 0.9, alpha=0.8)
         t.dashes([(0.0, 0.1), (1.0, 0.1)], alpha=0.45)
+    elif name.startswith("Hand") and (style or {}).get("suit") == "baker":   # bare hands: the knuckles
+        for du in (-0.05, 0.0, 0.05):
+            t.stroke([(0.5 + du - 0.01, 0.2), (0.5 + du + 0.01, 0.23)], 0.6, 0.6, alpha=0.45)
     elif name.startswith("Hand"):                                    # glove seams on the back of the hand
         for du in (-0.06, 0.0, 0.06):
             t.stroke([(0.5 + du, 0.15), (0.5 + du * 0.6, 0.5)], 0.7, 0.3, alpha=0.6)
@@ -509,6 +571,11 @@ def paint(atlas_json, out_png, detail="npc"):
     palette = dict(PALETTE, **PROXY) if proxy else dict(PALETTE)
     if style.get("coat"):
         palette["coat"] = style["coat"]
+    if style.get("shirt_pal"):
+        palette["shirt"] = style["shirt_pal"]
+    if style.get("hair"):
+        palette["hair"] = style["hair"]
+    baker = style.get("suit") == "baker"
     img = np.zeros((size, size, 3), np.float32)
     # A coat has no cape over the shoulders: the body and arms get no cape shadow.
     HB = dict(H, cape_hem=10.0 * H["h"]) if style.get("cape") == "coat" else H
@@ -518,9 +585,16 @@ def paint(atlas_json, out_png, detail="npc"):
         if name.startswith("Leg"):
             paint_leg(t, H, name.endswith("L"), hero)
         elif name == "Body":
-            (paint_proxy_body if proxy else paint_body)(t, HB, hero)
+            if proxy:
+                paint_proxy_body(t, HB, hero)
+            else:
+                paint_body(t, HB, hero, gold_trim=style.get("suit") not in CIVIL_SUITS)
             if style.get("suit") in ("thumb", "civilian"):
                 paint_open_front(t, HB, style.get("shirt"))
+            if baker:
+                paint_apron_bib(t, HB, hero)
+        elif baker and name.startswith("Fore"):
+            paint_bare_fore(t, HB, name.endswith("L"), hero)
         elif name.startswith(("Upper", "Fore")):
             paint_arm(t, HB, name.endswith("L"), name.startswith("Fore"), hero, style)
         elif name == "Cape":

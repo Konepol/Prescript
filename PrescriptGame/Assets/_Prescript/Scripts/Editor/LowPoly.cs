@@ -1053,6 +1053,24 @@ namespace Prescript.EditorTools
             return b;
         }
 
+        /// <summary>
+        /// Hwan the baker, as modelled in Maya (Art/Maya/build_character.py hwan): the local's stout build in a work shirt
+        /// with the sleeves rolled, the apron's skirt on the swinging bones, the baker's cap on the Head bone, short dark
+        /// hair painted on under it.
+        /// </summary>
+        public static Body MayaHwan(Transform parent, string name, Vector3 localPos, float yaw)
+        {
+            const float h = 0.98f;
+            var b = MayaBody(parent, name, "Hwan", localPos, yaw);
+            var go = b.torso.parent.gameObject;
+            b.face = Face(b.head, 0.165f, true);
+            FitHeadPieces(go, b);
+            MayaCape(go, b, 0.3f);
+            MayaCollider(go, h);
+            b.face.SetMood(FaceMood.Neutral);
+            return b;
+        }
+
         /// <summary>Celine, the Proxy, as modelled in Maya: the long open cape, the three-piece suit, silver hair in a low ponytail.</summary>
         public static Body MayaCeline(Transform parent, string name, Vector3 localPos, float yaw)
         {

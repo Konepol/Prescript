@@ -40,6 +40,13 @@ SPECS = {
     "local": dict(name="Local", height=0.98, width=1.16, blindfold=False, cape="coat", hem=0.79, slit=(-26.0, 26.0),
                   brooch=False, suit="civilian", belt=False, buttons=(1.02, 1.12, 1.22), detail="npc",
                   coat={"base": "#5a5148", "shade": "#36302a", "ink": "#100d0a"}, shirt="#8f8b82"),
+    # Hwan, the baker: the local's stout build in a blue-grey work shirt, sleeves rolled to the elbow, an off-white apron
+    # open at the back (its skirt on the swinging bones, the bib painted on the chest) and a white baker's cap.
+    "hwan": dict(name="Hwan", height=0.98, width=1.18, blindfold=False, cape="coat", hem=0.4, slit=(115.0, 245.0),
+                 brooch=False, suit="baker", belt=True, buttons=(), detail="hero", hat="cap",
+                 coat={"base": "#ebe4d2", "shade": "#bdb4a3", "ink": "#4d463d"},
+                 shirt_pal={"base": "#5b6a7c", "shade": "#36404e", "ink": "#0d1118"},
+                 hair={"base": "#6e6a64", "shade": "#48443f", "ink": "#171512"}),   # greying, under the cap
     "celine": dict(name="Celine", height=1.06, width=1.0, blindfold=False, cape="long", slit=(-30.0, 30.0),
                    brooch=False, suit="proxy", belt=False, buttons=(1.08, 1.17, 1.235, 1.3), detail="hero"),
 }
@@ -77,6 +84,11 @@ if COAT:
     CAPE_RX, CAPE_RZ = 16.5 * W, 13.8 * W
 CAPE_COLS = 16
 SLIT = SPEC["slit"]                  # the cape parts here: under Pip's brooch (Maya -X is the right), or down the front
+
+
+def in_slit(phi):
+    """Whether phi lies in the parting; a parting across the back (Hwan's apron) runs past 180."""
+    return SLIT[0] < phi < SLIT[1] or SLIT[0] < phi + 360.0 < SLIT[1]
 OPEN_BELOW = CAPE_TOP + 1.0 if COAT else CAPE_TOP - 4.0 if LONG else CAPE_SHOULDER - 1.0   # the parting runs from this height to the hem
 
 
@@ -93,7 +105,8 @@ def material(name, rgb):
 
 FORMAL = material("M_Formal", (0.05, 0.05, 0.07))
 CLOAK = material("M_Cloak", (0.9, 0.9, 0.86))
-CIVIL = SPEC["suit"] in ("thumb", "civilian")    # outside the Index: no gold anywhere
+CIVIL = SPEC["suit"] in ("thumb", "civilian", "baker")    # outside the Index: no gold anywhere
+BAKER = SPEC["suit"] == "baker"
 GOLD = material("M_Metal", (0.4, 0.4, 0.4)) if CIVIL else material("M_GoldTrim", (0.85, 0.68, 0.3))
 SKIN = material("M_Skin", (0.87, 0.7, 0.55))
 PAINT = material("M_%sPaint" % NAME, (1.0, 1.0, 1.0))   # one painted texture for the whole model (paint_character.py)
@@ -245,8 +258,9 @@ assign(body, FORMAL); parts.append(body)
 if SPEC["belt"]:
     belt = lathe("Belt", [(0.88 * H, body_radius(0.88 * H) + 0.5), (0.93 * H, body_radius(0.93 * H) + 0.5)], 16, zscale=0.72, cap_bottom=False, cap_top=False)
     assign(belt, FORMAL); parts.append(belt)
-    buckle = lathe("Buckle", [(0.885 * H, 2.4), (0.925 * H, 2.4)], 4, (0, 0, (body_radius(0.905 * H) + 0.5) * 0.72 + 0.3), zscale=0.35)
-    assign(buckle, GOLD); parts.append(buckle)
+    buckle = None if BAKER else lathe("Buckle", [(0.885 * H, 2.4), (0.925 * H, 2.4)], 4, (0, 0, (body_radius(0.905 * H) + 0.5) * 0.72 + 0.3), zscale=0.35)
+    if buckle:                         # the baker's apron string has no buckle
+        assign(buckle, GOLD); parts.append(buckle)
 for i, y in enumerate(SPEC["buttons"]):
     b = ball("Button%d" % i, 1.0, (0.0, y * H, body_radius(y * H) * BODY_Z + 0.3), sides=8, rows=6)
     assign(b, GOLD); parts.append(b)
@@ -337,11 +351,11 @@ for k, y in enumerate(cape_rows):
 for k in range(len(cape_rows) - 1):
     for c in range(cape_cols):
         phi = -180.0 + 360.0 * (c + 0.5) / cape_cols
-        if cape_rows[k + 1] < OPEN_BELOW and SLIT[0] < phi < SLIT[1]:
+        if cape_rows[k + 1] < OPEN_BELOW and in_slit(phi):
             continue
         faces.append([index[(k, c)], index[(k, c + 1)], index[(k + 1, c + 1)], index[(k + 1, c)]])
 cut = [-180.0 + 360.0 * (c + 0.5) / cape_cols for c in range(cape_cols)]
-cut = [phi for phi in cut if SLIT[0] < phi < SLIT[1]]
+cut = [phi if phi > SLIT[0] else phi + 360.0 for phi in cut if in_slit(phi)]
 half_col = 180.0 / cape_cols
 SLIT_EDGES = (min(cut) - half_col, max(cut) + half_col)   # where the cloth really ends, on whole columns
 prof = [(y, math.hypot(*cape_point(0.0, y)[0::2])) for y in reversed(cape_rows)]
@@ -368,7 +382,7 @@ for c in range(cape_cols + 1):
         verts.append((x * 1.01, y - 0.4, z * 1.01))
 for c in range(cape_cols):
     phi = -180.0 + 360.0 * (c + 0.5) / cape_cols
-    if SLIT[0] < phi < SLIT[1]:
+    if in_slit(phi):
         continue
     faces.append([2 * c, 2 * c + 2, 2 * c + 3, 2 * c + 1])
 hem = mesh("HemGold", verts, faces, [(c / cape_cols, dy) for c in range(cape_cols + 1) for dy in (0.0, 1.0)])
@@ -397,7 +411,17 @@ if SPEC["blindfold"]:
         mc.makeIdentity(g, apply=True, translate=True, rotate=True)
         assign(g, GOLD)
         blind_parts.append(g)
-if SPEC.get("hat"):                    # a fedora, drawn for the 16 cm skull like the blindfold and shrunk with it
+if SPEC.get("hat") == "cap":           # a baker's cap: a soft white drum, a little fuller at the top, its own piece
+    Y = HEAD_Y
+    crown = lathe("Crown", [(Y + 4.6, 16.5), (Y + 9.0, 16.9), (Y + 13.2, 17.6), (Y + 14.6, 16.2), (Y + 15.2, 9.0)],
+                  20, zscale=1.04, cap_bottom=False, cap_top=True)
+    band = lathe("HatBand", [(Y + 4.4, 16.8), (Y + 6.6, 16.9)], 20, zscale=1.04, cap_bottom=False, cap_top=False)
+    for hp in (crown, band):
+        assign(hp, CLOAK)
+        mc.xform(hp, rotation=(-6, 0, 0), pivots=(0, Y, 0), worldSpace=True)   # set back on the head
+        mc.makeIdentity(hp, apply=True, rotate=True)
+    blind_parts = [crown, band]
+elif SPEC.get("hat"):                  # a fedora, drawn for the 16 cm skull like the blindfold and shrunk with it
     Y = HEAD_Y
     brim = lathe("Brim", [(Y + 5.2, 16.0), (Y + 5.0, 21.5), (Y + 5.6, 25.0), (Y + 6.4, 25.2), (Y + 6.4, 21.5), (Y + 6.8, 16.0)],
                  20, zscale=1.08, cap_bottom=False, cap_top=False)
@@ -441,8 +465,15 @@ if CIVIL:
         TILES[k] = (TILES[k][0], "leather" if k.startswith("Sole") else "metal")
     TILES.update({"Crown": ((1024, 1280, 512, 256), "coat"), "Brim": ((1536, 1280, 512, 256), "coat"),
                   "HatBand": ((1024, 1536, 512, 64), "cloth")})
+if BAKER:                              # shirt sleeves to the elbow, bare forearms and hands, the apron and cap in white
+    for k in ("Body", "UpperL", "UpperR", "Collar"):
+        TILES[k] = (TILES[k][0], "shirt")
+    for k in ("ForeL", "ForeR", "HandL", "HandR", "ThumbL", "ThumbR"):
+        TILES[k] = (TILES[k][0], "skin")
+    for k in ("Belt", "Crown", "HatBand"):
+        TILES[k] = (TILES[k][0], "coat")
 TILES = {k: v for k, v in TILES.items() if mc.objExists(k)}
-TILES["Lining"] = ((0, 1344, 1024, 512), "cloth" if COAT else "white")   # the cape's inside, made from the cape after it faces outward
+TILES["Lining"] = ((0, 1344, 1024, 512), "coat" if BAKER else "cloth" if COAT else "white")   # the cape's inside, made from the cape after it faces outward
 RINGS["Lining"] = RINGS["Cape"]
 PAD = 3
 
@@ -470,7 +501,7 @@ with open(ATLAS_JSON, "w") as f:
                            "h": H, "buttons": [y * H for y in SPEC["buttons"]], "open_below": OPEN_BELOW,
                            "slit_edges": SLIT_EDGES},
                "style": {"suit": SPEC["suit"], "cape": SPEC["cape"], "blindfold": SPEC["blindfold"], "hat": SPEC.get("hat", False),
-                         "coat": SPEC.get("coat"), "shirt": SPEC.get("shirt"),
+                         "coat": SPEC.get("coat"), "shirt": SPEC.get("shirt"), "shirt_pal": SPEC.get("shirt_pal"), "hair": SPEC.get("hair"),
                          "belt": SPEC["belt"]}}, f, indent=1)
 import paint_character
 paint_character.paint(ATLAS_JSON, PNG, detail=SPEC["detail"])

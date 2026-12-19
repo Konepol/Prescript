@@ -38,6 +38,7 @@ namespace Prescript.EditorTools
             BuildThumb("ThumbCapo", new Vector3(-7.6f, 0f, -1.5f), 176f, true);
             MayaThumb(null, "ThumbMaya", new Vector3(-9.8f, 0f, -1.4f), 172f);
             MayaLocal(null, "LocalMaya", new Vector3(-11.8f, 0f, -1.3f), 176f, Mat("M_ConcreteDark"));
+            MayaHwan(null, "HwanMaya", new Vector3(15f, 0f, -1.5f), 184f);
             BuildBuilding(new Vector3(1.5f, 0f, 3.2f));
             BuildLamp(new Vector3(-3.6f, 0f, -2.5f));
             // The Maya building in both painted levels: detailed on the left, plain on the right of the code-built one.
@@ -411,6 +412,17 @@ namespace Prescript.EditorTools
             Vector3 both = (p.position + thumb.position) / 2f + Vector3.up * 1.0f;
             Shot("localmaya_compare", both + Vector3.back * 5.6f + Vector3.up * 0.15f, both, 35f);
             Motion(p, "localmaya", 1.55f);
+            return "Shots in " + ShotDir;
+        }
+
+        /// <summary>The Maya Hwan from all sides, posed and in motion, and beside the code-built one.</summary>
+        public static string HwanMayaShots()
+        {
+            var p = TurnShots("HwanMaya", "hwanmaya", 1f);
+            var local = GameObject.Find("PipMaya").transform;
+            Vector3 both = (p.position + local.position) / 2f + Vector3.up * 1.0f;
+            Shot("hwanmaya_compare", both + Vector3.back * 5.2f + Vector3.up * 0.15f, both, 35f);
+            Motion(p, "hwanmaya", 1.55f);
             return "Shots in " + ShotDir;
         }
 
