@@ -44,7 +44,7 @@ Solo first-person narrative fan game set in Project Moon's City: you are an Inde
 
 ## Look
 - Low-poly world and people, painted with the developer's ToonShade shader (from `G:\Unity Projects\Unity 6.5\ToonShade`) plus ink outlines. Grimy noir Backstreets, cramped and cluttered; mood reference is Library of Ruina's Backstreets, but no Project Moon assets. Gold is only for the Index.
-- Claude builds every character and environment piece in Unity.
+- Claude models every character, building and prop in Maya, by script in `Art/Maya`, and paints them there; Unity only places them and adds the outlines and highlights.
 - Faces are separate eye and mouth images floating in front of the head, Roblox-style, with a blink and expression swaps at story beats.
 - Stylized adult proportions, about six heads tall.
 - Proselytes: no hood; short white cloak with a stand-up collar to the chin and gold trim, on bones so it swings; black blindfold with gold trim; longsword sheathed at the hip, drawn only while attack is held.
@@ -56,4 +56,4 @@ Solo first-person narrative fan game set in Project Moon's City: you are an Inde
 - Each character is one connected model. Anything that comes off stays a separate piece: swords, sheaths, held items, things removed in the story, and the face images.
 - Parts of a model should not clip through each other, or only slightly.
 - Show one small sample first. Move to a bigger sample or a rollout only after the developer confirms that style.
-- Every element placed in the game (buildings, props, people, lights) is a clean, usable model, ideally a prefab, that can be moved, rotated and scaled by hand in Unity, and a rebuild keeps those changes. The meshes themselves needn't be editable in Unity; hair and other models may be made in Maya or another 3D app. (The hub builder still deletes and rebuilds the whole scene, so this is open work.)
+- Every element placed in the game (buildings, props, people, lights) is a clean, usable model, ideally a prefab, that can be moved, rotated and scaled by hand in Unity, and a rebuild keeps those changes. The meshes themselves needn't be editable in Unity; they are built in Maya. (The hub builder still deletes and rebuilds the whole scene, so this is open work.)

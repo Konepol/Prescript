@@ -27,6 +27,7 @@ The game's design and art rules are in the repo's `CLAUDE.md`. This skill covers
 - `Scripts/Editor/Playtest.cs`: scripted nights.
 - `Scripts/Runtime/`: gameplay (`Prescripts/`, `World/`, `Player/`, `Core/`, `UI/`, `Audio/`).
 - `Shaders/ToonShade/`: the developer's painted shader (copied from their ToonShade project), used on everything but the wet ground.
+- `Art/Maya/`: the Maya build scripts (`build_character.py`, `build_backstreet.py`, `build_props.py`, `build_lamp.py`, `build_bakery.py`), run headless with mayapy; they write the models and painted textures into `Assets/_Prescript/Models`.
 
 ## Unity from the command line
 Run from `PrescriptGame` (see the `unity-cli` guide in the `unity:using-unity` skill):
