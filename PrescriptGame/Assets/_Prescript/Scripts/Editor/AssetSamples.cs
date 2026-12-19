@@ -18,6 +18,13 @@ namespace Prescript.EditorTools
         const string ScenePath = "Assets/_Prescript/Scenes/AssetSamples.unity";
         const string ShotDir = "Temp/AssetSamples";
 
+        static Transform Deep(Transform root, string name)
+        {
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                if (t.name == name) return t;
+            return null;
+        }
+
         [MenuItem("Prescript/Build Asset Samples")]
         public static string Build()
         {
@@ -329,7 +336,7 @@ namespace Prescript.EditorTools
             ProselyteCostume(body);
             SheathedSword(body);
             var drawn = Longsword("DrawnSword", body.armR);
-            MergeBody(root, "Proselyte", drawn, root.Find("Torso/Sheath/SheathedSword"));
+            MergeBody(root, "Proselyte", drawn, Deep(root, "SheathedSword"));
             drawn.gameObject.SetActive(false);
         }
 
@@ -526,12 +533,12 @@ namespace Prescript.EditorTools
 
         /// <summary>
         /// The same walk, stop, turn and run as <see cref="WalkFilm"/>, played by a character's keyed clips
-        /// (<see cref="ClipLocomotion"/>): frames go to film/new_###.jpg, beside a WalkFilm take's old_###.jpg.
+        /// (<see cref="ClipMotion"/>): frames go to film/new_###.jpg, beside a WalkFilm take's old_###.jpg.
         /// </summary>
         public static string ClipFilm(string person = "PipMayaAnim", float eye = 1.55f)
         {
             var who = GameObject.Find(person).transform;
-            var loco = who.GetComponent<ClipLocomotion>();
+            var loco = who.GetComponent<ClipMotion>();
             var bones = who.GetComponentsInChildren<Transform>();
             var rest = new Quaternion[bones.Length];
             var restPos = new Vector3[bones.Length];
@@ -561,6 +568,60 @@ namespace Prescript.EditorTools
             }
             loco.enabled = false;
             loco.enabled = true;
+            for (int i = 0; i < bones.Length; i++) (bones[i].localRotation, bones[i].localPosition) = (rest[i], restPos[i]);
+            who.SetPositionAndRotation(home, homeRot);
+            return $"{f} frames in {ShotDir}/film";
+        }
+
+        /// <summary>
+        /// Films a character's clips from a script of steps separated by ';': "walk:secs:speed", "turn:secs:degrees",
+        /// "play:Name", "hold:Name:secs", "stand:secs", "base:Name:secs", "wait:secs". Frames go to film/{prefix}_###.jpg.
+        /// </summary>
+        public static string MotionFilm(string person, string steps, string prefix = "new", float eye = 1.55f, float side = 4.2f, float camYaw = 0f)
+        {
+            var who = GameObject.Find(person).transform;
+            var motion = who.GetComponent<ClipMotion>();
+            var bones = who.GetComponentsInChildren<Transform>();
+            var rest = new Quaternion[bones.Length];
+            var restPos = new Vector3[bones.Length];
+            for (int i = 0; i < bones.Length; i++) (rest[i], restPos[i]) = (bones[i].localRotation, bones[i].localPosition);
+            Vector3 home = who.position;
+            Quaternion homeRot = who.rotation;
+            who.SetPositionAndRotation(new Vector3(-10f, 0f, -7f), Quaternion.Euler(0f, 90f, 0f));
+            motion.Build();
+            const float dt = 1f / 30f;
+            float speed = 0f, yaw = 90f, yawVel = 0f, targetYaw = 90f;
+            Vector3 camDir = Quaternion.Euler(0f, camYaw, 0f) * -who.right;
+            int f = 0;
+            foreach (var step in steps.Split(';'))
+            {
+                var a = step.Split(':');
+                string kind = a[0];
+                float secs = a.Length > 1 && float.TryParse(a[1], out var x) ? x : 0f;
+                float target = 0f;
+                switch (kind)
+                {
+                    case "walk": target = float.Parse(a[2]); break;
+                    case "turn": targetYaw += float.Parse(a[2]); break;
+                    case "play": motion.Play(a[1]); secs = motion.Length(a[1]) + 0.5f; break;
+                    case "hold": motion.Hold(a[1]); secs = float.Parse(a[2]); break;
+                    case "stand": motion.Stand(); break;
+                    case "base": motion.SetBase(a[1]); secs = float.Parse(a[2]); break;
+                    case "nobase": motion.SetBase(null); break;
+                }
+                for (float t = 0f; t < secs; t += dt, f++)
+                {
+                    speed = Mathf.MoveTowards(speed, target, (target > 3f || speed > 3f ? 7f : 2.6f) * dt);
+                    yaw = Mathf.SmoothDampAngle(yaw, targetYaw, ref yawVel, 0.16f, 480f, dt);
+                    who.rotation = Quaternion.Euler(0f, yaw, 0f);
+                    who.position += who.forward * speed * dt;
+                    motion.Tick(dt);
+                    Vector3 at = who.position + Vector3.up * (eye * 0.55f);
+                    BakedShot(who, $"film/{prefix}_{f:000}", at + camDir * side + Vector3.up * 0.4f, at, 42f, 480, 360);
+                }
+            }
+            motion.enabled = false;
+            motion.enabled = true;
             for (int i = 0; i < bones.Length; i++) (bones[i].localRotation, bones[i].localPosition) = (rest[i], restPos[i]);
             who.SetPositionAndRotation(home, homeRot);
             return $"{f} frames in {ShotDir}/film";
@@ -628,7 +689,7 @@ namespace Prescript.EditorTools
             ProselyteCostume(body, 0.97f);
             SheathedSword(body);
             var blindfold = body.head.Find("Blindfold");
-            MergeBody(root, "Pip", root.Find("Torso/Sheath/SheathedSword"), blindfold);
+            MergeBody(root, "Pip", Deep(root, "SheathedSword"), blindfold);
             var wearer = root.gameObject.AddComponent<BlindfoldWearer>();
             wearer.blindfold = blindfold.gameObject;
             wearer.eyes = body.face.eyes;
@@ -661,7 +722,7 @@ namespace Prescript.EditorTools
             ProselyteCostume(body, h, blindfold: false, cape: CapeSpec.Proxy);
             ProxyCollar(body, h);
             SheathedSword(body, h);
-            MergeBody(root, "Celine", root.Find("Torso/Sheath/SheathedSword"));
+            MergeBody(root, "Celine", Deep(root, "SheathedSword"));
             body.face.SetMood(FaceMood.Neutral);
         }
 
@@ -834,7 +895,7 @@ namespace Prescript.EditorTools
             sword.localRotation = Quaternion.FromToRotation(Vector3.down, dir);
             sword.localPosition = new Vector3(0f, -0.62f, 0.01f) + sword.localRotation * new Vector3(0f, 0.07f, 0f);
             sword.gameObject.SetActive(drawn);
-            proselyte.Find("Torso/Sheath/SheathedSword").gameObject.SetActive(!drawn);
+            Deep(proselyte, "SheathedSword").gameObject.SetActive(!drawn);
         }
 
         // ---------------------------------------------------------------- building

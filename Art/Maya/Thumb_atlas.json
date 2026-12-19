@@ -974,6 +974,8 @@
   "hat": true,
   "coat": null,
   "shirt": null,
+  "shirt_pal": null,
+  "hair": null,
   "belt": true
  }
 }

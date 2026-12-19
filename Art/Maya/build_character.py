@@ -68,6 +68,8 @@ KNEE_Y = HIP_Y - 0.36 * H
 SHOULDER_Y = 1.4 * H
 ELBOW_Y = SHOULDER_Y - 0.3 * H
 WRIST_Y = ELBOW_Y - 0.27 * H
+ANKLE_Y = 8.0                        # the ankle, where the shoe meets the leg
+WAIST_Y = 0.93 * H                   # where the chest's weight hands over to the pelvis's
 HEAD_Y = 1.47 * H + 17.0
 HEAD_R = 14.0                        # skull radius: about six heads to the body (the art bible's proportions)
 HEAD_K = HEAD_R / 16.0               # the hair and blindfold were drawn for a 16 cm skull
@@ -538,17 +540,22 @@ fn_lin.setUVs([(lx_ + (u * ATLAS - cx_) * lw_ / cw_) / ATLAS for u in us],
               [1 - (ly_ + ((1 - v) * ATLAS - cy_) * lh_ / ch_) / ATLAS for v in vs])
 assign(lining, PAINT)
 parts.append(lining)
-TAGS = {"cape": (1, 0, 0), "arm": (0, 1, 0), "head": (0, 0, 1), "leg": (1, 1, 0), "body": (0, 0, 0)}
+TAGS = {"cape": (1, 0, 0), "arm": (0, 1, 0), "head": (0, 0, 1), "leg": (1, 1, 0), "body": (0, 0, 0),
+        "foot": (0, 1, 1), "hand": (1, 0, 1)}
 
 
 def tag_of(p):
     if p in ("Cape", "Lining", "Collar", "CollarGold", "HemGold", "Brooch"):
         return "cape" if p in ("Cape", "Lining", "HemGold") else "body"
-    if p.startswith(("Upper", "Fore", "Hand", "Thumb")):
+    if p.startswith(("Hand", "Thumb")):
+        return "hand"
+    if p.startswith(("Upper", "Fore")):
         return "arm"
     if p == "Skull":
         return "head"
-    if p.startswith(("Leg", "Shoe", "Sole")):
+    if p.startswith(("Shoe", "Sole")):
+        return "foot"
+    if p.startswith("Leg"):
         return "leg"
     return "body"
 
@@ -562,24 +569,32 @@ if blindfold:
     mc.polySoftEdge(blindfold, angle=60, constructionHistory=False)
 
 # ---------------------------------------------------------------- the skeleton
+# Torso is the root, at the feet, and carries the chest, arms and head. The Pelvis hangs from it at hip height and
+# carries the legs, so the hips can tilt and twist against the shoulders; a coat's skirt hangs from the pelvis too.
+# Feet turn at the ankle (heel strike, toe off) and hands at the wrist (so they can drag behind the forearm).
 mc.select(clear=True)
 torso = mc.joint(name="Torso", position=(0, 0, 0))
 joints = {"Torso": torso}
+mc.select(torso)
+pelvis = mc.joint(name="Pelvis", position=(0, HIP_Y, 0))
+joints["Pelvis"] = mc.ls(pelvis, long=True)[0]
 for side, tag in ((1, "L"), (-1, "R")):
-    mc.select(torso)
+    mc.select(joints["Pelvis"])
     hip = mc.joint(name="Hip" + tag, position=(LEG_X * side, HIP_Y, 0))
     knee = mc.joint(name="Knee", position=(LEG_X * side, KNEE_Y, 0))
-    joints["Hip" + tag], joints["Knee" + tag] = hip, mc.ls(knee, long=True)[0]
+    foot = mc.joint(name="Foot", position=(LEG_X * side, ANKLE_Y, 0))
+    joints["Hip" + tag], joints["Knee" + tag], joints["Foot" + tag] = mc.ls(hip, long=True)[0], mc.ls(knee, long=True)[0], mc.ls(foot, long=True)[0]
     mc.select(torso)
     arm = mc.joint(name="Arm" + tag, position=(ARM_X * side, SHOULDER_Y, 0))
     elbow = mc.joint(name="Elbow", position=(ARM_X * side, ELBOW_Y, 0))
-    joints["Arm" + tag], joints["Elbow" + tag] = arm, mc.ls(elbow, long=True)[0]
+    hand = mc.joint(name="Hand", position=(ARM_X * side, WRIST_Y, 0))
+    joints["Arm" + tag], joints["Elbow" + tag], joints["Hand" + tag] = arm, mc.ls(elbow, long=True)[0], mc.ls(hand, long=True)[0]
 mc.select(torso)
 joints["Head"] = mc.joint(name="Head", position=(0, HEAD_Y, 0))
 cape_bones = []
 for i in range(CAPE_COLS):
     phi = -180.0 + 360.0 * (i + 0.5) / CAPE_COLS
-    mc.select(torso)
+    mc.select(joints["Pelvis"] if COAT else torso)
     b0 = mc.joint(name="Cape_%02d" % i, position=cape_point(phi, CAPE_SHOULDER))
     b1 = mc.joint(name="Cape_%02d_1" % i, position=cape_point(phi, CAPE_MID))
     mc.joint(name="Cape_%02d_End" % i, position=cape_point(phi, CAPE_HEM))
@@ -614,9 +629,11 @@ colors = fn_mesh.getVertexColors()
 for v, p in enumerate(points):
     c = colors[v]
     w = {}
-    if c.r > 0.5 and c.g < 0.5:                        # the cape skirt: two chains, upper or lower bone by height
+    kind = (c.r > 0.5, c.g > 0.5, c.b > 0.5)
+    side = "L" if p.x > 0 else "R"
+    if kind == (True, False, False):                   # the cape skirt: two chains, upper or lower bone by height
         if p.y > CAPE_SHOULDER + 0.5:
-            w[jidx(torso)] = 1.0
+            w[jidx(joints["Pelvis"] if COAT else torso)] = 1.0
         else:
             if COAT:
                 rx, zf, zb = coat_radii(p.y)
@@ -633,22 +650,33 @@ for v, p in enumerate(points):
                 b0, b1, _ = cape_bones[i]
                 w[jidx(b0)] = w.get(jidx(b0), 0.0) + wt * (1 - low)
                 w[jidx(b1)] = w.get(jidx(b1), 0.0) + wt * low
-    elif c.b > 0.5:
+    elif kind == (False, False, True):
         w[jidx(joints["Head"])] = 1.0
-    elif c.g > 0.5 and c.r < 0.5:
-        tag = "L" if p.x > 0 else "R"
+    elif kind == (True, False, True):                  # hand and thumb
+        w[jidx(joints["Hand" + side])] = 1.0
+    elif kind == (False, True, True):                  # shoe and sole
+        w[jidx(joints["Foot" + side])] = 1.0
+    elif kind == (False, True, False):                 # upper arm and forearm; the cuff follows the hand a little
         t = smoothstep(ELBOW_Y + 4, ELBOW_Y - 4, p.y)
-        w[jidx(joints["Arm" + tag])] = 1 - t
-        w[jidx(joints["Elbow" + tag])] = t
-    elif c.r > 0.5 and c.g > 0.5:
-        tag = "L" if p.x > 0 else "R"
+        wrist = smoothstep(WRIST_Y + 3, WRIST_Y - 1, p.y) * 0.5
+        w[jidx(joints["Arm" + side])] = 1 - t
+        w[jidx(joints["Elbow" + side])] = t - wrist
+        if wrist > 0:
+            w[jidx(joints["Hand" + side])] = wrist
+    elif kind == (True, True, False):                  # the leg: pelvis, thigh, shin, and the ankle into the foot
         t = smoothstep(KNEE_Y + 5, KNEE_Y - 5, p.y)
         top = smoothstep(HIP_Y + 2, HIP_Y - 8, p.y)
-        w[jidx(joints["Hip" + tag])] = (1 - t) * top
-        w[jidx(joints["Knee" + tag])] = t
-        w[jidx(torso)] = (1 - t) * (1 - top)
-    else:
-        w[jidx(torso)] = 1.0
+        ankle = smoothstep(ANKLE_Y + 5, ANKLE_Y - 1, p.y)
+        w[jidx(joints["Hip" + side])] = (1 - t) * top
+        w[jidx(joints["Knee" + side])] = t * (1 - ankle)
+        w[jidx(joints["Pelvis"])] = (1 - t) * (1 - top)
+        if ankle > 0:
+            w[jidx(joints["Foot" + side])] = ankle
+    else:                                              # the body: chest above the waist, pelvis below
+        low = smoothstep(WAIST_Y + 0.06 * H, WAIST_Y - 0.06 * H, p.y)
+        w[jidx(torso)] = 1 - low
+        if low > 0:
+            w[jidx(joints["Pelvis"])] = low
     # keep the two strongest, as the game skins with two bones
     top2 = sorted(w.items(), key=lambda kv: -kv[1])[:2]
     total = sum(val for _, val in top2) or 1.0

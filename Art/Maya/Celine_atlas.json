@@ -917,6 +917,11 @@
   "suit": "proxy",
   "cape": "long",
   "blindfold": false,
+  "hat": false,
+  "coat": null,
+  "shirt": null,
+  "shirt_pal": null,
+  "hair": null,
   "belt": false
  }
 }

@@ -1,0 +1,161 @@
+{
+ "fps": 30,
+ "walkSpeed": 1.1571,
+ "runSpeed": 4.0879,
+ "clips": [
+  {
+   "name": "Idle",
+   "start": 0,
+   "frames": 120,
+   "loop": true,
+   "speed": 0.0
+  },
+  {
+   "name": "Walk",
+   "start": 130,
+   "frames": 32,
+   "loop": true,
+   "speed": 1.1571
+  },
+  {
+   "name": "Run",
+   "start": 172,
+   "frames": 18,
+   "loop": true,
+   "speed": 4.0879
+  },
+  {
+   "name": "Stop",
+   "start": 200,
+   "frames": 30,
+   "loop": false,
+   "speed": 0.0
+  },
+  {
+   "name": "Bow",
+   "start": 239,
+   "frames": 48,
+   "loop": false,
+   "speed": 0.0
+  },
+  {
+   "name": "Receive",
+   "start": 296,
+   "frames": 66,
+   "loop": false,
+   "speed": 0.0
+  },
+  {
+   "name": "Drop",
+   "start": 371,
+   "frames": 54,
+   "loop": false,
+   "speed": 0.0
+  },
+  {
+   "name": "Kneel",
+   "start": 434,
+   "frames": 36,
+   "loop": false,
+   "speed": 0.0
+  },
+  {
+   "name": "KneelHold",
+   "start": 479,
+   "frames": 90,
+   "loop": true,
+   "speed": 0.0
+  },
+  {
+   "name": "Cower",
+   "start": 579,
+   "frames": 18,
+   "loop": false,
+   "speed": 0.0
+  },
+  {
+   "name": "CowerHold",
+   "start": 606,
+   "frames": 60,
+   "loop": true,
+   "speed": 0.0
+  },
+  {
+   "name": "Fall",
+   "start": 676,
+   "frames": 42,
+   "loop": false,
+   "speed": 0.0
+  },
+  {
+   "name": "FallHold",
+   "start": 727,
+   "frames": 90,
+   "loop": true,
+   "speed": 0.0
+  },
+  {
+   "name": "Lunge",
+   "start": 827,
+   "frames": 26,
+   "loop": false,
+   "speed": 0.0
+  },
+  {
+   "name": "Laugh",
+   "start": 862,
+   "frames": 46,
+   "loop": false,
+   "speed": 0.0
+  },
+  {
+   "name": "Nod",
+   "start": 917,
+   "frames": 24,
+   "loop": false,
+   "speed": 0.0
+  },
+  {
+   "name": "Talk",
+   "start": 950,
+   "frames": 120,
+   "loop": true,
+   "speed": 0.0
+  },
+  {
+   "name": "Listen",
+   "start": 1080,
+   "frames": 150,
+   "loop": true,
+   "speed": 0.0
+  },
+  {
+   "name": "Smoke",
+   "start": 1240,
+   "frames": 270,
+   "loop": true,
+   "speed": 0.0
+  },
+  {
+   "name": "Sit",
+   "start": 1520,
+   "frames": 240,
+   "loop": true,
+   "speed": 0.0
+  },
+  {
+   "name": "Sweep",
+   "start": 1770,
+   "frames": 78,
+   "loop": true,
+   "speed": 0.0
+  },
+  {
+   "name": "Vendor",
+   "start": 1858,
+   "frames": 360,
+   "loop": true,
+   "speed": 0.0
+  }
+ ]
+}

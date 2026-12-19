@@ -37,6 +37,7 @@ namespace Prescript
         Vector3 torsoRest;
         Quaternion torsoRestRot;
         Gait gait;
+        ClipMotion motion;
         Collider[] colliders;
 
         void Awake()
@@ -48,7 +49,8 @@ namespace Prescript
                 torsoRest = torso.localPosition;
                 torsoRestRot = torso.localRotation;
             }
-            gait = new Gait(transform, torso);
+            motion = GetComponent<ClipMotion>();
+            if (!motion) gait = new Gait(transform, torso);
             colliders = GetComponentsInChildren<Collider>(true);
         }
 
@@ -86,7 +88,8 @@ namespace Prescript
                 if (errand.goInside)
                 {
                     SetInside(true);
-                    gait.Reset();
+                    gait?.Reset();
+                    if (motion) motion.ResetMotion();
                 }
                 float until = Time.time + errand.linger;
                 while (Time.time < until || halted) yield return null;
@@ -131,7 +134,7 @@ namespace Prescript
 
         void Update()
         {
-            if (!torso || Inside) return;
+            if (!torso || Inside || motion) return;       // a Maya character's clips step for it
             gait.Tick(Time.deltaTime, out var stepPos, out var stepTilt);
             torso.localPosition = torsoRest + stepPos;
             // While halted the body is someone else's to move (taking a loaf, a bow), so only the walk tilts it.

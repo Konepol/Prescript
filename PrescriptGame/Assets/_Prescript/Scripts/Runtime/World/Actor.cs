@@ -4,9 +4,10 @@ using UnityEngine;
 namespace Prescript
 {
     /// <summary>
-    /// A scripted placeholder person for P4–P6 and the endings: placed, walked, made to follow, and posed
-    /// (cower, kneel, fall, lunge, laugh, nod). Straight-line movement only: the scenes keep paths clear. They ease into
-    /// a walk and slow before they arrive, turn with the head leading, and the step itself is the <see cref="Gait"/>.
+    /// A scripted person for P4–P6 and the endings: placed, walked, made to follow, and posed (cower, kneel, fall,
+    /// lunge, laugh, nod). Straight-line movement only: the scenes keep paths clear. They ease into a walk and slow
+    /// before they arrive. A character made in Maya moves by its keyed clips (<see cref="ClipMotion"/>); a code-built
+    /// one steps with the <see cref="Gait"/> and is posed by turning its torso.
     /// </summary>
     public class Actor : MonoBehaviour
     {
@@ -31,6 +32,7 @@ namespace Prescript
         FaceDecal faceDecal;
         float beam;
         Gait gait;
+        ClipMotion motion;
 
         public bool Moving { get; private set; }
         public Transform Torso => torso;
@@ -45,7 +47,8 @@ namespace Prescript
             HeadTransform = torso.Find("Head");
             if (!HeadTransform) HeadTransform = torso;
             faceDecal = GetComponentInChildren<FaceDecal>(true);
-            gait = new Gait(transform, torso);
+            motion = GetComponent<ClipMotion>();
+            if (!motion) gait = new Gait(transform, torso);
             if (restMood == FaceMood.Neutral && faceDecal) restMood = faceDecal.Mood; // a face built with a mood keeps it
             ShowMood();
         }
@@ -76,6 +79,7 @@ namespace Prescript
             transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
             curSpeed = yawVel = 0f;
             gait?.Reset();
+            if (motion) motion.ResetMotion();
         }
 
         public void Place(Transform mark) => Place(mark.position, mark.eulerAngles.y);
@@ -117,11 +121,25 @@ namespace Prescript
         public void Cower() => SetPose(Pose.Cower);
         public void Kneel() => SetPose(Pose.Kneel);
         public void Fall() => SetPose(Pose.Fallen);
-        public void Lunge() => lunge = 1f;
-        public void Laugh() { laugh = 1.4f; ShowMood(); }
+        public void Lunge()
+        {
+            lunge = 1f;
+            if (motion) motion.Play("Lunge", 0.08f);
+        }
+
+        public void Laugh()
+        {
+            laugh = motion ? Mathf.Max(1.4f, motion.Length("Laugh")) : 1.4f;
+            if (motion) motion.Play("Laugh");
+            ShowMood();
+        }
         /// <summary>A smile for a while, without the laugh's shaking (a sale, a greeting).</summary>
         public void Beam(float seconds) { beam = seconds; ShowMood(); }
-        public void Nod() => nod = 1f;
+        public void Nod()
+        {
+            nod = 1f;
+            if (motion) motion.Play("Nod", 0.1f);
+        }
         public void Hide() => gameObject.SetActive(false);
         public void Show() => gameObject.SetActive(true);
 
@@ -134,6 +152,16 @@ namespace Prescript
                 case Pose.Kneel: posePos = new Vector3(0f, -0.55f, 0f); poseRot = Quaternion.Euler(18f, 0f, 0f); break;
                 case Pose.Fallen: posePos = new Vector3(0f, 0.22f, 0.2f); poseRot = Quaternion.Euler(-88f, 0f, 12f); break;
                 default: posePos = Vector3.zero; poseRot = Quaternion.identity; break;
+            }
+            if (motion)
+            {
+                switch (p)
+                {
+                    case Pose.Cower: motion.Hold("Cower", 0.08f); break;
+                    case Pose.Kneel: motion.Hold("Kneel"); break;
+                    case Pose.Fallen: motion.Hold("Fall", 0.06f); break;
+                    default: motion.Stand(); break;
+                }
             }
             ShowMood();
         }
@@ -201,6 +229,7 @@ namespace Prescript
             if (beam > 0f && (beam = Mathf.MoveTowards(beam, 0f, dt)) == 0f) ShowMood();
             float shake = laugh > 0f ? Mathf.Sin(Time.time * 38f) * 2.5f * Mathf.Min(1f, laugh) : 0f;
             nod = Mathf.MoveTowards(nod, 0f, dt * 1.3f);
+            if (motion) return;             // the clips pose the body
             float n = Mathf.Sin(nod * Mathf.PI);
 
             // The pose eases in; the step goes on top of it unsmoothed, so its rise and fall keep their snap.

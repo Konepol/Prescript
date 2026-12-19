@@ -406,8 +406,9 @@ namespace Prescript
 
         void SheathedOnCeline(bool shown)
         {
-            var sheathed = celine ? celine.transform.Find("Torso/Sheath/SheathedSword") : null;
-            if (sheathed) sheathed.gameObject.SetActive(shown);
+            if (!celine) return;
+            foreach (var t in celine.GetComponentsInChildren<Transform>(true))
+                if (t.name == "SheathedSword") t.gameObject.SetActive(shown);
         }
     }
 }

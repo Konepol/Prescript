@@ -948,7 +948,7 @@ namespace Prescript.EditorTools
                 case LocalLife.Activity.Smoke:
                 {
                     var life = Person($"Local_Smoker_{n}", pos - facing * 0.35f, yaw, out var torso);
-                    torso.localRotation *= Quaternion.Euler(-7f, 0f, 0f); // leaning back on the wall
+                    if (!life.GetComponent<ClipMotion>()) torso.localRotation *= Quaternion.Euler(-7f, 0f, 0f); // leaning back on the wall
                     var hand = torso.Find("ArmR/Elbow");
                     if (hand)
                     {
@@ -961,14 +961,15 @@ namespace Prescript.EditorTools
                 case LocalLife.Activity.Sit:
                 {
                     var life = Person($"Local_Sitting_{n}", pos, yaw, out var torso);
+                    bool keyed = life.GetComponent<ClipMotion>();             // the Sit clip seats them itself
                     var hipL = torso.Find("HipL");
                     float hipH = hipL ? hipL.position.y - pos.y : 0.9f;
                     float seat = 0.46f;
-                    torso.position -= Vector3.up * (hipH - seat);
+                    if (!keyed) torso.position -= Vector3.up * (hipH - seat);
                     foreach (var hip in new[] { "HipL", "HipR" })
                     {
                         var hp = torso.Find(hip);
-                        if (!hp) continue;
+                        if (!hp || keyed) continue;
                         hp.localRotation *= Quaternion.Euler(-84f, hip == "HipL" ? 6f : -6f, 0f);
                         var knee = hp.Find("Knee");
                         if (knee) knee.localRotation *= Quaternion.Euler(84f, 0f, 0f);

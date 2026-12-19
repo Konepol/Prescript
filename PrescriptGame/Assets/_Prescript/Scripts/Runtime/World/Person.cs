@@ -18,11 +18,13 @@ namespace Prescript
         public Vector3 Head => transform.position + Vector3.up * headHeight;
 
         Walker walker;
+        ClipMotion motion;
 
         void Awake()
         {
             Interactable = GetComponent<Interactable>();
             walker = GetComponent<Walker>();
+            motion = GetComponent<ClipMotion>();
             if (heldLoaf) heldLoaf.gameObject.SetActive(false);
         }
 
@@ -67,7 +69,17 @@ namespace Prescript
 
         IEnumerator BowThenGoOn()
         {
-            yield return Bow();
+            if (motion && motion.Has("Receive"))
+            {
+                // Reaches for it, draws it in and bows over it: the keyed clip.
+                FaceDecal.Set(this, FaceMood.Smile);
+                motion.Play("Receive", 0.2f);
+                yield return new WaitForSeconds(motion.Length("Receive") * 0.5f);
+                FaceDecal.Set(this, FaceMood.Closed);
+                yield return new WaitForSeconds(motion.Length("Receive") * 0.4f);
+                FaceDecal.Set(this, FaceMood.Smile);
+            }
+            else yield return Bow();
             yield return new WaitForSeconds(0.8f);
             if (walker) walker.Resume(); // carries the loaf home
         }
@@ -77,6 +89,12 @@ namespace Prescript
             FaceDecal.Set(this, FaceMood.Smile);
             yield return new WaitForSeconds(0.5f);
             FaceDecal.Set(this, FaceMood.Closed);
+            if (motion && motion.Play("Bow", 0.2f))
+            {
+                yield return new WaitForSeconds(motion.Length("Bow"));
+                FaceDecal.Set(this, FaceMood.Smile);
+                yield break;
+            }
             var rest = torso.localRotation;
             for (float t = 0f; t < 1f; t += Time.deltaTime / 1.6f)
             {
@@ -101,7 +119,8 @@ namespace Prescript
             if (!heldLoaf) yield break;
             heldLoaf.gameObject.SetActive(true);
             FaceDecal.Set(this, FaceMood.Worried);
-            yield return new WaitForSeconds(0.9f);
+            bool keyed = motion && motion.Play("Drop", 0.2f);
+            yield return new WaitForSeconds(keyed ? 1.05f : 0.9f);       // the clip's hands open at about a second
             heldLoaf.SetParent(null, true);
             var col = heldLoaf.gameObject.AddComponent<CapsuleCollider>();
             col.direction = 1;

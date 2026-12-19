@@ -4,8 +4,9 @@ namespace Prescript
 {
     /// <summary>
     /// A local going about their own evening: chatting, smoking against a wall, sitting on a crate, sweeping a
-    /// shopfront or minding a stall. The pose is set when the person is built (and can be adjusted by hand); this
-    /// only adds the small repeating motion on top, so the street never looks posed.
+    /// shopfront or minding a stall. A character made in Maya plays its keyed loop for the activity
+    /// (<see cref="ClipMotion"/>) and this only turns them to their partner, walks the sweeper along and lights the
+    /// ember; a code-built one gets the small repeating motion here on top of the pose set when it was built.
     /// </summary>
     public class LocalLife : MonoBehaviour
     {
@@ -25,6 +26,7 @@ namespace Prescript
         Vector3 start, emberScale;
         FaceDecal face;
         Limbs limbs;
+        ClipMotion motion;
         float phase, talkUntil, quietUntil, smileUntil;
         bool talking;
 
@@ -42,6 +44,7 @@ namespace Prescript
             if (ember) emberScale = ember.localScale;
             face = GetComponentInChildren<FaceDecal>(true);
             limbs = Limbs.Find(torso);
+            motion = GetComponent<ClipMotion>();
             phase = Random.value * 20f;
             quietUntil = Time.time + Random.Range(0.5f, 3f);
         }
@@ -49,6 +52,11 @@ namespace Prescript
         void Update()
         {
             float t = Time.time + phase;
+            if (motion)
+            {
+                Keyed(t);
+                return;
+            }
             switch (activity)
             {
                 case Activity.Chat: Chat(t); break;
@@ -57,6 +65,58 @@ namespace Prescript
                 case Activity.Sweep: Sweep(t); break;
                 case Activity.Vendor: Vendor(t); break;
             }
+        }
+
+        void Keyed(float t)
+        {
+            switch (activity)
+            {
+                case Activity.Chat:
+                    TakeTurns();
+                    FacePartner();
+                    motion.SetBase(talking ? "Talk" : "Listen", 0.6f);
+                    Smiles();
+                    break;
+                case Activity.Smoke:
+                    motion.SetBase("Smoke");
+                    // The clip's draw: the hand comes up over 0.9 s, stays to 2.6 s, goes down by 3.5 s.
+                    float c = motion.BaseTime % 9f;
+                    float up = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(c / 0.9f) * (1f - Mathf.Clamp01((c - 2.6f) / 0.9f)));
+                    if (ember) ember.localScale = emberScale * (1f + up * 0.8f);
+                    break;
+                case Activity.Sit: motion.SetBase("Sit"); break;
+                case Activity.Sweep:
+                    motion.SetBase("Sweep");
+                    transform.position = start + transform.right * (Mathf.Sin(t * 0.12f) * sweepReach * 0.5f);
+                    break;
+                case Activity.Vendor: motion.SetBase("Vendor"); break;
+            }
+        }
+
+        void TakeTurns()
+        {
+            if (talking && Time.time > talkUntil) { talking = false; quietUntil = Time.time + Random.Range(1.5f, 4f); }
+            else if (!talking && Time.time > quietUntil) { talking = true; talkUntil = Time.time + Random.Range(2f, 5f); }
+        }
+
+        void FacePartner()
+        {
+            if (!partner) return;
+            var to = partner.position - transform.position;
+            to.y = 0f;
+            if (to.sqrMagnitude > 0.01f)
+                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(to), Time.deltaTime * 2f);
+        }
+
+        void Smiles()
+        {
+            // Now and then the story lands.
+            if (face && talking && Time.time > smileUntil + 6f && Random.value < Time.deltaTime * 0.12f)
+            {
+                face.SetMood(FaceMood.Smile);
+                smileUntil = Time.time + 1.6f;
+            }
+            if (face && smileUntil > 0f && Time.time > smileUntil) { face.SetMood(FaceMood.Neutral); smileUntil = 0f; }
         }
 
         void Chat(float t)

@@ -823,6 +823,8 @@
    "ink": "#100d0a"
   },
   "shirt": "#8f8b82",
+  "shirt_pal": null,
+  "hair": null,
   "belt": false
  }
 }

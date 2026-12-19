@@ -954,6 +954,11 @@
   "suit": "proselyte",
   "cape": "short",
   "blindfold": true,
+  "hat": false,
+  "coat": null,
+  "shirt": null,
+  "shirt_pal": null,
+  "hair": null,
   "belt": true
  }
 }

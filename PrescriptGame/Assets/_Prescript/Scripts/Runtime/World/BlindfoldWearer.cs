@@ -40,7 +40,9 @@ namespace Prescript
             if (eyes) eyes.gameObject.SetActive(!worn);
             if (!fringe) return;
             var rest = worn ? fringeRest : fringeRest * Quaternion.Euler(fringeDrop, 0f, 0f);
-            if (hair) hair.SetRest(fringe, rest);
+            var motion = GetComponent<ClipMotion>();
+            if (motion) motion.SetOffset(fringe, worn ? Quaternion.identity : Quaternion.Euler(fringeDrop, 0f, 0f));
+            else if (hair) hair.SetRest(fringe, rest);
             else fringe.localRotation = rest;
         }
     }

@@ -871,7 +871,7 @@ namespace Prescript.EditorTools
         /// Pip as modelled in Maya (Art/Maya/build_character.py): one skinned body on the game's bone names, the blindfold
         /// its own skinned piece. The scene holds the FBX as a prefab instance, so it can be moved and scaled by hand;
         /// the hair, face images and sword attach here as separate pieces, and the names the game looks for
-        /// (Torso, Head, LookPoint, Torso/Sheath/SheathedSword) are all there.
+        /// (Torso, Head, LookPoint, the Sheath with its SheathedSword) are all there.
         /// </summary>
         /// <summary>
         /// A building or prop modelled and painted in Maya (Art/Maya/build_*.py), placed as a prefab instance so it can be
@@ -981,15 +981,15 @@ namespace Prescript.EditorTools
             b.face = Face(b.head, 0.165f, true);
             FitHeadPieces(go, b);
             SheathedSword(b, h);
-            MayaCape(go, b, 0.8f);
 
             var wearer = go.AddComponent<BlindfoldWearer>();
             wearer.blindfold = root.Find("Blindfold_Mesh").gameObject;     // skinned to the Head bone in Maya
             wearer.eyes = b.face.eyes;
             wearer.fringe = b.head.Find("HairFringe_0");
             wearer.hair = b.hair;
-            wearer.Wear(true);
             MayaCollider(go, h);
+            AnimClips.Apply(go, "Pip");
+            wearer.Wear(true);
             return b;
         }
 
@@ -1006,8 +1006,8 @@ namespace Prescript.EditorTools
             b.face = Face(b.head, 0.165f, false);
             FitHeadPieces(go, b);
             SheathedSword(b, h);
-            MayaCape(go, b, 0.8f);
             MayaCollider(go, h);
+            AnimClips.Apply(go, "Proselyte");
             return b;
         }
 
@@ -1022,7 +1022,6 @@ namespace Prescript.EditorTools
             var go = b.torso.parent.gameObject;
             b.face = Face(b.head, 0.165f, true);
             FitHeadPieces(go, b);
-            MayaCape(go, b, 0.5f);
             if (rifle)
             {
                 var r = Rifle("Rifle", b.armR.Find("Elbow"));
@@ -1032,6 +1031,7 @@ namespace Prescript.EditorTools
             }
             MayaCollider(go, h);
             b.face.SetMood(FaceMood.Stern);
+            AnimClips.Apply(go, "Thumb");
             return b;
         }
 
@@ -1047,9 +1047,9 @@ namespace Prescript.EditorTools
             Part("HairMass", b.head, LockHair("HairSidePart", SidePartBlock(false), SidePartLocks(false)), PaintHair(hair), Vector3.zero);
             b.face = Face(b.head, 0.165f, true);
             FitHeadPieces(go, b);
-            MayaCape(go, b, 0.3f);
             MayaCollider(go, h);
             b.face.SetMood(FaceMood.Neutral);
+            AnimClips.Apply(go, "Local");
             return b;
         }
 
@@ -1065,9 +1065,9 @@ namespace Prescript.EditorTools
             var go = b.torso.parent.gameObject;
             b.face = Face(b.head, 0.165f, true);
             FitHeadPieces(go, b);
-            MayaCape(go, b, 0.3f);
             MayaCollider(go, h);
             b.face.SetMood(FaceMood.Neutral);
+            AnimClips.Apply(go, "Hwan");
             return b;
         }
 
@@ -1082,9 +1082,9 @@ namespace Prescript.EditorTools
             b.face = Face(b.head, 0.165f, true);
             FitHeadPieces(go, b);
             SheathedSword(b, h);
-            MayaCape(go, b, 1.4f);
             MayaCollider(go, h);
             b.face.SetMood(FaceMood.Neutral);
+            AnimClips.Apply(go, "Celine");
             return b;
         }
 
@@ -2008,6 +2008,8 @@ namespace Prescript.EditorTools
             sheath.SetParent(b.torso, false);
             sheath.localPosition = new Vector3(-0.25f, 0.88f * h, 0.05f);
             sheath.localRotation = Quaternion.Euler(52f, 0f, -6f);
+            var pelvis = b.torso.Find("Pelvis");                   // a Maya body hangs it from the hips, so it rides them
+            if (pelvis) sheath.SetParent(pelvis, true);
             Part("Scabbard", sheath, Lathe(8, 0.45f, false, V(-0.99f, 0.03f), V(-0.5f, 0.034f), V(-0.02f, 0.038f)), black, Vector3.zero);
             Part("Throat", sheath, Lathe(8, 0.5f, false, V(-0.075f, 0.043f), V(-0.01f, 0.043f)), gold, Vector3.zero);
             Part("Band", sheath, Lathe(8, 0.5f, false, V(-0.52f, 0.039f), V(-0.49f, 0.039f)), gold, Vector3.zero);
