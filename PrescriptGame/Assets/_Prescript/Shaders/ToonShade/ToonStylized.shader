@@ -275,19 +275,23 @@ Shader "ToonShade/Stylized"
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
                 half4 shadowMask = half4(1, 1, 1, 1);
                 half paintEdge = _ShadowStyle > 1.5 ? (Noise3(i.posOS * _PaintScale) - 0.5) * _PaintAmount : 0;
+                // A painted texture already carries its brushwork: there the lamp's edge is a soft, wide falloff, as a
+                // brush noise on a surface the lamp only grazes breaks up into blotches.
+                paintEdge *= 1.0 - _PaintedLight;
+                half edgeLo = lerp(0.45, 0.3, _PaintedLight), edgeHi = lerp(0.55, 0.7, _PaintedLight);
                 uint pixelLightCount = GetAdditionalLightsCount();
                 #if USE_CLUSTER_LIGHT_LOOP
                 [loop] for (uint lightIndex = 0; lightIndex < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); lightIndex++)
                 {
                     CLUSTER_LIGHT_LOOP_SUBTRACTIVE_LIGHT_CHECK
                     Light al = GetAdditionalLight(lightIndex, i.positionWS, shadowMask);
-                    half f = smoothstep(0.45, 0.55, dot(n, al.direction) * 0.5 + 0.5 + paintEdge);
+                    half f = smoothstep(edgeLo, edgeHi, dot(n, al.direction) * 0.5 + 0.5 + paintEdge);
                     col += albedo * al.color * al.distanceAttenuation * al.shadowAttenuation * lerp(0.3, 1.0, f);
                 }
                 #endif
                 LIGHT_LOOP_BEGIN(pixelLightCount)
                     Light al = GetAdditionalLight(lightIndex, i.positionWS, shadowMask);
-                    half f = smoothstep(0.45, 0.55, dot(n, al.direction) * 0.5 + 0.5 + paintEdge);
+                    half f = smoothstep(edgeLo, edgeHi, dot(n, al.direction) * 0.5 + 0.5 + paintEdge);
                     col += albedo * al.color * al.distanceAttenuation * al.shadowAttenuation * lerp(0.3, 1.0, f);
                 LIGHT_LOOP_END
                 #endif
