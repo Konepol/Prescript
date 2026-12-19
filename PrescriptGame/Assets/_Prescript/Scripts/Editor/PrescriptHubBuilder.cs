@@ -1649,7 +1649,7 @@ namespace Prescript.EditorTools
             refs.statue.reach = 2.3f;
 
             // P4's slip turns up tied to the dog's collar.
-            refs.collarSlip = Pickup("CollarSlip", refs.dog.transform.Find("Body"), new Vector3(0f, 0.1f, 0.315f), Vector3.one, Vector3.zero,
+            refs.collarSlip = Pickup("CollarSlip", refs.dog.transform.Find("Body"), new Vector3(0f, 0.105f, 0.3f), Vector3.one, Vector3.zero,
                 null, 14f, "[E] Untie the slip from the collar", 2.2f, model: "CollarSlip");
             UnityEventTools.AddPersistentListener(refs.collarSlip.onArmed, new UnityAction(refs.dog.Sit));
             return refs;

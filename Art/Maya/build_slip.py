@@ -2,7 +2,7 @@
 
 Run headless:  mayapy build_slip.py
 Writes Art/Maya/CollarSlip.ma, PrescriptGame/Assets/_Prescript/Models/Props/CollarSlip.fbx and CollarSlip_Paint.png.
-A small rolled slip lying across the dog's chest under the collar, its end hanging loose with a line of print, tied
+A small rolled slip tucked under the dog's chin, below the collar where the head hides it from standing height, its end hanging loose with a line of print, tied
 round with twine that loops up to the collar, and the Index's gold seal on its front. The origin is where it hangs
 from the collar; the dog faces +Z.
 """
@@ -30,17 +30,17 @@ def part(node, kind):
     parts.append(node)
 
 
-ROLL_Y, ROLL_R, ROLL_L = -0.032, 0.017, 0.1
-# The roll, lying across the chest, and its loose end hanging down in front.
+ROLL_Y, ROLL_R, ROLL_L = -0.02, 0.012, 0.07
+# A small roll, tucked under the chin against the chest, and its loose end hanging down in front.
 part(kit.prism("Roll", 8, ROLL_R, ROLL_R, ROLL_L, (ROLL_L / 2, ROLL_Y, 0.0), (0, 0, 90)), "paper")
-part(kit.box("End", (0.0, ROLL_Y - 0.038, ROLL_R - 0.001), (0.088, 0.055, 0.003), (-10, 0, 0)), "paper")
+part(kit.box("End", (0.0, ROLL_Y - 0.022, ROLL_R - 0.001), (0.06, 0.03, 0.003), (-10, 0, 0)), "paper")
 # Twine twice round the roll, and up in a loop to the collar.
-for x in (-0.03, 0.03):
+for x in (-0.021, 0.021):
     part(kit.prism("Twine", 8, ROLL_R + 0.0025, ROLL_R + 0.0025, 0.006, (x + 0.003, ROLL_Y, 0.0), (0, 0, 90)), "sand")
 for x in (-0.012, 0.012):
-    part(kit.box("TwineLoop", (x, (ROLL_Y + ROLL_R) / 2 + 0.014, -0.005), (0.004, abs(ROLL_Y) - ROLL_R + 0.034, 0.004), (-20, 0, -x * 500)), "sand")
+    part(kit.box("TwineLoop", (x * 0.7, (ROLL_Y + ROLL_R) / 2 + 0.008, -0.003), (0.003, abs(ROLL_Y) - ROLL_R + 0.02, 0.003), (-20, 0, -x * 500)), "sand")
 # The gold seal on the front, over the twine's knot.
-part(kit.prism("Seal", 10, 0.012, 0.011, 0.004, (0.0, ROLL_Y + 0.002, ROLL_R + 0.003), (90, 0, 0)), "gold")
+part(kit.prism("Seal", 10, 0.008, 0.0075, 0.003, (0.0, ROLL_Y + 0.002, ROLL_R + 0.003), (90, 0, 0)), "gold")
 
 os.makedirs(OUT, exist_ok=True)
 atlas.save(ATLAS_JSON)
