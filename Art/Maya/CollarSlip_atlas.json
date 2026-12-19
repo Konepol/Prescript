@@ -1,0 +1,36 @@
+{
+ "size": 256,
+ "pad": 3,
+ "tiles": {
+  "paper": {
+   "rect": [
+    0,
+    0,
+    96,
+    32
+   ],
+   "kind": "paper",
+   "swatch": true
+  },
+  "sand": {
+   "rect": [
+    96,
+    0,
+    96,
+    32
+   ],
+   "kind": "sand",
+   "swatch": true
+  },
+  "gold": {
+   "rect": [
+    0,
+    32,
+    96,
+    32
+   ],
+   "kind": "gold",
+   "swatch": true
+  }
+ }
+}

@@ -1243,12 +1243,16 @@ namespace Prescript.EditorTools
 
         /// <summary>A slip waiting in the world: a small sheet of paper, shown only while it waits to be taken.</summary>
         static SlipPickup Pickup(string name, Transform parent, Vector3 localPos, Vector3 paperScale, Vector3 paperEuler, Transform area, float areaRadius,
-            string prompt = "[E] Take the slip", float reach = 2.4f)
+            string prompt = "[E] Take the slip", float reach = 2.4f, string model = null)
         {
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = localPos;
-            var paper = Box("Paper", go.transform, Vector3.zero, paperScale, M("M_SlipPaper"), false, paperEuler, isStatic: false);
+            // A slip modelled in Maya (Art/Maya), or a plain sheet of paper.
+            var paper = model != null
+                ? LowPoly.MayaProp(go.transform, "Paper", $"Assets/_Prescript/Models/Props/{model}.fbx", Vector3.zero, paperEuler.y, $"M_{model}Paint", $"Assets/_Prescript/Models/Props/{model}_Paint.png")
+                : Box("Paper", go.transform, Vector3.zero, paperScale, M("M_SlipPaper"), false, paperEuler, isStatic: false);
+            var paperRenderer = paper.GetComponentInChildren<Renderer>();
             var glow = AddLight(go.transform, "Glow", new Vector3(0f, 0.15f, 0f), Palette.Gold, 0f, 2.6f, LightType.Point);
             glow.shadows = LightShadows.None;
             var marker = Prim(PrimitiveType.Cube, "Marker", go.transform, new Vector3(0f, 0.42f, 0f), new Vector3(0.09f, 0.09f, 0.02f), M("M_GoldThread"), collider: false, isStatic: false);
@@ -1260,7 +1264,7 @@ namespace Prescript.EditorTools
             pick.area = area;
             pick.areaRadius = areaRadius;
             Wire(pick, "visual", paper);
-            Wire(pick, "paper", paper.GetComponent<Renderer>());
+            Wire(pick, "paper", paperRenderer);
             Wire(pick, "glow", glow);
             Wire(pick, "marker", marker.transform);
             return pick;
@@ -1645,8 +1649,8 @@ namespace Prescript.EditorTools
             refs.statue.reach = 2.3f;
 
             // P4's slip turns up tied to the dog's collar.
-            refs.collarSlip = Pickup("CollarSlip", refs.dog.transform.Find("Body"), new Vector3(0f, 0.17f, 0.3f), new Vector3(0.05f, 0.11f, 0.05f), new Vector3(0f, 0f, 90f),
-                null, 14f, "[E] Untie the slip from the collar", 2.2f);
+            refs.collarSlip = Pickup("CollarSlip", refs.dog.transform.Find("Body"), new Vector3(0f, 0.1f, 0.315f), Vector3.one, Vector3.zero,
+                null, 14f, "[E] Untie the slip from the collar", 2.2f, model: "CollarSlip");
             UnityEventTools.AddPersistentListener(refs.collarSlip.onArmed, new UnityAction(refs.dog.Sit));
             return refs;
         }
