@@ -33,7 +33,14 @@ namespace Prescript.EditorTools
             ("middle_street", new Vector3(60f, 1.7f, 18f), new Vector3(60f, 3f, 70f)),
         };
 
-        public static string Shots(string only = null, string phase = null)
+        public static string Shots(string only = null, string phase = null) =>
+            Render(System.Array.FindAll(Views, v => only == null || only.Contains(v.name)), phase, 60f);
+
+        /// <summary>One still from anywhere, narrow by default for a close look at a surface.</summary>
+        public static string Close(string name, Vector3 eye, Vector3 at, string phase = null, float fov = 30f) =>
+            Render(new[] { (name, eye, at) }, phase, fov);
+
+        static string Render((string name, Vector3 eye, Vector3 at)[] views, string phase, float fov)
         {
             EditorSceneManager.OpenScene("Assets/_Prescript/Scenes/Hub.unity", OpenSceneMode.Single);
             string suffix = "";
@@ -45,7 +52,7 @@ namespace Prescript.EditorTools
             Directory.CreateDirectory(ShotDir);
             var go = new GameObject("ShotCam");
             var cam = go.AddComponent<Camera>();
-            cam.fieldOfView = 60f;
+            cam.fieldOfView = fov;
             cam.nearClipPlane = 0.05f;
             cam.farClipPlane = 400f;
             var rt = new RenderTexture(1600, 900, 24);
@@ -62,9 +69,8 @@ namespace Prescript.EditorTools
             }
             int n = 0;
             for (int pass = 0; pass < 2; pass++) // the first render after opening comes out blank
-                foreach (var v in Views)
+                foreach (var v in views)
                 {
-                    if (only != null && !only.Contains(v.name)) continue;
                     go.transform.position = v.eye;
                     go.transform.LookAt(v.at);
                     cam.Render();
