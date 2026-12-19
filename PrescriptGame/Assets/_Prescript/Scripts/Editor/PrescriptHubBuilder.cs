@@ -268,7 +268,7 @@ namespace Prescript.EditorTools
             Mat("M_MuralHalo", new Color(0.62f, 0.52f, 0.3f), 0.1f, Palette.HDR(Palette.Gold, 0.08f));
             Mat("M_MuralLantern", new Color(0.86f, 0.46f, 0.2f), 0.1f, Palette.HDR(Palette.SignalAmber, 0.25f));
             Mat("M_Sodium", Palette.Sodium, 0.5f, Palette.HDR(Palette.Sodium, 3f));
-            Mat("M_BakerySign", Palette.Paper, 0.3f, Palette.HDR(Palette.BakeryWarm, 1.2f));
+            Mat("M_BakeryGlow", Palette.Glass, 0.9f, Palette.HDR(Palette.BakeryWarm, 1.1f));
             Mat("M_Lamp", Palette.Shadow, 0.6f, Palette.Unlit);
             Mat("M_Cloak", Palette.CloakWhite, 0.25f);
             Mat("M_Formal", Palette.FormalBlack, 0.3f);
@@ -1325,27 +1325,34 @@ namespace Prescript.EditorTools
         static BakeryRefs BuildBakery(Transform env)
         {
             var a = Group("Area_HwansBakery", env);
-            Rect("BakeryBack", a, -14, -4, 34, 46, 0, 9, M("M_Brick"));
-            Rect("BakeryUpper", a, -4, 4, 34, 46, 4, 9, M("M_Brick"));
-            Rect("Cornice", a, -14.25f, 4.25f, 33.75f, 46.25f, 9, 9.45f, M("M_Trim"), false);
-            Rect("BakeryFloor", a, -4, 4, 34, 46, 0, 0.15f, M("M_Wood"));
-            Rect("Counter", a, -1.2f, -0.2f, 37, 43, 0.15f, 1.1f, M("M_Wood"));
-            Rect("CounterTop", a, -1.3f, -0.1f, 36.9f, 43.1f, 1.1f, 1.16f, M("M_Concrete"), false);
-            // Racks and loaves along the back wall.
-            for (int r = 0; r < 3; r++)
+            // The painted Maya bakery (Art/Maya/build_bakery.py), its front to the street at x 4, footprint x -14..4, z 34..46.
+            const string dir = "Assets/_Prescript/Models/Buildings/";
+            const string paint = "M_BakeryPaint", png = dir + "Bakery_Paint.png";
+            var house = LowPoly.MayaProp(a, "Bakery", dir + "Bakery.fbx", new Vector3(-5f, 0f, 40f), -90f, paint, png);
+            foreach (var mf in house.GetComponentsInChildren<MeshFilter>())
+                mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+            foreach (var t in house.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = true;
+            // Its windows and bulbs are its own glow, lit by the shop's light, not one of the city's flats.
+            var houseGlow = new List<Renderer>();
+            foreach (var r in house.GetComponentsInChildren<Renderer>())
             {
-                float y = 0.9f + r * 0.6f;
-                Rect("Rack", a, -4f, -3.3f, 35.5f, 44.5f, y, y + 0.05f, M("M_Metal"), false);
-                for (float z = 36f; z < 44.2f; z += Range(0.7f, 1.0f))
-                    Prim(PrimitiveType.Capsule, "Loaf", a, new Vector3(-3.65f, y + 0.12f, z), new Vector3(0.18f, 0.22f, 0.18f), M("M_Bread"),
-                        new Vector3(90, Range(-15, 15), 0), collider: false);
+                var mats = r.sharedMaterials;
+                bool lit = false;
+                for (int i = 0; i < mats.Length; i++)
+                    if (mats[i] == M("M_WindowWarm")) { mats[i] = M("M_BakeryGlow"); lit = true; }
+                if (!lit) continue;
+                r.sharedMaterials = mats;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(r);
+                houseGlow.Add(r);
             }
-            Box("Awning", a, new Vector3(5.0f, 3.3f, 40f), new Vector3(2.4f, 0.1f, 11f), M("M_ThumbUniform"), false, new Vector3(0, 0, -14));
-            Box("Sign", a, new Vector3(4.12f, 4.4f, 40f), new Vector3(0.12f, 0.7f, 5.5f), M("M_BakerySign"), false);
-            // P2's clue: the one who rises before the sun.
-            WorldText("SignText", a, new Vector3(4.2f, 4.4f, 40f), 270f, "HWAN'S BAKERY  ·  OPEN 4 AM", new Vector2(5.3f, 0.62f), Palette.FormalBlack, 5f);
-            var warm = AddLight(a, "InteriorWarm", new Vector3(-0.8f, 3.4f, 40f), Palette.BakeryWarm, 10f, 11f, LightType.Point);
-            var hwan = Figure("Hwan", a, new Vector3(-2.2f, 0.15f, 40f), 90f, FigureKind.Baker, out var hwanTorso);
+            // P2's clue: the one who rises before the sun. Set in the game on the cream fascia, so it can be translated.
+            WorldText("SignText", a, new Vector3(4.13f, 3.45f, 40f), 270f, "HWAN'S BAKERY  ·  OPEN 4 AM", new Vector2(9.8f, 0.6f), Palette.Ink, 6f);
+            var warm = AddLight(a, "InteriorWarm", new Vector3(-0.2f, 3.2f, 40f), Palette.BakeryWarm, 10f, 11f, LightType.Point);
+            var glow = house.AddComponent<GlowWithLight>();
+            glow.source = warm;
+            glow.glow = M("M_BakeryGlow");
+            glow.renderers = houseGlow.ToArray();
+            var hwan = Figure("Hwan", a, new Vector3(-1.6f, 0.15f, 40.3f), 90f, FigureKind.Baker, out var hwanTorso);
             var it = hwan.AddComponent<Interactable>();
             it.focusOffset = new Vector3(0f, 1.3f, 0f);
             it.reach = 3.2f;
@@ -1367,6 +1374,15 @@ namespace Prescript.EditorTools
                 spotList.Add(si);
                 return si;
             }
+            SearchSpot SpotOn(Transform t, string prompt, Vector3 focus)
+            {
+                var si = t.gameObject.AddComponent<Interactable>();
+                si.prompt = prompt;
+                si.focusOffset = focus;
+                si.reach = 2.4f;
+                spotList.Add(si);
+                return t.gameObject.AddComponent<SearchSpot>();
+            }
             Transform Hinge(Transform parent, string name, Vector3 at)
             {
                 var h = new GameObject(name).transform;
@@ -1374,36 +1390,42 @@ namespace Prescript.EditorTools
                 h.localPosition = at;
                 return h;
             }
-            // A tall cupboard behind the counter, its two doors hinged at the outer edges.
-            Spot("Cupboard", new Vector3(-2.6f, 0.15f, 36.2f), 90f, "[E] Open the cupboard", new Vector3(0f, 1.0f, 0.3f), out var cup, out var cupSpot);
-            Box("Carcass", cup, new Vector3(0f, 1.0f, -0.05f), new Vector3(1.3f, 2.0f, 0.6f), M("M_Wood"), isStatic: false);
-            var hl = Hinge(cup, "HingeL", new Vector3(-0.64f, 0f, 0.27f));
-            var hr = Hinge(cup, "HingeR", new Vector3(0.64f, 0f, 0.27f));
-            Box("DoorL", hl, new Vector3(0.32f, 1.0f, 0f), new Vector3(0.62f, 1.9f, 0.05f), M("M_Trim"), false, isStatic: false);
-            Box("DoorR", hr, new Vector3(-0.32f, 1.0f, 0f), new Vector3(0.62f, 1.9f, 0.05f), M("M_Trim"), false, isStatic: false);
-            cupSpot.parts = new[] { hl, hr };
-            cupSpot.openEuler = new[] { new Vector3(0f, -105f, 0f), new Vector3(0f, 105f, 0f) };
-            // A curtain over the storeroom doorway at the back, between the racks.
-            Spot("Curtain", new Vector3(-3.4f, 0.15f, 44.9f), 90f, "[E] Lift the curtain", new Vector3(0f, 1.1f, 0.2f), out var cur, out var curSpot);
-            Box("CurtainRod", cur, new Vector3(0f, 2.2f, 0.1f), new Vector3(1.4f, 0.05f, 0.05f), M("M_Metal"), false, isStatic: false);
-            var rod = Hinge(cur, "Rod", new Vector3(0f, 2.2f, 0.1f));
-            Box("Cloth", rod, new Vector3(0f, -1.05f, 0f), new Vector3(1.3f, 2.1f, 0.04f), M("M_Apron"), false, isStatic: false);
+            // The cupboard against the south wall behind the counter, its front to the shop; the doors swing out from their hinges.
+            var cup = LowPoly.MayaProp(a, "Hide_Cupboard", dir + "BakeryCupboard.fbx", new Vector3(-2.4f, 0.15f, 34.62f), 180f, paint, png).transform;
+            var cupBox = cup.gameObject.AddComponent<BoxCollider>();
+            cupBox.center = new Vector3(0f, 1.05f, 0f);
+            cupBox.size = new Vector3(1.4f, 2.1f, 0.65f);
+            var doorL = LowPoly.MayaProp(cup, "DoorL", dir + "BakeryCupboardDoor.fbx", new Vector3(-0.62f, 0.05f, -0.32f), 0f, paint, png).transform;
+            var doorR = LowPoly.MayaProp(cup, "DoorR", dir + "BakeryCupboardDoor.fbx", new Vector3(0.62f, 0.05f, -0.32f), 0f, paint, png).transform;
+            doorR.localScale = new Vector3(-1f, 1f, 1f);
+            var cupSpot = SpotOn(cup, "[E] Open the cupboard", new Vector3(0f, 1.0f, -0.3f));
+            cupSpot.parts = new[] { doorL, doorR };
+            cupSpot.openEuler = new[] { new Vector3(0f, 105f, 0f), new Vector3(0f, -105f, 0f) };
+            // The curtain over the storeroom doorway at the back; it lifts toward the shop.
+            Spot("Curtain", new Vector3(-3.92f, 0.15f, 45.15f), 90f, "[E] Lift the curtain", new Vector3(0f, 1.1f, 0.2f), out var cur, out var curSpot);
+            var rod = Hinge(cur, "Rod", new Vector3(0f, 2.3f, 0f));
+            LowPoly.MayaProp(rod, "BakeryCurtain", dir + "BakeryCurtain.fbx", Vector3.zero, 180f, paint, png);
             curSpot.parts = new[] { rod };
             curSpot.openEuler = new[] { new Vector3(-80f, 0f, 0f) };
-            // A heap of flour sacks by the door, big enough to crouch behind.
-            Spot("FlourSacks", new Vector3(2.9f, 0.15f, 35.0f), -20f, "[E] Move the sacks", new Vector3(0f, 0.6f, 0f), out var sacks, out var sackSpot);
-            var s1 = Box("FlourSack", sacks, new Vector3(0.3f, 0.35f, -0.35f), new Vector3(0.8f, 0.7f, 0.6f), M("M_Apron"), false, new Vector3(0, 15, 0), isStatic: false);
-            var s2 = Box("FlourSack", sacks, new Vector3(0.35f, 0.85f, -0.3f), new Vector3(0.7f, 0.5f, 0.5f), M("M_Apron"), false, new Vector3(0, -10, 0), isStatic: false);
-            sackSpot.parts = new[] { s1.transform, s2.transform };
-            sackSpot.openOffset = new[] { new Vector3(0.9f, 0f, 0.2f), new Vector3(0.7f, -0.45f, 0.5f) };
-            sackSpot.openEuler = new[] { new Vector3(0f, 30f, 0f), new Vector3(0f, -25f, 70f) };
+            // A heap of flour sacks in the shop's north corner by the window, big enough to crouch behind.
+            Spot("FlourSacks", new Vector3(2.5f, 0.15f, 44.35f), 0f, "[E] Move the sacks", new Vector3(0f, 0.6f, 0f), out var sacks, out var sackSpot);
+            var s1 = LowPoly.MayaProp(sacks, "FlourSack", dir + "FlourSack.fbx", new Vector3(-0.1f, 0f, 0.35f), -70f, paint, png).transform;
+            var s2 = LowPoly.MayaProp(sacks, "FlourSack", dir + "FlourSack.fbx", new Vector3(0.1f, 0f, -0.35f), -125f, paint, png).transform;
+            var s3 = LowPoly.MayaProp(sacks, "FlourSack", dir + "FlourSack.fbx", new Vector3(-0.05f, 0.47f, 0.1f), -10f, paint, png).transform;
+            s3.localScale = Vector3.one * 0.9f;
+            var sackBox = sacks.gameObject.AddComponent<BoxCollider>();
+            sackBox.center = new Vector3(0f, 0.45f, 0f);
+            sackBox.size = new Vector3(1f, 0.9f, 1.3f);
+            sackSpot.parts = new[] { s1, s2, s3 };
+            sackSpot.openOffset = new[] { new Vector3(0.3f, 0f, -0.8f), new Vector3(0.6f, 0f, -0.5f), new Vector3(0.2f, -0.45f, -1.1f) };
+            sackSpot.openEuler = new[] { new Vector3(0f, 30f, 0f), new Vector3(0f, -25f, 0f), new Vector3(0f, 0f, 70f) };
             refs.hidingSpots = spotList.ToArray();
             refs.hidingMarkers = new PrescriptZone[0];
 
             // P2 Tier 1's loophole: paper bags on the counter. Bread in a bag never sees the sun.
             var bags = new GameObject("PaperBags").transform;
             bags.SetParent(a, false);
-            bags.position = new Vector3(-0.7f, 1.16f, 38.0f);
+            bags.position = new Vector3(-0.75f, 1.21f, 38.9f);
             for (int i = 0; i < 3; i++)
                 Box("Bag", bags, new Vector3(0f, 0.012f + i * 0.02f, 0f), new Vector3(0.36f, 0.02f, 0.26f), M("M_Apron"), false,
                     new Vector3(0f, Range(-8, 8), 0f), isStatic: false);
@@ -1412,12 +1434,11 @@ namespace Prescript.EditorTools
             refs.paperBags.reach = 2.6f;
 
             // P5's slip waits in the bakery's mailbox, out on the street.
-            var box = new GameObject("Mailbox").transform;
-            box.SetParent(a, false);
-            box.position = new Vector3(6.9f, 0f, 36.4f);
-            Prim(PrimitiveType.Cylinder, "Post", box, new Vector3(0f, 0.5f, 0f), new Vector3(0.09f, 0.5f, 0.09f), M("M_Metal"));
-            Box("Box", box, new Vector3(0f, 1.15f, 0f), new Vector3(0.45f, 0.4f, 0.6f), M("M_Trim"), false, isStatic: false);
-            refs.mailboxSlip = Pickup("MailboxSlip", box, new Vector3(0f, 1.39f, 0.05f), new Vector3(0.2f, 0.1f, 0.012f), new Vector3(0f, 90f, 8f), null, 12f,
+            var box = LowPoly.MayaProp(a, "Mailbox", dir + "BakeryMailbox.fbx", new Vector3(6.9f, 0f, 36.4f), 90f, paint, png).transform;
+            var boxCol = box.gameObject.AddComponent<BoxCollider>();
+            boxCol.center = new Vector3(0f, 0.75f, 0f);
+            boxCol.size = new Vector3(0.5f, 1.5f, 0.4f);
+            refs.mailboxSlip = Pickup("MailboxSlip", box, new Vector3(0f, 1.34f, -0.19f), new Vector3(0.2f, 0.1f, 0.012f), new Vector3(0f, 0f, 6f), null, 12f,
                 "[E] Take the slip from the mailbox");
 
             // What is left behind (treatment H): his apron on the floor.
