@@ -5,7 +5,8 @@ namespace Prescript
 {
     /// <summary>
     /// A scripted placeholder person for P4–P6 and the endings: placed, walked, made to follow, and posed
-    /// (cower, kneel, fall, lunge, laugh, nod). Straight-line movement only: the scenes keep paths clear.
+    /// (cower, kneel, fall, lunge, laugh, nod). Straight-line movement only: the scenes keep paths clear. They ease into
+    /// a walk and slow before they arrive, turn with the head leading, and the step itself is the <see cref="Gait"/>.
     /// </summary>
     public class Actor : MonoBehaviour
     {
@@ -20,15 +21,16 @@ namespace Prescript
         Vector3? destination;
         Transform follow, face;
         Vector3 followOffset;
-        float followSpeed, bob;
+        float followSpeed, curSpeed, yawVel;
         Pose pose = Pose.Stand;
         Vector3 torsoBasePos;
         Quaternion torsoBaseRot, poseRot = Quaternion.identity;
-        Vector3 posePos;
+        Vector3 posePos, shownPos;
+        Quaternion shownRot = Quaternion.identity;
         float lunge, laugh, nod;
         FaceDecal faceDecal;
-        float beam, stride;
-        Limbs limbs;
+        float beam;
+        Gait gait;
 
         public bool Moving { get; private set; }
         public Transform Torso => torso;
@@ -43,7 +45,7 @@ namespace Prescript
             HeadTransform = torso.Find("Head");
             if (!HeadTransform) HeadTransform = torso;
             faceDecal = GetComponentInChildren<FaceDecal>(true);
-            limbs = Limbs.Find(torso);
+            gait = new Gait(transform, torso);
             if (restMood == FaceMood.Neutral && faceDecal) restMood = faceDecal.Mood; // a face built with a mood keeps it
             ShowMood();
         }
@@ -72,6 +74,8 @@ namespace Prescript
         {
             StopMoving();
             transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            curSpeed = yawVel = 0f;
+            gait?.Reset();
         }
 
         public void Place(Transform mark) => Place(mark.position, mark.eulerAngles.y);
@@ -148,19 +152,26 @@ namespace Prescript
             }
 
             Moving = false;
+            bool going = false;
             if (goal.HasValue && pose != Pose.Fallen)
             {
                 Vector3 to = Flat(goal.Value) - Flat(transform.position);
                 float dist = to.magnitude;
                 if (dist > 0.08f)
                 {
+                    going = true;
                     Moving = dist > 0.25f;
-                    Vector3 step = to / dist * Mathf.Min(dist, s * dt);
+                    // Ease into the walk, and slow before the mark (a follower's speed already eases with distance).
+                    float rate = Mathf.Lerp(2.6f, 7f, Mathf.InverseLerp(1.4f, 4.5f, s));
+                    float target = follow ? s : Mathf.Min(s, Mathf.Sqrt(2f * rate * Mathf.Max(0f, dist - 0.05f)));
+                    curSpeed = Mathf.MoveTowards(curSpeed, target, rate * dt);
+                    Vector3 step = to / dist * Mathf.Min(dist, Mathf.Max(curSpeed, 0.15f) * dt);
                     transform.position += step;
                     if (!face && Moving) TurnTowards(to, dt);
                 }
                 else if (destination.HasValue) destination = null;
             }
+            if (!going) curSpeed = 0f;
             if (face)
             {
                 Vector3 d = face.position - transform.position;
@@ -176,14 +187,13 @@ namespace Prescript
         {
             dir.y = 0f;
             if (dir.sqrMagnitude < 0.0001f) return;
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir), turnSpeed * dt);
+            // Eased: the turn gathers and settles instead of swinging round at one rate.
+            float yaw = Mathf.SmoothDampAngle(transform.eulerAngles.y, Quaternion.LookRotation(dir).eulerAngles.y, ref yawVel, 0.16f, turnSpeed * 1.6f, dt);
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
         void Animate(float dt, float s)
         {
-            if (Moving) bob += dt * Mathf.Lerp(5f, 11f, Mathf.InverseLerp(1f, 4.5f, s));
-            float walkBob = Moving ? Mathf.Abs(Mathf.Sin(bob)) * 0.05f : 0f;
-            float sway = Moving ? Mathf.Sin(bob) * 3f : 0f;
 
             lunge = Mathf.MoveTowards(lunge, 0f, dt * 3.2f);
             float l = Mathf.Sin(lunge * Mathf.PI);
@@ -193,15 +203,13 @@ namespace Prescript
             nod = Mathf.MoveTowards(nod, 0f, dt * 1.3f);
             float n = Mathf.Sin(nod * Mathf.PI);
 
-            Vector3 pos = torsoBasePos + posePos + new Vector3(0f, walkBob, 0.35f * l);
-            Quaternion rot = torsoBaseRot * poseRot * Quaternion.Euler(24f * l + 9f * n + shake, 0f, sway);
+            // The pose eases in; the step goes on top of it unsmoothed, so its rise and fall keep their snap.
             float k = 1f - Mathf.Exp(-12f * dt);
-            torso.localPosition = Vector3.Lerp(torso.localPosition, pos, k);
-            torso.localRotation = Quaternion.Slerp(torso.localRotation, rot, k);
-
-            // Legs and arms swing with the step, wider at a run; they settle when standing.
-            stride = Mathf.MoveTowards(stride, Moving && pose == Pose.Stand ? Mathf.Lerp(24f, 38f, Mathf.InverseLerp(1.4f, 4.5f, s)) : 0f, dt * 160f);
-            limbs.Swing(Mathf.Sin(bob) * stride);
+            shownPos = Vector3.Lerp(shownPos, posePos + new Vector3(0f, 0f, 0.35f * l), k);
+            shownRot = Quaternion.Slerp(shownRot, poseRot * Quaternion.Euler(24f * l + 9f * n + shake, 0f, 0f), k);
+            gait.Tick(dt, out var stepPos, out var stepTilt);
+            torso.localPosition = torsoBasePos + shownPos + stepPos;
+            torso.localRotation = torsoBaseRot * shownRot * stepTilt;
         }
 
         static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);

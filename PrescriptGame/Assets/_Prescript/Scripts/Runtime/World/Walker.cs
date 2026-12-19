@@ -33,17 +33,22 @@ namespace Prescript
 
         Transform player;
         bool halted;
-        float stepPhase, stride;
+        float curSpeed, yawVel;
         Vector3 torsoRest;
-        Limbs limbs;
+        Quaternion torsoRestRot;
+        Gait gait;
         Collider[] colliders;
 
         void Awake()
         {
             var fpc = FindAnyObjectByType<FirstPersonController>();
             if (fpc) player = fpc.transform;
-            if (torso) torsoRest = torso.localPosition;
-            limbs = Limbs.Find(torso);
+            if (torso)
+            {
+                torsoRest = torso.localPosition;
+                torsoRestRot = torso.localRotation;
+            }
+            gait = new Gait(transform, torso);
             colliders = GetComponentsInChildren<Collider>(true);
         }
 
@@ -77,35 +82,44 @@ namespace Prescript
                     SetInside(false);
                 }
                 for (int i = 1; i < errand.points.Length; i++)
-                    yield return WalkTo(errand.points[i]);
-                if (errand.goInside) SetInside(true);
+                    yield return WalkTo(errand.points[i], i == errand.points.Length - 1);
+                if (errand.goInside)
+                {
+                    SetInside(true);
+                    gait.Reset();
+                }
                 float until = Time.time + errand.linger;
                 while (Time.time < until || halted) yield return null;
             }
         }
 
-        IEnumerator WalkTo(Vector3 goal)
+        /// <summary>Walks to a point of the route: easing in, carrying on through the corners, slowing before the last.</summary>
+        IEnumerator WalkTo(Vector3 goal, bool last)
         {
             while (true)
             {
+                float dt = Time.deltaTime;
                 Vector3 d = goal - transform.position;
                 d.y = 0f;
                 if (d.magnitude < 0.08f) break;
-                Moving = false;
-                if (!halted)
+                float target = halted ? 0f : last ? Mathf.Min(speed, Mathf.Sqrt(2f * 2.4f * Mathf.Max(0f, d.magnitude - 0.05f))) : speed;
+                curSpeed = Mathf.MoveTowards(curSpeed, target, (halted ? 4f : 2.6f) * dt);
+                Moving = curSpeed > 0.05f;
+                if (!halted || Moving)
                 {
                     Vector3 dir = d.normalized;
                     // The cloak ahead: sidestep to the right of it instead of stopping dead.
                     if (player && IsInFront(player.position, 1.6f))
                         dir = (dir + transform.right * 1.4f).normalized;
-                    float step = speed * Time.deltaTime;
+                    float step = (halted ? curSpeed : Mathf.Max(curSpeed, 0.12f)) * dt;
                     transform.position += dir * Mathf.Min(step, d.magnitude);
-                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 300f * Time.deltaTime);
-                    Moving = true;
+                    float yaw = Mathf.SmoothDampAngle(transform.eulerAngles.y, Quaternion.LookRotation(d).eulerAngles.y, ref yawVel, 0.16f, 480f, dt);
+                    transform.rotation = Quaternion.Euler(0f, yaw, 0f);
                 }
                 yield return null;
             }
             Moving = false;
+            if (last) curSpeed = 0f;
         }
 
         void SetInside(bool inside)
@@ -117,12 +131,11 @@ namespace Prescript
 
         void Update()
         {
-            if (!torso) return;
-            stepPhase += Time.deltaTime * (Moving ? speed * 4.2f : 0f);
-            float bob = Moving ? Mathf.Abs(Mathf.Sin(stepPhase)) * 0.04f : 0f;
-            torso.localPosition = Vector3.Lerp(torso.localPosition, torsoRest + Vector3.up * bob, 12f * Time.deltaTime);
-            stride = Mathf.MoveTowards(stride, Moving ? 24f : 0f, Time.deltaTime * 160f);
-            limbs.Swing(Mathf.Sin(stepPhase) * stride);
+            if (!torso || Inside) return;
+            gait.Tick(Time.deltaTime, out var stepPos, out var stepTilt);
+            torso.localPosition = torsoRest + stepPos;
+            // While halted the body is someone else's to move (taking a loaf, a bow), so only the walk tilts it.
+            if (!halted) torso.localRotation = torsoRestRot * stepTilt;
         }
 
         bool IsInFront(Vector3 p, float distance)
