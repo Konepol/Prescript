@@ -37,11 +37,11 @@ kit.material("M_WindowWarm", (0.1, 0.1, 0.12))
 
 # ---------------------------------------------------------------- the painted tiles
 def stripes(w, h, width=0.5):
-    """Canvas in cream and ochre stripes, running out from the wall."""
+    """Canvas in deep green and warm cream stripes, running out from the wall."""
     bands, x, k = [], 0.0, 0
     while x < w:
         if k % 2 == 0:
-            bands.append((x, 0.0, min(w, x + width), h, "paper"))
+            bands.append((x, 0.0, min(w, x + width), h, "awning_cream"))
         x += width
         k += 1
     return bands
@@ -62,7 +62,7 @@ atlas.add("ShopSideIn", SHOP_D * 60, GH * 60, "plaster", size_m=[SHOP_D, GH], br
           features={"bands": [(0.0, 0.0, SHOP_D, 1.15, "teal_paint")], "ledges": [1.15]})
 atlas.add("ShopSideOut", SHOP_D * 50, GH * 50, "brick", size_m=[SHOP_D, GH], brick_patches=0, cracks=2,
           features={"ledges": [0.6], "posters": [(1.2, 0.9, 1.8, 1.6), (5.6, 1.0, 6.1, 1.7)]})
-atlas.add("Awning", W * 70, 2.4 * 70, "canvas", size_m=[W, 2.4], brick_patches=0, cracks=0, fabric=True,
+atlas.add("Awning", W * 70, 2.4 * 70, "awning_green", size_m=[W, 2.4], brick_patches=0, cracks=0, fabric=True,
           features={"bands": stripes(W, 2.4)})
 for kind in ("concrete_dark", "trim", "metal", "glass", "wood", "teal_paint", "paper", "ochre", "brick", "plaster",
              "canvas", "bread", "leaf", "rust", "sand"):

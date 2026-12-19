@@ -20,6 +20,7 @@ PALETTE = {                                   # the game's material colours (sRG
     "shawl": "#5d5148", "coat": "#3b3e44", "formal": "#16171b", "glass": "#15191f",
     "brick": "#6b4136", "plaster": "#6b6155", "teal_paint": "#33494a", "corrugated": "#474c51", "ochre": "#7a6440",
     "leaf": "#3f5a3a", "canvas": "#6d6a5a", "sand": "#7a6e55", "bread": "#9a6332",
+    "awning_green": "#2c6b3f", "awning_cream": "#f6dca6",
 }
 BRICK = "#6b4136"
 MORTAR = "#3a3330"

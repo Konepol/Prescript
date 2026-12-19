@@ -245,7 +245,7 @@
     840,
     168
    ],
-   "kind": "canvas",
+   "kind": "awning_green",
    "size_m": [
     12.0,
     2.4
@@ -260,84 +260,84 @@
       0.0,
       0.5,
       2.4,
-      "paper"
+      "awning_cream"
      ],
      [
       1.0,
       0.0,
       1.5,
       2.4,
-      "paper"
+      "awning_cream"
      ],
      [
       2.0,
       0.0,
       2.5,
       2.4,
-      "paper"
+      "awning_cream"
      ],
      [
       3.0,
       0.0,
       3.5,
       2.4,
-      "paper"
+      "awning_cream"
      ],
      [
       4.0,
       0.0,
       4.5,
       2.4,
-      "paper"
+      "awning_cream"
      ],
      [
       5.0,
       0.0,
       5.5,
       2.4,
-      "paper"
+      "awning_cream"
      ],
      [
       6.0,
       0.0,
       6.5,
       2.4,
-      "paper"
+      "awning_cream"
      ],
      [
       7.0,
       0.0,
       7.5,
       2.4,
-      "paper"
+      "awning_cream"
      ],
      [
       8.0,
       0.0,
       8.5,
       2.4,
-      "paper"
+      "awning_cream"
      ],
      [
       9.0,
       0.0,
       9.5,
       2.4,
-      "paper"
+      "awning_cream"
      ],
      [
       10.0,
       0.0,
       10.5,
       2.4,
-      "paper"
+      "awning_cream"
      ],
      [
       11.0,
       0.0,
       11.5,
       2.4,
-      "paper"
+      "awning_cream"
      ]
     ]
    }
