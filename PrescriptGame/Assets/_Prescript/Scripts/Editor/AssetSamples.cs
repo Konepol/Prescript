@@ -32,6 +32,8 @@ namespace Prescript.EditorTools
             BuildProselyte(new Vector3(0.9f, 0f, -1.5f), 192f);
             BuildPip(new Vector3(2.7f, 0f, -1.6f), 186f);
             BuildPipMaya(new Vector3(10.5f, 0f, -1.5f), 180f);
+            // The same Pip moved only by keyed Maya clips (stand, walk, run), with no springs on the cloak or hair.
+            AnimClips.Apply(MayaPip(null, "PipMayaAnim", new Vector3(12.7f, 0f, -1.5f), 180f).torso.parent.gameObject, "Pip");
             BuildCeline(new Vector3(4.6f, 0f, -1.7f), 192f);
             MayaCeline(null, "CelineMaya", new Vector3(6.8f, 0f, -1.7f), 186f);
             BuildThumb("ThumbSoldier", new Vector3(-5.6f, 0f, -1.3f), 168f, false);
@@ -431,7 +433,7 @@ namespace Prescript.EditorTools
         /// once with the old even swing and once with the <see cref="Gait"/>. Frames go to Temp/AssetSamples/film as
         /// old_###.jpg and new_###.jpg at 30 a second; the camera tracks alongside.
         /// </summary>
-        public static string WalkFilm(string person = "PipMaya", float eye = 1.55f)
+        public static string WalkFilm(string person = "PipMaya", float eye = 1.55f, bool cloakOnly = false)
         {
             var who = GameObject.Find(person).transform;
             var torso = who.Find("Torso");
@@ -454,8 +456,18 @@ namespace Prescript.EditorTools
 
             const float dt = 1f / 30f;
             int frames = 0;
-            foreach (bool gaitOn in new[] { false, true })
+            foreach (bool second in new[] { false, true })
             {
+                // cloakOnly: both takes walk the new way; the first wears the old light cloak settings.
+                bool gaitOn = second || cloakOnly;
+                if (cloak && cloakOnly)
+                {
+                    var fresh = cloak.gameObject.AddComponent<CloakSway>();
+                    (cloak.stiffness, cloak.damping, cloak.gravity, cloak.flutter, cloak.maxSwing) = second
+                        ? (fresh.stiffness, fresh.damping, fresh.gravity, fresh.flutter, fresh.maxSwing)
+                        : (0.06f, 0.14f, 2f, 2.5f, 50f);
+                    Object.DestroyImmediate(fresh);
+                }
                 for (int i = 0; i < bones.Length; i++) bones[i].localRotation = rest[i];
                 who.SetPositionAndRotation(start, facing);
                 foreach (var sp in springs) sp.Init();
@@ -499,7 +511,7 @@ namespace Prescript.EditorTools
                     foreach (var sp in springs) sp.Simulate(dt);
                     if (cloak) cloak.Simulate(dt);
                     Vector3 at = who.position + Vector3.up * (eye * 0.55f);
-                    BakedShot(who, $"film/{(gaitOn ? "new" : "old")}_{f:000}", at + camSide * 4.6f + Vector3.up * 0.4f, at, 42f, 480, 360);
+                    BakedShot(who, $"film/{(second ? "new" : "old")}_{f:000}", at + camSide * 4.6f + Vector3.up * 0.4f, at, 42f, 480, 360);
                 }
                 frames = f;
             }
@@ -510,6 +522,48 @@ namespace Prescript.EditorTools
             foreach (var sp in springs) sp.Init();
             if (cloak) cloak.Init();
             return $"{frames} frames a take in {dir}";
+        }
+
+        /// <summary>
+        /// The same walk, stop, turn and run as <see cref="WalkFilm"/>, played by a character's keyed clips
+        /// (<see cref="ClipLocomotion"/>): frames go to film/new_###.jpg, beside a WalkFilm take's old_###.jpg.
+        /// </summary>
+        public static string ClipFilm(string person = "PipMayaAnim", float eye = 1.55f)
+        {
+            var who = GameObject.Find(person).transform;
+            var loco = who.GetComponent<ClipLocomotion>();
+            var bones = who.GetComponentsInChildren<Transform>();
+            var rest = new Quaternion[bones.Length];
+            var restPos = new Vector3[bones.Length];
+            for (int i = 0; i < bones.Length; i++) (rest[i], restPos[i]) = (bones[i].localRotation, bones[i].localPosition);
+            Vector3 home = who.position;
+            Quaternion homeRot = who.rotation;
+            Vector3 start = new Vector3(-10f, 0f, -7f);
+            Quaternion facing = Quaternion.Euler(0f, 90f, 0f);
+            who.SetPositionAndRotation(start, facing);
+            loco.Build();
+            const float dt = 1f / 30f;
+            float speed = 0f, yawVel = 0f, baseYaw = 90f;
+            Vector3 camSide = who.right;
+            var beats = new (float until, float speed, float turn)[] { (0.6f, 0f, 0f), (3.2f, 1.4f, 0f), (4.4f, 0f, 0f), (5.4f, 0f, 180f), (7.0f, 4.5f, 180f), (8.4f, 0f, 180f) };
+            int f = 0;
+            for (float t = 0f; t < 8.4f; t += dt, f++)
+            {
+                var beat = beats[0];
+                foreach (var b in beats) { beat = b; if (t < b.until) break; }
+                speed = Mathf.MoveTowards(speed, beat.speed, (beat.speed > 3f || speed > 3f ? 7f : 2.6f) * dt);
+                float yaw = Mathf.SmoothDampAngle(who.eulerAngles.y, baseYaw + beat.turn, ref yawVel, 0.16f, 480f, dt);
+                who.rotation = Quaternion.Euler(0f, yaw, 0f);
+                who.position += who.forward * speed * dt;
+                loco.Tick(dt);
+                Vector3 at = who.position + Vector3.up * (eye * 0.55f);
+                BakedShot(who, $"film/new_{f:000}", at + camSide * 4.6f + Vector3.up * 0.4f, at, 42f, 480, 360);
+            }
+            loco.enabled = false;
+            loco.enabled = true;
+            for (int i = 0; i < bones.Length; i++) (bones[i].localRotation, bones[i].localPosition) = (rest[i], restPos[i]);
+            who.SetPositionAndRotation(home, homeRot);
+            return $"{f} frames in {ShotDir}/film";
         }
 
         /// <summary>The Maya Thumb Soldato from all sides, in motion, and beside the code-built one.</summary>
