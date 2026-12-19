@@ -475,7 +475,8 @@ namespace Prescript.EditorTools
             m.SetColor("_BounceColor", new Color(0.75f, 0.78f, 0.9f));
             m.SetFloat("_BounceStrength", 0.06f);
             m.SetFloat("_PaintScale", 9f);
-            m.SetFloat("_PaintAmount", 0.4f);
+            // Only a wobble on the shadow's edge: stronger, the noise breaks a grazed surface into blotches.
+            m.SetFloat("_PaintAmount", 0.1f);
             m.SetFloat("_SpecStrength", 0.22f);
             m.SetFloat("_StrokeStrength", 0.16f);
             m.SetFloat("_StrokeScale", 18f);

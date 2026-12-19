@@ -62,7 +62,7 @@ Material:
     - _OutlineVarFreq: 2.5
     - _OutlineVariation: 0.3
     - _OutlineWidth: 4
-    - _PaintAmount: 0.4
+    - _PaintAmount: 0.1
     - _PaintScale: 9
     - _PaintedLight: 1
     - _ReceiveShadow: 1
