@@ -6,7 +6,8 @@ namespace Prescript
     /// <summary>
     /// Small changes that keep the city breathing: neon signs that stutter, a few street lamps that buzz and drop
     /// out, flats whose lights come on and go off, and the odd window glow that changes colour like a television.
-    /// Works on the merged facades through material property blocks, one sub-mesh at a time.
+    /// Works through the shared glow copies (<see cref="Glow"/>): signs and televisions in a few groups that each
+    /// flicker on their own, a flat by moving its window to the lights-off copy, a faulty lamp through its own bulb copy.
     /// </summary>
     public class CityLife : MonoBehaviour
     {
@@ -19,44 +20,57 @@ namespace Prescript
         [Tooltip("Street lamps that buzz and drop out now and then. Their bulb dims with them.")]
         public Light[] faultyLamps;
 
-        static readonly int Emission = Shader.PropertyToID("_EmissionColor");
+        const int Groups = 4;
+        const int LightsOff = 1, NeonVariant = 10, TvVariant = 20, BulbVariant = 100;
+        const float OffGlow = 0.12f, NeonDark = 0.08f;
 
-        struct Slot
+        struct Group
+        {
+            public Material copy;
+            public float next, phase;
+        }
+
+        struct Flat
         {
             public Renderer r;
             public int index;
-            public Material m;
-            public float next, phase;
+            public float next;
             public bool on;
         }
 
-        readonly List<Slot> neonSlots = new(), windowSlots = new(), tvSlots = new();
+        readonly List<Group> neonGroups = new(), tvGroups = new();
+        readonly Dictionary<Material, int> groupOf = new();
+        readonly List<Flat> flats = new();
         float[] lampBase;
         float[] lampNext;
-        Slot[] bulbs;
-        MaterialPropertyBlock block;
+        Material[] bulbs;
         TimeOfDay tod;
 
         void Start()
         {
-            block = new MaterialPropertyBlock();
             tod = FindAnyObjectByType<TimeOfDay>();
-            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+            foreach (var r in FindObjectsByType<MeshRenderer>())
             {
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
                 {
-                    var m = mats[i];
-                    if (!m || !m.HasProperty(Emission)) continue;
-                    var slot = new Slot { r = r, index = i, m = m, on = true, phase = Random.value * 50f };
-                    if (System.Array.IndexOf(neon, m) >= 0) { slot.next = Time.time + Random.Range(2f, 12f); slot.phase = -10f; neonSlots.Add(slot); }
-                    else if (m == windowWarm) { slot.next = Time.time + Random.Range(10f, 60f); windowSlots.Add(slot); }
-                    else if (m == windowTeal) tvSlots.Add(slot);
+                    var m = Glow.SourceOf(mats[i]);
+                    if (!m) continue;
+                    int g = Random.Range(0, Groups);
+                    if (System.Array.IndexOf(neon, m) >= 0)
+                        Join(neonGroups, Glow.Use(r, i, Glow.Kind.Window, NeonVariant + g), Time.time + Random.Range(2f, 12f), -10f);
+                    else if (m == windowTeal)
+                        Join(tvGroups, Glow.Use(r, i, Glow.Kind.Window, TvVariant + g), 0f, g * 13.7f);
+                    else if (m == windowWarm)
+                    {
+                        Glow.Use(r, i, Glow.Kind.Window);
+                        flats.Add(new Flat { r = r, index = i, on = true, next = Time.time + Random.Range(10f, 60f) });
+                    }
                 }
             }
             lampBase = new float[faultyLamps.Length];
             lampNext = new float[faultyLamps.Length];
-            bulbs = new Slot[faultyLamps.Length];
+            bulbs = new Material[faultyLamps.Length];
             for (int i = 0; i < faultyLamps.Length; i++)
             {
                 if (!faultyLamps[i]) continue;
@@ -67,60 +81,50 @@ namespace Prescript
                 if (!r) continue;
                 var mats = r.sharedMaterials;
                 for (int k = 0; k < mats.Length; k++)
-                    if (mats[k] && mats[k].name.StartsWith("M_Sodium") && mats[k].HasProperty(Emission))
-                        bulbs[i] = new Slot { r = r, index = k, m = mats[k] };
+                {
+                    var m = Glow.SourceOf(mats[k]);
+                    if (m && m.name.StartsWith("M_Sodium")) bulbs[i] = Glow.Use(r, k, Glow.Kind.Bulb, BulbVariant + i);
+                }
             }
         }
 
-        float WindowLevel => tod ? tod.WindowLevel : 1f;
-        float BulbLevel => tod ? Mathf.Lerp(0.04f, 1f, tod.LampLevel) : 1f;
-
-        /// <summary>Scale a sub-mesh's glow against its material's, times how far the time of day has it on.</summary>
-        void Set(Slot s, float k, float level)
+        void Join(List<Group> groups, Material copy, float next, float phase)
         {
-            block.Clear();
-            block.SetColor(Emission, s.m.GetColor(Emission) * (k * level));
-            s.r.SetPropertyBlock(block, s.index);
+            if (!copy || groupOf.ContainsKey(copy)) return;
+            groupOf[copy] = groups.Count;
+            groups.Add(new Group { copy = copy, next = next, phase = phase });
         }
 
         void Update()
         {
             float now = Time.time;
             // Neon: steady, then a stutter of a few quick drop-outs.
-            for (int i = 0; i < neonSlots.Count; i++)
+            for (int i = 0; i < neonGroups.Count; i++)
             {
-                var s = neonSlots[i];
-                if (now > s.next)
+                var g = neonGroups[i];
+                if (now > g.next)
                 {
-                    s.next = now + Random.Range(4f, 16f);
-                    s.phase = now; // the stutter starts
+                    g.next = now + Random.Range(4f, 16f);
+                    g.phase = now; // the stutter starts
+                    neonGroups[i] = g;
                 }
-                float k = now - s.phase;
-                bool dark = k < 0.9f && Mathf.PerlinNoise(now * 22f, i) < 0.45f;
-                if (dark != !s.on) s.on = !dark;
-                if (!s.on || dark) Set(s, 0.08f, WindowLevel); else if (k < 1.2f) Set(s, 1f, WindowLevel);
-                neonSlots[i] = s;
+                bool dark = now - g.phase < 0.9f && Mathf.PerlinNoise(now * 22f, i) < 0.45f;
+                Glow.SetFactor(g.copy, dark ? NeonDark : 1f);
             }
             // Flats: someone gets home, someone goes to bed.
-            for (int i = 0; i < windowSlots.Count; i++)
+            for (int i = 0; i < flats.Count; i++)
             {
-                var s = windowSlots[i];
-                if (now >= s.next)
-                {
-                    s.on = !s.on;
-                    s.next = now + (s.on ? Random.Range(40f, 120f) : Random.Range(15f, 50f));
-                    if (s.on) Set(s, 1f, WindowLevel);
-                    windowSlots[i] = s;
-                }
-                if (!s.on) Set(s, 0.12f, WindowLevel);
+                var f = flats[i];
+                if (now < f.next) continue;
+                f.on = !f.on;
+                f.next = now + (f.on ? Random.Range(40f, 120f) : Random.Range(15f, 50f));
+                var copy = Glow.Use(f.r, f.index, Glow.Kind.Window, f.on ? 0 : LightsOff);
+                if (!f.on) Glow.SetFactor(copy, OffGlow);
+                flats[i] = f;
             }
             // Televisions: the glow shifts with the picture.
-            for (int i = 0; i < tvSlots.Count; i++)
-            {
-                var s = tvSlots[i];
-                float f = 0.55f + 0.45f * Mathf.PerlinNoise(now * 1.7f, s.phase);
-                Set(s, f, WindowLevel);
-            }
+            for (int i = 0; i < tvGroups.Count; i++)
+                Glow.SetFactor(tvGroups[i].copy, 0.55f + 0.45f * Mathf.PerlinNoise(now * 1.7f, tvGroups[i].phase));
             // Faulty lamps: a buzz of flicker, sometimes dark for a second.
             for (int i = 0; i < faultyLamps.Length; i++)
             {
@@ -135,7 +139,7 @@ namespace Prescript
                 }
                 // Against the time of day's level, not the intensity at Start: by day that is nought.
                 l.intensity = (tod ? tod.BaseIntensity(l) * tod.LampLevel : lampBase[i]) * f;
-                if (bulbs[i].r) Set(bulbs[i], f, BulbLevel);
+                Glow.SetFactor(bulbs[i], f);
             }
         }
     }

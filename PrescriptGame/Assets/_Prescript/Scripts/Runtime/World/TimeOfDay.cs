@@ -68,8 +68,26 @@ namespace Prescript
             for (int i = 0; i < lamps.Length; i++) lampBase[i] = lamps[i] ? lamps[i].intensity : 0f;
             lampGlowBase = BaseEmission(lampGlows, lampGlowSlots);
             windowGlowBase = BaseEmission(windowGlows, windowGlowSlots);
+            if (Application.isPlaying)
+            {
+                UseShared(lampGlows, lampGlowSlots, Glow.Kind.Bulb);
+                UseShared(windowGlows, windowGlowSlots, Glow.Kind.Window);
+            }
             current = from = Find(DayPhase.Afternoon);
             Apply(current);
+        }
+
+        /// <summary>In Play mode the glow goes through shared material copies, so these renderers keep batching.</summary>
+        static void UseShared(Renderer[] rs, int[] slots, Glow.Kind kind)
+        {
+            for (int i = 0; i < rs.Length; i++)
+            {
+                if (!rs[i]) continue;
+                int s = Slot(slots, i);
+                // An editor still may have left a block here; it would keep the renderer off the batcher.
+                if (s < 0) rs[i].SetPropertyBlock(null); else rs[i].SetPropertyBlock(null, s);
+                Glow.Use(rs[i], Mathf.Max(0, s), kind);
+            }
         }
 
         static int Slot(int[] slots, int i) => slots != null && i < slots.Length ? slots[i] : -1;
@@ -160,8 +178,13 @@ namespace Prescript
             }
             LampLevel = p.lamps;
             WindowLevel = p.windows;
-            SetEmission(lampGlows, lampGlowSlots, lampGlowBase, Mathf.Lerp(0.04f, 1f, p.lamps));
-            SetEmission(windowGlows, windowGlowSlots, windowGlowBase, p.windows);
+            float bulbs = Mathf.Lerp(0.04f, 1f, p.lamps);
+            if (Application.isPlaying) Glow.SetLevels(p.windows, bulbs);
+            else
+            {
+                SetEmission(lampGlows, lampGlowSlots, lampGlowBase, bulbs);
+                SetEmission(windowGlows, windowGlowSlots, windowGlowBase, p.windows);
+            }
         }
 
         void SetEmission(Renderer[] rs, int[] slots, Color[] baseColors, float k)
