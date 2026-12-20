@@ -627,6 +627,205 @@ namespace Prescript.EditorTools
             return $"{f} frames in {ShotDir}/film";
         }
 
+        const string FPArmsFbx = "Assets/_Prescript/Models/Characters/FPArms.fbx";
+
+        [System.Serializable] class FPClipSpec { public string name; public int start, frames; public bool loop; }
+        [System.Serializable] class FPSpec { public FPClipSpec[] clips; }
+
+        /// <summary>Cuts the first-person arms' Maya timeline into its clips (every curve kept: the view moves too).</summary>
+        static Dictionary<string, AnimationClip> FPArmsClips()
+        {
+            var spec = JsonUtility.FromJson<FPSpec>(File.ReadAllText("Assets/_Prescript/Models/Characters/FPArms_Anim.json"));
+            AssetDatabase.ImportAsset(FPArmsFbx, ImportAssetOptions.ForceUpdate);
+            var importer = (ModelImporter)AssetImporter.GetAtPath(FPArmsFbx);
+            importer.animationType = ModelImporterAnimationType.Generic;
+            importer.importAnimation = true;
+            importer.resampleCurves = true;
+            importer.animationCompression = ModelImporterAnimationCompression.Off;
+            string take = importer.defaultClipAnimations[0].takeName;
+            var list = new List<ModelImporterClipAnimation>();
+            foreach (var c in spec.clips)
+                list.Add(new ModelImporterClipAnimation { name = c.name, takeName = take, firstFrame = c.start, lastFrame = c.start + c.frames, loopTime = c.loop });
+            importer.clipAnimations = list.ToArray();
+            importer.SaveAndReimport();
+            var clips = new Dictionary<string, AnimationClip>();
+            foreach (var a in AssetDatabase.LoadAllAssetsAtPath(FPArmsFbx))
+                if (a is AnimationClip c && !c.name.StartsWith("__preview__")) clips[c.name] = c;
+            return clips;
+        }
+
+        /// <summary>
+        /// Films every interaction the player performs, from the player's own eye: the Maya arms play their keyed clips
+        /// and the camera rides the rig's View bone. Steps are "Clip" or "Clip:seconds" (a loop held that long), split by
+        /// ';', each take "prefix=steps" split by '|'. Writes Temp/AssetSamples/fp/&lt;prefix&gt;_###.jpg.
+        /// </summary>
+        public static string FirstPersonFilm(string takes = null, int width = 480, int height = 360)
+        {
+            takes ??= "wave=Idle:0.5;Wave;Wave;Idle:0.4" +
+                      "|slip=Idle:0.4;TakeSlip;ReadSlip:1" +
+                      "|loaf=Idle:0.3;TakeLoaf;HoldLoaf:0.6;Offer;OfferHold:0.6;Give;Idle:0.4" +
+                      "|eat=HoldLoaf:0.4;Eat;HoldLoaf:0.4" +
+                      "|pet=Idle:0.3;Kneel;KneelHold:0.4;Pet;Pet;Pet;KneelHold:0.3;Rise;Idle:0.3" +
+                      "|dog=Kneel;LiftDog;CarryDog:1.5;PutDownDog;Idle:0.3" +
+                      "|bow=Idle:0.3;KneelBow;BowHold:1" +
+                      "|blow=Idle:0.4;Blow;Idle:0.5;Blow;Idle:0.5" +
+                      "|blade=Idle:0.3;Draw;Ready:0.7;Raise;RaisedHold:1;Strike;Sheathe;Idle:0.3" +
+                      "|walk=Walk:2.4";
+            Build();
+            var clips = FPArmsClips();
+            var sun = GameObject.Find("Sun").GetComponent<Light>();
+            GameObject.Find("LampLight").GetComponent<Light>().enabled = false;
+            Afternoon(sun);
+            ShaderUtil.allowAsyncCompilation = false;
+            var rig = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(FPArmsFbx));
+            rig.name = "FPArms";
+            foreach (var r in rig.GetComponentsInChildren<Renderer>())
+                r.sharedMaterials = System.Array.ConvertAll(r.sharedMaterials,
+                    m => PaintedTexture("M_FPArmsPaint", "Assets/_Prescript/Models/Characters/FPArms_Paint.png"));
+            // Two strips of the cloak's fabric on the sleeve, as after the first Grace.
+            for (int i = 3; i <= 6; i++) Deep(rig.transform, "Fabric" + i)?.gameObject.SetActive(false);
+            var view = Deep(rig.transform, "View");
+            var handL = Deep(rig.transform, "HandL");
+            var handR = Deep(rig.transform, "HandR");
+            // The stray dog from the hub, on the ground ahead for the kneel, pet and lift.
+            var build = typeof(PrescriptHubBuilder).GetMethod("BuildDog", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            var dogArgs = new object[] { null, Vector3.zero, null };
+            var dog = ((Component)build.Invoke(null, dogArgs)).transform;
+            Directory.CreateDirectory($"{ShotDir}/fp");
+            foreach (var old in Directory.GetFiles($"{ShotDir}/fp", "*.jpg")) File.Delete(old);
+
+            // Where each take stands: facing Hwan across the street for the bread, on open ground for the rest.
+            Vector3 eyeAtHwan = new Vector3(15.1f, 1.62f, -2.75f), eyeOpen = new Vector3(0.5f, 1.62f, -6.5f);
+            int total = 0;
+            const float dt = 1f / 30f;
+            foreach (var take in takes.Split('|'))
+            {
+                var kv = take.Split('=');
+                string prefix = kv[0];
+                bool bread = prefix == "loaf" || prefix == "eat";
+                Vector3 eye = bread ? eyeAtHwan : eyeOpen;
+                rig.transform.SetPositionAndRotation(eye, Quaternion.identity);
+                bool withDog = prefix == "pet" || prefix == "dog";
+                dog.gameObject.SetActive(withDog);
+                // The dog stands facing away, so a stroke runs down its back; carried, it lies across the arms.
+                Vector3 dogGround = new Vector3(eye.x, 0f, eye.z + (prefix == "pet" ? 0.22f : 0.45f));
+                dog.SetPositionAndRotation(dogGround, Quaternion.identity);
+                int f = 0;
+                foreach (var step in kv[1].Split(';'))
+                {
+                    var a = step.Split(':');
+                    if (!clips.TryGetValue(a[0], out var clip)) return "no clip " + a[0];
+                    float secs = a.Length > 1 ? float.Parse(a[1], System.Globalization.CultureInfo.InvariantCulture) : clip.length;
+                    for (float t = 0f; t < secs - 1e-4f; t += dt, f++)
+                    {
+                        float ct = clip.isLooping ? t % clip.length : Mathf.Min(t, clip.length);
+                        clip.SampleAnimation(rig, ct);
+                        float up = a[0] == "CarryDog" ? 1f
+                                 : a[0] == "LiftDog" ? Mathf.SmoothStep(0f, 1f, (ct * 30f - 16f) / 18f)
+                                 : a[0] == "PutDownDog" ? 1f - Mathf.SmoothStep(0f, 1f, ct * 30f / 15f) : 0f;
+                        if (withDog)
+                        {
+                            var carryRot = Quaternion.LookRotation(view.right, view.up);
+                            Vector3 carryPos = view.TransformPoint(0f, -0.34f, 0.46f) - view.up * 0.36f;
+                            dog.SetPositionAndRotation(Vector3.Lerp(dogGround, carryPos, up), Quaternion.Slerp(Quaternion.identity, carryRot, up));
+                        }
+                        FPShot(rig.transform, $"fp/{prefix}_{f:000}", view, width, height);
+                    }
+                }
+                total += f;
+            }
+            Object.DestroyImmediate(rig);
+            Object.DestroyImmediate(dog.gameObject);
+            ShaderUtil.allowAsyncCompilation = true;
+            return $"{total} frames in {ShotDir}/fp";
+        }
+
+        static void FPShot(Transform rig, string name, Transform view, int width, int height)
+        {
+            var stand = new List<(SkinnedMeshRenderer skin, GameObject go, Mesh baked)>();
+            foreach (var skin in rig.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                var baked = new Mesh();
+                skin.BakeMesh(baked, true);
+                var go = new GameObject("Baked" + skin.name, typeof(MeshFilter), typeof(MeshRenderer));
+                go.transform.SetPositionAndRotation(skin.transform.position, skin.transform.rotation);
+                go.GetComponent<MeshFilter>().sharedMesh = baked;
+                go.GetComponent<MeshRenderer>().sharedMaterials = skin.sharedMaterials;
+                skin.enabled = false;
+                stand.Add((skin, go, baked));
+            }
+            Shot(name, view.position, view.position + view.forward, 70f, width, height, view.rotation);
+            foreach (var (skin, go, baked) in stand)
+            {
+                skin.enabled = true;
+                Object.DestroyImmediate(go);
+                Object.DestroyImmediate(baked);
+            }
+        }
+
+        /// <summary>
+        /// Runs a character's cloak through stand, speed-up, run and stop without filming, and reports the worst
+        /// frame-to-frame jolts of each hem against the body: a smooth swing changes speed gently, a glitch jumps.
+        /// </summary>
+        public static string CloakProbe(string person, float speed = 3.9f, float fps = 30f)
+        {
+            var who = GameObject.Find(person).transform;
+            var motion = who.GetComponent<ClipMotion>();
+            var cloak = who.GetComponentInChildren<CloakSway>();
+            if (!cloak) return "no cloak";
+            Vector3 home = who.position;
+            Quaternion homeRot = who.rotation;
+            who.SetPositionAndRotation(new Vector3(-10f, 0f, -7f), Quaternion.Euler(0f, 90f, 0f));
+            motion.Build();
+            motion.Tick(0f);
+            cloak.Init();
+            var hems = new Transform[cloak.chains.Length];
+            for (int i = 0; i < hems.Length; i++) hems[i] = cloak.chains[i].GetChild(0).GetChild(0);
+            var prev = new Vector3[hems.Length];
+            var vel = new Vector3[hems.Length];
+            var restHem = new Vector3[hems.Length];
+            for (int i = 0; i < hems.Length; i++) restHem[i] = cloak.body.InverseTransformPoint(hems[i].position);
+            float far = 0f, rise = -9f;
+            float dt = 1f / fps, v = 0f, t = 0f;
+            var sb = new System.Text.StringBuilder();
+            float worst = 0f;
+            string worstAt = "";
+            var phaseWorst = new Dictionary<string, float>();
+            for (int f = 0; t < 9f; f++, t += dt)
+            {
+                string phase = t < 1f ? "stand" : t < 6f ? "run" : "stop";
+                float target = phase == "run" ? speed : 0f;
+                v = Mathf.MoveTowards(v, target, 7f * dt);
+                who.position += who.forward * v * dt;
+                motion.Tick(dt);
+                cloak.Tick(dt);
+                for (int i = 0; i < hems.Length; i++)
+                {
+                    Vector3 local = cloak.body.InverseTransformPoint(hems[i].position);
+                    Vector3 nv = (local - prev[i]) / dt;
+                    if (f > 1)
+                    {
+                        float jolt = (nv - vel[i]).magnitude * dt;   // m/s change per frame
+                        if (!phaseWorst.TryGetValue(phase, out var w) || jolt > w) phaseWorst[phase] = jolt;
+                        if (jolt > worst) { worst = jolt; worstAt = $"t={t:0.00} {phase} chain {i} ({cloak.chains[i].name})"; }
+                        if (jolt > 0.35f) sb.Append($"  t={t:0.00} {phase} {cloak.chains[i].name} jolt {jolt:0.00} local {local}\n");
+                    }
+                    vel[i] = nv;
+                    prev[i] = local;
+                    far = Mathf.Max(far, (local - restHem[i]).magnitude);
+                    rise = Mathf.Max(rise, local.y - restHem[i].y);
+                }
+            }
+            motion.enabled = false;
+            motion.enabled = true;
+            who.SetPositionAndRotation(home, homeRot);
+            var head = $"{person} @ {fps} fps, worst jolt {worst:0.00} m/s at {worstAt}, hem furthest {far:0.00} m, rise {rise:0.00} m\n";
+            foreach (var kv in phaseWorst) head += $"  {kv.Key}: {kv.Value:0.00}\n";
+            string list = sb.ToString();
+            if (list.Length > 2500) list = list.Substring(0, 2500) + "...";
+            return head + list;
+        }
+
         /// <summary>The Maya Thumb Soldato from all sides, in motion, and beside the code-built one.</summary>
         public static string ThumbMayaShots()
         {
@@ -1107,7 +1306,7 @@ namespace Prescript.EditorTools
             sway.Simulate(1f / 60f);
         }
 
-        static void Shot(string name, Vector3 from, Vector3 to, float fov, int width = 1600, int height = 900)
+        static void Shot(string name, Vector3 from, Vector3 to, float fov, int width = 1600, int height = 900, Quaternion? rotation = null)
         {
             var go = new GameObject("ShotCamera");
             var cam = go.AddComponent<Camera>();
@@ -1120,7 +1319,8 @@ namespace Prescript.EditorTools
             cam.backgroundColor = Palette.SkyAfternoon;
             if (RenderSettings.ambientSkyColor == Palette.AmbientSky) cam.backgroundColor = Palette.NightSky;
             go.transform.position = from;
-            go.transform.LookAt(to);
+            if (rotation.HasValue) go.transform.rotation = rotation.Value;
+            else go.transform.LookAt(to);
             var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
             cam.targetTexture = rt;
             cam.Render();

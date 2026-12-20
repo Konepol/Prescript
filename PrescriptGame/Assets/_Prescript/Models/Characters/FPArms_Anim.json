@@ -1,0 +1,285 @@
+{
+ "fps": 30,
+ "walkSpeed": 0.0,
+ "runSpeed": 0.0,
+ "clips": [
+  {
+   "name": "Idle",
+   "start": 0,
+   "frames": 90,
+   "loop": true,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "Walk",
+   "start": 95,
+   "frames": 36,
+   "loop": true,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "Wave",
+   "start": 136,
+   "frames": 23,
+   "loop": false,
+   "speed": 0.0,
+   "events": [
+    {
+     "name": "Waved",
+     "frame": 11
+    }
+   ]
+  },
+  {
+   "name": "TakeSlip",
+   "start": 164,
+   "frames": 32,
+   "loop": false,
+   "speed": 0.0,
+   "events": [
+    {
+     "name": "Taken",
+     "frame": 15
+    }
+   ]
+  },
+  {
+   "name": "ReadSlip",
+   "start": 201,
+   "frames": 60,
+   "loop": true,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "TakeLoaf",
+   "start": 266,
+   "frames": 24,
+   "loop": false,
+   "speed": 0.0,
+   "events": [
+    {
+     "name": "Taken",
+     "frame": 14
+    }
+   ]
+  },
+  {
+   "name": "HoldLoaf",
+   "start": 295,
+   "frames": 60,
+   "loop": true,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "Offer",
+   "start": 360,
+   "frames": 14,
+   "loop": false,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "OfferHold",
+   "start": 379,
+   "frames": 40,
+   "loop": true,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "Give",
+   "start": 424,
+   "frames": 18,
+   "loop": false,
+   "speed": 0.0,
+   "events": [
+    {
+     "name": "Given",
+     "frame": 5
+    }
+   ]
+  },
+  {
+   "name": "Eat",
+   "start": 447,
+   "frames": 84,
+   "loop": false,
+   "speed": 0.0,
+   "events": [
+    {
+     "name": "Bite",
+     "frame": 20
+    },
+    {
+     "name": "Bite2",
+     "frame": 38
+    }
+   ]
+  },
+  {
+   "name": "Kneel",
+   "start": 536,
+   "frames": 28,
+   "loop": false,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "KneelHold",
+   "start": 569,
+   "frames": 60,
+   "loop": true,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "Pet",
+   "start": 634,
+   "frames": 21,
+   "loop": false,
+   "speed": 0.0,
+   "events": [
+    {
+     "name": "Petted",
+     "frame": 11
+    }
+   ]
+  },
+  {
+   "name": "Rise",
+   "start": 660,
+   "frames": 26,
+   "loop": false,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "LiftDog",
+   "start": 691,
+   "frames": 42,
+   "loop": false,
+   "speed": 0.0,
+   "events": [
+    {
+     "name": "Lifted",
+     "frame": 14
+    }
+   ]
+  },
+  {
+   "name": "CarryDog",
+   "start": 738,
+   "frames": 40,
+   "loop": true,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "PutDownDog",
+   "start": 783,
+   "frames": 36,
+   "loop": false,
+   "speed": 0.0,
+   "events": [
+    {
+     "name": "Released",
+     "frame": 15
+    }
+   ]
+  },
+  {
+   "name": "KneelBow",
+   "start": 824,
+   "frames": 34,
+   "loop": false,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "BowHold",
+   "start": 863,
+   "frames": 60,
+   "loop": true,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "Blow",
+   "start": 928,
+   "frames": 18,
+   "loop": false,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "Draw",
+   "start": 951,
+   "frames": 14,
+   "loop": false,
+   "speed": 0.0,
+   "events": [
+    {
+     "name": "Drawn",
+     "frame": 6
+    }
+   ]
+  },
+  {
+   "name": "Ready",
+   "start": 970,
+   "frames": 40,
+   "loop": true,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "Raise",
+   "start": 1015,
+   "frames": 16,
+   "loop": false,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "RaisedHold",
+   "start": 1036,
+   "frames": 40,
+   "loop": true,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "Strike",
+   "start": 1081,
+   "frames": 14,
+   "loop": false,
+   "speed": 0.0,
+   "events": [
+    {
+     "name": "Struck",
+     "frame": 6
+    }
+   ]
+  },
+  {
+   "name": "Sheathe",
+   "start": 1100,
+   "frames": 18,
+   "loop": false,
+   "speed": 0.0,
+   "events": []
+  },
+  {
+   "name": "SheatheReady",
+   "start": 1123,
+   "frames": 18,
+   "loop": false,
+   "speed": 0.0,
+   "events": []
+  }
+ ]
+}

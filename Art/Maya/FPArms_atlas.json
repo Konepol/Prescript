@@ -1,0 +1,76 @@
+{
+ "size": 512,
+ "pad": 3,
+ "tiles": {
+  "formal": {
+   "rect": [
+    0,
+    0,
+    144,
+    48
+   ],
+   "kind": "formal",
+   "swatch": true
+  },
+  "glove": {
+   "rect": [
+    144,
+    0,
+    144,
+    48
+   ],
+   "kind": "glove",
+   "swatch": true
+  },
+  "gold": {
+   "rect": [
+    288,
+    0,
+    144,
+    48
+   ],
+   "kind": "gold",
+   "swatch": true
+  },
+  "paper": {
+   "rect": [
+    0,
+    48,
+    144,
+    48
+   ],
+   "kind": "paper",
+   "swatch": true
+  },
+  "bread": {
+   "rect": [
+    144,
+    48,
+    144,
+    48
+   ],
+   "kind": "bread",
+   "swatch": true
+  },
+  "steel": {
+   "rect": [
+    288,
+    48,
+    144,
+    48
+   ],
+   "kind": "steel",
+   "swatch": true
+  },
+  "crimson": {
+   "rect": [
+    0,
+    96,
+    144,
+    48
+   ],
+   "kind": "crimson",
+   "swatch": true
+  }
+ }
+}
