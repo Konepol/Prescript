@@ -669,7 +669,7 @@ namespace Prescript.EditorTools
                       "|dog=Kneel;LiftDog;CarryDog:1.5;PutDownDog;Idle:0.3" +
                       "|bow=Idle:0.3;KneelBow;BowHold:1" +
                       "|blow=Idle:0.4;Blow;Idle:0.5;Blow;Idle:0.5" +
-                      "|blade=Idle:0.3;Draw;Ready:0.7;Raise;RaisedHold:1;Strike;Sheathe;Idle:0.3" +
+                      "|blade=Idle:0.3;Draw;Raise;RaisedHold:1;Strike;Sheathe;Idle:0.3" +
                       "|walk=Walk:2.4";
             Build();
             var clips = FPArmsClips();
