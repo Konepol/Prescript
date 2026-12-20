@@ -258,7 +258,7 @@ def make_blade():
     kit.paint_faces(blade, atlas, kit.swatch_part("steel"), PAINT); pieces.append(blade)
     fuller = tube_along("BladeFuller", (0, 0, 4.0), (0, 0, 70.0), [(0.0, 0.35), (1.0, 0.2)], 4, ry_scale=0.62)
     kit.paint_faces(fuller, atlas, kit.swatch_part("formal"), PAINT); pieces.append(fuller)
-    guard = kit.mc.polyCube(name="Guard", width=15.0, height=2.0, depth=2.6, constructionHistory=False)[0]
+    guard = kit.mc.polyCube(name="Guard", width=11.0, height=1.6, depth=2.2, constructionHistory=False)[0]
     mc.xform(guard, translation=(0, 0, 1.0), worldSpace=True); mc.makeIdentity(guard, apply=True, translate=True)
     kit.paint_faces(guard, atlas, kit.swatch_part("gold"), PAINT); pieces.append(guard)
     grip = tube_along("Grip", (0, 0, 0.0), (0, 0, -21.0), [(0.0, 1.7), (0.5, 1.95), (1.0, 1.7)], 8)
@@ -498,10 +498,34 @@ def sword(p, blade, back, pole):
 
 # Held in both hands: the right just under the guard, the left lower on the grip (see two_hands).
 READY = sword((-8.0, -11.0, 40.0), (0.25, 0.62, 0.74), (-0.5, 0.6, -0.6), (-1.0, -1.0, -0.3))
-RAISED = sword((-12.0, -4.0, 38.0), (0.3, 0.85, -0.43), (-0.94, 0.285, -0.09), (-1.0, -0.2, -0.6))
-RAISED_BACK = sword((-14.0, -1.0, 34.0), (0.22, 0.7, -0.68), (-0.95, 0.25, -0.1), (-1.0, -0.1, -0.7))
-SWING = sword((-5.0, -13.0, 47.0), (0.35, 0.2, 0.92), (-0.7, 0.7, -0.1), (-1.0, -0.6, -0.3))
-STRUCK = sword((2.0, -25.0, 44.0), (0.5, -0.55, 0.67), (-0.6, 0.7, 0.3), (-1.0, -0.6, -0.5))
+# The slash is one arc: the blade turns in a single swing plane (over the right shoulder, down across the view to
+# the lower left), its edge leading, while the hands sweep a curve in front of the chest.
+SW_FROM, SW_TO = vnorm((0.1, 0.8, -0.6)), vnorm((0.75, -0.35, 0.56))
+SW_AXIS = (SW_FROM ^ SW_TO).normal()
+SW_ANGLE = math.degrees(math.acos(max(-1.0, min(1.0, SW_FROM * SW_TO))))
+W_HIGH, W_BACK, W_MID, W_LOW = V(-19.0, -2.0, 34.0), V(-21.0, 1.0, 30.0), V(-6.0, -9.0, 50.0), V(3.0, -19.0, 46.0)
+
+
+def rotate(v, axis, deg):
+    a = math.radians(deg)
+    return v * math.cos(a) + (axis ^ v) * math.sin(a) + axis * ((axis * v) * (1 - math.cos(a)))
+
+
+def slash(deg, wrist, pole_t=0.0):
+    """The sword at `deg` along the swing (0 raised, SW_ANGLE struck), the right wrist at `wrist`."""
+    d = rotate(SW_FROM, SW_AXIS, deg)
+    pole = tuple(lerp(a, b, pole_t) for a, b in zip((-0.6, -1.0, -0.5), (-0.7, -1.0, -0.4)))   # the elbow hangs, never winged out
+    return sword(tuple(wrist), tuple(d), tuple(-SW_AXIS), pole)
+
+
+def arc(u):
+    """The wrists' path from the wound-up high guard, out through the front, down to the lower left."""
+    q = W_MID * 2.0 - (W_BACK + W_LOW) * 0.5
+    return W_BACK * ((1 - u) ** 2) + q * (2 * u * (1 - u)) + W_LOW * (u * u)
+
+
+RAISED = slash(0.0, W_HIGH)
+STRUCK = slash(SW_ANGLE + 4.0, W_LOW + V(0.8, -1.5, 0.4), 1.0)
 
 
 def shifted(a, dp=(0, 0, 0), **over):
@@ -668,11 +692,31 @@ clip("Ready", 60, [K(0, R=READY, blade=1, two=1.0), K(60, R=READY, blade=1, two=
 clip("Raise", 20, [K(0, R=READY, blade=1, two=1.0), K(4, R=shifted(READY, (0.5, -2.0, 1.0)), blade=1, two=1.0),
                    K(16, R=shifted(RAISED, (-1.0, 1.2, -1.0)), blade=1, two=1.0), K(20, R=RAISED, blade=1, two=1.0)])
 clip("RaisedHold", 60, [K(0, R=RAISED, blade=1, two=1.0), K(60, R=RAISED, blade=1, two=1.0)], loop=True, breath=0.6, squirm=0.12)
-clip("Strike", 27, [K(0, R=RAISED, blade=1, two=1.0), K(8, R=RAISED_BACK, blade=1, two=1.0),
-                    K(13, "in", R=SWING, V=dict(p=(0, -0.5, 1.0), r=(2.0, -1.5, 0)), blade=1, two=1.0),
-                    K(15, R=STRUCK, V=dict(p=(0, -1.2, 1.6), r=(4.0, -2.5, 0)), blade=1, two=1.0),
-                    K(19, "out", R=shifted(STRUCK, (1.5, -2.5, 1.0)), V=dict(p=(0, -1.3, 1.6), r=(4.5, -2.5, 0)), blade=1, two=1.0),
-                    K(27, R=shifted(STRUCK, (0.5, -1.0, 0)), V=EYE, blade=1, two=1.0)], events={"Struck": 14})
+def strike_keys():
+    """Wind up slowly (the wrists cock further back), hold a beat, then the hands lead and the blade whips through
+    in nine frames, carries past the cut and settles."""
+    keys = [K(0, R=RAISED, blade=1, two=1.0), K(10, R=slash(-14.0, W_BACK), blade=1, two=1.0),
+            K(14, R=slash(-18.0, W_BACK + V(-0.5, 0.6, -0.6)), blade=1, two=1.0)]
+    swing = 11
+    for i in range(1, swing + 1):
+        t = i / float(swing)
+        uh = t ** 1.6                  # the hands speed up into the cut
+        ub = uh ** 1.5                 # the blade trails the hands, then whips past them
+        deg = -18.0 + (SW_ANGLE + 18.0) * ub
+        v = {"V": EYE}
+        if i == swing:
+            v = {"V": dict(p=(0, -1.0, 1.2), r=(3.0, -2.0, 0))}
+        keys.append(K(14 + i, R=slash(deg, arc(uh), uh), blade=1, two=1.0, **v))
+    for i in range(1, 7):
+        t = i / 6.0
+        e = 1 - (1 - t) ** 2
+        keys.append(K(25 + i, R=slash(SW_ANGLE + 10.0 * e, W_LOW + V(1.2, -2.5, 0.8) * e, 1.0), blade=1, two=1.0,
+                      V=dict(p=(0, -1.0 - 0.4 * e, 1.2 + 0.4 * e), r=(3.0 + 1.5 * e, -2.0 - 0.5 * e, 0))))
+    keys.append(K(46, R=STRUCK, V=EYE, blade=1, two=1.0))
+    return keys
+
+
+clip("Strike", 46, strike_keys(), events={"Struck": 25}, tempo=1.0)
 clip("Sheathe", 24, [K(0, R=shifted(STRUCK, (0.5, -1.0, 0)), blade=1, two=1.0), K(5, R=shifted(STRUCK, (0, 1.0, -2.0)), blade=1, two=0.0),
                      K(13, R=HIP_R, blade=1), K(15, R=HIP_R, blade=0), K(24, "out", R=REST_R)])
 clip("SheatheReady", 24, [K(0, R=READY, blade=1, two=1.0), K(5, R=shifted(READY, (0, -2.0, -2.0)), blade=1, two=0.0),
