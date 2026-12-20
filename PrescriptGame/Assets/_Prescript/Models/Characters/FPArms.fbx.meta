@@ -94,7 +94,7 @@ ModelImporter:
       takeName: Take 001
       internalID: 3060872287085348379
       firstFrame: 136
-      lastFrame: 159
+      lastFrame: 175
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -122,8 +122,8 @@ ModelImporter:
       name: TakeSlip
       takeName: Take 001
       internalID: 6641085478485924818
-      firstFrame: 164
-      lastFrame: 196
+      firstFrame: 180
+      lastFrame: 234
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -151,8 +151,8 @@ ModelImporter:
       name: ReadSlip
       takeName: Take 001
       internalID: -5059006814000262888
-      firstFrame: 201
-      lastFrame: 261
+      firstFrame: 239
+      lastFrame: 299
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -180,8 +180,8 @@ ModelImporter:
       name: TakeLoaf
       takeName: Take 001
       internalID: 6234510843852800090
-      firstFrame: 266
-      lastFrame: 290
+      firstFrame: 304
+      lastFrame: 345
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -209,8 +209,8 @@ ModelImporter:
       name: HoldLoaf
       takeName: Take 001
       internalID: -6788666626592393668
-      firstFrame: 295
-      lastFrame: 355
+      firstFrame: 350
+      lastFrame: 410
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -238,8 +238,8 @@ ModelImporter:
       name: Offer
       takeName: Take 001
       internalID: 1702301948168947093
-      firstFrame: 360
-      lastFrame: 374
+      firstFrame: 415
+      lastFrame: 439
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -267,8 +267,8 @@ ModelImporter:
       name: OfferHold
       takeName: Take 001
       internalID: 9093586079265926502
-      firstFrame: 379
-      lastFrame: 419
+      firstFrame: 444
+      lastFrame: 484
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -296,8 +296,8 @@ ModelImporter:
       name: Give
       takeName: Take 001
       internalID: -4045831500588228705
-      firstFrame: 424
-      lastFrame: 442
+      firstFrame: 489
+      lastFrame: 520
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -325,8 +325,8 @@ ModelImporter:
       name: Eat
       takeName: Take 001
       internalID: 7731641710072435382
-      firstFrame: 447
-      lastFrame: 531
+      firstFrame: 525
+      lastFrame: 634
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -354,8 +354,8 @@ ModelImporter:
       name: Kneel
       takeName: Take 001
       internalID: -6577145938085917429
-      firstFrame: 536
-      lastFrame: 564
+      firstFrame: 639
+      lastFrame: 687
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -383,8 +383,8 @@ ModelImporter:
       name: KneelHold
       takeName: Take 001
       internalID: -5912188926831197812
-      firstFrame: 569
-      lastFrame: 629
+      firstFrame: 692
+      lastFrame: 752
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -412,8 +412,8 @@ ModelImporter:
       name: Pet
       takeName: Take 001
       internalID: -8608414141577764740
-      firstFrame: 634
-      lastFrame: 655
+      firstFrame: 757
+      lastFrame: 793
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -441,8 +441,8 @@ ModelImporter:
       name: Rise
       takeName: Take 001
       internalID: -4068993222697286061
-      firstFrame: 660
-      lastFrame: 686
+      firstFrame: 798
+      lastFrame: 842
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -470,8 +470,8 @@ ModelImporter:
       name: LiftDog
       takeName: Take 001
       internalID: -1531913693838268206
-      firstFrame: 691
-      lastFrame: 733
+      firstFrame: 847
+      lastFrame: 918
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -499,8 +499,8 @@ ModelImporter:
       name: CarryDog
       takeName: Take 001
       internalID: 7892081000819541804
-      firstFrame: 738
-      lastFrame: 778
+      firstFrame: 923
+      lastFrame: 963
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -528,8 +528,8 @@ ModelImporter:
       name: PutDownDog
       takeName: Take 001
       internalID: 6847978154046896615
-      firstFrame: 783
-      lastFrame: 819
+      firstFrame: 968
+      lastFrame: 1029
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -557,8 +557,8 @@ ModelImporter:
       name: KneelBow
       takeName: Take 001
       internalID: 5627386185723231546
-      firstFrame: 824
-      lastFrame: 858
+      firstFrame: 1034
+      lastFrame: 1092
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -586,8 +586,8 @@ ModelImporter:
       name: BowHold
       takeName: Take 001
       internalID: 4495542927842965080
-      firstFrame: 863
-      lastFrame: 923
+      firstFrame: 1097
+      lastFrame: 1157
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -615,8 +615,8 @@ ModelImporter:
       name: Blow
       takeName: Take 001
       internalID: -2579233435032347502
-      firstFrame: 928
-      lastFrame: 946
+      firstFrame: 1162
+      lastFrame: 1187
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -644,8 +644,8 @@ ModelImporter:
       name: Draw
       takeName: Take 001
       internalID: 5295392480170021266
-      firstFrame: 951
-      lastFrame: 965
+      firstFrame: 1192
+      lastFrame: 1229
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -673,8 +673,8 @@ ModelImporter:
       name: Ready
       takeName: Take 001
       internalID: 7816922862777709331
-      firstFrame: 970
-      lastFrame: 1010
+      firstFrame: 1234
+      lastFrame: 1294
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -702,8 +702,8 @@ ModelImporter:
       name: Raise
       takeName: Take 001
       internalID: 2031056115031433330
-      firstFrame: 1015
-      lastFrame: 1031
+      firstFrame: 1299
+      lastFrame: 1333
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -731,8 +731,8 @@ ModelImporter:
       name: RaisedHold
       takeName: Take 001
       internalID: 5970547076685445538
-      firstFrame: 1036
-      lastFrame: 1076
+      firstFrame: 1338
+      lastFrame: 1398
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -760,8 +760,8 @@ ModelImporter:
       name: Strike
       takeName: Take 001
       internalID: -5729363228569848670
-      firstFrame: 1081
-      lastFrame: 1095
+      firstFrame: 1403
+      lastFrame: 1467
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -789,8 +789,8 @@ ModelImporter:
       name: Sheathe
       takeName: Take 001
       internalID: -7790370386434060807
-      firstFrame: 1100
-      lastFrame: 1118
+      firstFrame: 1472
+      lastFrame: 1513
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -818,8 +818,8 @@ ModelImporter:
       name: SheatheReady
       takeName: Take 001
       internalID: 5517900877972077738
-      firstFrame: 1123
-      lastFrame: 1141
+      firstFrame: 1518
+      lastFrame: 1559
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
