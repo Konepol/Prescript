@@ -35,7 +35,7 @@ Weather follows results: rain starts at P5 on a run with no voids, and each void
 
 ## Shading
 
-- Painted cel shading frame-wide, from the developer's own ToonShade shader (Painterly preset): shadow edges broken up like brush paint, cool blue-gray shadows, faint brush streaks. Characters also get a swelling ink hull outline; buildings and props use a broader brush, no highlights, and the screen outline. Only the wet ground (asphalt, sidewalks, puddles) keeps the plain toon shader, so the rain can make it shine.
+- Halftone cel shading frame-wide, from the developer's own ToonShade shader (Halftone mode): a crisp two-tone light from the sun over the hand-painted textures, with print dots in the shadow that grow as it deepens, in a darker shade of each surface's own colour. Characters also get a swelling ink hull outline; buildings and props use the screen outline. Only the wet ground (asphalt, sidewalks, puddles) keeps the plain toon shader, so the rain can make it shine.
 - Blindfold view: mostly clear but muted. Colours wash toward gray-blue, the edges darken, far things blur, and sound is muffled. Gold stays bright through the filter. In ending A the filter blends away.
 
 ## World
