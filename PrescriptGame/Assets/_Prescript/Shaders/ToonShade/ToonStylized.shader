@@ -50,6 +50,17 @@ Shader "ToonShade/Stylized"
         _HatchStart ("Hatch Starts Where Light Below", Range(0, 1)) = 0.5
         _HatchGap ("Light Drop Between Layers", Range(0.05, 0.5)) = 0.18
 
+        [Header(Halftone)]
+        _Halftone ("Halftone Look: cel light from the sun, dots in the shadow (0 = off)", Range(0, 1)) = 1
+        _HalftoneEdge ("Halftone: Shadow Edge (facing the sun)", Range(-1, 1)) = 0.05
+        _HalftoneSoftness ("Halftone: Edge Softness", Range(0.001, 0.3)) = 0.02
+        _HalftoneShadow ("Halftone: Shadow Colour (multiplied)", Color) = (0.76, 0.72, 0.86, 1)
+        _HalftoneColor ("Halftone: Dot Colour", Color) = (0.12, 0.1, 0.16, 1)
+        _HalftoneSpacing ("Halftone: Dot Spacing (pixels at 1080p)", Range(3, 30)) = 7
+        _HalftoneMax ("Halftone: Biggest Dot", Range(0, 1)) = 0.75
+        _HalftoneInk ("Halftone: Dots Take the Dot Colour (0 = a darker shade of the surface)", Range(0, 1)) = 0.3
+        _HalftoneDepth ("Halftone: How Dark the Dots Are", Range(0, 1)) = 0.5
+
         [Header(Specular and Rim)]
         _SpecColor2 ("Highlight Colour", Color) = (1, 0.97, 0.9, 1)
         _SpecSize ("Highlight Size", Range(0, 1)) = 0.12
@@ -115,6 +126,8 @@ Shader "ToonShade/Stylized"
             half _ShadowStyle, _PaintAmount, _PaintScale, _StrokeStrength, _StrokeScale;
             half _HatchStrength, _HatchSpacing, _HatchAngle, _HatchThickness, _HatchStart, _HatchGap;
             half _HairStrands, _HairStrandFreq, _HairBand, _HairBandHeight, _HairBandWidth, _HairBandLift;
+            half4 _HalftoneShadow, _HalftoneColor;
+            half _Halftone, _HalftoneEdge, _HalftoneSoftness, _HalftoneSpacing, _HalftoneMax, _HalftoneInk, _HalftoneDepth;
         CBUFFER_END
         ENDHLSL
 
@@ -266,6 +279,24 @@ Shader "ToonShade/Stylized"
                 half exposure = clamp(0.3 + Luma(l.color) * 0.55 + Luma(sky) * 0.8, 0.32, 1.05);
                 col = lerp(col, albedo * exposure * lerp(0.62, 1.0, cast), _PaintedLight);   // the sun's cast shadows still fall on it
 
+                // Halftone look: a crisp two-tone light from the sun over the painted colour, with print dots in the shadow
+                // that grow as it deepens. The shadow side follows the scene's brightness so it still darkens at night.
+                half celLit = 1, dark = 0;
+                if (_Halftone > 0.001)
+                {
+                    half ndlR = dot(n, l.direction);
+                    half castH = step(0.5, l.shadowAttenuation);
+                    castH = lerp(1.0, castH, _ReceiveShadow);
+                    celLit = smoothstep(_HalftoneEdge - _HalftoneSoftness, _HalftoneEdge + _HalftoneSoftness, ndlR) * castH;
+                    dark = saturate((_HalftoneEdge - ndlR) * 1.5 + (1.0 - castH) * 0.6);
+                    half3 hue = l.color / max(max(l.color.r, max(l.color.g, l.color.b)), 0.01);
+                    half3 litSide = albedo * max(exposure * 1.08, Luma(l.color) * 0.95) * lerp(half3(1, 1, 1), hue, 0.35);
+                    half3 celCol = lerp(albedo * _HalftoneShadow.rgb * exposure, litSide, celLit);
+                    celCol += albedo * sky * 0.25;
+                    col = lerp(col, celCol, _Halftone);
+                    toLit = lerp(toLit, celLit, _Halftone);
+                }
+
                 // Street lamps and other lights: their own falloff, banded by facing with the same painted edge.
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0;
@@ -336,6 +367,17 @@ Shader "ToonShade/Stylized"
                     hatch = max(hatch, HatchLine(pix, a0 + 1.5708, _HatchSpacing, d2));
                     hatch = max(hatch, HatchLine(pix, a0 + 0.7854, _HatchSpacing * 0.8, d3));
                     col = lerp(col, _HatchColor.rgb, hatch * _HatchStrength);
+                }
+
+                if (_Halftone > 0.001 && dark > 0.001)
+                {
+                    float2 cell = i.positionCS.xy / (_HalftoneSpacing * _ScreenParams.y / 1080.0);
+                    float2 rot = float2(cell.x - cell.y, cell.x + cell.y) * 0.7071;
+                    half d = length(frac(rot) - 0.5) * 2.0;
+                    half r = dark * _HalftoneMax;
+                    half dotMask = (1.0 - celLit) * (1.0 - smoothstep(r - 0.08, r + 0.08, d));
+                    half3 dotCol = lerp(col * (1.0 - _HalftoneDepth), _HalftoneColor.rgb, _HalftoneInk);
+                    col = lerp(col, dotCol, dotMask * _Halftone);
                 }
 
                 col += _EmissionColor.rgb;

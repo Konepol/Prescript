@@ -113,6 +113,13 @@ Material:
     - _HairBandWidth: 0.12
     - _HairStrandFreq: 34
     - _HairStrands: 0
+    - _Halftone: 1
+    - _HalftoneDepth: 0.5
+    - _HalftoneEdge: 0.05
+    - _HalftoneInk: 0.3
+    - _HalftoneMax: 0.75
+    - _HalftoneSoftness: 0.02
+    - _HalftoneSpacing: 7
     - _HatchAngle: 45
     - _HatchGap: 0.18
     - _HatchSpacing: 9
@@ -173,6 +180,8 @@ Material:
     - _BounceColor: {r: 0.75, g: 0.78, b: 0.9, a: 1}
     - _Color: {r: 0.082352914, g: 0.101960756, b: 0.12941173, a: 1}
     - _EmissionColor: {r: 1.4431373, g: 0.68235296, b: 0.9882353, a: 1}
+    - _HalftoneColor: {r: 0.12, g: 0.1, b: 0.16, a: 1}
+    - _HalftoneShadow: {r: 0.76, g: 0.72, b: 0.86, a: 1}
     - _HatchColor: {r: 0.16, g: 0.1, b: 0.3, a: 1}
     - _LightWarmth: {r: 1, g: 0.96, b: 0.88, a: 1}
     - _OutlineColor: {r: 0.105882354, g: 0.101960786, b: 0.09019608, a: 1}
