@@ -301,6 +301,7 @@ for tag, s in SIDES.items():
 # Prop bones: under the hand that holds them, at the grip.
 mc.select(J["HandL"]); J["LoafBone"] = mc.joint(name="LoafBone", position=(SH_X, SH_Y - 3.8, WR_Z + 5.5))
 mc.select(J["HandR"]); J["SlipBone"] = mc.joint(name="SlipBone", position=(-SH_X + 2.0, SH_Y - 1.2, KNUCKLE_Z + 3.0))
+GRIP_TILT = 35.0   # degrees the grip crosses the palm diagonally (heel of the hand to the index knuckle), as a real fist holds a handle
 mc.select(J["HandR"]); J["BladeBone"] = mc.joint(name="BladeBone", position=(-SH_X, SH_Y - 1.8, WR_Z + 5.2))
 for k in list(J):
     J[k] = mc.ls(J[k], long=True)[0]
@@ -321,7 +322,7 @@ def place_prop(node, bone, rot=(0, 0, 0)):
 # across the right palm with the blade out of the thumb side.
 place_prop(loaf, J["LoafBone"], (0, 0, 0))
 place_prop(slip, J["SlipBone"], (0, 0, 0))
-place_prop(blade, J["BladeBone"], (0, 90, 0))       # the blade out of the right hand's thumb side (+X), the grip past the little finger
+place_prop(blade, J["BladeBone"], (0, 90 - GRIP_TILT, 0))   # out of the thumb side (+X), tilted toward the knuckles: the grip lies diagonally across the palm
 
 # ---------------------------------------------------------------- one model, skinned by region
 arm_nodes = [p[0] for p in parts]
@@ -487,12 +488,39 @@ EYE = dict(p=(0.0, 0.0, 0.0), r=(0.0, 0.0, 0.0))
 KNEEL_V = dict(p=(0.0, -66.0, 14.0), r=(18.0, 0.0, 0.0))
 LEAN_V = dict(p=(0.0, -72.0, 18.0), r=(28.0, 0.0, 0.0))
 BOW_V = dict(p=(0.0, -66.0, 7.0), r=(62.0, 0.0, 0.0))
+def elbow_at(tag, P, pole):
+    """Where the elbow sits for the wrist at P (the same solve as solve_arm)."""
+    S, P = SHOULDER[tag], V(*P)
+    d = P - S
+    dist = min(max(d.length(), 8.0), (UPPER + FORE) * 0.995)
+    u = d.normal()
+    xd = (UPPER * UPPER - FORE * FORE + dist * dist) / (2 * dist)
+    h = math.sqrt(max(UPPER * UPPER - xd * xd, 0.0))
+    pp = perp(vnorm(pole), u)
+    pp = pp.normal() if pp.length() > 1e-4 else V(0, -1, 0)
+    return S + u * xd + pp * h
+
+
+def grip_fingers(d, fore, hint):
+    """The knuckle line of a fist on a grip along d: the grip crosses the palm at GRIP_TILT, so the fingers'
+    direction is GRIP_TILT off square to the blade; of those, the one in line with the forearm keeps the wrist
+    straight. `hint` (toward the back of the hand) decides only if the forearm runs along the blade."""
+    a = math.radians(GRIP_TILT)
+    side = perp(fore, d)
+    if side.length() < 0.15:
+        side = d ^ perp(vnorm(hint), d).normal()
+    return (d * math.sin(a) + side.normal() * math.cos(a)).normal()
+
+
 def sword(p, blade, back, pole):
-    """The right fist closed on the grip with the blade along `blade`; the flat of the blade faces `back`
-    (the back of the hand), so the edge leads where the knuckles point."""
+    """The right fist closed on the grip with the blade along `blade`, the hand turned on the grip so the wrist runs
+    straight out of the forearm (`back` breaks the tie only when the forearm lies along the blade)."""
     d = vnorm(blade)
-    b = perp(vnorm(back), d).normal()
-    f = d ^ b
+    a = math.radians(GRIP_TILT)
+    fore = (V(*p) - elbow_at("R", p, pole)).normal()
+    f = grip_fingers(d, fore, back)
+    x = ((d - f * math.sin(a)) * (1.0 / math.cos(a))).normal()     # the hand's thumb-side axis
+    b = (f ^ x).normal()
     return arm(p, tuple(f), tuple(b), pole, 1.0)
 
 
@@ -848,13 +876,24 @@ def two_hands(r, pole=None):
     """The left hand closed on the grip below the right: same blade line, backs of both hands the same way."""
     fR = vnorm(r["f"])
     bR = perp(vnorm(r["b"]), fR).normal()
-    d = (bR ^ fR).normal()
+    a = math.radians(GRIP_TILT)
+    d = ((bR ^ fR) * math.cos(a) + fR * math.sin(a)).normal()        # the blade, out of the right fist's diagonal grip
     palm_r = V(*r["p"]) + fR * 5.2 - bR * 1.8
     palm_l = palm_r - d * 9.5
-    fL = ((-d) ^ bR).normal()
-    wrist = palm_l - fL * 5.2 + bR * 1.8
     rp = r.get("pole", (-1.0, -1.0, -0.4))
-    return arm(tuple(wrist), tuple(fL), tuple(bR), (-rp[0], rp[1], rp[2]), 1.0)
+    pole_l = (-rp[0], rp[1], rp[2])
+    # the left fist turns on the grip to line up with its own forearm, like the right (a few passes: the wrist
+    # moves as the hand turns)
+    fL = ((-d) ^ bR).normal()
+    bL = bR
+    for _ in range(3):
+        wrist = palm_l - fL * 5.2 + bL * 1.8
+        fore = (wrist - elbow_at("L", tuple(wrist), pole_l)).normal()
+        fL = grip_fingers(d, fore, bR)
+        xL = ((fL * math.sin(a) - d) * (1.0 / math.cos(a))).normal()   # the left hand's local X points to the pommel
+        bL = (fL ^ xL).normal()
+    wrist = palm_l - fL * 5.2 + bL * 1.8
+    return arm(tuple(wrist), tuple(fL), tuple(bL), pole_l, 1.0)
 
 
 def blend_arm(a, b, w):
