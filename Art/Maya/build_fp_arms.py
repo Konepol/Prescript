@@ -461,7 +461,11 @@ def solve_arm(tag, P, F, B, pole, view_q):
     E = S + u * xd + pp * h
     Bv = vnorm(B)
     up_s = perp(Bv, (E - S).normal())
-    up_e = perp(Bv, (P - E).normal())
+    # the forearm turns with the hand about its own length, so the wrist only bends, never twists: the forearm's
+    # side axis is the hand's (the axis the wrist bends about), laid square to the forearm
+    fore = (P - E).normal()
+    xe = perp(Bv ^ vnorm(F), fore)
+    up_e = (fore ^ xe.normal()) if xe.length() > 0.2 else perp(Bv, fore)
     q_s = frame_q(E - S, up_s if up_s.length() > 0.2 else -pp)
     q_e = frame_q(P - E, up_e if up_e.length() > 0.2 else -pp)
     q_h = frame_q(F, Bv)
@@ -526,33 +530,31 @@ def sword(p, blade, back, pole):
 
 # Held in both hands: the right just under the guard, the left lower on the grip (see two_hands).
 READY = sword((-8.0, -11.0, 40.0), (0.25, 0.62, 0.74), (-0.5, 0.6, -0.6), (-1.0, -1.0, -0.3))
-# The cut itself is an overhead cut down the centre line. The blade turns in the vertical plane through the eye:
-# `phi` is its angle from straight up (negative leans back over the head, 90 is level, past 90 points down).
-# The back of the right hand faces right the whole way, so the edge always leads.
-CUT_ROLL = 12.0    # the cutting plane leans top-left: the cut falls from the upper left, curving down to the right
-
-
-def cut_dir(phi):
-    a, r = math.radians(phi), math.radians(CUT_ROLL)
-    y, z = math.cos(a), math.sin(a)
-    return V(y * math.sin(r), y * math.cos(r), z)
-
-
-def vertical(phi, wrist, pole=(-0.5, -1.0, -0.4)):
-    r = math.radians(CUT_ROLL)
-    return sword(tuple(wrist), tuple(cut_dir(phi)), (-math.cos(r), math.sin(r), 0.0), pole)
-
-
-# The hands rise out of the top of the view over the head, then bring the sword down a hand's width right of the
-# eye (straight down the eye's own line it would be seen edge-on, a thin line).
-# The raised guard, the wind-up and the cut all turn the blade in this one plane: raised it stands just behind
-# upright with the hands before the forehead; the wind-up tips it further back over the head as the hands rise;
-# the cut brings it forward and down. It never changes direction sideways.
-W_RAISE, W_OVER = V(-11.0, 4.0, 34.0), V(-11.0, 13.0, 28.0)
-W_OUT, W_LOW, W_FLOOR = V(-11.0, 8.0, 46.0), V(-14.0, -24.0, 38.0), V(-16.0, -30.0, 34.0)    # the hands sweep out of the bottom of the view
+# The slash. Everything turns in one upright plane (leaning a little, top to the left): the hands swing on an arc
+# about a point between the shoulders, and the hands, the grip and the blade are locked together the whole way
+# (the wrists never bend or twist mid-swing), the edge facing the way it travels and the flats facing the sides.
+CUT_ROLL = 10.0
+PIVOT, REACH = V(-14.0, -20.0, -2.0), 46.0     # the plane runs on the sword side, right of the eye: through the eye
+                                                # every angle of the blade would look like the same upright line
+WRIST_LOCK = 55.0                 # the blade's angle above the line from the pivot to the hands, held through the slash
+                                  # (the wrists stay at one easy bend: the blade goes from straight up to forward and down)
+A_RAISED, A_STRUCK = 42.0, -40.0  # the arc's angle above level: hands up before the forehead, then low in front
 POLE_UP, POLE_CUT = (-0.9, -0.15, -0.3), (-0.5, -1.0, -0.4)     # elbows out beside the head overhead; hanging in the cut
-RAISED = vertical(-12.0, W_RAISE, (-0.8, -0.5, -0.4))
-STRUCK = vertical(145.0, W_FLOOR, (-0.5, -1.0, -0.4))    # the cut carried through: the blade down at the floor ahead, the hands by the right hip
+
+
+def slash_pose(alpha, pole):
+    r, a, th, g = (math.radians(v) for v in (CUT_ROLL, alpha, alpha + WRIST_LOCK, GRIP_TILT))
+    up, fwd = V(math.sin(r), math.cos(r), 0.0), V(0.0, 0.0, 1.0)
+    wrist = PIVOT + (fwd * math.cos(a) + up * math.sin(a)) * REACH
+    d = fwd * math.cos(th) + up * math.sin(th)          # the blade
+    t = fwd * math.sin(th) - up * math.cos(th)          # the way it travels: the edge faces this
+    f = (d * math.sin(g) + t * math.cos(g)).normal()    # the knuckles, on the diagonal grip
+    x = ((d - f * math.sin(g)) * (1.0 / math.cos(g))).normal()
+    return arm(tuple(wrist), tuple(f), tuple((f ^ x).normal()), pole, 1.0)
+
+
+RAISED = slash_pose(A_RAISED, POLE_UP)      # the wind-up stance: sword up over the head, edge up, ready to fall
+STRUCK = slash_pose(A_STRUCK, POLE_CUT)     # the final stance: hands low in front, the blade forward at the floor ahead
 
 
 def shifted(a, dp=(0, 0, 0), **over):
@@ -710,7 +712,7 @@ clip("Blow", 18, [K(0), K(2, "snap", V=dict(p=(3.0, -2.0, -5.0), r=(-6.0, 9.0, -
                   K(11, V=dict(p=(0.3, 0, 0), r=(-0.5, 0.6, -0.6)), R=shifted(REST_R, (0.0, -1.0, 0.0), g=0.85)),
                   K(18, R=shifted(REST_R, g=0.8))], tempo=1.4)
 # --- the blade: drawn from the left hip, held ready, raised, the strike, sheathed again
-HIP_R = arm((12.0, -55.0, 12.0), (-0.3, -0.7, 0.6), (-0.6, 0.3, 0.7), (-1.0, -0.2, -1.0), 0.95)
+HIP_R = sword((12.0, -55.0, 12.0), (0.3, -0.45, -0.84), (-0.6, 0.3, 0.7), (-1.0, -0.2, -1.0))   # the fist on the hilt at the left hip, the blade still back in the sheath
 DRAWING = sword((-2.0, -30.0, 30.0), (0.55, 0.3, 0.78), (-0.4, 0.8, -0.3), (-1.0, -1.0, -0.4))
 clip("Draw", 22, [K(0), K(5, R=shifted(HIP_R, g=0.3)), K(8, R=HIP_R, blade=1),
                   K(14, R=DRAWING, blade=1), K(19, R=shifted(READY, (-1.0, 1.5, 1.5)), blade=1, two=1.0),
@@ -720,46 +722,25 @@ clip("Raise", 20, [K(0, R=READY, blade=1, two=1.0), K(4, R=shifted(READY, (0.5, 
                    K(16, R=shifted(RAISED, (-1.0, 1.2, -1.0)), blade=1, two=1.0), K(20, R=RAISED, blade=1, two=1.0)])
 clip("RaisedHold", 60, [K(0, R=RAISED, blade=1, two=1.0), K(60, R=RAISED, blade=1, two=1.0)], loop=True, breath=0.6, squirm=0.12)
 def strike_keys():
-    """An overhead cut, every part in one plane. The wind-up: from the raised guard the hands rise and draw back
-    while the blade tips further back over the head, and it holds there a beat. The cut: the blade accelerates
-    forward and down the centre line as the arms push out, lands with the tip at head height, checks just past it
-    and settles pointing at what it cut (from the eye the tip falls from the top of the view to its middle; a
-    blade carried level or lower hides behind the fists)."""
-    keys = [K(0, R=RAISED, blade=1, two=1.0),
-            K(10, R=vertical(-38.0, W_RAISE * 0.3 + W_OVER * 0.7, (-0.85, -0.3, -0.35)), blade=1, two=1.0,
-              V=dict(p=(0, 0.4, -0.4), r=(-1.0, 0, 0))),
-            K(14, R=vertical(-48.0, W_OVER, POLE_UP), blade=1, two=1.0, V=dict(p=(0, 0.6, -0.6), r=(-1.5, 0, 0))),
-            K(18, R=vertical(-50.0, W_OVER + V(0.0, 0.4, -0.3), POLE_UP), blade=1, two=1.0,     # the beat's hold
-              V=dict(p=(0, 0.6, -0.6), r=(-1.5, 0, 0)))]
-    # 2. the cut: fast and through. The blade falls from over the head on the upper left, curving down to the right,
-    # through the target and on toward the floor; the hands push out, then sweep down to the right hip, and the
-    # eyes follow the blade down. It is still at speed when the hands reach the bottom.
-    cut = 8
-    POLE_OUT = (-0.9, -0.45, -0.3)              # elbows out to the sides while the hands come over, then they drop
-    for i in range(1, cut + 1):
-        t = i / float(cut)
-        u = t ** 1.6
-        phi = -50.0 + 200.0 * u
-        w = W_OVER * ((1 - t) ** 2) + W_OUT * (2 * t * (1 - t)) + W_LOW * (t * t)
-        view = dict(p=(0, 0.6 - 3.0 * u, -0.6 + 6.0 * u), r=(-1.5 + 20.0 * u, 0, 0))
-        if t < 0.5:
-            pole = tuple(lerp(a, c, smooth(t / 0.5)) for a, c in zip(POLE_UP, POLE_OUT))
-        else:
-            pole = tuple(lerp(a, c, smooth((t - 0.5) / 0.5)) for a, c in zip(POLE_OUT, POLE_CUT))
-        keys.append(K(18 + i, R=vertical(phi, w, pole), blade=1, two=1.0, V=view))
-    # 3. the stop: three frames to brake, a held moment with the blade low, then the head comes back up
-    end = 18 + cut
-    for i in range(1, 4):
-        e = 1 - (1 - i / 3.0) ** 2
-        w = W_LOW * (1 - e) + W_FLOOR * e
-        keys.append(K(end + i, R=vertical(150.0 - 5.0 * e, w, POLE_CUT), blade=1, two=1.0,
-                      V=dict(p=(0, -2.4 - 0.4 * e, 5.4 + 0.4 * e), r=(18.5 + 2.0 * e, 0, 0))))
-    keys.append(K(end + 10, R=STRUCK, V=dict(p=(0, -2.6, 5.6), r=(19.5, 0, 0)), blade=1, two=1.0))
-    keys.append(K(end + 26, R=STRUCK, V=EYE, blade=1, two=1.0))
+    """The slash: from the held wind-up the arms swing the locked hands-and-sword down the arc. A frame to break
+    from the hold, then fast, still at speed at the bottom; it carries a little past and settles into the final
+    stance. Under half a second from the hold to the stance; the eyes dip after the blade."""
+    keys = [K(0, R=RAISED, blade=1, two=1.0)]
+    swing = 8
+    for i in range(1, swing + 1):
+        u = (i / float(swing)) ** 1.8
+        alpha = A_RAISED + (A_STRUCK - 4.0 - A_RAISED) * u
+        pole = tuple(lerp(a_, c, smooth(min(1.0, u * 1.4))) for a_, c in zip(POLE_UP, POLE_CUT))
+        keys.append(K(i, R=slash_pose(alpha, pole), blade=1, two=1.0,
+                      V=dict(p=(0, -2.0 * u, 4.0 * u), r=(12.0 * u, 0, 0))))
+    keys.append(K(swing + 2, R=slash_pose(A_STRUCK - 5.0, POLE_CUT), blade=1, two=1.0, V=dict(p=(0, -2.2, 4.2), r=(13.5, 0, 0))))
+    keys.append(K(swing + 5, R=STRUCK, blade=1, two=1.0, V=dict(p=(0, -2.0, 4.0), r=(12.0, 0, 0))))
+    keys.append(K(swing + 12, R=STRUCK, blade=1, two=1.0, V=dict(p=(0, -1.8, 3.6), r=(11.0, 0, 0))))
+    keys.append(K(40, R=STRUCK, V=EYE, blade=1, two=1.0))
     return keys
 
 
-clip("Strike", 52, strike_keys(), events={"Struck": 25}, tempo=1.0)
+clip("Strike", 40, strike_keys(), events={"Struck": 6}, tempo=1.0)
 clip("Sheathe", 24, [K(0, R=shifted(STRUCK, (0.5, -1.0, 0)), blade=1, two=1.0), K(5, R=shifted(STRUCK, (0, 1.0, -2.0)), blade=1, two=0.0),
                      K(13, R=HIP_R, blade=1), K(15, R=HIP_R, blade=0), K(24, "out", R=REST_R)])
 clip("SheatheReady", 24, [K(0, R=READY, blade=1, two=1.0), K(5, R=shifted(READY, (0, -2.0, -2.0)), blade=1, two=0.0),
@@ -884,8 +865,7 @@ def two_hands(r, pole=None):
     pole_l = (-rp[0], rp[1], rp[2])
     # the left fist turns on the grip to line up with its own forearm, like the right (a few passes: the wrist
     # moves as the hand turns)
-    fL = ((-d) ^ bR).normal()
-    bL = bR
+    fL, bL = fR, bR
     for _ in range(3):
         wrist = palm_l - fL * 5.2 + bL * 1.8
         fore = (wrist - elbow_at("L", tuple(wrist), pole_l)).normal()

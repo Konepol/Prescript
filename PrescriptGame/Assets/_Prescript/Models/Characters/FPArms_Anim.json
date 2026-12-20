@@ -255,19 +255,19 @@
   {
    "name": "Strike",
    "start": 1403,
-   "frames": 52,
+   "frames": 40,
    "loop": false,
    "speed": 0.0,
    "events": [
     {
      "name": "Struck",
-     "frame": 25
+     "frame": 6
     }
    ]
   },
   {
    "name": "Sheathe",
-   "start": 1460,
+   "start": 1448,
    "frames": 41,
    "loop": false,
    "speed": 0.0,
@@ -275,7 +275,7 @@
   },
   {
    "name": "SheatheReady",
-   "start": 1506,
+   "start": 1494,
    "frames": 41,
    "loop": false,
    "speed": 0.0,

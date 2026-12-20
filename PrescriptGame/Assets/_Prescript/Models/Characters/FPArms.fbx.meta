@@ -761,7 +761,7 @@ ModelImporter:
       takeName: Take 001
       internalID: -5729363228569848670
       firstFrame: 1403
-      lastFrame: 1455
+      lastFrame: 1443
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -789,8 +789,8 @@ ModelImporter:
       name: Sheathe
       takeName: Take 001
       internalID: -7790370386434060807
-      firstFrame: 1460
-      lastFrame: 1501
+      firstFrame: 1448
+      lastFrame: 1489
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -818,8 +818,8 @@ ModelImporter:
       name: SheatheReady
       takeName: Take 001
       internalID: 5517900877972077738
-      firstFrame: 1506
-      lastFrame: 1547
+      firstFrame: 1494
+      lastFrame: 1535
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
