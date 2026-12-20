@@ -501,7 +501,7 @@ READY = sword((-8.0, -11.0, 40.0), (0.25, 0.62, 0.74), (-0.5, 0.6, -0.6), (-1.0,
 # The cut itself is an overhead cut down the centre line. The blade turns in the vertical plane through the eye:
 # `phi` is its angle from straight up (negative leans back over the head, 90 is level, past 90 points down).
 # The back of the right hand faces right the whole way, so the edge always leads.
-CUT_ROLL = -14.0   # the cutting plane leans top-right: the cut comes down from over the right shoulder, a little across to the left
+CUT_ROLL = 12.0    # the cutting plane leans top-left: the cut falls from the upper left, curving down to the right
 
 
 def cut_dir(phi):
@@ -521,10 +521,10 @@ def vertical(phi, wrist, pole=(-0.5, -1.0, -0.4)):
 # upright with the hands before the forehead; the wind-up tips it further back over the head as the hands rise;
 # the cut brings it forward and down. It never changes direction sideways.
 W_RAISE, W_OVER = V(-11.0, 4.0, 34.0), V(-11.0, 13.0, 28.0)
-W_HIT, W_DIP, W_END = V(-11.0, -6.0, 47.0), V(-10.0, -9.0, 47.0), V(-10.0, -9.0, 46.0)
+W_OUT, W_LOW, W_FLOOR = V(-11.0, 8.0, 46.0), V(-14.0, -24.0, 38.0), V(-16.0, -30.0, 34.0)    # the hands sweep out of the bottom of the view
 POLE_UP, POLE_CUT = (-0.9, -0.15, -0.3), (-0.5, -1.0, -0.4)     # elbows out beside the head overhead; hanging in the cut
 RAISED = vertical(-12.0, W_RAISE, (-0.8, -0.5, -0.4))
-STRUCK = vertical(72.0, W_END)    # the tip comes back up to point at what it cut, at eye height
+STRUCK = vertical(145.0, W_FLOOR, (-0.5, -1.0, -0.4))    # the cut carried through: the blade down at the floor ahead, the hands by the right hip
 
 
 def shifted(a, dp=(0, 0, 0), **over):
@@ -703,34 +703,35 @@ def strike_keys():
             K(14, R=vertical(-48.0, W_OVER, POLE_UP), blade=1, two=1.0, V=dict(p=(0, 0.6, -0.6), r=(-1.5, 0, 0))),
             K(18, R=vertical(-50.0, W_OVER + V(0.0, 0.4, -0.3), POLE_UP), blade=1, two=1.0,     # the beat's hold
               V=dict(p=(0, 0.6, -0.6), r=(-1.5, 0, 0)))]
-    # 2. the cut: speeding up, the hands push out and down, the blade sweeps from over the head to level
-    cut = 12
-    q = W_OVER * 0.2 + W_HIT * 0.2 + V(-11.0, 14.0, 46.0) * 0.6      # the hands push out high before they come down
+    # 2. the cut: fast and through. The blade falls from over the head on the upper left, curving down to the right,
+    # through the target and on toward the floor; the hands push out, then sweep down to the right hip, and the
+    # eyes follow the blade down. It is still at speed when the hands reach the bottom.
+    cut = 8
+    POLE_OUT = (-0.9, -0.45, -0.3)              # elbows out to the sides while the hands come over, then they drop
     for i in range(1, cut + 1):
         t = i / float(cut)
-        u = t ** 1.45
-        phi = -50.0 + 128.0 * u                    # lands at 78: the tip at head height, above the fists
-        w = W_OVER * ((1 - t) ** 2) + q * (2 * t * (1 - t)) + W_HIT * (t * t)
-        view = dict(p=(0, 0.6 - 1.8 * u, -0.6 + 5.0 * u), r=(-1.5 + 7.0 * u, 0, 0))    # the step forward; the eyes follow the blade down
-        POLE_OUT = (-0.9, -0.45, -0.3)              # elbows out to the sides while the hands come over, then they drop
-        if t < 0.55:
-            pole = tuple(lerp(a, c, smooth(t / 0.55)) for a, c in zip(POLE_UP, POLE_OUT))
+        u = t ** 1.6
+        phi = -50.0 + 200.0 * u
+        w = W_OVER * ((1 - t) ** 2) + W_OUT * (2 * t * (1 - t)) + W_LOW * (t * t)
+        view = dict(p=(0, 0.6 - 3.0 * u, -0.6 + 6.0 * u), r=(-1.5 + 20.0 * u, 0, 0))
+        if t < 0.5:
+            pole = tuple(lerp(a, c, smooth(t / 0.5)) for a, c in zip(POLE_UP, POLE_OUT))
         else:
-            pole = tuple(lerp(a, c, smooth((t - 0.55) / 0.45)) for a, c in zip(POLE_OUT, POLE_CUT))
+            pole = tuple(lerp(a, c, smooth((t - 0.5) / 0.5)) for a, c in zip(POLE_OUT, POLE_CUT))
         keys.append(K(18 + i, R=vertical(phi, w, pole), blade=1, two=1.0, V=view))
-    # 3. the stop: the grip squeezes, the blade checks just past level, then the tip settles to point at the target
-    hit = 18 + cut
+    # 3. the stop: three frames to brake, a held moment with the blade low, then the head comes back up
+    end = 18 + cut
     for i in range(1, 4):
-        e = 1 - (1 - i / 3.0) ** 2.5
-        w = W_HIT * (1 - e) + W_DIP * e
-        keys.append(K(hit + i, R=vertical(78.0 + 4.0 * e, w), blade=1, two=1.0,
-                      V=dict(p=(0, -1.2 - 0.6 * e, 4.4 + 0.4 * e), r=(5.5 + 1.0 * e, 0, 0))))
-    keys.append(K(hit + 10, R=STRUCK, V=dict(p=(0, -1.0, 3.6), r=(4.0, 0, 0)), blade=1, two=1.0))
-    keys.append(K(62, R=STRUCK, V=EYE, blade=1, two=1.0))
+        e = 1 - (1 - i / 3.0) ** 2
+        w = W_LOW * (1 - e) + W_FLOOR * e
+        keys.append(K(end + i, R=vertical(150.0 - 5.0 * e, w, POLE_CUT), blade=1, two=1.0,
+                      V=dict(p=(0, -2.4 - 0.4 * e, 5.4 + 0.4 * e), r=(18.5 + 2.0 * e, 0, 0))))
+    keys.append(K(end + 10, R=STRUCK, V=dict(p=(0, -2.6, 5.6), r=(19.5, 0, 0)), blade=1, two=1.0))
+    keys.append(K(end + 26, R=STRUCK, V=EYE, blade=1, two=1.0))
     return keys
 
 
-clip("Strike", 62, strike_keys(), events={"Struck": 30}, tempo=1.0)
+clip("Strike", 52, strike_keys(), events={"Struck": 25}, tempo=1.0)
 clip("Sheathe", 24, [K(0, R=shifted(STRUCK, (0.5, -1.0, 0)), blade=1, two=1.0), K(5, R=shifted(STRUCK, (0, 1.0, -2.0)), blade=1, two=0.0),
                      K(13, R=HIP_R, blade=1), K(15, R=HIP_R, blade=0), K(24, "out", R=REST_R)])
 clip("SheatheReady", 24, [K(0, R=READY, blade=1, two=1.0), K(5, R=shifted(READY, (0, -2.0, -2.0)), blade=1, two=0.0),

@@ -1,6 +1,6 @@
 //Maya ASCII 2026 scene
 //Name: FPArms.ma
-//Last modified: Sun, Dec 20, 2026 11:13:53 AM
+//Last modified: Sun, Dec 20, 2026 01:03:28 PM
 //Codeset: 1252
 requires maya "2026";
 currentUnit -l centimeter -a degree -t ntsc;
@@ -9,14 +9,14 @@ fileInfo "product" "Maya 2026";
 fileInfo "version" "2026";
 fileInfo "cutIdentifier" "202510291147-60ec9eda33";
 fileInfo "osv" "Windows 11 Home Single Language v2009 (Build: 26300)";
-fileInfo "UUID" "ADA541A2-48C4-163F-D02A-F7BCBD372B9D";
+fileInfo "UUID" "2A6FAFF7-4AD2-13CA-6257-63BAFBBE759D";
 createNode transform -s -n "persp";
-	rename -uid "3191F46C-4B45-7358-FA6E-2A8DC38684C2";
+	rename -uid "C1B6DB1D-4A90-F474-9A04-1EB01300323A";
 	setAttr ".v" no;
 	setAttr ".t" -type "double3" 28 21 28 ;
 	setAttr ".r" -type "double3" -27.938352729602379 44.999999999999972 -5.172681101354183e-14 ;
 createNode camera -s -n "perspShape" -p "persp";
-	rename -uid "5A2DC920-4F82-BECE-6E0D-21A10545D7C8";
+	rename -uid "A76D71D0-4730-CAF3-7BE5-DE85285F2141";
 	setAttr -k off ".v" no;
 	setAttr ".fl" 34.999999999999993;
 	setAttr ".coi" 44.82186966202994;
@@ -25,12 +25,12 @@ createNode camera -s -n "perspShape" -p "persp";
 	setAttr ".man" -type "string" "persp_mask";
 	setAttr ".hc" -type "string" "viewSet -p %camera";
 createNode transform -s -n "top";
-	rename -uid "76CC2096-4C30-19D1-C064-5F9AE459C557";
+	rename -uid "7EE59120-4967-A7D1-E246-FC9393117BF9";
 	setAttr ".v" no;
 	setAttr ".t" -type "double3" 0 1000.1 0 ;
 	setAttr ".r" -type "double3" -90 0 0 ;
 createNode camera -s -n "topShape" -p "top";
-	rename -uid "C3B3CF18-4387-5227-346B-58AE2653854F";
+	rename -uid "5C6ABEA7-4928-4ACA-DE3F-ABB846861573";
 	setAttr -k off ".v" no;
 	setAttr ".rnd" no;
 	setAttr ".coi" 1000.1;
@@ -41,11 +41,11 @@ createNode camera -s -n "topShape" -p "top";
 	setAttr ".hc" -type "string" "viewSet -t %camera";
 	setAttr ".o" yes;
 createNode transform -s -n "front";
-	rename -uid "B08F93AA-4504-7148-58FF-F687D16365DD";
+	rename -uid "0FA6237D-4880-B50E-98A7-69854E9C9467";
 	setAttr ".v" no;
 	setAttr ".t" -type "double3" 0 0 1000.1 ;
 createNode camera -s -n "frontShape" -p "front";
-	rename -uid "37BD846D-4EE0-7A75-D6C6-4E98B2379296";
+	rename -uid "2DFCC929-448B-6C0B-4515-6E92816D9FE9";
 	setAttr -k off ".v" no;
 	setAttr ".rnd" no;
 	setAttr ".coi" 1000.1;
@@ -56,12 +56,12 @@ createNode camera -s -n "frontShape" -p "front";
 	setAttr ".hc" -type "string" "viewSet -f %camera";
 	setAttr ".o" yes;
 createNode transform -s -n "side";
-	rename -uid "3254A6D7-48E4-DFBD-B18E-EB9D072DA440";
+	rename -uid "AD1D199F-4315-A933-C7B6-53B989D312EC";
 	setAttr ".v" no;
 	setAttr ".t" -type "double3" 1000.1 0 0 ;
 	setAttr ".r" -type "double3" 0 90 0 ;
 createNode camera -s -n "sideShape" -p "side";
-	rename -uid "C1688532-4448-6A7D-C2FD-7D8D2F9ACCAB";
+	rename -uid "B8FC3BBD-4616-756C-DE3F-ECB62A0F54B5";
 	setAttr -k off ".v" no;
 	setAttr ".rnd" no;
 	setAttr ".coi" 1000.1;
@@ -72,7 +72,7 @@ createNode camera -s -n "sideShape" -p "side";
 	setAttr ".hc" -type "string" "viewSet -s %camera";
 	setAttr ".o" yes;
 createNode transform -n "Fabric1";
-	rename -uid "DBC8BBD7-4031-AA6F-2A7A-8BAB7715B837";
+	rename -uid "979F5FDE-40C0-1418-4DC4-FDB1444B99B5";
 	setAttr -l on ".tx";
 	setAttr -l on ".ty";
 	setAttr -l on ".tz";
@@ -83,7 +83,7 @@ createNode transform -n "Fabric1";
 	setAttr -l on ".sy";
 	setAttr -l on ".sz";
 createNode mesh -n "FabricShape1" -p "Fabric1";
-	rename -uid "D1EC3A94-4798-386E-BF71-B5A27531C55E";
+	rename -uid "80AF52C3-4EC9-12D4-FA4A-9A8CA9C7150C";
 	setAttr -k off ".v";
 	setAttr ".vir" yes;
 	setAttr ".vif" yes;
@@ -95,7 +95,7 @@ createNode mesh -n "FabricShape1" -p "Fabric1";
 	setAttr ".ndt" 0;
 	setAttr ".vcs" 2;
 createNode mesh -n "FabricShape1Orig" -p "Fabric1";
-	rename -uid "FDBCD5A8-4214-E9F2-728B-58AD5ABF9E16";
+	rename -uid "EB5921BF-44E0-4603-5A96-CBAA2942D4EE";
 	setAttr -k off ".v";
 	setAttr ".io" yes;
 	setAttr ".vir" yes;
@@ -313,7 +313,7 @@ createNode mesh -n "FabricShape1Orig" -p "Fabric1";
 	setAttr ".hfd" -type "dataPolyComponent" Index_Data Face 0 ;
 	setAttr ".ndt" 0;
 createNode transform -n "Fabric2";
-	rename -uid "42DDCC17-4305-6FFD-F36B-A19AB8B1CE38";
+	rename -uid "C0D76895-4FB4-4B8B-A33C-3FB2ACC6AFA0";
 	setAttr -l on ".tx";
 	setAttr -l on ".ty";
 	setAttr -l on ".tz";
@@ -324,7 +324,7 @@ createNode transform -n "Fabric2";
 	setAttr -l on ".sy";
 	setAttr -l on ".sz";
 createNode mesh -n "FabricShape2" -p "Fabric2";
-	rename -uid "38752E37-4F1C-3FF4-F397-928A2A4CAEB1";
+	rename -uid "86DF59A2-406B-FEEF-9B07-8C9A7131D461";
 	setAttr -k off ".v";
 	setAttr ".vir" yes;
 	setAttr ".vif" yes;
@@ -336,7 +336,7 @@ createNode mesh -n "FabricShape2" -p "Fabric2";
 	setAttr ".ndt" 0;
 	setAttr ".vcs" 2;
 createNode mesh -n "FabricShape2Orig" -p "Fabric2";
-	rename -uid "6894D0E0-439C-E4B1-3B6E-128219558BE6";
+	rename -uid "BF6DBD36-4003-7BDE-21B8-D58C9853FBD0";
 	setAttr -k off ".v";
 	setAttr ".io" yes;
 	setAttr ".vir" yes;
@@ -555,7 +555,7 @@ createNode mesh -n "FabricShape2Orig" -p "Fabric2";
 	setAttr ".hfd" -type "dataPolyComponent" Index_Data Face 0 ;
 	setAttr ".ndt" 0;
 createNode transform -n "Fabric3";
-	rename -uid "1C1E3A03-4842-4991-7CE8-57B3565B6DFA";
+	rename -uid "559D436E-4C26-25BA-9984-C4B52D19C080";
 	setAttr -l on ".tx";
 	setAttr -l on ".ty";
 	setAttr -l on ".tz";
@@ -566,7 +566,7 @@ createNode transform -n "Fabric3";
 	setAttr -l on ".sy";
 	setAttr -l on ".sz";
 createNode mesh -n "FabricShape3" -p "Fabric3";
-	rename -uid "A4BDCE6E-4DD3-00E2-EF2C-9D96FA48F87F";
+	rename -uid "F9D981AB-4863-79A9-928D-78A83808E936";
 	setAttr -k off ".v";
 	setAttr ".vir" yes;
 	setAttr ".vif" yes;
@@ -578,7 +578,7 @@ createNode mesh -n "FabricShape3" -p "Fabric3";
 	setAttr ".ndt" 0;
 	setAttr ".vcs" 2;
 createNode mesh -n "FabricShape3Orig" -p "Fabric3";
-	rename -uid "F8FA1559-4501-0105-68DD-DEB00C75DB7C";
+	rename -uid "40F15CB2-4F98-566A-CA77-0AA9B0F1C7E2";
 	setAttr -k off ".v";
 	setAttr ".io" yes;
 	setAttr ".vir" yes;
@@ -797,7 +797,7 @@ createNode mesh -n "FabricShape3Orig" -p "Fabric3";
 	setAttr ".hfd" -type "dataPolyComponent" Index_Data Face 0 ;
 	setAttr ".ndt" 0;
 createNode transform -n "Fabric4";
-	rename -uid "EF60862E-43D6-9DCE-7F3C-61ADC7033D10";
+	rename -uid "43B5F03A-4860-6FFC-C652-6F8AB334EB94";
 	setAttr -l on ".tx";
 	setAttr -l on ".ty";
 	setAttr -l on ".tz";
@@ -808,7 +808,7 @@ createNode transform -n "Fabric4";
 	setAttr -l on ".sy";
 	setAttr -l on ".sz";
 createNode mesh -n "FabricShape4" -p "Fabric4";
-	rename -uid "71CFEE82-4CF2-DA73-C01F-2C9608213079";
+	rename -uid "D2F10D2A-4F81-2A7B-BC69-1DB5EB35B953";
 	setAttr -k off ".v";
 	setAttr ".vir" yes;
 	setAttr ".vif" yes;
@@ -820,7 +820,7 @@ createNode mesh -n "FabricShape4" -p "Fabric4";
 	setAttr ".ndt" 0;
 	setAttr ".vcs" 2;
 createNode mesh -n "FabricShape4Orig" -p "Fabric4";
-	rename -uid "79D75A0A-4D58-68E1-F63B-29AFA6FB4EE0";
+	rename -uid "7802258C-4605-7123-50FF-489D131AD06B";
 	setAttr -k off ".v";
 	setAttr ".io" yes;
 	setAttr ".vir" yes;
@@ -1039,7 +1039,7 @@ createNode mesh -n "FabricShape4Orig" -p "Fabric4";
 	setAttr ".hfd" -type "dataPolyComponent" Index_Data Face 0 ;
 	setAttr ".ndt" 0;
 createNode transform -n "Fabric5";
-	rename -uid "792B894F-4716-87A2-5413-C7A86100BD02";
+	rename -uid "E5F176AA-48BA-DA4E-DA29-E5ADA1B869E3";
 	setAttr -l on ".tx";
 	setAttr -l on ".ty";
 	setAttr -l on ".tz";
@@ -1050,7 +1050,7 @@ createNode transform -n "Fabric5";
 	setAttr -l on ".sy";
 	setAttr -l on ".sz";
 createNode mesh -n "FabricShape5" -p "Fabric5";
-	rename -uid "ABF190F7-4C67-67FF-6F48-B389A32C611C";
+	rename -uid "15E34FAE-4991-A2D6-1573-B4A02D16EEA2";
 	setAttr -k off ".v";
 	setAttr ".vir" yes;
 	setAttr ".vif" yes;
@@ -1062,7 +1062,7 @@ createNode mesh -n "FabricShape5" -p "Fabric5";
 	setAttr ".ndt" 0;
 	setAttr ".vcs" 2;
 createNode mesh -n "FabricShape5Orig" -p "Fabric5";
-	rename -uid "F08599C4-4343-17FB-24E2-25AAE80C764D";
+	rename -uid "2A6359E2-4600-2C5E-DBBC-6C8D527FFDD7";
 	setAttr -k off ".v";
 	setAttr ".io" yes;
 	setAttr ".vir" yes;
@@ -1281,7 +1281,7 @@ createNode mesh -n "FabricShape5Orig" -p "Fabric5";
 	setAttr ".hfd" -type "dataPolyComponent" Index_Data Face 0 ;
 	setAttr ".ndt" 0;
 createNode transform -n "Fabric6";
-	rename -uid "64EDD139-4C24-F650-8B47-86838FFF59FD";
+	rename -uid "4ECBA70A-4389-815B-92B1-2FB96CA0CDB2";
 	setAttr -l on ".tx";
 	setAttr -l on ".ty";
 	setAttr -l on ".tz";
@@ -1292,7 +1292,7 @@ createNode transform -n "Fabric6";
 	setAttr -l on ".sy";
 	setAttr -l on ".sz";
 createNode mesh -n "FabricShape6" -p "Fabric6";
-	rename -uid "E13209EC-45DC-FA47-88A3-59A3B9BEF8EB";
+	rename -uid "18318DEC-470E-37B0-61AB-7BB158700C13";
 	setAttr -k off ".v";
 	setAttr ".vir" yes;
 	setAttr ".vif" yes;
@@ -1304,7 +1304,7 @@ createNode mesh -n "FabricShape6" -p "Fabric6";
 	setAttr ".ndt" 0;
 	setAttr ".vcs" 2;
 createNode mesh -n "FabricShape6Orig" -p "Fabric6";
-	rename -uid "8A9AD5D0-47A8-36F9-A92D-86A4E42022A8";
+	rename -uid "C26A8FB8-49D3-CC46-E6A6-EF8CE5FDB7D0";
 	setAttr -k off ".v";
 	setAttr ".io" yes;
 	setAttr ".vir" yes;
@@ -1523,7 +1523,7 @@ createNode mesh -n "FabricShape6Orig" -p "Fabric6";
 	setAttr ".hfd" -type "dataPolyComponent" Index_Data Face 0 ;
 	setAttr ".ndt" 0;
 createNode transform -n "Loaf1";
-	rename -uid "634CD113-407F-12DB-1113-0AA9121B929F";
+	rename -uid "D4846147-4E5D-864D-4FFA-E28CA724F101";
 	setAttr -l on ".tx";
 	setAttr -l on ".ty";
 	setAttr -l on ".tz";
@@ -1536,7 +1536,7 @@ createNode transform -n "Loaf1";
 	setAttr ".rp" -type "double3" 18.999999999999996 -26.799999999999997 53.5 ;
 	setAttr ".sp" -type "double3" 18.999999999999996 -26.799999999999997 53.5 ;
 createNode mesh -n "Loaf1Shape" -p "Loaf1";
-	rename -uid "37A76E22-48FE-49D1-B985-BFA173141E13";
+	rename -uid "8317DDC7-4E89-B0D0-843A-BE852D133106";
 	setAttr -k off ".v";
 	setAttr -s 2 ".iog[0].og";
 	setAttr ".vir" yes;
@@ -1549,7 +1549,7 @@ createNode mesh -n "Loaf1Shape" -p "Loaf1";
 	setAttr ".ndt" 0;
 	setAttr ".vcs" 2;
 createNode mesh -n "Loaf1ShapeOrig" -p "Loaf1";
-	rename -uid "44D6CAF1-450F-8334-EBA8-8485878DA4EF";
+	rename -uid "5CE50ABF-4A07-9ADD-C0F7-CCBDF0A55174";
 	setAttr -k off ".v";
 	setAttr ".io" yes;
 	setAttr ".vir" yes;
@@ -1925,7 +1925,7 @@ createNode mesh -n "Loaf1ShapeOrig" -p "Loaf1";
 	setAttr ".hfd" -type "dataPolyComponent" Index_Data Face 0 ;
 	setAttr ".ndt" 0;
 createNode transform -n "Slip1";
-	rename -uid "615F459C-492D-AA48-6C85-198AAE1A4089";
+	rename -uid "E8949B25-439D-21BC-083B-A586D34EC7DC";
 	setAttr -l on ".tx";
 	setAttr -l on ".ty";
 	setAttr -l on ".tz";
@@ -1938,7 +1938,7 @@ createNode transform -n "Slip1";
 	setAttr ".rp" -type "double3" -16.999999999999996 -24.199999999999996 60.5 ;
 	setAttr ".sp" -type "double3" -16.999999999999996 -24.199999999999996 60.5 ;
 createNode mesh -n "Slip1Shape" -p "Slip1";
-	rename -uid "0BB4CB6B-48B2-47BD-780D-08BC6919CFE2";
+	rename -uid "1D6B4EDB-4D9B-6C32-784D-9EAD934DD529";
 	setAttr -k off ".v";
 	setAttr -s 2 ".iog[0].og";
 	setAttr ".vir" yes;
@@ -1951,7 +1951,7 @@ createNode mesh -n "Slip1Shape" -p "Slip1";
 	setAttr ".ndt" 0;
 	setAttr ".vcs" 2;
 createNode mesh -n "Slip1ShapeOrig" -p "Slip1";
-	rename -uid "B3B5C33B-4749-3157-3BF8-A48814C85401";
+	rename -uid "DB2E0B14-4991-24D3-DEFA-61A266C19ED0";
 	setAttr -k off ".v";
 	setAttr ".io" yes;
 	setAttr ".vir" yes;
@@ -2184,7 +2184,7 @@ createNode mesh -n "Slip1ShapeOrig" -p "Slip1";
 	setAttr ".hfd" -type "dataPolyComponent" Index_Data Face 0 ;
 	setAttr ".ndt" 0;
 createNode transform -n "Blade";
-	rename -uid "8FB47814-439C-F199-DE9D-A187C9279715";
+	rename -uid "23EA7605-438D-D476-89A2-14A50162EA97";
 	setAttr -l on ".tx";
 	setAttr -l on ".ty";
 	setAttr -l on ".tz";
@@ -2197,7 +2197,7 @@ createNode transform -n "Blade";
 	setAttr ".rp" -type "double3" -18.999999999999996 -24.799999999999997 58.2 ;
 	setAttr ".sp" -type "double3" -18.999999999999996 -24.799999999999997 58.2 ;
 createNode mesh -n "BladeShape" -p "Blade";
-	rename -uid "A5607AA9-42DD-707C-994B-DF925E796315";
+	rename -uid "22D9D46B-4C68-4F67-279D-EAA65C9C5930";
 	setAttr -k off ".v";
 	setAttr -s 2 ".iog[0].og";
 	setAttr ".vir" yes;
@@ -2210,7 +2210,7 @@ createNode mesh -n "BladeShape" -p "Blade";
 	setAttr ".ndt" 0;
 	setAttr ".vcs" 2;
 createNode mesh -n "BladeShapeOrig" -p "Blade";
-	rename -uid "46FC28BB-4CB2-9518-749B-2BA678903EA0";
+	rename -uid "A26DE1DB-46BF-E497-1C91-DEA19172446E";
 	setAttr -k off ".v";
 	setAttr ".io" yes;
 	setAttr ".vir" yes;
@@ -2905,266 +2905,266 @@ createNode mesh -n "BladeShapeOrig" -p "Blade";
 	setAttr ".hfd" -type "dataPolyComponent" Index_Data Face 0 ;
 	setAttr ".ndt" 0;
 createNode joint -n "View";
-	rename -uid "F46F751F-47A0-9EDE-FB66-0B8D03C853B2";
+	rename -uid "6B01A60B-4409-04BD-E0B3-56BBE6D86DB5";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1;
 createNode joint -n "ShoulderL" -p "View";
-	rename -uid "5E3EDEE4-48CF-1949-C3D3-52ABEC37F5E9";
+	rename -uid "C06CA5A6-4638-0F3D-9014-A5B69ABEA6A6";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 19 -23 -8 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 19 -23 -8 1;
 createNode joint -n "ElbowL" -p "ShoulderL";
-	rename -uid "2755EE38-4ABB-83B1-6DE4-C78889DD16E9";
+	rename -uid "361BEC00-4D2C-9945-4A86-86A58B95AF1A";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 0 0 30 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 19 -23 22 1;
 createNode joint -n "HandL" -p "ElbowL";
-	rename -uid "A062EC45-47CA-5AB7-16C9-85A05D3497CC";
+	rename -uid "CF31006D-44C5-E5B0-CAC1-55BBB8A97E2B";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 0 0 26 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 19 -23 48 1;
 createNode joint -n "IndexL1" -p "HandL";
-	rename -uid "AB12E443-4998-2BD2-6978-F28840C30898";
+	rename -uid "7BCB7193-48E4-05DD-5FE1-EA91D884DBF7";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" -2.9000000000000021 -0.14999999999999503 9.2000000000000028 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 16.099999999999998 -23.149999999999995 57.200000000000003 1;
 createNode joint -n "IndexL2" -p "IndexL1";
-	rename -uid "4EA8C41A-4C79-D066-5C59-DFBBCC73676D";
+	rename -uid "BAC5B826-4694-BA98-7E07-688F691209A3";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 0 0 3.9999999999999929 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 16.099999999999998 -23.149999999999995 61.199999999999996 1;
 createNode joint -n "IndexLEnd" -p "IndexL2";
-	rename -uid "2C338415-4126-C124-F361-6FA479585293";
+	rename -uid "86E24E8F-4EA8-41CE-1FF1-CFA35A7761CF";
 	setAttr ".t" -type "double3" -3.5527136788005009e-15 0 3.3000000000000043 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 createNode joint -n "MiddleL1" -p "HandL";
-	rename -uid "D9C45FEE-4C96-6894-683E-0BB2BDBF5341";
+	rename -uid "13FFB9BF-448C-3573-CEFF-CFA7B47310A6";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" -0.95000000000000284 -0.14999999999999503 9.2000000000000028 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 18.049999999999997 -23.149999999999995 57.200000000000003 1;
 createNode joint -n "MiddleL2" -p "MiddleL1";
-	rename -uid "ED120CFE-4C3D-98FA-7E5B-1193459EFE9F";
+	rename -uid "E9998FF9-4222-75A5-C012-F7BB0C4EE70E";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 0 -3.5527136788005009e-15 4.2999999999999901 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 18.049999999999997 -23.149999999999999 61.499999999999993 1;
 createNode joint -n "MiddleLEnd" -p "MiddleL2";
-	rename -uid "6624F927-4676-02CF-1189-6C923E5629EB";
+	rename -uid "39EBB434-40E1-01BD-35E1-D29BB45C21E5";
 	setAttr ".t" -type "double3" 0 0 3.5000000000000071 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 createNode joint -n "RingL1" -p "HandL";
-	rename -uid "7FE2388F-4E77-9EC7-BD25-4286792ADF27";
+	rename -uid "634F8A14-46D8-F2D4-3EB4-889E161347C7";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 0.94999999999999574 -0.14999999999999503 9.2000000000000028 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 19.949999999999996 -23.149999999999995 57.200000000000003 1;
 createNode joint -n "RingL2" -p "RingL1";
-	rename -uid "1482B7FC-4C57-0CCF-DCE8-77BB94E8A236";
+	rename -uid "C9C17723-4BF9-2461-404D-248F34AEEDA6";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 7.1054273576010019e-15 -3.5527136788005009e-15 4 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 19.950000000000003 -23.149999999999999 61.200000000000003 1;
 createNode joint -n "RingLEnd" -p "RingL2";
-	rename -uid "3CC52645-427E-01C5-ADE1-83AFC1C5D15C";
+	rename -uid "7C7762A3-4EE4-DA12-9DF2-B5B0DC76B298";
 	setAttr ".t" -type "double3" -7.1054273576010019e-15 3.5527136788005009e-15 3.1999999999999957 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 createNode joint -n "PinkyL1" -p "HandL";
-	rename -uid "A4A7FED9-4AFB-CA0F-9EF7-2992F79DBF7B";
+	rename -uid "F4B0FFC6-4EDB-F8B2-7E56-1380569C342C";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 2.7499999999999964 -0.14999999999999503 8.7000000000000028 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 21.749999999999996 -23.149999999999995 56.700000000000003 1;
 createNode joint -n "PinkyL2" -p "PinkyL1";
-	rename -uid "F01C6B65-4607-25A4-8D19-5CBF40AB8996";
+	rename -uid "80C197D1-4E66-AD0D-032D-8C8C887E78A4";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 3.5527136788005009e-15 -7.1054273576010019e-15 3.2000000000000028 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 21.75 -23.150000000000002 59.900000000000006 1;
 createNode joint -n "PinkyLEnd" -p "PinkyL2";
-	rename -uid "FEC4FCE6-4F96-7B9E-F6A9-85A17E4B8938";
+	rename -uid "DA629213-4927-4E99-EBD5-A49DC2EB4F74";
 	setAttr ".t" -type "double3" -3.5527136788005009e-15 3.5527136788005009e-15 2.5999999999999943 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 createNode joint -n "ThumbL1" -p "HandL";
-	rename -uid "33661100-4BDB-7995-5DD8-77AA74AC79E6";
+	rename -uid "C180CE89-4458-36B2-4FFF-FC97452A4973";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" -3.7000000000000028 -0.59999999999999787 2.6000000000000014 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 15.299999999999997 -23.599999999999998 50.600000000000001 1;
 createNode joint -n "ThumbL2" -p "ThumbL1";
-	rename -uid "6263F23D-456F-D311-8534-BFB0372DB92F";
+	rename -uid "4B5F0B57-4B94-8581-442C-46B03AE17106";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" -1.6779058504838584 -0.91522137299120843 3.050737909970664 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 13.622094149516139 -24.515221372991206 53.650737909970665 1;
 createNode joint -n "ThumbLEnd" -p "ThumbL2";
-	rename -uid "3AC28788-4606-731C-08CD-A9B019C7D328";
+	rename -uid "0E0BAF0E-41ED-EA3E-480C-04BB760F4718";
 	setAttr ".t" -type "double3" -1.3982548754032162 -0.76268447749265889 2.5422815916422152 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 createNode joint -n "LoafBone" -p "HandL";
-	rename -uid "E7AB2CCE-4932-6472-F174-7F9B1A4E5377";
+	rename -uid "54DA4561-4DCB-493C-EEB2-90AABC337A68";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" -3.5527136788005009e-15 -3.7999999999999972 5.5 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 18.999999999999996 -26.799999999999997 53.5 1;
 createNode joint -n "ShoulderR" -p "View";
-	rename -uid "B3173066-4590-269E-7BB7-9FB82A1AF2C5";
+	rename -uid "B86776FE-48B8-8296-6636-F38C17056653";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" -19 -23 -8 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -19 -23 -8 1;
 createNode joint -n "ElbowR" -p "ShoulderR";
-	rename -uid "98DE22C8-4239-1928-C0F1-91B5E1995A54";
+	rename -uid "402B00A0-4CBC-7306-4910-77B202B3CE85";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 0 0 30 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -19 -23 22 1;
 createNode joint -n "HandR" -p "ElbowR";
-	rename -uid "B6F93B41-4036-575C-0642-008FD5173324";
+	rename -uid "607E4D06-4083-0CDB-8CF0-AFA325A9CBDA";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 0 0 26 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -19 -23 48 1;
 createNode joint -n "IndexR1" -p "HandR";
-	rename -uid "7273ADE8-4935-4B6A-4888-08843E455E0D";
+	rename -uid "2D3BA8C1-4FB2-CD6A-90F1-DF82A9935CF3";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 2.9000000000000021 -0.14999999999999503 9.2000000000000028 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -16.099999999999998 -23.149999999999995 57.200000000000003 1;
 createNode joint -n "IndexR2" -p "IndexR1";
-	rename -uid "311A32BB-4818-4693-C53B-C6AB8DE21DB9";
+	rename -uid "1D854156-4796-02B6-6FF9-80AB4031FE1B";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 0 0 3.9999999999999929 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -16.099999999999998 -23.149999999999995 61.199999999999996 1;
 createNode joint -n "IndexREnd" -p "IndexR2";
-	rename -uid "808F002E-4A39-D5D4-244B-5C869299C691";
+	rename -uid "B0EDC10B-44C6-EA3C-9B03-1983475212EB";
 	setAttr ".t" -type "double3" 3.5527136788005009e-15 0 3.3000000000000043 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 createNode joint -n "MiddleR1" -p "HandR";
-	rename -uid "068302A8-4BE0-B1F6-1ED8-18B43FDF12C5";
+	rename -uid "C8F12A60-4A7B-97D9-5DB9-D0B8E07D637C";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 0.95000000000000284 -0.14999999999999503 9.2000000000000028 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -18.049999999999997 -23.149999999999995 57.200000000000003 1;
 createNode joint -n "MiddleR2" -p "MiddleR1";
-	rename -uid "0CBA8519-4107-60A2-71ED-42B67FF94693";
+	rename -uid "3CF0C82B-4BCB-BEC5-A79C-2FBF6CF1B427";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 0 -3.5527136788005009e-15 4.2999999999999901 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -18.049999999999997 -23.149999999999999 61.499999999999993 1;
 createNode joint -n "MiddleREnd" -p "MiddleR2";
-	rename -uid "A5B59B3A-4862-9997-2865-3997660274A1";
+	rename -uid "6E1CDF6B-4F9E-FEF2-E61F-B9BDA3C16284";
 	setAttr ".t" -type "double3" 0 0 3.5000000000000071 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 createNode joint -n "RingR1" -p "HandR";
-	rename -uid "914FC51E-4164-D5E7-82EA-F5B099291E31";
+	rename -uid "BB397297-428C-EFCD-39DF-6A980778925F";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" -0.94999999999999574 -0.14999999999999503 9.2000000000000028 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -19.949999999999996 -23.149999999999995 57.200000000000003 1;
 createNode joint -n "RingR2" -p "RingR1";
-	rename -uid "C6B1C500-451F-2E87-5163-D89D860F583C";
+	rename -uid "D04D8D7F-4523-9D63-F50F-9BB2A1E27174";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" -7.1054273576010019e-15 -3.5527136788005009e-15 4 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -19.950000000000003 -23.149999999999999 61.200000000000003 1;
 createNode joint -n "RingREnd" -p "RingR2";
-	rename -uid "71D50DF7-4A5E-173C-4A14-BD958C57A8A5";
+	rename -uid "72530BF5-4850-3C3F-3FCE-4EB2DDDC753B";
 	setAttr ".t" -type "double3" 7.1054273576010019e-15 3.5527136788005009e-15 3.1999999999999957 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 createNode joint -n "PinkyR1" -p "HandR";
-	rename -uid "BF8F35B0-4136-550E-0596-568C924EB017";
+	rename -uid "FD6F78D0-4D8B-664F-66E4-4A99CC68F659";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" -2.7499999999999964 -0.14999999999999503 8.7000000000000028 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -21.749999999999996 -23.149999999999995 56.700000000000003 1;
 createNode joint -n "PinkyR2" -p "PinkyR1";
-	rename -uid "7041CBC3-4A61-1B90-3CCC-69956DDA9A85";
+	rename -uid "8B25452E-45ED-78C1-EC05-77A2C290959C";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" -3.5527136788005009e-15 -7.1054273576010019e-15 3.2000000000000028 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -21.75 -23.150000000000002 59.900000000000006 1;
 createNode joint -n "PinkyREnd" -p "PinkyR2";
-	rename -uid "E76DB9B8-4C57-B7B4-B0B3-8B9C097531AB";
+	rename -uid "27ABD747-4C4F-A086-EEC4-83886AE6C125";
 	setAttr ".t" -type "double3" 3.5527136788005009e-15 3.5527136788005009e-15 2.5999999999999943 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 createNode joint -n "ThumbR1" -p "HandR";
-	rename -uid "B1F30CCC-4A38-9410-BD75-67BEFAC63051";
+	rename -uid "8606DE3D-4829-AE9E-6820-EFB1D331E801";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 3.7000000000000028 -0.59999999999999787 2.6000000000000014 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -15.299999999999997 -23.599999999999998 50.600000000000001 1;
 createNode joint -n "ThumbR2" -p "ThumbR1";
-	rename -uid "93384486-4381-903B-AFC1-00957125D2B2";
+	rename -uid "36664250-479E-F570-28D1-81B07017777A";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 1.6779058504838584 -0.91522137299120843 3.050737909970664 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -13.622094149516139 -24.515221372991206 53.650737909970665 1;
 createNode joint -n "ThumbREnd" -p "ThumbR2";
-	rename -uid "57241569-4516-8BB8-2C47-D3A7309715D0";
+	rename -uid "96EB5A30-4A54-D24B-9606-E1A7D31E4666";
 	setAttr ".t" -type "double3" 1.3982548754032162 -0.76268447749265889 2.5422815916422152 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 createNode joint -n "SlipBone" -p "HandR";
-	rename -uid "3BF3519F-4A7E-1190-E53A-B2A2E8C00A3C";
+	rename -uid "1AFF6D92-42E7-0FBE-AD23-1BAEFD6C99B0";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 2.0000000000000036 -1.1999999999999957 12.5 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -16.999999999999996 -24.199999999999996 60.5 1;
 createNode joint -n "BladeBone" -p "HandR";
-	rename -uid "7A15285E-40FA-75EF-81D9-BCBB63CC5139";
+	rename -uid "70A675F6-4976-3E1C-32B9-C4B5EDC73CD7";
 	addAttr -ci true -sn "liw" -ln "lockInfluenceWeights" -min 0 -max 1 -at "bool";
 	setAttr ".t" -type "double3" 3.5527136788005009e-15 -1.7999999999999972 5.2000000000000028 ;
 	setAttr ".mnrl" -type "double3" -360 -360 -360 ;
 	setAttr ".mxrl" -type "double3" 360 360 360 ;
 	setAttr ".bps" -type "matrix" 1 0 0 0 0 1 0 0 0 0 1 0 -18.999999999999996 -24.799999999999997 53.200000000000003 1;
 createNode transform -n "FPArms";
-	rename -uid "FE589771-4044-7BD5-090C-AEABCC65172C";
+	rename -uid "83A54E34-4F48-03CA-D525-1B886A9BA7F6";
 	setAttr -l on ".tx";
 	setAttr -l on ".ty";
 	setAttr -l on ".tz";
@@ -3175,7 +3175,7 @@ createNode transform -n "FPArms";
 	setAttr -l on ".sy";
 	setAttr -l on ".sz";
 createNode mesh -n "FPArmsShape" -p "FPArms";
-	rename -uid "5599E5E4-40E5-96BB-8099-DAA7F4E7D4E3";
+	rename -uid "E72329CA-451B-7674-2BFC-919C6514E71F";
 	setAttr -k off ".v";
 	setAttr -s 2 ".iog[0].og";
 	setAttr ".vir" yes;
@@ -3188,7 +3188,7 @@ createNode mesh -n "FPArmsShape" -p "FPArms";
 	setAttr ".ndt" 0;
 	setAttr ".vcs" 2;
 createNode mesh -n "FPArmsShapeOrig" -p "FPArms";
-	rename -uid "5AA90AEC-47D5-75EA-3D8A-12A6BAB0BC20";
+	rename -uid "E75628D1-4BAC-8B4C-7CCE-BE81C38E281D";
 	setAttr -k off ".v";
 	setAttr ".io" yes;
 	setAttr ".vir" yes;
@@ -7437,32 +7437,32 @@ createNode mesh -n "FPArmsShapeOrig" -p "FPArms";
 	setAttr ".hfd" -type "dataPolyComponent" Index_Data Face 0 ;
 	setAttr ".ndt" 0;
 createNode lightLinker -s -n "lightLinker1";
-	rename -uid "4F4DA0E4-4A40-BB0F-837D-CE806BBAD404";
+	rename -uid "0D509400-46A3-CCAF-E4DB-6F8CB70B85E4";
 	setAttr -s 3 ".lnk";
 	setAttr -s 3 ".slnk";
 createNode displayLayerManager -n "layerManager";
-	rename -uid "AFA54938-48FB-ADFF-922C-BFBCD0694F7F";
+	rename -uid "84AB97AD-421A-6C6A-133A-4DA326B53387";
 createNode displayLayer -n "defaultLayer";
-	rename -uid "6B4107BD-4D07-9DE2-D00F-F698302B26E8";
+	rename -uid "02B7BC7A-494F-F906-7856-718636BC89C3";
 	setAttr ".ufem" -type "stringArray" 0  ;
 createNode renderLayerManager -n "renderLayerManager";
-	rename -uid "FDE504D9-4CFD-168A-0822-53BEB83AF5F4";
+	rename -uid "D5A6D2D2-4A1B-52AB-ADEA-6288A28704AD";
 createNode renderLayer -n "defaultRenderLayer";
-	rename -uid "FF22B7BD-4A59-17F3-CE48-1F897498B43C";
+	rename -uid "B53470DE-4F94-D317-EB44-75BB3FDF0AFD";
 	setAttr ".g" yes;
 createNode lambert -n "M_FPArmsPaint";
-	rename -uid "0453BF84-4581-B65C-666C-B5A75612C35F";
+	rename -uid "C352A978-4BDA-5E42-5194-36A428DCF5D6";
 	setAttr ".c" -type "float3" 1 1 1 ;
 createNode shadingEngine -n "M_FPArmsPaintSG";
-	rename -uid "D03B58EA-47B3-F997-A279-C68950559381";
+	rename -uid "9C415D77-4D7F-6E64-E6A9-07B0B98CC158";
 	setAttr ".ihi" 0;
 	setAttr -s 10 ".dsm";
 	setAttr ".ro" yes;
 	setAttr -s 4 ".gn";
 createNode materialInfo -n "materialInfo1";
-	rename -uid "548EFC44-4234-3910-B2EC-1AB1A65B26FE";
+	rename -uid "136D133B-4D66-FCB6-0EB2-92B13257ABF2";
 createNode skinCluster -n "FPArmsSkin";
-	rename -uid "FDF9DAB7-4AB7-AF5C-0DAA-14AA74F158FD";
+	rename -uid "8398E8A6-4AC7-E12F-6146-E49F564CAE78";
 	setAttr -s 1094 ".wl";
 	setAttr ".wl[0:419].w"
 		1 1 1
@@ -8604,14 +8604,14 @@ createNode skinCluster -n "FPArmsSkin";
 	setAttr -s 30 ".ifcl";
 	setAttr -s 30 ".ifcl";
 createNode groupId -n "groupId52";
-	rename -uid "EBA34A91-45C9-A23B-A3A7-2D8B17E82055";
+	rename -uid "9A3A35BE-43C3-B80D-C7F5-A093B78E9262";
 	setAttr ".ihi" 0;
 createNode groupParts -n "groupParts1";
-	rename -uid "D3F0F97E-4EDF-24F0-A2AC-F0A409785C28";
+	rename -uid "CB8BABCD-48FD-16CD-5609-CCBC5DD4E9A7";
 	setAttr ".ihi" 0;
 	setAttr ".ic" -type "componentList" 1 "f[0:1231]";
 createNode dagPose -n "bindPose1";
-	rename -uid "89578934-461E-B7EF-0BDD-45ADBD0E8DD8";
+	rename -uid "BE579007-4E8C-C614-A6DD-11B8759971F7";
 	setAttr -s 30 ".wm";
 	setAttr -s 30 ".xm";
 	setAttr ".xm[0]" -type "matrix" "xform" 1 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
@@ -8682,7 +8682,7 @@ createNode dagPose -n "bindPose1";
 	setAttr -s 30 ".p";
 	setAttr ".bp" yes;
 createNode skinCluster -n "Loaf1Skin";
-	rename -uid "91386E33-4B8F-1D13-AF1C-4FB2BD726C06";
+	rename -uid "AD3080D0-4936-4F31-4979-60A7C05D051E";
 	setAttr -s 96 ".wl";
 	setAttr ".wl[0:95].w"
 		1 0 1
@@ -8788,14 +8788,14 @@ createNode skinCluster -n "Loaf1Skin";
 	setAttr ".bm" 1;
 	setAttr ".ucm" yes;
 createNode groupId -n "groupId53";
-	rename -uid "65FE0B95-4085-5B78-AB96-6C967280B75E";
+	rename -uid "1B239B81-491F-0885-7FAD-47A1B6C487BF";
 	setAttr ".ihi" 0;
 createNode groupParts -n "groupParts2";
-	rename -uid "0A30BCB7-4F8A-C4CF-126A-38B23D5B80E1";
+	rename -uid "20014EC7-4DD4-204A-6261-EE8B468AAF9D";
 	setAttr ".ihi" 0;
 	setAttr ".ic" -type "componentList" 1 "f[0:97]";
 createNode skinCluster -n "Slip1Skin";
-	rename -uid "39B4B6D9-43BB-F9C6-CEED-7D9A11C165E8";
+	rename -uid "A6391364-4E04-EFF3-B932-D4BE939D2110";
 	setAttr -s 68 ".wl";
 	setAttr ".wl[0:67].w"
 		1 0 1
@@ -8873,14 +8873,14 @@ createNode skinCluster -n "Slip1Skin";
 	setAttr ".bm" 1;
 	setAttr ".ucm" yes;
 createNode groupId -n "groupId54";
-	rename -uid "1C71157C-4A37-4CD6-C2F6-59BAB46438A3";
+	rename -uid "BCABB4C6-4804-56C0-D9C7-61A1CACD2122";
 	setAttr ".ihi" 0;
 createNode groupParts -n "groupParts3";
-	rename -uid "252C0657-4A23-546E-09C2-A09C766CD8FE";
+	rename -uid "21FFE9B8-4431-EFA9-FD81-AA9F44C704BD";
 	setAttr ".ihi" 0;
 	setAttr ".ic" -type "componentList" 1 "f[0:49]";
 createNode skinCluster -n "BladeSkin";
-	rename -uid "2B5B0EA1-465F-8579-5146-728AA5C14231";
+	rename -uid "1D64388A-4C3D-27B8-ED5E-EC84B1B4F400";
 	setAttr -s 164 ".wl";
 	setAttr ".wl[0:163].w"
 		1 0 1
@@ -9054,14 +9054,14 @@ createNode skinCluster -n "BladeSkin";
 	setAttr ".bm" 1;
 	setAttr ".ucm" yes;
 createNode groupId -n "groupId55";
-	rename -uid "DB4CA683-4760-D5C7-562C-64A04B5EA479";
+	rename -uid "96FFD5F7-4ABC-819F-A6DD-6D97AF0A280C";
 	setAttr ".ihi" 0;
 createNode groupParts -n "groupParts4";
-	rename -uid "2BC7298C-4283-6C3A-997F-94B4677F9964";
+	rename -uid "FE018EB8-4F1E-8B66-8BF7-C09DE9EF6B7C";
 	setAttr ".ihi" 0;
 	setAttr ".ic" -type "componentList" 1 "f[0:197]";
 createNode skinCluster -n "Fabric1Skin";
-	rename -uid "819B1710-400E-15E3-7D10-84BCE4017DF6";
+	rename -uid "284A4684-4C3E-A17F-7164-39A82E6DA2E3";
 	setAttr -s 50 ".wl";
 	setAttr ".wl[0:49].w"
 		1 0 1
@@ -9121,7 +9121,7 @@ createNode skinCluster -n "Fabric1Skin";
 	setAttr ".bm" 1;
 	setAttr ".ucm" yes;
 createNode skinCluster -n "Fabric2Skin";
-	rename -uid "F7D80E5F-477A-5E33-6595-0499FD5016E2";
+	rename -uid "0973DE75-415D-EDDD-692D-CCADB6BC4784";
 	setAttr -s 50 ".wl";
 	setAttr ".wl[0:49].w"
 		1 0 1
@@ -9181,7 +9181,7 @@ createNode skinCluster -n "Fabric2Skin";
 	setAttr ".bm" 1;
 	setAttr ".ucm" yes;
 createNode skinCluster -n "Fabric3Skin";
-	rename -uid "23307CB2-43B4-9165-992D-3CB387D3DBA2";
+	rename -uid "B0AA6928-453D-AFD2-F750-8EA260B10601";
 	setAttr -s 50 ".wl";
 	setAttr ".wl[0:49].w"
 		1 0 1
@@ -9241,7 +9241,7 @@ createNode skinCluster -n "Fabric3Skin";
 	setAttr ".bm" 1;
 	setAttr ".ucm" yes;
 createNode skinCluster -n "Fabric4Skin";
-	rename -uid "35A07999-4875-8F11-0E11-F4B1C9C93AEA";
+	rename -uid "9BE46406-42E1-160B-AE90-B38F7D8238C8";
 	setAttr -s 50 ".wl";
 	setAttr ".wl[0:49].w"
 		1 0 1
@@ -9301,7 +9301,7 @@ createNode skinCluster -n "Fabric4Skin";
 	setAttr ".bm" 1;
 	setAttr ".ucm" yes;
 createNode skinCluster -n "Fabric5Skin";
-	rename -uid "F50FFF1B-4C1D-477B-303F-A3B1CB452CD6";
+	rename -uid "8CF90027-4DD3-CAFD-290E-CF9C59EFFE78";
 	setAttr -s 50 ".wl";
 	setAttr ".wl[0:49].w"
 		1 0 1
@@ -9361,7 +9361,7 @@ createNode skinCluster -n "Fabric5Skin";
 	setAttr ".bm" 1;
 	setAttr ".ucm" yes;
 createNode skinCluster -n "Fabric6Skin";
-	rename -uid "29D63EDB-4D0C-8683-77A2-C5B23F9C0586";
+	rename -uid "8E6FA021-47E4-D4C3-534A-1D83D2B38EEA";
 	setAttr -s 50 ".wl";
 	setAttr ".wl[0:49].w"
 		1 0 1
@@ -9421,10 +9421,10 @@ createNode skinCluster -n "Fabric6Skin";
 	setAttr ".bm" 1;
 	setAttr ".ucm" yes;
 createNode animCurveTA -n "View_rotateX";
-	rename -uid "F66C9630-4066-AC20-9F62-53ACADADEFFC";
+	rename -uid "3BED0805-4ACF-3679-28B3-0CBBEE9CAD83";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -9600,7 +9600,7 @@ createNode animCurveTA -n "View_rotateX";
 		 1309 0 1310 0 1311 0 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0
 		 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0
 		 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -9609,29 +9609,27 @@ createNode animCurveTA -n "View_rotateX";
 		 1409 -0.48800000000000016 1410 -0.62066666666666659 1411 -0.75377777777777777 1412 -0.882
 		 1413 -1 1414 -1.1406250000000002 1415 -1.3055555555555558 1416 -1.4427083333333333
 		 1417 -1.5000000000000004 1418 -1.5000000000000004 1419 -1.5000000000000004 1420 -1.5000000000000004
-		 1421 -1.5000000000000004 1422 -1.3093287414273171 1423 -0.97907076996737696 1424 -0.5621982202807434
-		 1425 -0.07677940171073154 1426 0.46694284076497417 1427 1.0621499679048443 1428 1.7038884828336778
-		 1429 2.3883532630104338 1430 3.1125052335003822 1431 3.8738462064396111 1432 4.6702765116796616
-		 1433 5.5 1434 6.1371126306987875 1435 6.4358499700900422 1436 6.5000000000000018
-		 1437 6.3910218132003243 1438 6.1027257718922341 1439 5.6930696547121418 1440 5.2200112402964631
-		 1441 4.7415083072816042 1442 4.3155186343039791 1443 4 1444 3.7564020167823813 1445 3.5085496003548386
-		 1446 3.2579634842902792 1447 3.0061644021616143 1448 2.754673087541752 1449 2.5050102740036024
-		 1450 2.2586966951200744 1451 2.0172530844640773 1452 1.7822001756085204 1453 1.5550587021263116
-		 1454 1.3373493975903614 1455 1.1305929955735787 1456 0.93631022964887367 1457 0.75602183338915441
-		 1458 0.59124854036732999 1459 0.44351108415630958 1460 0.31433019832900361 1461 0.20522661645832044
-		 1462 0.11772107211716942 1463 0.053334298878458981 1464 0.013587030315099068 1465 0
-		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
-		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
-		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
-		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1421 -1.5000000000000004 1422 -0.7820635281268532 1423 0.67637640824030976 1424 2.6637056904804748
+		 1425 5.097539553864471 1426 7.9284005258518189 1427 11.121995386269749 1428 14.652616442250794
+		 1429 18.5 1430 19.611111111111114 1431 20.277777777777779 1432 20.5 1433 20.475921235004545
+		 1434 20.406132007838256 1435 20.294302920231321 1436 20.144104573913875 1437 19.959207570616069
+		 1438 19.743282512068067 1439 19.5 1440 19.056236392161882 1441 18.270511014344262
+		 1442 17.193958920338115 1443 15.877715163934425 1444 14.372914798924182 1445 12.730692879098362
+		 1446 11.002184458247953 1447 9.2385245901639355 1448 7.4908483286372949 1449 5.8102907274590176
+		 1450 4.247986840420082 1451 2.8550717213114765 1452 1.6826804239241804 1453 0.78194800204918036
+		 1454 0.20400950947745897 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0
+		 1467 0 1468 0 1469 0 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0
+		 1479 0 1480 0 1481 0 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0
+		 1491 0 1492 0 1493 0 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0
+		 1507 0 1508 0 1509 0 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0
+		 1519 0 1520 0 1521 0 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0
+		 1531 0 1532 0 1533 0 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0
+		 1543 0 1544 0 1545 0 1546 0 1547 0;
 createNode animCurveTA -n "View_rotateY";
-	rename -uid "BFCCD35E-4B4F-8696-6BA0-0784E78BC353";
+	rename -uid "CD0B094B-4BE6-FF0A-FCCF-0ABE524DA67B";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -9732,7 +9730,7 @@ createNode animCurveTA -n "View_rotateY";
 		 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0
 		 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0
 		 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -9741,19 +9739,19 @@ createNode animCurveTA -n "View_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "View_rotateZ";
-	rename -uid "1E12D64D-48BE-EA89-29EF-479817AE4EB0";
+	rename -uid "40D2A618-4DDB-68DC-E874-B0A5F8F358CC";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -9852,7 +9850,7 @@ createNode animCurveTA -n "View_rotateZ";
 		 1307 0 1308 0 1309 0 1310 0 1311 0 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0
 		 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0
 		 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -9861,19 +9859,19 @@ createNode animCurveTA -n "View_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "ShoulderL_rotateX";
-	rename -uid "3E713036-4C9D-E67A-8B16-BCA34F4B6E1F";
+	rename -uid "2FAE93CA-4F2C-05ED-AD5F-B5A3C292FCDF";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 152.78192280804907 1 152.75362609319686 2 152.72518691834415
 		 3 152.69674108008638 4 152.66842471109422 5 152.64037366392427 6 152.61272288885272
 		 7 152.58560580803552 8 152.55915368850361 9 152.5334950166874 10 152.50875487734555
@@ -10180,71 +10178,68 @@ createNode animCurveTA -n "ShoulderL_rotateX";
 		 1291 334.22164502756641 1292 334.21120151156299 1293 334.20056526489134 1294 334.18985554897114
 		 1299 334.18985554897114 1300 334.29075684202002 1301 334.56194843779105 1302 334.934623601581
 		 1303 335.34027944289943 1304 335.71109648172978 1305 335.98001444646241 1306 336.08042180934683
-		 1307 335.95323624364966 1308 335.6000232854002 1309 335.00356620578458 1310 334.15759623058597
-		 1311 333.1029080399486 1312 331.88608591395712 1313 330.56885312321498 1314 329.24086744946084
-		 1315 328.03204935562815 1316 327.11349683722818 1317 326.67245345317053 1318 326.85884660083792
-		 1319 327.72858369819704 1320 329.22202738144784 1321 331.18899798775101 1322 333.43396194460178
-		 1323 335.75157579662863 1324 337.94524659130599 1325 339.83647332107284 1326 341.2722971900003
-		 1327 342.19534724075237 1328 342.57957679269498 1329 342.68336470238881 1330 342.7988241398578
-		 1331 342.90394808635358 1332 342.97619577827135 1333 342.9927357642602 1338 343.59210249849843
-		 1339 343.65070323622263 1340 343.69100491908819 1341 343.71131981113194 1342 343.7110735737561
-		 1343 343.69086189047528 1344 343.65241446248632 1345 343.59846839662538;
-	setAttr ".ktv[1250:1449]" 1346 343.53256160904635 1347 343.45876436548423 1348 343.3813726465084
-		 1349 343.30459011612396 1350 343.2322258767075 1351 343.16743303755334 1352 343.11250879962267
-		 1353 343.06877082295301 1354 343.03651771773809 1355 343.01507419621453 1356 343.0029143019575
-		 1357 342.99784970334684 1358 342.9972647603729 1359 342.99837636472029 1360 342.9984947595122
-		 1361 342.9952618972236 1362 342.98684644420979 1363 342.97207911221039 1364 342.95051817046016
-		 1365 342.92244213135763 1366 342.88877393462508 1367 342.85094767578181 1368 342.81073431520389
-		 1369 342.77004632528889 1370 342.73074258571137 1371 342.69445397426779 1372 342.66244720556392
-		 1373 342.63553990310226 1374 342.61407413648834 1375 342.59794927261242 1376 342.58670857250314
-		 1377 342.57966811594309 1378 342.5760719311092 1379 342.57525415539686 1380 342.57678803870783
-		 1381 342.58060281273788 1382 342.58705283352595 1383 342.59692863288143 1384 342.61140601099027
-		 1385 342.63193631345575 1386 342.66008773973653 1387 342.69735316209756 1388 342.74494389731342
-		 1389 342.80359080625618 1390 342.87337389159268 1391 342.95359933670488 1392 343.04273895872387
-		 1393 343.13844171364281 1394 343.23762062215866 1395 343.33661174265364 1396 343.4313950966353
-		 1397 343.51786128608757 1398 343.59210249849843 1403 343.22262908970924 1404 343.27936022965957
-		 1405 343.41661390403863 1406 343.65863169568769 1407 344.02005144922742 1408 344.47161743071678
-		 1409 344.98059667726767 1410 345.51251907035402 1411 346.03435294602792 1412 346.51789738381609
-		 1413 346.94184964019632 1414 347.35474332872883 1415 347.74210743209176 1416 348.06155125227264
-		 1417 348.28103316175782 1418 348.41091829441626 1419 348.48963546394469 1420 348.52806010300958
-		 1421 348.54843764777581 1422 348.64901954070626 1423 348.70189272541489 1424 348.49647908271908
-		 1425 348.05518302986792 1426 347.44102928293972 1427 346.73294554676494 1428 345.94012054548904
-		 1429 344.52705556853516 1430 342.42490216034827 1431 340.04639949648174 1432 337.82168674986849
-		 1433 335.87410352879192 1434 334.44239708685711 1435 333.04771131351202 1436 332.8616672053999
-		 1437 332.72844463390305 1438 332.640036785841 1439 332.600648315478 1440 332.62913750860741
-		 1441 332.70728538126639 1442 332.81472642649942 1443 332.93182509854313 1444 333.0225509323127
-		 1445 333.04862221705213 1446 333.03559234750173 1447 333.02351194175037 1448 333.01243937434663
-		 1449 333.00242814139551 1450 332.99352660886547 1451 332.98577778494507 1452 332.97921911739547
-		 1453 332.97388231675654 1454 332.9697932061664 1455 332.96697159846042 1456 332.96543120111522
-		 1457 332.9651795495015 1458 332.96621796880322 1459 332.96854156485188 1460 332.97213924401041
-		 1461 332.97699376212097 1462 332.98308180241298 1463 332.99037408213638 1464 332.99883548756077
-		 1465 333.00842523684582 1470 333.8183710371631 1471 333.91382441493653 1472 335.18425743638198
-		 1473 338.33368369231295 1474 298.21377329514593 1475 333.58614054536685 1476 332.91086875642168
-		 1477 332.62942771855523 1478 332.5953666744673 1479 332.57541073051271 1480 332.55617461323635
-		 1481 332.53775234970539 1482 332.52023427289009 1483 332.50370656905756 1484 332.488250840457
-		 1485 332.47394368581803 1486 332.4608563011642 1487 332.44905410343438 1488 332.43859637933383
-		 1489 332.42953596177006 1490 332.42191893612312 1491 332.41578437847551 1492 332.41116412777461
-		 1493 332.408082593735 1494 332.40655660208932 1495 332.4065952785898 1496 332.40819997293164
-		 1497 332.41136422352861 1498 332.41607376381074 1499 332.42230657045013 1500 332.43003295364809
-		 1501 332.43921568932905 1502 332.44981019281323 1503 332.4617647332451 1504 332.47502068778385
-		 1505 332.48951283427448 1506 332.50516968085503 1507 332.5219138306868 1508 332.53966237975231
-		 1509 332.55832734542156 1510 332.57781612327597 1511 332.59803196946558 1516 334.18985554897114
-		 1517 334.43081177597242 1518 337.50544358663336 1519 372.08584730342369 1520 361.28156516427032
-		 1521 317.10134151803845 1522 237.96821328704016 1523 154.89182225701688 1524 152.59536667446733
-		 1525 152.57541073051271 1526 152.55617461323635 1527 152.53775234970539 1528 152.52023427289012
-		 1529 152.50370656905753 1530 152.48825084045706 1531 152.47394368581806 1532 152.4608563011642
-		 1533 152.44905410343441 1534 152.43859637933386 1535 152.42953596177006 1536 152.42191893612315
-		 1537 152.41578437847556 1538 152.41116412777458 1539 152.408082593735 1540 152.40655660208932
-		 1541 152.4065952785898 1542 152.40819997293167 1543 152.41136422352858 1544 152.41607376381074
-		 1545 152.42230657045016 1546 152.43003295364812 1547 152.43921568932907 1548 152.44981019281317
-		 1549 152.46176473324508 1550 152.47502068778385 1551 152.48951283427445 1552 152.50516968085503
-		 1553 152.5219138306868 1554 152.5396623797522 1555 152.55832734542156 1556 152.57781612327594
-		 1557 152.59803196946558;
+		 1307 335.95323624364966 1308 335.6000232854002 1309 335.03417062525989 1310 334.27495022202351
+		 1311 333.35642982131208 1312 332.31608794510998 1313 331.19774275133273 1314 330.05563384496941
+		 1315 328.95836271393006 1316 327.98874941926186 1317 327.23430520781056 1318 326.76740870788069
+		 1319 326.62412013383863 1320 326.79536221831421 1321 327.23513929687681 1322 327.87677646644357
+		 1323 328.6454364258239 1324 329.4632940948195 1325 330.25145690808716 1326 330.93409280594699
+		 1327 331.46807277564432 1328 331.80077712398412 1329 332.03314348688144 1330 332.28796773928548
+		 1331 332.52191666749286 1332 332.69123408873219 1333 332.75193825472979 1338 333.15043422969859
+		 1339 333.19164886015733 1340 333.21943206127082 1341 333.23205555187053 1342 333.22874067835801
+		 1343 333.20972750292867 1344 333.17625928952947 1345 333.13048355875736;
+	setAttr ".ktv[1250:1439]" 1346 333.07527902566943 1347 333.01402479443936 1348 332.95033336137021
+		 1349 332.88777177021092 1350 332.8295955193704 1351 332.77851771732009 1352 332.7365319443054
+		 1353 332.70480186246419 1354 332.68362440588652 1355 332.67246691517067 1356 332.67007232509422
+		 1357 332.67462087752932 1358 332.68393218989473 1359 332.69568821822855 1360 332.70765603414748
+		 1361 332.71788962345806 1362 332.72489219674122 1363 332.72772465238643 1364 332.72605148326363
+		 1365 332.7201219832998 1366 332.7106913570903 1367 332.69889249404974 1368 332.68607404891736
+		 1369 332.67362356310838 1370 332.66279539590698 1371 332.65456219007274 1372 332.64950567120559
+		 1373 332.64775813601369 1374 332.64900048746 1375 332.65251664664322 1376 332.65729815831037
+		 1377 332.66218735831984 1378 332.6660431167395 1379 332.66791038318769 1380 332.66717390466744
+		 1381 332.66367774787557 1382 332.65779559102157 1383 332.65044184469878 1384 332.64301996251203
+		 1385 332.63731108057533 1386 332.63531258729682 1387 332.63904163924843 1388 332.65032244375146
+		 1389 332.67057799834379 1390 332.70064683233193 1391 332.74064326527309 1392 332.78987605275569
+		 1393 332.84683537789755 1394 332.90925234492664 1395 332.97422883458813 1396 333.03842921729188
+		 1397 333.09831946866848 1398 333.15043422969859 1403 332.91173292500901 1404 332.88853323711857
+		 1405 332.81714043093575 1406 332.74880102796351 1407 332.72481594329469 1408 332.73603645969848
+		 1409 332.77072433425207 1410 332.81667004406506 1411 332.86398375710991 1412 332.9071091054866
+		 1413 332.94508295414181 1414 332.93220474209653 1415 332.85579049435415 1416 332.81271153770695
+		 1417 332.87007344554257 1418 332.963690570224 1419 333.00690396928684 1420 333.0194929236464
+		 1421 333.03540915976617 1422 334.58238984050308 1423 335.66481849029105 1424 336.10260515631194
+		 1425 335.95937898304288 1426 334.9865434298834 1427 332.66545860716735 1428 329.77194996988817
+		 1429 331.02838740816924 1430 335.43224145713384 1431 332.90717021624585 1432 333.40219937037244
+		 1433 333.58802262475234 1434 333.64895351023262 1435 333.648543023358 1436 333.64877400541747
+		 1437 333.64964455208082 1438 333.65114994763087 1439 333.65328269842047 1440 333.65603257373203
+		 1441 333.65938665370413 1442 333.66332938407334 1443 333.66784263757876 1444 333.67290578196815
+		 1445 333.67849575463669 1446 333.68458714401646 1447 333.69115227791184 1448 333.69816131903957
+		 1449 333.70558236808591 1450 333.71338157462208 1451 333.7215232562391 1452 333.72997002625175
+		 1453 333.73868293029597 1454 333.74762159209303 1455 333.75674436858185 1460 335.43008766323936
+		 1461 335.78439093069659 1462 340.80879327198784 1463 357.81339809345138 1464 437.52093705592671
+		 1465 347.35001247101445 1466 335.5042667417361 1467 332.82300229207351 1468 332.5953666744673
+		 1469 332.57541073051271 1470 332.55617461323635 1471 332.53775234970539 1472 332.52023427289009
+		 1473 332.50370656905756 1474 332.488250840457 1475 332.47394368581803 1476 332.4608563011642
+		 1477 332.44905410343438 1478 332.43859637933383 1479 332.42953596177006 1480 332.42191893612312
+		 1481 332.41578437847551 1482 332.41116412777461 1483 332.408082593735 1484 332.40655660208932
+		 1485 332.4065952785898 1486 332.40819997293164 1487 332.41136422352861 1488 332.41607376381074
+		 1489 332.42230657045013 1490 332.43003295364809 1491 332.43921568932905 1492 332.44981019281323
+		 1493 332.4617647332451 1494 332.47502068778385 1495 332.48951283427448 1496 332.50516968085503
+		 1497 332.5219138306868 1498 332.53966237975231 1499 332.55832734542156 1500 332.57781612327597
+		 1501 332.59803196946558 1506 334.18985554897114 1507 334.43081177597242 1508 337.50544358663336
+		 1509 372.08584730342369 1510 361.28156516427032 1511 317.10134151803845 1512 237.96821328704016
+		 1513 154.89182225701688 1514 152.59536667446733 1515 152.57541073051271 1516 152.55617461323635
+		 1517 152.53775234970539 1518 152.52023427289012 1519 152.50370656905753 1520 152.48825084045706
+		 1521 152.47394368581806 1522 152.4608563011642 1523 152.44905410343441 1524 152.43859637933386
+		 1525 152.42953596177006 1526 152.42191893612315 1527 152.41578437847556 1528 152.41116412777458
+		 1529 152.408082593735 1530 152.40655660208932 1531 152.4065952785898 1532 152.40819997293167
+		 1533 152.41136422352858 1534 152.41607376381074 1535 152.42230657045016 1536 152.43003295364812
+		 1537 152.43921568932907 1538 152.44981019281317 1539 152.46176473324508 1540 152.47502068778385
+		 1541 152.48951283427445 1542 152.50516968085503 1543 152.5219138306868 1544 152.5396623797522
+		 1545 152.55832734542156 1546 152.57781612327594 1547 152.59803196946558;
 createNode animCurveTA -n "ShoulderL_rotateY";
-	rename -uid "9A58CCB7-429A-6D00-B296-78BA0B0FA196";
+	rename -uid "C5DC9A60-4461-5700-3134-6095A4811FBE";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 85.383247135802648 1 85.370189044270148 2 85.357450537311109
 		 3 85.345087202661958 4 85.333153087913303 5 85.321700559244221 6 85.310780160524587
 		 7 85.300440471166752 8 85.290727961308278 9 85.281686843156123 10 85.273358917620953
@@ -10551,71 +10546,68 @@ createNode animCurveTA -n "ShoulderL_rotateY";
 		 1291 -27.349261629990121 1292 -27.322995651296957 1293 -27.29835328138293 1294 -27.275606640825146
 		 1299 -27.275606640825146 1300 -27.288018988700202 1301 -27.343102156588433 1302 -27.424168040452649
 		 1303 -27.51456139887258 1304 -27.597711544352727 1305 -27.657135519859811 1306 -27.67639415107854
-		 1307 -27.634038417098949 1308 -27.524426355861287 1309 -27.241396152187281 1310 -26.668320683651793
-		 1311 -25.769797891232432 1312 -24.477397286209865 1313 -22.69393166602072 1314 -20.305175520458814
-		 1315 -17.207354036776788 1316 -13.354777420407434 1317 -8.8161636256385574 1318 -3.8044708810591459
-		 1319 1.3572220444502374 1320 6.3262575316262497 1321 10.828188373926121 1322 14.692420847200481
-		 1323 17.839176992061144 1324 20.248451962191641 1325 21.931745505654781 1326 22.911017391140383
-		 1327 23.286953611562669 1328 23.197134703512127 1329 22.861482318345526 1330 22.497431202288446
-		 1331 22.161931821647919 1332 21.911464030411679 1333 21.802242219126679 1338 22.093088678707243
-		 1339 22.116094880731065 1340 22.133332871257288 1341 22.145468958093819 1342 22.153200282197403
-		 1343 22.157205182829635 1344 22.158103490836659 1345 22.156428498769536;
-	setAttr ".ktv[1250:1449]" 1346 22.152610968462525 1347 22.146974268444794 1348 22.139738740972707
-		 1349 22.1310327762417 1350 22.120907843544408 1351 22.109354857570853 1352 22.096319663369297
-		 1353 22.081716010690624 1354 22.065435068034031 1355 22.047351226188791 1356 22.027324605710419
-		 1357 22.005201268920555 1358 21.980812603196835 1359 21.953975643683986 1360 21.924496193362625
-		 1361 21.892176437058001 1362 21.856828315023574 1363 21.818293237772128 1364 21.776467846278017
-		 1365 21.731334550378701 1366 21.682994639825015 1367 21.631700988830662 1368 21.577886879603874
-		 1369 21.522187329351624 1370 21.46544954804688 1371 21.408729764746781 1372 21.353274586044144
-		 1373 21.300486214846675 1374 21.251872170813201 1375 21.208981516856404 1376 21.173330903484242
-		 1377 21.146324881760954 1378 21.129175789964798 1379 21.122828978109734 1380 21.127899110009633
-		 1381 21.144622728084528 1382 21.172831194866859 1383 21.211946619051723 1384 21.261001579021965
-		 1385 21.318681564221176 1386 21.383387270442238 1387 21.453312395315898 1388 21.526531522017443
-		 1389 21.601092122766204 1390 21.675104661265593 1391 21.746825172273766 1392 21.814725462267333
-		 1393 21.877547114344758 1394 21.934336708119297 1395 21.984461010103715 1396 22.027602288274256
-		 1397 22.063735286981029 1398 22.093088678707243 1403 21.896132531167911 1404 22.070392517795753
-		 1405 22.529219108661305 1406 23.298828660532898 1407 24.391959193878353 1408 25.747002381387766
-		 1409 27.29991006790215 1410 28.98020507775675 1411 30.709875545153306 1412 32.405602905777968
-		 1413 33.983306389892455 1414 35.634346830208855 1415 37.330564027343328 1416 38.82358931074031
-		 1417 39.877705811404837 1418 40.529904749584524 1419 40.959149735706355 1420 41.194109589569059
-		 1421 41.34215930849971 1422 39.049159469750563 1423 36.991909288669554 1424 34.156228618549292
-		 1425 30.864590122660122 1426 27.431600614192327 1427 24.021621075815837 1428 20.662431393346203
-		 1429 16.857890490605872 1430 12.980842909087103 1431 9.5608323081233006 1432 6.6926520797066615
-		 1433 4.3039127684077929 1434 3.2596434388906887 1435 -2.9811804266255151 1436 -4.7807748630973919
-		 1437 -5.508706957415324 1438 -6.083738432094064 1439 -6.4943486488685522 1440 -6.5991052258473353
-		 1441 -6.3717675028920739 1442 -5.7848817499196548 1443 -4.8400530932078434 1444 -3.8655682008617185
-		 1445 -3.4526517092133693 1446 -3.4620772365966386 1447 -3.4722899208171674 1448 -3.4832515288657127
-		 1449 -3.4949200413823704 1450 -3.5072496195197145 1451 -3.520190596671454 1452 -3.5336895004277951
-		 1453 -3.5476891097709631 1454 -3.5621285520070116 1455 -3.5769434432563423 1456 -3.5920660755094125
-		 1457 -3.6074256523194754 1458 -3.6229485741686727 1459 -3.6385587734491764 1460 -3.6541780978639458
-		 1461 -3.6697267399202134 1462 -3.685123709082839 1463 -3.7002873421193634 1464 -3.7151358462200408
-		 1465 -3.7295878686522204 1470 -6.1901292367188088 1471 -7.2682761223932673 1472 -17.063996856382168
-		 1473 -36.075730010690243 1474 -1.4645455038652146 1475 80.742939907223516 1476 91.670543767673095
-		 1477 94.455779788657537 1478 94.678341829165419 1479 94.685400174847516 1480 94.691893154155892
-		 1481 94.697789940311353 1482 94.70306204951045 1483 94.707683474659433 1484 94.711630818258328
-		 1485 94.714883423672262 1486 94.717423503810835 1487 94.719236266029455 1488 94.720310031879109
-		 1489 94.720636350164497 1490 94.720210101631679 1491 94.719029593500608 1492 94.71709664198552
-		 1493 94.714416640913612 1494 94.710998614559344 1495 94.706855252859953 1496 94.702002927267614
-		 1497 94.696461685623774 1498 94.690255224611164 1499 94.68341083854348 1500 94.675959343493204
-		 1501 94.667934976024583 1502 94.659375266092169 1503 94.650320883976249 1504 94.640815461453641
-		 1505 94.630905387734146 1506 94.620639581030943 1507 94.61006923696479 1508 94.599247555324666
-		 1509 94.58822944701646 1510 94.577071223318598 1511 94.565830269825526 1516 -27.275606640825142
-		 1517 -27.449585149313283 1518 -29.284454919982288 1519 -34.615130728830735 1520 56.848469484858569
-		 1521 75.761254783129999 1522 88.021673780981516 1523 85.66516357913396 1524 85.321658170834581
-		 1525 85.314599825152484 1526 85.308106845844108 1527 85.302210059688662 1528 85.296937950489564
-		 1529 85.292316525340553 1530 85.288369181741686 1531 85.285116576327724 1532 85.282576496189165
-		 1533 85.280763733970545 1534 85.279689968120891 1535 85.279363649835503 1536 85.279789898368321
-		 1537 85.280970406499392 1538 85.282903358014465 1539 85.285583359086388 1540 85.289001385440656
-		 1541 85.293144747140047 1542 85.297997072732386 1543 85.303538314376226 1544 85.309744775388836
-		 1545 85.31658916145652 1546 85.324040656506796 1547 85.332065023975417 1548 85.340624733907845
-		 1549 85.349679116023751 1550 85.359184538546373 1551 85.369094612265854 1552 85.379360418969057
-		 1553 85.389930763035224 1554 85.400752444675334 1555 85.41177055298354 1556 85.422928776681402
-		 1557 85.434169730174489;
+		 1307 -27.634038417098949 1308 -27.524426355861287 1309 -27.282132045638534 1310 -26.835203133472373
+		 1311 -26.163516279958582 1312 -25.225792732692298 1313 -23.962798110836282 1314 -22.30476089083227
+		 1315 -20.186795417200543 1316 -17.573243883311026 1317 -14.484613911465068 1318 -11.012655822954493
+		 1319 -7.3103961174831307 1320 -3.5599916291763511 1321 0.061951484482794562 1322 3.4036001269596361
+		 1323 6.339817388564863 1324 8.766212517217399 1325 10.593823812586448 1326 11.746933515599686
+		 1327 12.275152636704112 1328 12.287572726585047 1329 12.024905805301691 1330 11.74196129102509
+		 1331 11.480957978137301 1332 11.283157428236418 1333 11.189288768869313 1338 11.765902102069793
+		 1339 11.817029407388043 1340 11.85351945645397 1341 11.875172363735544 1342 11.882368157412515
+		 1343 11.876046388611316 1344 11.85765117309213 1345 11.829044100176894;
+	setAttr ".ktv[1250:1439]" 1346 11.79238985411488 1347 11.750021597582432 1348 11.704294995307336
+		 1349 11.657441022354144 1350 11.611428227682401 1351 11.567844771847298 1352 11.527809270399105
+		 1353 11.491917303641744 1354 11.460227571862738 1355 11.432288363076776 1356 11.407201607355413
+		 1357 11.383718683477381 1358 11.360359644393558 1359 11.335545874083845 1360 11.307735500305871
+		 1361 11.275551166519179 1362 11.237890910703372 1363 11.194014735913727 1364 11.143601776181018
+		 1365 11.086775540740462 1366 11.02409734640308 1367 10.956530524675227 1368 10.885380137354659
+		 1369 10.812214592546031 1370 10.738776591233281 1371 10.666891163901903 1372 10.598378148271893
+		 1373 10.534975358630229 1374 10.478277029736955 1375 10.429690079198785 1376 10.390408563245572
+		 1377 10.361404656250084 1378 10.34343279489957 1379 10.337042470802867 1380 10.34259463520463
+		 1381 10.360276823097212 1382 10.39011286576242 1383 10.431964335233481 1384 10.485522500878423
+		 1385 10.550291395621958 1386 10.625564386793636 1387 10.71039821754516 1388 10.803589631710119
+		 1389 10.903660249612788 1390 11.008855209720602 1391 11.117160193797138 1392 11.226339869280375
+		 1393 11.333998669185654 1394 11.437662428404222 1395 11.534876997535088 1396 11.623317856152552
+		 1397 11.700903195603731 1398 11.765902102069793 1403 11.393994067323447 1404 11.587788297845735
+		 1405 12.09301365553962 1406 12.96438406488088 1407 14.236533238844501 1408 15.833925963507715
+		 1409 17.674875930302349 1410 19.668202784534369 1411 21.714518235936357 1412 23.711429244836651
+		 1413 25.560006250742205 1414 27.471334688250835 1415 29.408529015515057 1416 31.113350399517273
+		 1417 32.335079854834397 1418 33.102468577952827 1419 33.601987678982304 1420 33.87202799094019
+		 1421 34.043075522932227 1422 29.838572270267473 1423 25.524397874346842 1424 19.308825470289634
+		 1425 11.574106875983219 1426 1.8185166869291967 1427 -9.7743988306960237 1428 -21.453966212323383
+		 1429 -39.075946141873224 1430 -55.712572951091786 1431 -54.855101106985508 1432 -56.952355304145023
+		 1433 -57.392324440828133 1434 -57.543327858134589 1435 -57.559440551822107 1436 -57.575990038468746
+		 1437 -57.592894657729175 1438 -57.610071614420818 1439 -57.627437390446353 1440 -57.644908148453247
+		 1441 -57.662400125325263 1442 -57.679830013880633 1443 -57.697115331433253 1444 -57.71417477415018
+		 1445 -57.730928556407036 1446 -57.747298734599141 1447 -57.763209515098438 1448 -57.77858754626083
+		 1449 -57.793362194571685 1450 -57.807465805171816 1451 -57.820833947129493 1452 -57.833405643910872
+		 1453 -57.845123589555925 1454 -57.85593435108602 1455 -57.865788557653786 1460 -58.489617449938528
+		 1461 -58.767381100408429 1462 -61.926496484810798 1463 -69.401413288025893 1464 34.642294115795508
+		 1465 89.507788512500355 1466 93.773403722912263 1467 94.619819166847321 1468 94.678341829165419
+		 1469 94.685400174847516 1470 94.691893154155892 1471 94.697789940311353 1472 94.70306204951045
+		 1473 94.707683474659433 1474 94.711630818258328 1475 94.714883423672262 1476 94.717423503810835
+		 1477 94.719236266029455 1478 94.720310031879109 1479 94.720636350164497 1480 94.720210101631679
+		 1481 94.719029593500608 1482 94.71709664198552 1483 94.714416640913612 1484 94.710998614559344
+		 1485 94.706855252859953 1486 94.702002927267614 1487 94.696461685623774 1488 94.690255224611164
+		 1489 94.68341083854348 1490 94.675959343493204 1491 94.667934976024583 1492 94.659375266092169
+		 1493 94.650320883976249 1494 94.640815461453641 1495 94.630905387734146 1496 94.620639581030943
+		 1497 94.61006923696479 1498 94.599247555324666 1499 94.58822944701646 1500 94.577071223318598
+		 1501 94.565830269825526 1506 -27.275606640825142 1507 -27.449585149313283 1508 -29.284454919982288
+		 1509 -34.615130728830735 1510 56.848469484858569 1511 75.761254783129999 1512 88.021673780981516
+		 1513 85.66516357913396 1514 85.321658170834581 1515 85.314599825152484 1516 85.308106845844108
+		 1517 85.302210059688662 1518 85.296937950489564 1519 85.292316525340553 1520 85.288369181741686
+		 1521 85.285116576327724 1522 85.282576496189165 1523 85.280763733970545 1524 85.279689968120891
+		 1525 85.279363649835503 1526 85.279789898368321 1527 85.280970406499392 1528 85.282903358014465
+		 1529 85.285583359086388 1530 85.289001385440656 1531 85.293144747140047 1532 85.297997072732386
+		 1533 85.303538314376226 1534 85.309744775388836 1535 85.31658916145652 1536 85.324040656506796
+		 1537 85.332065023975417 1538 85.340624733907845 1539 85.349679116023751 1540 85.359184538546373
+		 1541 85.369094612265854 1542 85.379360418969057 1543 85.389930763035224 1544 85.400752444675334
+		 1545 85.41177055298354 1546 85.422928776681402 1547 85.434169730174489;
 createNode animCurveTA -n "ShoulderL_rotateZ";
-	rename -uid "317FD2DE-438F-7AC3-5096-2E8D49BA0271";
+	rename -uid "8BE0321B-4C8D-D9CB-B6AE-CDA8F7DFABD9";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 89.999999999999844 1 89.999999999999929 2 90.000000000000185
 		 3 89.999999999999929 4 90.000000000000185 5 89.999999999999844 6 89.999999999999929
 		 7 89.999999999999844 8 90 9 89.999999999999929 10 90.000000000000156 11 90 12 89.999999999999844
@@ -10861,65 +10853,62 @@ createNode animCurveTA -n "ShoulderL_rotateZ";
 		 1290 407.93468697600889 1291 407.91530845843408 1292 407.89687712094116 1293 407.87959457794926
 		 1294 407.86364970504206 1299 407.86364970504206 1300 407.87234950933487 1301 407.91098530207739
 		 1302 407.96792913027315 1303 408.03154286106047 1304 408.09016965946245 1305 408.13213299390696
-		 1306 408.14574453230114 1307 408.11581607663726 1308 408.03849281586946 1309 408.10691681208345
-		 1310 408.51011253951253 1311 409.27849385578781 1312 410.4753216808835 1313 412.18424291390789
-		 1314 414.49068598266251 1315 417.45463478820818 1316 421.07929759499336 1317 425.28921528187141
-		 1318 429.93361416507577 1319 434.81791765927244 1320 439.74572387848315 1321 444.5464752551942
-		 1322 449.078652605564 1323 453.21783337706609 1324 456.84490747077081 1325 459.84251485920328
-		 1326 462.0986786674215 1327 463.5120003805236 1328 464.00000000000006 1329 464.00000000000006
-		 1330 464.00000000000006 1331 464.00000000000006 1332 464.00000000000006 1333 464.00000000000006
-		 1338 464.00000000000006 1339 464.00000000000006 1340 464.00000000000006 1341 464.00000000000006
-		 1342 464.00000000000006 1343 464.00000000000006 1344 464.00000000000006 1345 464.00000000000006;
-	setAttr ".ktv[1250:1449]" 1346 464.00000000000006 1347 464.00000000000006 1348 464.00000000000006
-		 1349 464.00000000000006 1350 464.00000000000006 1351 464.00000000000006 1352 464.00000000000006
-		 1353 464.00000000000006 1354 463.99999999999994 1355 464.00000000000006 1356 464.00000000000006
-		 1357 464.00000000000006 1358 464.00000000000006 1359 464.00000000000006 1360 464.00000000000006
-		 1361 464.00000000000006 1362 464.00000000000006 1363 464.00000000000006 1364 464.00000000000006
-		 1365 464.00000000000006 1366 464.00000000000006 1367 464.00000000000006 1368 464.00000000000006
-		 1369 464.00000000000006 1370 464.00000000000006 1371 464.00000000000006 1372 464.00000000000006
-		 1373 464.00000000000006 1374 464.00000000000006 1375 464.00000000000006 1376 464.00000000000006
-		 1377 464.00000000000006 1378 464.00000000000006 1379 464.00000000000006 1380 464.00000000000006
-		 1381 464.00000000000006 1382 464.00000000000006 1383 464.00000000000006 1384 464.00000000000006
-		 1385 464.00000000000006 1386 464.00000000000006 1387 464.00000000000006 1388 464.00000000000006
-		 1389 464.00000000000006 1390 464.00000000000006 1391 464.00000000000006 1392 464.00000000000006
-		 1393 464.00000000000006 1394 464.00000000000006 1395 464.00000000000006 1396 464.00000000000006
-		 1397 464.00000000000006 1398 464.00000000000006 1403 464.00000000000006 1404 464.00000000000006
-		 1405 464.00000000000006 1406 464.00000000000006 1407 464.00000000000006 1408 464.00000000000006
-		 1409 464.00000000000006 1410 464.00000000000006 1411 464.00000000000006 1412 464.00000000000006
-		 1413 464.00000000000006 1414 464.00000000000006 1415 464.00000000000006 1416 464.00000000000006
-		 1417 464.00000000000006 1418 464.00000000000006 1419 464.00000000000006 1420 464.00000000000006
-		 1421 464.00000000000006 1422 464.00000000000006 1423 464.00000000000006 1424 464.00000000000006
-		 1425 464.00000000000006 1426 464.00000000000006 1427 464.00000000000006 1428 464.00000000000006
-		 1429 464.00000000000006 1430 464.00000000000006 1431 464.00000000000006 1432 464.00000000000006
-		 1433 464.00000000000006 1434 464.00000000000006 1435 464.00000000000006 1436 464.00000000000006
-		 1437 464.00000000000006 1438 464.00000000000006 1439 464.00000000000006 1440 464.00000000000006
-		 1441 464.00000000000006 1442 464.00000000000006 1443 464.00000000000006 1444 464.00000000000006
-		 1445 464.00000000000006 1446 464.00000000000006 1447 464.00000000000006 1448 464.00000000000006
-		 1449 464.00000000000006 1450 464.00000000000006 1451 464.00000000000006 1452 464.00000000000006
-		 1453 464.00000000000006 1454 464.00000000000006 1455 464.00000000000006 1456 464.00000000000006
-		 1457 463.99999999999994 1458 464.00000000000006 1459 464.00000000000006 1460 464.00000000000006
-		 1461 464.00000000000006 1462 464.00000000000006 1463 464.00000000000006 1464 464.00000000000006
-		 1465 464.00000000000006 1470 464.00000000000006 1471 464.07537551185067 1472 465.04437873045458
-		 1473 470.13864100558186 1474 547 1475 623.8613589944182 1476 628.95562126954508 1477 629.92462448814933
-		 1478 630 1479 630 1480 630.00000000000011 1481 630 1482 630 1483 630 1484 629.99999999999989
-		 1485 630.00000000000011 1486 630 1487 630.00000000000011 1488 630 1489 630 1490 630
-		 1491 630.00000000000011 1492 630 1493 630 1494 629.99999999999989 1495 630.00000000000011
-		 1496 630 1497 629.99999999999989 1498 630.00000000000011 1499 630.00000000000011
-		 1500 630.00000000000011 1501 630 1502 630 1503 630 1504 630 1505 629.99999999999989
-		 1506 629.99999999999989 1507 630 1508 630 1509 630 1510 630.00000000000011 1511 630
-		 1516 767.86364970504223 1517 767.74024857203563 1518 766.01436223559369 1519 756.86250844697759
-		 1520 633.07616700772701 1521 604.74895135419342 1522 533.59080570043864 1523 452.15936976802436
-		 1524 450 1525 450 1526 450.00000000000023 1527 450 1528 450 1529 450 1530 449.99999999999989
-		 1531 450.00000000000023 1532 450 1533 450.00000000000023 1534 450 1535 450 1536 450
-		 1537 450.00000000000023 1538 450 1539 450 1540 449.99999999999989 1541 450.00000000000023
-		 1542 450 1543 449.99999999999989 1544 450.00000000000023 1545 450.00000000000023
-		 1546 450.00000000000023 1547 450 1548 450 1549 450 1550 450 1551 449.99999999999989
-		 1552 449.99999999999983 1553 450 1554 450 1555 450 1556 450.00000000000023 1557 450;
+		 1306 408.14574453230114 1307 408.11581607663726 1308 408.03849281586946 1309 408.00648878084934
+		 1310 408.11481167257892 1311 408.39036435736125 1312 408.87903484208005 1313 409.63835698173187
+		 1314 410.72653932907286 1315 412.1863594716832 1316 414.02671355971881 1317 416.21016803251052
+		 1318 418.65609933123847 1319 421.26068201223558 1320 423.92208398860913 1321 426.55530882992099
+		 1322 429.09070604760956 1323 431.46235710261925 1324 433.59666764189507 1325 435.4080348193292
+		 1326 436.80314934806285 1327 437.69097889909619 1328 438.00000000000006 1329 438.00000000000006
+		 1330 438.00000000000006 1331 438.00000000000006 1332 438.00000000000006 1333 438.00000000000006
+		 1338 438.00000000000006 1339 438.00000000000006 1340 438.00000000000006 1341 438.00000000000006
+		 1342 438.00000000000006 1343 438.00000000000006 1344 438.00000000000006 1345 438.00000000000006;
+	setAttr ".ktv[1250:1439]" 1346 438.00000000000006 1347 438.00000000000006 1348 438.00000000000006
+		 1349 438.00000000000006 1350 438.00000000000006 1351 438.00000000000006 1352 438.00000000000006
+		 1353 438.00000000000006 1354 438.00000000000006 1355 438.00000000000006 1356 438.00000000000006
+		 1357 438.00000000000006 1358 438.00000000000006 1359 438.00000000000006 1360 438.00000000000006
+		 1361 438.00000000000006 1362 438.00000000000006 1363 438.00000000000006 1364 438.00000000000006
+		 1365 438.00000000000006 1366 438.00000000000006 1367 438.00000000000006 1368 438.00000000000006
+		 1369 438.00000000000006 1370 438.00000000000006 1371 438.00000000000006 1372 438.00000000000006
+		 1373 438.00000000000006 1374 438.00000000000006 1375 438.00000000000006 1376 438.00000000000006
+		 1377 438.00000000000006 1378 438.00000000000006 1379 438.00000000000006 1380 438.00000000000006
+		 1381 438.00000000000006 1382 438.00000000000006 1383 438.00000000000006 1384 438.00000000000006
+		 1385 438.00000000000006 1386 438.00000000000006 1387 438.00000000000006 1388 438.00000000000006
+		 1389 438.00000000000006 1390 438.00000000000006 1391 438.00000000000006 1392 438.00000000000006
+		 1393 438.00000000000006 1394 438.00000000000006 1395 438.00000000000006 1396 438.00000000000006
+		 1397 438.00000000000006 1398 438.00000000000006 1403 438.00000000000006 1404 438.00000000000006
+		 1405 438.00000000000006 1406 438.00000000000006 1407 438.00000000000006 1408 438.00000000000006
+		 1409 438.00000000000006 1410 438.00000000000006 1411 438.00000000000006 1412 438.00000000000006
+		 1413 438.00000000000006 1414 438.00000000000006 1415 438.00000000000006 1416 438.00000000000006
+		 1417 438.00000000000006 1418 438.00000000000006 1419 438.00000000000006 1420 438.00000000000006
+		 1421 438.00000000000006 1422 438.00000000000006 1423 438.00000000000006 1424 438.00000000000006
+		 1425 438.00000000000006 1426 438.00000000000006 1427 438.00000000000006 1428 438.00000000000006
+		 1429 438.00000000000006 1430 438.00000000000006 1431 438.00000000000006 1432 438.00000000000006
+		 1433 438.00000000000006 1434 438.00000000000006 1435 438.00000000000006 1436 438.00000000000006
+		 1437 438.00000000000006 1438 438.00000000000006 1439 438.00000000000006 1440 438.00000000000006
+		 1441 438.00000000000006 1442 438.00000000000006 1443 438.00000000000006 1444 438.00000000000006
+		 1445 438.00000000000006 1446 438.00000000000006 1447 438.00000000000006 1448 438.00000000000006
+		 1449 438.00000000000006 1450 438.00000000000006 1451 438.00000000000006 1452 438.00000000000006
+		 1453 438.00000000000006 1454 438.00000000000006 1455 438.00000000000006 1460 438.00000000000006
+		 1461 437.93521825874859 1462 437.10188630456724 1463 432.7006823569443 1464 354 1465 275.29931764305559
+		 1466 270.8981136954327 1467 270.06478174125147 1468 270 1469 270 1470 270.00000000000017
+		 1471 270 1472 270 1473 270 1474 269.99999999999989 1475 270.00000000000017 1476 270
+		 1477 270.00000000000017 1478 270 1479 270 1480 270 1481 270.00000000000017 1482 270
+		 1483 270 1484 269.99999999999989 1485 270.00000000000017 1486 270 1487 269.99999999999989
+		 1488 270.00000000000017 1489 270.00000000000017 1490 270.00000000000017 1491 270
+		 1492 270 1493 270 1494 270 1495 269.99999999999989 1496 269.99999999999983 1497 270
+		 1498 270 1499 270 1500 270.00000000000017 1501 270 1506 407.86364970504206 1507 407.74024857203557
+		 1508 406.01436223559369 1509 396.86250844697753 1510 273.07616700772707 1511 244.74895135419342
+		 1512 173.59080570043855 1513 92.159369768024362 1514 90 1515 90 1516 90.000000000000185
+		 1517 90 1518 90 1519 90 1520 89.999999999999929 1521 90.000000000000156 1522 90 1523 90.000000000000156
+		 1524 90 1525 90 1526 90 1527 90.000000000000156 1528 90 1529 90 1530 89.999999999999929
+		 1531 90.000000000000156 1532 90 1533 89.999999999999929 1534 90.000000000000185 1535 90.000000000000185
+		 1536 90.000000000000185 1537 90 1538 90 1539 90 1540 90 1541 89.999999999999929 1542 89.999999999999844
+		 1543 90 1544 90 1545 90 1546 90.000000000000185 1547 90;
 createNode animCurveTA -n "ElbowL_rotateX";
-	rename -uid "5428C456-4AE7-D68B-DC5C-5EB6549CA080";
+	rename -uid "2CD50B45-4717-7E60-774C-82B3E406BA22";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 83.579574408031974 1 83.697566746568555 2 83.809287586572935
 		 3 83.914178811860012 4 84.011717052440673 5 84.101416489354577 6 84.182831435398427
 		 7 84.255558674709121 8 84.319239546597871 9 84.373561761599319 10 84.418260940334264
@@ -11226,71 +11215,68 @@ createNode animCurveTA -n "ElbowL_rotateX";
 		 1291 348.66869468852292 1292 348.66798422554626 1293 348.66732278881386 1294 348.66671744584204
 		 1299 348.66671744584204 1300 348.66657489463245 1301 348.66682267853184 1302 348.6673227761774
 		 1303 348.66793455082677 1304 348.66851363701448 1305 348.66891179687508 1306 348.66897835463766
-		 1307 348.66755790850829 1308 348.66373044116239 1309 348.66316743164742 1310 348.67153530254103
-		 1311 348.69064860219402 1312 348.72476836638543 1313 348.78131582233249 1314 348.87170435928215
-		 1315 349.01127615205883 1316 349.2164792258535 1317 349.49770861516629 1318 349.84983976269115
-		 1319 350.24791874834636 1320 350.65453519076993 1321 351.03501182878102 1322 351.3694006436973
-		 1323 351.65532963325256 1324 351.90383638249534 1325 352.13254747593072 1326 352.35873504789333
-		 1327 352.5374646852714 1328 352.60620057101016 1329 352.6158499174847 1330 352.62551711120489
-		 1331 352.63437940570009 1332 352.64188711411134 1333 352.6476442784541 1338 352.52482752328666
-		 1339 352.51339259091043 1340 352.50543037177624 1341 352.50114541488483 1342 352.50056621898409
-		 1343 352.50354211173351 1344 352.50975147696164 1345 352.51872114402681;
-	setAttr ".ktv[1250:1449]" 1346 352.52985618801875 1347 352.5424787053999 1348 352.55587332726122
-		 1349 352.56933639271256 1350 352.58222498102276 1351 352.59400158106871 1352 352.60427022821005
-		 1353 352.61280055234323 1354 352.61953733100671 1355 352.62459468033364 1356 352.62823570518555
-		 1357 352.63083999510536 1358 352.63286255472434 1359 352.6347884424992 1360 352.63708751875168
-		 1361 352.64017333555665 1362 352.64436946895859 1363 352.64988565278219 1364 352.65680505839998
-		 1365 352.6650830688431 1366 352.67455696676706 1367 352.68496511444812 1368 352.69597346752846
-		 1369 352.7072066673353 1370 352.71828055806282 1371 352.72883284722474 1372 352.7385488323348
-		 1373 352.74717967674434 1374 352.75455159678319 1375 352.76056542165276 1376 352.76518716053522
-		 1377 352.76843129479448 1378 352.77033936131335 1379 352.7709569053892 1380 352.77031201528933
-		 1381 352.76839841633057 1382 352.76516554928423 1383 352.76051725496899 1384 352.75431970967651
-		 1385 352.74641818323306 1386 352.73666110950535 1387 352.72492896952963 1388 352.71116470814354
-		 1389 352.69540195967113 1390 352.67778735196322 1391 352.65859364533424 1392 352.63822141868303
-		 1393 352.61718832249556 1394 352.59610638199501 1395 352.57564921840066 1396 352.55651214293869
-		 1397 352.53936871759885 1398 352.52482752328666 1403 352.60162263597789 1404 352.53477508395861
-		 1405 352.35280417414492 1406 352.06319603150325 1407 351.67964928011543 1408 351.23368591136165
-		 1409 350.76143871352139 1410 350.30017989949022 1411 349.88247297882714 1412 349.53048160810368
-		 1413 349.25331584170766 1414 348.98492188078546 1415 348.76340628571194 1416 348.6401216468148
-		 1417 348.59575135441531 1418 348.58496100547103 1419 348.57825825804889 1420 348.57472810565832
-		 1421 348.57255874139565 1422 348.64322149759516 1423 348.8204254470615 1424 349.19643005369215
-		 1425 349.78557781807501 1426 350.4732651032084 1427 351.05983146826009 1428 351.49173839117947
-		 1429 352.96217363904225 1430 355.56161487156521 1431 358.26677297382383 1432 360.08185303175594
-		 1433 360.76346100112914 1434 360.88961660720764 1435 364.6209816841772 1436 366.16250629122908
-		 1437 367.02910268556792 1438 367.62149154140002 1439 367.89584571302822 1440 367.67730455690673
-		 1441 367.05321336565555 1442 366.14195459222145 1443 365.08416393312604 1444 364.20728352537407
-		 1445 363.86716115357717 1446 363.85900515071364 1447 363.85153529334656 1448 363.84479373068592
-		 1449 363.83881909167019 1450 363.8336461838075 1451 363.82930571253593 1452 363.82582402464334
-		 1453 363.82322287907823 1454 363.82151924821767 1455 363.8207251523387 1456 363.82084752967415
-		 1457 363.82188814402764 1458 363.82384353148257 1459 363.82670498727435 1460 363.83045859341183
-		 1461 363.835085287141 1462 363.84056096984841 1463 363.84685665551507 1464 363.85393865735551
-		 1465 363.86176881082457 1470 364.54103268456572 1471 365.16220398995347 1472 371.56159890341246
-		 1473 399.12074051511979 1474 451.66660161298813 1475 462.76170701422984 1476 450.9989833759488
-		 1477 444.47891282694462 1478 443.89532942953286 1479 443.93758296418781 1480 443.97237812778138
-		 1481 443.99954677367657 1482 444.01895922764021 1483 444.03052485133941 1484 444.03419239083047
-		 1485 444.02995011090354 1486 444.01782571760577 1487 443.99788607262207 1488 443.97023670443002
-		 1489 443.93502112227742 1490 443.89241994002543 1491 443.84264981779108 1492 443.78596223008134
-		 1493 443.72264206976939 1494 443.65300609781502 1495 443.57740124908065 1496 443.49620280496868
-		 1497 443.40981244389076 1498 443.31865618080582 1499 443.22318220722229 1500 443.12385864316803
-		 1501 443.02117121269544 1502 442.91562085450641 1503 442.80772127926434 1504 442.69799648510951
-		 1505 442.58697824280733 1506 442.47520356184344 1507 442.36321214863239 1508 442.25154386782674
-		 1509 442.14073621750936 1510 442.0313218288066 1511 441.9238260001959 1516 348.66671744584204
-		 1517 348.66232450311895 1518 348.61032284841247 1519 301.48991753124807 1520 272.00425484191823
-		 1521 218.15139922609828 1522 271.53947861843022 1523 264.47190585848585 1524 263.89532942953286
-		 1525 263.93758296418781 1526 263.97237812778138 1527 263.99954677367657 1528 264.01895922764021
-		 1529 264.03052485133941 1530 264.03419239083047 1531 264.02995011090348 1532 264.01782571760577
-		 1533 263.99788607262207 1534 263.97023670443002 1535 263.93502112227742 1536 263.89241994002543
-		 1537 263.84264981779108 1538 263.7859622300814 1539 263.72264206976939 1540 263.65300609781502
-		 1541 263.57740124908065 1542 263.49620280496868 1543 263.40981244389076 1544 263.31865618080582
-		 1545 263.22318220722235 1546 263.12385864316798 1547 263.02117121269544 1548 262.91562085450641
-		 1549 262.80772127926434 1550 262.69799648510951 1551 262.58697824280733 1552 262.47520356184344
-		 1553 262.36321214863239 1554 262.25154386782674 1555 262.14073621750936 1556 262.0313218288066
-		 1557 261.92382600019585;
+		 1307 348.66755790850829 1308 348.66373044116239 1309 348.66013041075826 1310 348.65926920723325
+		 1311 348.66166914799419 1312 348.66850042048031 1313 348.68155791280867 1314 348.70320233242501
+		 1315 348.73606252215058 1316 348.78224803415924 1317 348.84203498469111 1318 348.91264981908478
+		 1319 348.9883788743295 1320 349.06263845215238 1321 349.13092903675977 1322 349.19276131825313
+		 1323 349.25167330737457 1324 349.31386345773547 1325 349.38633059186679 1326 349.47494753380118
+		 1327 349.55217141079555 1328 349.58111339251201 1329 349.58310741946281 1330 349.58493660072401
+		 1331 349.58663991896009 1332 349.58835360035738 1333 349.59026956030687 1338 349.53561877377228
+		 1339 349.53054000933412 1340 349.52701203699684 1341 349.52512706636793 1342 349.52489925702531
+		 1343 349.52626337861921 1344 349.5290781853252 1345 349.5331344829612;
+	setAttr ".ktv[1250:1439]" 1346 349.53816770786938 1347 349.54387458344615 1348 349.54993305745876
+		 1349 349.55602428620045 1350 349.561855003728 1351 349.56717830859867 1352 349.57181082596679
+		 1353 349.57564442914997 1354 349.5786512342699 1355 349.58088134170453 1356 349.58245365719682
+		 1357 349.58354092791546 1358 349.58435073693778 1359 349.58510452833508 1360 349.58601676716677
+		 1361 349.58727611877924 1362 349.58903014250387 1363 349.59137452668284 1364 349.59434741759299
+		 1365 349.59792895577306 1366 349.60204574095434 1367 349.60657959533137 1368 349.61137967818934
+		 1369 349.61627673105539 1370 349.62109802943235 1371 349.62568152682576 1372 349.62988774052548
+		 1373 349.63360816900109 1374 349.63676943746685 1375 349.63933289407714 1376 349.64128994893423
+		 1377 349.64265397570438 1378 349.64345000527328 1379 349.64370368254885 1380 349.64343101351869
+		 1381 349.64263031062131 1382 349.64127747884481 1383 349.63932540737272 1384 349.63670777550868
+		 1385 349.63334707857297 1386 349.62916616433222 1387 349.62410208840259 1388 349.61812070667918
+		 1389 349.61123019172589 1390 349.60349165024337 1391 349.59502526614932 1392 349.58601088879982
+		 1393 349.57668266389067 1394 349.56731805366326 1395 349.55822227888865 1396 349.54970971645758
+		 1397 349.54208402859808 1398 349.53561877377228 1403 349.56965773840653 1404 349.53325716088307
+		 1405 349.43509732467197 1406 349.28299242164854 1407 349.09301091624269 1408 348.89462957512814
+		 1409 348.71822377409211 1410 348.58875847330404 1411 348.51945126351058 1412 348.50909525841126
+		 1413 348.54469467339112 1414 348.6381044144037 1415 348.79674539271292 1416 348.95181542925548
+		 1417 349.02619988486441 1418 349.03819567183871 1419 349.04627669153268 1420 349.05084001758598
+		 1421 349.05355596242316 1422 348.78560853985442 1423 348.5213628528453 1424 348.6245322412849
+		 1425 348.92752357604132 1426 349.89685168689215 1427 352.48161246463252 1428 354.46586172092697
+		 1429 349.83158317900961 1430 368.75495863687087 1431 414.39716663863555 1432 413.35343088187068
+		 1433 412.23022902113223 1434 411.73743791744505 1435 411.61221935699007 1436 411.48622010548598
+		 1437 411.36003922265212 1438 411.23428095342126 1439 411.10955198099862 1440 410.98645858214917
+		 1441 410.86560369666489 1442 410.74758392504418 1443 410.63298647042154 1444 410.52238604267308
+		 1445 410.41634174435387 1446 410.31539395966269 1447 410.2200612689378 1448 410.13083741224415
+		 1449 410.04818832639432 1450 409.97254928021806 1451 409.90432213307224 1452 409.84387274143774
+		 1453 409.79152853798161 1454 409.7475763066812 1455 409.7122601765077 1460 412.83106892109026
+		 1461 414.19376148632102 1462 425.40315168450405 1463 475.7988049711301 1464 436.82727874286155
+		 1465 500.22021579218824 1466 452.5482270344915 1467 444.53452836210607 1468 443.89532942953286
+		 1469 443.93758296418781 1470 443.97237812778138 1471 443.99954677367657 1472 444.01895922764021
+		 1473 444.03052485133941 1474 444.03419239083047 1475 444.02995011090354 1476 444.01782571760577
+		 1477 443.99788607262207 1478 443.97023670443002 1479 443.93502112227742 1480 443.89241994002543
+		 1481 443.84264981779108 1482 443.78596223008134 1483 443.72264206976939 1484 443.65300609781502
+		 1485 443.57740124908065 1486 443.49620280496868 1487 443.40981244389076 1488 443.31865618080582
+		 1489 443.22318220722229 1490 443.12385864316803 1491 443.02117121269544 1492 442.91562085450641
+		 1493 442.80772127926434 1494 442.69799648510951 1495 442.58697824280733 1496 442.47520356184344
+		 1497 442.36321214863239 1498 442.25154386782674 1499 442.14073621750936 1500 442.0313218288066
+		 1501 441.9238260001959 1506 348.66671744584204 1507 348.66232450311895 1508 348.61032284841247
+		 1509 301.48991753124807 1510 272.00425484191823 1511 218.15139922609828 1512 271.53947861843022
+		 1513 264.47190585848585 1514 263.89532942953286 1515 263.93758296418781 1516 263.97237812778138
+		 1517 263.99954677367657 1518 264.01895922764021 1519 264.03052485133941 1520 264.03419239083047
+		 1521 264.02995011090348 1522 264.01782571760577 1523 263.99788607262207 1524 263.97023670443002
+		 1525 263.93502112227742 1526 263.89241994002543 1527 263.84264981779108 1528 263.7859622300814
+		 1529 263.72264206976939 1530 263.65300609781502 1531 263.57740124908065 1532 263.49620280496868
+		 1533 263.40981244389076 1534 263.31865618080582 1535 263.22318220722235 1536 263.12385864316798
+		 1537 263.02117121269544 1538 262.91562085450641 1539 262.80772127926434 1540 262.69799648510951
+		 1541 262.58697824280733 1542 262.47520356184344 1543 262.36321214863239 1544 262.25154386782674
+		 1545 262.14073621750936 1546 262.0313218288066 1547 261.92382600019585;
 createNode animCurveTA -n "ElbowL_rotateY";
-	rename -uid "7947ADDD-4050-A3DF-0974-95896A2B3314";
+	rename -uid "248D73ED-4074-FAB0-13C1-D7B26D62FC02";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -55.462187220110835 1 -55.476598104222269 2 -55.488636478024844
 		 3 -55.498259457862723 4 -55.505437247232571 5 -55.510152944567146 6 -55.51240226881098
 		 7 -55.512193211318767 8 -55.509545623200708 9 -55.504490747630037 10 -55.49707070681621
@@ -11597,71 +11583,68 @@ createNode animCurveTA -n "ElbowL_rotateY";
 		 1291 1.9361244010975964 1292 1.9319081680866956 1293 1.9279743417719144 1294 1.9243668672324132
 		 1299 1.9243668672324132 1300 1.9235163352840099 1301 1.9249944898645364 1302 1.9279742665388708
 		 1303 1.9316130194789207 1304 1.9350508520093586 1305 1.9374109419062844 1306 1.9378051736772099
-		 1307 1.929373638272839 1308 1.9064631996000252 1309 1.9030691774902704 1310 1.9528882787578168
-		 1311 2.0620364927589949 1312 2.243288210468346 1313 2.5139940731471251 1314 2.892153803367211
-		 1315 3.3892812193333621 1316 4.0003998514094858 1317 4.6954784087225052 1318 5.4203765807703768
-		 1319 6.1120109809475069 1320 6.7202622392933433 1321 7.2217590557474161 1322 7.6191241216928196
-		 1323 7.9316163966517905 1324 8.1851879203834557 1325 8.4051442226425479 1326 8.6110350514962306
-		 1327 8.7660891366925036 1328 8.8240106299732215 1329 8.8320677331748261 1330 8.8401216030588792
-		 1331 8.8474889954384928 1332 8.8537184208372448 1333 8.8584879919159807 1338 8.7553385871456282
-		 1339 8.7455833331406616 1340 8.7387752332695925 1341 8.7351061157238448 1342 8.7346098796873886
-		 1343 8.7371588106055462 1344 8.7424715731322156 1345 8.7501324256443773;
-	setAttr ".ktv[1250:1449]" 1346 8.7596203278753872 1347 8.7703458084218813 1348 8.781692778594083
-		 1349 8.7930619934736907 1350 8.8039126410310669 1351 8.8137986376936599 1352 8.8223966386493462
-		 1353 8.8295235022068361 1354 8.8351419059779861 1355 8.8393538954351651 1356 8.8423832372411297
-		 1357 8.8445484388593094 1358 8.8462290860484547 1359 8.8478286687940368 1360 8.8497372721313692
-		 1361 8.8522973929087083 1362 8.8557757315244281 1363 8.8603431514079318 1364 8.8660641695543525
-		 1365 8.8728964189599537 1366 8.8806995902735935 1367 8.8892524949726663 1368 8.8982761708788836
-		 1369 8.9074604400533346 1370 8.9164910823016772 1371 8.9250748352356162 1372 8.9329597734184585
-		 1373 8.9399492183096836 1374 8.9459081180394868 1375 8.9507617182062571 1376 8.9544872188515416
-		 1377 8.9570998807653606 1378 8.9586356265033213 1379 8.9591325242402693 1380 8.9586136212885759
-		 1381 8.9570734119361397 1382 8.9544698076714386 1383 8.9507228709455529 1384 8.9457208328609656
-		 1385 8.939333105612981 1386 8.9314291931420904 1387 8.921901672888449 1388 8.9106908424166882
-		 1389 8.8978082660221247 1390 8.8833563737539372 1391 8.8675414913927035 1392 8.8506782157934847
-		 1393 8.8331838579612167 1394 8.8155626777593437 1395 8.7983807153548845 1396 8.7822330506545914
-		 1397 8.7677061602978039 1398 8.7553385871456282 1403 8.8201817621382723 1404 8.7638037308537786
-		 1405 8.6057769119330505 1406 8.3397398624856649 1407 7.9571407321111938 1408 7.4622704863990039
-		 1409 6.8670825495446435 1410 6.1950936498485634 1411 5.4815005696382713 1412 4.7687548683033079
-		 1413 4.0993204129944312 1414 3.301630902737938 1415 2.4316717727602404 1416 1.7583629901818112
-		 1417 1.4382481235797011 1418 1.3487296395741393 1419 1.2899499038033548 1420 1.2578731322427241
-		 1421 1.2377435284780756 1422 1.7785311876646581 1423 2.684562014618479 1424 3.9453649216847642
-		 1425 5.2973314629524308 1426 6.4594837227922328 1427 7.2525492272310812 1428 7.7556989267311165
-		 1429 9.109639938914901 1430 10.612477336712363 1431 11.36369104108284 1432 11.493104209365706
-		 1433 11.468347158665253 1434 11.459372475241885 1435 25.271572858122887 1436 28.939086539337438
-		 1437 30.620869137458158 1438 31.725369552566214 1439 32.2737929319184 1440 32.000394439546952
-		 1441 30.977578751458228 1442 29.259459010157997 1443 26.932389124355712 1444 24.687557212429809
-		 1445 23.723208025440986 1446 23.695182564309331 1447 23.670063527436898 1448 23.647993968233902
-		 1449 23.629101949332291 1450 23.613499489623663 1451 23.601281598618577 1452 23.592525412463903
-		 1453 23.587289445134932 1454 23.585612967171286 1455 23.587515522872973 1456 23.592996595141589
-		 1457 23.602035425185907 1458 23.614590992141995 1459 23.630602155363498 1460 23.64998795974947
-		 1461 23.67264810207989 1462 23.698463553965162 1463 23.727297334763573 1464 23.758995425714303
-		 1465 23.793387814640859 1470 27.221751861516193 1471 29.114951644172319 1472 43.725728885569254
-		 1473 64.937335643914068 1474 17.587938431265417 1475 -60.719814522434952 1476 -57.798131718933377
-		 1477 -55.622213135470794 1478 -55.401473579303179 1479 -55.397748305388362 1480 -55.392169488389982
-		 1481 -55.384774159059027 1482 -55.375607288941339 1483 -55.364721396726175 1484 -55.352176139396271
-		 1485 -55.338037893142868 1486 -55.322379328556771 1487 -55.305278984092432 1488 -55.286820841227282
-		 1489 -55.267093904130029 1490 -55.246191786015089 1491 -55.224212303717664 1492 -55.201257081385208
-		 1493 -55.177431163565203 1494 -55.15284263738593 1495 -55.127602262992696 1496 -55.10182311092538
-		 1497 -55.075620204715861 1498 -55.049110166654877 1499 -55.022410864431642 1500 -54.995641056194074
-		 1501 -54.96892003151315 1502 -54.942367245764608 1503 -54.916101945563909 1504 -54.89024278310157
-		 1505 -54.864907417524407 1506 -54.840212101884369 1507 -54.81627125462348 1508 -54.793197015073801
-		 1509 -54.771098783008682 1510 -54.750082742883265 1511 -54.730251374022586 1516 1.9243668672324121
-		 1517 1.8979760250230893 1518 1.5508300490915987 1519 0.40651714144780204 1520 -24.013705902412582
-		 1521 -82.171606526576412 1522 -118.06832116324509 1523 -124.13685410621214 1524 -124.59852642069681
-		 1525 -124.60225169461162 1526 -124.60783051161003 1527 -124.61522584094101 1528 -124.62439271105865
-		 1529 -124.63527860327386 1530 -124.64782386060375 1531 -124.66196210685712 1532 -124.67762067144322
-		 1533 -124.69472101590755 1534 -124.71317915877273 1535 -124.73290609586998 1536 -124.75380821398488
-		 1537 -124.77578769628234 1538 -124.79874291861481 1539 -124.82256883643478 1540 -124.84715736261407
-		 1541 -124.87239773700729 1542 -124.89817688907463 1543 -124.92437979528411 1544 -124.95088983334512
-		 1545 -124.97758913556834 1546 -125.00435894380593 1547 -125.03107996848686 1548 -125.05763275423537
-		 1549 -125.08389805443608 1550 -125.10975721689844 1551 -125.13509258247558 1552 -125.15978789811561
-		 1553 -125.18372874537651 1554 -125.20680298492621 1555 -125.22890121699133 1556 -125.24991725711675
-		 1557 -125.2697486259774;
+		 1307 1.929373638272839 1308 1.9064631996000252 1309 1.8846524297974319 1310 1.8793962236180326
+		 1311 1.8940064907936831 1312 1.9349724602317511 1313 2.0108863890088284 1314 2.1305861604272414
+		 1315 2.3000221949958068 1316 2.5182016445250883 1317 2.7740611985595809 1318 3.0471179777074973
+		 1319 3.3132731566840943 1320 3.5533017410286338 1321 3.7591646960158349 1322 3.9351992383665513
+		 1323 4.0949679440651909 1324 4.2561899289103184 1325 4.435506423220998 1326 4.643763504988959
+		 1327 4.816508349541798 1328 4.8793425386308984 1329 4.8836352253886677 1330 4.8875689673760503
+		 1331 4.8912285421013477 1332 4.8949069907451221 1333 4.8990156158889011 1338 4.7801176318927281
+		 1339 4.7688842294067495 1340 4.7610619643623977 1341 4.756876180299618 1342 4.7563700018102431
+		 1343 4.7594000212540912 1344 4.7656449466505144 1345 4.7746267977142471;
+	setAttr ".ktv[1250:1439]" 1346 4.7857433809428098 1347 4.7983099263227142 1348 4.8116069670218913
+		 1349 4.8249308693118591 1350 4.837642981805633 1351 4.8492132809183035 1352 4.8592547198442038
+		 1353 4.8675452554282392 1354 4.8740356692733489 1355 4.8788426848600901 1356 4.8822283342725807
+		 1357 4.8845678577945781 1358 4.8863094624835535 1359 4.8879299089429926 1360 4.8898900923533697
+		 1361 4.8925945533124189 1362 4.8963582660540563 1363 4.9013832045248025 1364 4.9077461847161779
+		 1365 4.9153984185001907 1366 4.9241761682942853 1367 4.9338209298055471 1368 4.9440067548742235
+		 1369 4.9543717227421853 1370 4.9645502396842787 1371 4.9742028452796534 1372 4.9830405513394149
+		 1373 4.9908414160911132 1374 4.9974579921734898 1375 5.0028153706207652 1376 5.0069006385013957
+		 1377 5.0097455395328598 1378 5.0114048625427579 1379 5.0119335092211728 1380 5.0113652821931636
+		 1381 5.0096961992347113 1382 5.0068746208279036 1383 5.0027997344938244 1384 4.9973290368023058
+		 1385 4.9902944639437141 1386 4.9815258223260592 1387 4.9708792499227599 1388 4.9582676951349809
+		 1389 4.9436899337441567 1390 4.9272545446870524 1391 4.9091955870100312 1392 4.889877464236065
+		 1393 4.869787561738069 1394 4.8495165645192095 1395 4.8297277267337995 1396 4.8111175770147208
+		 1397 4.7943714399295665 1398 4.7801176318927281 1403 4.8545908527988377 1404 4.7748981233456282
+		 1405 4.5515169171782137 1406 4.1770600562708893 1407 3.6464628101862386 1408 2.979984425612769
+		 1409 2.2097180966318875 1410 1.3809062530421066 1411 0.54687123451327257 1412 -0.24071005674983975
+		 1413 -0.9412064060786387 1414 -1.7451101630835419 1415 -2.5827078369337961 1416 -3.1877828400575545
+		 1417 -3.4378293173802899 1418 -3.4763118017087624 1419 -3.501972750174815 1420 -3.5163719704310963
+		 1421 -3.5249110256247431 1422 -2.5333083725657537 1423 -0.58613316394900261 1424 1.6531155699845987
+		 1425 3.101351069854386 1426 5.5081530647718537 1427 8.7183336613578497 1428 10.089041742668591
+		 1429 24.924689409867376 1430 61.008276369292055 1431 62.299350353563518 1432 62.807781832255593
+		 1433 63.079583227638096 1434 63.177082960088157 1435 63.186091356687477 1436 63.195714340574618
+		 1437 63.205903862934122 1438 63.21661044279773 1439 63.227783424420501 1440 63.239371214793792
+		 1441 63.251321499449375 1442 63.263581435333137 1443 63.276097820194664 1444 63.288817238643723
+		 1445 63.30168618573687 1446 63.314651169668622 1447 63.327658795823154 1448 63.340655835074756
+		 1449 63.353589279789929 1450 63.366406391453026 1451 63.379054744201888 1452 63.391482268793915
+		 1453 63.403637301621124 1454 63.415468643341917 1455 63.426925631493233 1460 64.900598846068476
+		 1461 65.137571075966562 1462 68.989457109703281 1463 81.47110708708891 1464 192.31411254431799
+		 1465 282.86128428459591 1466 298.95966427468846 1467 304.15205218864764 1468 304.59852642069683
+		 1469 304.6022516946116 1470 304.60783051161002 1471 304.61522584094098 1472 304.62439271105865
+		 1473 304.63527860327383 1474 304.64782386060375 1475 304.66196210685712 1476 304.67762067144321
+		 1477 304.69472101590753 1478 304.71317915877273 1479 304.73290609586996 1480 304.75380821398488
+		 1481 304.77578769628241 1482 304.79874291861483 1483 304.82256883643481 1484 304.8471573626141
+		 1485 304.8723977370073 1486 304.8981768890747 1487 304.9243797952841 1488 304.95088983334512
+		 1489 304.97758913556834 1490 305.00435894380593 1491 305.03107996848689 1492 305.05763275423539
+		 1493 305.08389805443608 1494 305.10975721689846 1495 305.13509258247558 1496 305.15978789811561
+		 1497 305.18372874537653 1498 305.20680298492618 1499 305.22890121699135 1500 305.24991725711675
+		 1501 305.2697486259774 1506 361.92436686723244 1507 361.89797602502307 1508 361.55083004909159
+		 1509 360.40651714144781 1510 335.9862940975874 1511 277.82839347342366 1512 241.93167883675491
+		 1513 235.86314589378784 1514 235.4014735793032 1515 235.39774830538838 1516 235.39216948838995
+		 1517 235.38477415905899 1518 235.37560728894135 1519 235.36472139672614 1520 235.35217613939625
+		 1521 235.33803789314288 1522 235.32237932855679 1523 235.30527898409244 1524 235.28682084122727
+		 1525 235.26709390413004 1526 235.24619178601512 1527 235.22421230371768 1528 235.20125708138519
+		 1529 235.17743116356522 1530 235.15284263738593 1531 235.1276022629927 1532 235.10182311092538
+		 1533 235.07562020471588 1534 235.04911016665488 1535 235.02241086443166 1536 234.99564105619407
+		 1537 234.96892003151314 1538 234.94236724576461 1539 234.91610194556392 1540 234.89024278310154
+		 1541 234.86490741752442 1542 234.84021210188439 1543 234.8162712546235 1544 234.79319701507379
+		 1545 234.77109878300865 1546 234.75008274288325 1547 234.7302513740226;
 createNode animCurveTA -n "ElbowL_rotateZ";
-	rename -uid "B821165A-4400-E082-5282-5BB37B740F0C";
+	rename -uid "1B477EE0-4EF2-013B-A0FF-2DBC9FE9F2B7";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -48.35672808099428 1 -48.469870545408448 2 -48.578052215562586
 		 3 -48.680727812979988 4 -48.777380194408373 5 -48.867523213565931 6 -48.950704391238318
 		 7 -49.026507374652468 8 -49.094554169398819 9 -49.154507129684504 10 -49.206070695309471
@@ -11968,71 +11951,68 @@ createNode animCurveTA -n "ElbowL_rotateZ";
 		 1291 -360.20916259402355 1292 -360.20806157773433 1293 -360.20700540342807 1294 -360.20600537623045
 		 1299 -360.20600537623045 1300 -360.20947794589955 1301 -360.21947035716579 1302 -360.23342258126416
 		 1303 -360.24876314954957 1304 -360.26288634093345 1305 -360.27314907380986 1306 -360.27688845288577
-		 1307 -360.27083504574813 1308 -360.25442507833264 1309 -360.23367725070608 1310 -360.21328632008868
-		 1311 -360.19290371042206 1312 -360.17175148166638 1313 -360.14770261700176 1314 -360.1159643105932
-		 1315 -360.06731657018361 1316 -359.98669219915865 1317 -359.85456026876494 1318 -359.65400575293864
-		 1319 -359.3817459166014 1320 -359.0543240265348 1321 -358.70267881112272 1322 -358.35935530875634
-		 1323 -358.04789332026729 1324 -357.77917111376576 1325 -357.55372396698988 1326 -357.36720016554932
-		 1327 -357.24234248558872 1328 -357.20806358080796 1329 -357.22319675427747 1330 -357.24033509543631
-		 1331 -357.25593843254813 1332 -357.26630157385586 1333 -357.26762649204659 1338 -357.40070436979477
-		 1339 -357.41345169571673 1340 -357.42223169615761 1341 -357.42672336016875 1342 -357.42683083256298
-		 1343 -357.42269242240297 1344 -357.41467318044562 1345 -357.40334120276702;
-	setAttr ".ktv[1250:1449]" 1346 -357.38942894475917 1347 -357.37378199570128 1348 -357.35729890347585
-		 1349 -357.34086663279851 1350 -357.32529693137798 1351 -357.31126910638 1352 -357.29928436059311
-		 1353 -357.28963587029665 1354 -357.28239727931975 1355 -357.27743041436906 1356 -357.27441104592413
-		 1357 -357.27286969925387 1358 -357.27224310061433 1359 -357.27193098610383 1360 -357.27135276624574
-		 1361 -357.26999889178921 1362 -357.26747259569271 1363 -357.26351884524814 1364 -357.25803867633931
-		 1365 -357.25108846937098 1366 -357.24286506306703 1367 -357.23367881112131 1368 -357.22391770122641
-		 1369 -357.21400640936724 1370 -357.20436458475007 1371 -357.19536868915088 1372 -357.18732131035284
-		 1373 -357.18043103905103 1374 -357.17480480670099 1375 -357.17045315139984 1376 -357.16730737690938
-		 1377 -357.1652461807131 1378 -357.16412822151858 1379 -357.16382640562119 1380 -357.16425946876808
-		 1381 -357.16541672802089 1382 -357.16737263403724 1383 -357.17028888272523 1384 -357.17440323098828
-		 1385 -357.18000566911081 1386 -357.18740408454551 1387 -357.19688285487427 1388 -357.20865878195525
-		 1389 -357.22283929473008 1390 -357.23938781531791 1391 -357.25810057472177 1392 -357.27859803190694
-		 1393 -357.30033252521906 1394 -357.32261206536373 1395 -357.34463849388641 1396 -357.36555679813426
-		 1397 -357.38451135676536 1398 -357.40070436979477 1403 -357.31864551413292 1404 -357.34561642701283
-		 1405 -357.41690105397259 1406 -357.53657645071939 1407 -357.70596356150526 1408 -357.91428326869533
-		 1409 -358.1482822296864 1410 -358.39280587479823 1411 -358.63249460278661 1412 -358.85397484390955
-		 1413 -359.04754453900392 1414 -359.258417698757 1415 -359.47135660266957 1416 -359.62810289027499
-		 1417 -359.70159254210381 1418 -359.72336122476617 1419 -359.73726839954958 1420 -359.74468242117666
-		 1421 -359.74922793111244 1422 -359.64285139482223 1423 -359.46326312379819 1424 -359.1957560302933
-		 1425 -358.87607267632416 1426 -358.55470917361805 1427 -358.28052262389144 1428 -358.04534572971994
-		 1429 -357.45600373931234 1430 -356.5976252067577 1431 -355.81569434444719 1432 -355.24550245457846
-		 1433 -354.78683776315495 1434 -354.43701720960445 1435 -346.11066242196011 1436 -343.53614331216846
-		 1437 -342.23430222748414 1438 -341.34256406095585 1439 -340.89217587402874 1440 -341.12507068233703
-		 1441 -341.95548585622214 1442 -343.27704755149409 1443 -344.95241377133459 1444 -346.4676923266743
-		 1445 -347.0886802320361 1446 -347.09873460705137 1447 -347.10752729491168 1448 -347.11500007301288
-		 1449 -347.12110130790285 1450 -347.12578652091878 1451 -347.12901891098221 1452 -347.13076982515332
-		 1453 -347.13101916806511 1454 -347.12975574208798 1455 -347.12697751101939 1456 -347.12269178121784
-		 1457 -347.1169152953899 1458 -347.10967423565751 1459 -347.10100413404416 1460 -347.09094969008891
-		 1461 -347.07956449687646 1462 -347.06691067833071 1463 -347.05305844210625 1464 -347.03808555380073
-		 1465 -347.02207673945986 1470 -345.34984546096786 1471 -344.17661855888406 1472 -333.75088232262652
-		 1473 -301.84094314957906 1474 -323.78356071297719 1475 -422.35471051723715 1476 -414.30830048839573
-		 1477 -409.17500782283366 1478 -408.72762730450233 1479 -408.77421568752038 1480 -408.81430995598186
-		 1481 -408.84771409707065 1482 -408.87426629192265 1483 -408.89383966793878 1484 -408.90634285012402
-		 1485 -408.91172031089883 1486 -408.9099525193356 1487 -408.90105589218513 1488 -408.88508255036498
-		 1489 -408.86211988577753 1490 -408.83228994440361 1491 -408.79574863258244 1492 -408.75268475423206
-		 1493 -408.7033188875015 1494 -408.64790210997774 1495 -408.58671458209744 1496 -408.52006399885613
-		 1497 -408.44828392026324 1498 -408.37173199126795 1499 -408.29078806209293 1500 -408.20585222005428
-		 1501 -408.11734274403585 1502 -408.02569399281106 1503 -407.93135423838834 1504 -407.83478345548053
-		 1505 -407.73645107808125 1506 -407.63683373396128 1507 -407.5364129676878 1508 -407.43567296250808
-		 1509 -407.3350982711417 1510 -407.23517156517931 1511 -407.1363714124081 1516 -360.20600537623045
-		 1517 -360.21616882963656 1518 -360.30933678275363 1519 -360.51231970663468 1520 -224.60328123701737
-		 1521 -168.72947105256091 1522 -231.01991246579786 1523 -228.83625275282827 1524 -228.72762730450236
-		 1525 -228.77421568752041 1526 -228.81430995598188 1527 -228.84771409707065 1528 -228.87426629192268
-		 1529 -228.89383966793878 1530 -228.90634285012405 1531 -228.91172031089886 1532 -228.9099525193356
-		 1533 -228.90105589218513 1534 -228.88508255036496 1535 -228.8621198857775 1536 -228.83228994440361
-		 1537 -228.79574863258247 1538 -228.75268475423206 1539 -228.7033188875015 1540 -228.64790210997779
-		 1541 -228.58671458209741 1542 -228.52006399885616 1543 -228.44828392026326 1544 -228.37173199126795
-		 1545 -228.2907880620929 1546 -228.20585222005431 1547 -228.11734274403585 1548 -228.02569399281109
-		 1549 -227.93135423838839 1550 -227.83478345548053 1551 -227.7364510780813 1552 -227.63683373396128
-		 1553 -227.5364129676878 1554 -227.43567296250811 1555 -227.33509827114167 1556 -227.23517156517931
-		 1557 -227.13637141240812;
+		 1307 -360.27083504574813 1308 -360.25442507833264 1309 -360.2286916515913 1310 -360.19471923763695
+		 1311 -360.15398519270377 1312 -360.10726526936287 1313 -360.05387809508755 1314 -359.99092924166774
+		 1315 -359.91279488525686 1316 -359.81133717466184 1317 -359.67754146626714 1318 -359.50485655603086
+		 1319 -359.29303327337811 1320 -359.04979580708601 1321 -358.78857261900657 1322 -358.52356123369782
+		 1323 -358.2652993529295 1324 -358.01909084714015 1325 -357.78672897249561 1326 -357.57063654786748
+		 1327 -357.41667284937904 1328 -357.37654519332847 1329 -357.39975727322121 1330 -357.42554774958819
+		 1331 -357.44912486092363 1332 -357.4656083688896 1333 -357.47006241123643 1338 -357.57384131486896
+		 1339 -357.58389445782632 1340 -357.59078494438961 1341 -357.59423313605754 1342 -357.59414415095932
+		 1343 -357.59061551371127 1344 -357.58393191056751 1345 -357.57454713395617;
+	setAttr ".ktv[1250:1439]" 1346 -357.56305396970265 1347 -357.5501435756824 1348 -357.53655682345135
+		 1349 -357.52303103514208 1350 -357.51024637551916 1351 -357.49877664239011 1352 -357.48904914888345
+		 1353 -357.48131770675866 1354 -357.47565143005846 1355 -357.47194034988581 1356 -357.46991693395728
+		 1357 -357.46919084698254 1358 -357.46929294107474 1359 -357.46972370298187 1360 -357.47000125429395
+		 1361 -357.46970443192322 1362 -357.4685073207707 1363 -357.46620269434527 1364 -357.4627129886245
+		 1365 -357.45808858316991 1366 -357.45249423352595 1367 -357.44618546192601 1368 -357.43947754337427
+		 1369 -357.43271037596264 1370 -357.42621292743416 1371 -357.42027102303484 1372 -357.41510191848005
+		 1373 -357.41083837121505 1374 -357.40752383794683 1375 -357.40511911246767 1376 -357.40351935045311
+		 1377 -357.4025791953157 1378 -357.40214278256144 1379 -357.40207486422145 1380 -357.40228919713081
+		 1381 -357.40277065669989 1382 -357.40358820945534 1383 -357.40489682374442 1384 -357.40692753676251
+		 1385 -357.40996614567337 1386 -357.41432226135345 1387 -357.42029164649352 1388 -357.42811572303441
+		 1389 -357.43794273125172 1390 -357.44979512182658 1391 -357.46354728275048 1392 -357.47891665414602
+		 1393 -357.49546978467583 1394 -357.51264315145403 1395 -357.52977687705055 1396 -357.54615810096305
+		 1397 -357.56106989372768 1398 -357.57384131486896 1403 -357.5102924204914 1404 -357.548932414538
+		 1405 -357.65697676591947 1406 -357.84423381823916 1407 -358.11703844151469 1408 -358.46271746960286
+		 1409 -358.86229263705519 1410 -359.29066292980036 1411 -359.71970829782657 1412 -360.12314069326845
+		 1413 -360.48075439652683 1414 -360.89209250475517 1415 -361.32516976161997 1416 -361.63931919531433
+		 1417 -361.76388814613529 1418 -361.77650989996579 1419 -361.786326750407 1420 -361.79271784280002
+		 1421 -361.79584868376941 1422 -361.20473144467343 1423 -360.26509286315644 1424 -359.26730664985917
+		 1425 -358.61506650857694 1426 -357.42111332759123 1427 -355.45359859454857 1428 -354.0492089600391
+		 1429 -345.0906094550545 1430 -304.41040069368302 1431 -256.99909547248274 1432 -257.06150478936706
+		 1433 -257.99129275936917 1434 -258.41628408027594 1435 -258.5310556928664 1436 -258.64661792499635
+		 1437 -258.76242351399679 1438 -258.87791898757638 1439 -258.99254715487507 1440 -259.10574971588989
+		 1441 -259.21696997853206 1442 -259.32565567009527 1443 -259.43126182750251 1444 -259.53325374840887
+		 1445 -259.63110998311129 1446 -259.72432534530617 1447 -259.8124139180722 1448 -259.89491203009675
+		 1449 -259.97138117610797 1450 -260.04141085478255 1451 -260.1046212970594 1452 -260.16066605783033
+		 1453 -260.20923444439853 1454 -260.25005375589956 1455 -260.28289130905432 1460 -257.43386580213371
+		 1461 -256.06256853635443 1462 -244.99098312334192 1463 -194.75006230163274 1464 -99.473088508830315
+		 1465 -100.57354286064302 1466 -55.4221814394256 1467 -49.186433384426905 1468 -48.727627304502363
+		 1469 -48.774215687520361 1470 -48.814309955981841 1471 -48.847714097070678 1472 -48.874266291922638
+		 1473 -48.893839667938771 1474 -48.906342850124055 1475 -48.911720310898879 1476 -48.909952519335611
+		 1477 -48.901055892185099 1478 -48.885082550364963 1479 -48.862119885777503 1480 -48.832289944403634
+		 1481 -48.795748632582473 1482 -48.75268475423205 1483 -48.703318887501467 1484 -48.647902109977771
+		 1485 -48.586714582097422 1486 -48.520063998856159 1487 -48.448283920263258 1488 -48.371731991267964
+		 1489 -48.290788062092908 1490 -48.205852220054275 1491 -48.117342744035852 1492 -48.025693992811092
+		 1493 -47.931354238388359 1494 -47.834783455480533 1495 -47.736451078081267 1496 -47.636833733961296
+		 1497 -47.536412967687795 1498 -47.435672962508107 1499 -47.335098271141703 1500 -47.235171565179293
+		 1501 -47.136371412408131 1506 -0.20600537623045118 1507 -0.21616882963652123 1508 -0.30933678275362869
+		 1509 -0.51231970663468451 1510 135.39671876298263 1511 191.27052894743909 1512 128.98008753420214
+		 1513 131.16374724717173 1514 131.27237269549764 1515 131.22578431247962 1516 131.18569004401814
+		 1517 131.15228590292932 1518 131.12573370807735 1519 131.10616033206122 1520 131.09365714987595
+		 1521 131.08827968910114 1522 131.0900474806644 1523 131.09894410781487 1524 131.11491744963504
+		 1525 131.1378801142225 1526 131.16771005559639 1527 131.20425136741753 1528 131.24731524576794
+		 1529 131.2966811124985 1530 131.35209789002221 1531 131.41328541790259 1532 131.47993600114384
+		 1533 131.55171607973674 1534 131.62826800873205 1535 131.70921193790713 1536 131.79414777994572
+		 1537 131.88265725596415 1538 131.97430600718891 1539 132.06864576161163 1540 132.16521654451947
+		 1541 132.26354892191873 1542 132.36316626603869 1543 132.4635870323122 1544 132.56432703749189
+		 1545 132.6649017288583 1546 132.76482843482069 1547 132.86362858759188;
 createNode animCurveTA -n "HandL_rotateX";
-	rename -uid "5F6BAC09-406F-47C3-CAC2-FC9C1A67AD13";
+	rename -uid "20355DD8-436C-F3EB-81CF-A0A2C8580B44";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -24.105287792772806 1 -24.120665775335436 2 -24.133745530275547
 		 3 -24.1444620220798 4 -24.152761744823554 5 -24.158603012597457 6 -24.161956191887523
 		 7 -24.162803873989603 8 -24.161140985845709 9 -24.156974838029761 10 -24.15032510898094
@@ -12339,71 +12319,68 @@ createNode animCurveTA -n "HandL_rotateX";
 		 1291 -185.83332058355407 1292 -185.85690228177279 1293 -185.87996613198916 1294 -185.90225663043157
 		 1299 -185.90225663043157 1300 -185.78317375743617 1301 -185.45349671117037 1302 -184.99845319936165
 		 1303 -184.5027462771275 1304 -184.04991204024793 1305 -183.72221907519091 1306 -183.6012107655483
-		 1307 -183.76312194112171 1308 -184.20972175353484 1309 -184.88116270886903 1310 -185.7007354824039
-		 1311 -186.60776617504087 1312 -187.54526350276021 1313 -188.47587157340706 1314 -189.39672335911249
-		 1315 -190.34813098711081 1316 -191.40816016034844 1317 -192.6658620787633 1318 -194.17697058362972
-		 1319 -195.92541440306417 1320 -197.81977314030837 1321 -199.72784313819025 1322 -201.52138682730259
-		 1323 -203.1037690336243 1324 -204.41521966243539 1325 -205.42450281610448 1326 -206.11608472611567
-		 1327 -206.47152097198006 1328 -206.48900984348415 1329 -206.32099177232988 1330 -206.13776199577853
-		 1331 -205.97155896644216 1332 -205.85406769950367 1333 -205.81667536319623 1338 -205.32999613507982
-		 1339 -205.28114623302628 1340 -205.24782438361282 1341 -205.23172915973646 1342 -205.23353918204933
-		 1343 -205.25284948105863 1344 -205.28819719181334 1345 -205.33717471938488;
-	setAttr ".ktv[1250:1449]" 1346 -205.39661983018397 1347 -205.46286472443899 1348 -205.53202088220635
-		 1349 -205.60027385030867 1350 -205.66416224647 1351 -205.72081782612992 1352 -205.76814795319589
-		 1353 -205.8049475888439 1354 -205.83093433019221 1355 -205.84670656140321 1356 -205.85363100918036
-		 1357 -205.85367158925646 1358 -205.84917608011477 1359 -205.84264053835938 1360 -205.83647314029506
-		 1361 -205.83277900706435 1362 -205.83318539360602 1363 -205.83872246628442 1364 -205.84976910468131
-		 1365 -205.86606634362008 1366 -205.88679400700318 1367 -205.91069961634929 1368 -205.93626354079365
-		 1369 -205.96188114516141 1370 -205.98604166719113 1371 -206.00748470619664 1372 -206.02531828040267
-		 1373 -206.0390869844075 1374 -206.04878433525727 1375 -206.05480938993418 1376 -206.05787361092436
-		 1377 -206.05886923574303 1378 -206.05871459055425 1379 -206.05819445288145 1380 -206.05781438781472
-		 1381 -206.05768678686195 1382 -206.05746317288049 1383 -206.05632248734673 1384 -206.05301906783686
-		 1385 -206.04598754099959 1386 -206.03349564830231 1387 -206.01383077914045 1388 -205.98550223788649
-		 1389 -205.94743932628168 1390 -205.89916526280197 1391 -205.84092868679164 1392 -205.77377779343198
-		 1393 -205.69956674852912 1394 -205.62088964723839 1395 -205.54094357958391 1396 -205.46332894484925
-		 1397 -205.39180150272614 1398 -205.32999613507982 1403 -205.62673285549536 1404 -205.6489678961004
-		 1405 -205.72542572654419 1406 -205.75704800553271 1407 -205.66227306559 1408 -205.46448664906481
-		 1409 -205.19260013331797 1410 -204.87754941689019 1411 -204.54932415770926 1412 -204.23457730600379
-		 1413 -203.95501552722558 1414 -203.72586312360357 1415 -203.51627030693615 1416 -203.3041020522345
-		 1417 -203.1457637985317 1418 -203.07146635481155 1419 -203.03804108566223 1420 -203.02477826833621
-		 1421 -203.02741515606698 1422 -202.96608075634575 1423 -202.81922061131377 1424 -202.54924518662781
-		 1425 -202.26507827433136 1426 -202.17164755182915 1427 -202.4896019440659 1428 -203.38039887672642
-		 1429 -204.47926821777858 1430 -206.01776438782764 1431 -208.95007056250626 1432 -214.92698998990161
-		 1433 -226.50231228479296 1434 -247.61206494194406 1435 -296.34009710872431 1436 -304.21427087077114
-		 1437 -307.61183498851534 1438 -308.93593628712881 1439 -308.58685436956335 1440 -306.14839362322567
-		 1441 -301.89088298347224 1442 -296.10646857245592 1443 -289.39099905229472 1444 -283.47206448957837
-		 1445 -280.96691324729994 1446 -280.88337827175974 1447 -280.80496831042717 1448 -280.7320813317412
-		 1449 -280.66508823157869 1450 -280.60433070223564 1451 -280.55011925360066 1452 -280.50273140307064
-		 1453 -280.46241004957238 1454 -280.42936204562346 1455 -280.40375697970319 1456 -280.38572617935728
-		 1457 -280.37536194343602 1458 -280.37271700972912 1459 -280.37780426203079 1460 -280.3905966784003
-		 1461 -280.41102752011966 1462 -280.43899075862856 1463 -280.47434173558355 1464 -280.51689804917544
-		 1465 -280.56644065797389 1470 -283.43514622307509 1471 -286.07485777981469 1472 -303.86152689710781
-		 1473 -326.04535567666613 1474 -347.80495022566794 1475 -387.54485421519973 1476 -386.00227118381798
-		 1477 -384.22891607016481 1478 -384.04739219040619 1479 -384.04414478708998 1480 -384.03896789740077
-		 1481 -384.03188649869259 1482 -384.02293496231181 1483 -384.01215688960463 1484 -383.99960490015451
-		 1485 -383.98534037325015 1486 -383.9694331438854 1487 -383.95196115489438 1488 -383.93301006710965
-		 1489 -383.91267282970375 1490 -383.89104921312781 1491 -383.86824530729365 1492 -383.84437298785065
-		 1493 -383.8195493535946 1494 -383.79389613819495 1495 -383.76753909955221 1496 -383.7406073901966
-		 1497 -383.71323291219778 1498 -383.68554966010271 1499 -383.65769305542119 1500 -383.6297992761717
-		 1501 -383.60200458495837 1502 -383.57444465899408 1503 -383.54725392540831 1504 -383.52056490508488
-		 1505 -383.49450756817282 1506 -383.46920870429273 1507 -383.44479131034279 1508 -383.42137399867124
-		 1509 -383.39907042825229 1510 -383.37798876135912 1511 -383.35823114808909 1516 -365.90225663043151
-		 1517 -365.50489906324225 1518 -360.59403449346536 1519 -370.25791402161985 1520 -319.44075859573996
-		 1521 -237.0634218741929 1522 -212.0830169621953 1523 -204.69268246265446 1524 -204.04739219040613
-		 1525 -204.04414478708998 1526 -204.03896789740077 1527 -204.03188649869256 1528 -204.02293496231181
-		 1529 -204.01215688960463 1530 -203.99960490015454 1531 -203.98534037325018 1532 -203.9694331438854
-		 1533 -203.95196115489438 1534 -203.93301006710962 1535 -203.91267282970372 1536 -203.89104921312787
-		 1537 -203.86824530729368 1538 -203.84437298785062 1539 -203.81954935359462 1540 -203.7938961381949
-		 1541 -203.76753909955224 1542 -203.7406073901966 1543 -203.71323291219781 1544 -203.68554966010274
-		 1545 -203.65769305542122 1546 -203.6297992761717 1547 -203.60200458495834 1548 -203.57444465899414
-		 1549 -203.54725392540831 1550 -203.52056490508491 1551 -203.49450756817279 1552 -203.46920870429275
-		 1553 -203.44479131034279 1554 -203.42137399867124 1555 -203.39907042825226 1556 -203.37798876135915
-		 1557 -203.35823114808906;
+		 1307 -183.76312194112171 1308 -184.20972175353484 1309 -184.97566366668195 1310 -186.06579850393774
+		 1311 -187.39902093369528 1312 -188.89706682828646 1313 -190.50121417786553 1314 -192.18748779077779
+		 1315 -193.9748776216644 1316 -195.91940722745579 1317 -198.08897843191855 1318 -200.52335376430963
+		 1319 -203.19772354423222 1320 -206.01313886446221 1321 -208.82109641045858 1322 -211.46510385008474
+		 1323 -213.81420161905606 1324 -215.77599510958001 1325 -217.2921035066515 1326 -218.32480982736706
+		 1327 -218.84986471871008 1328 -218.87480120740187 1329 -218.62616896468288 1330 -218.35479196875551
+		 1331 -218.10626413969945 1332 -217.92605862325351 1333 -217.85957158430045 1338 -217.52605306090231
+		 1339 -217.49081155966712 1340 -217.46723297456907 1341 -217.45696972632871 1342 -217.46080783137927
+		 1343 -217.47859735030644 1344 -217.50926243773702 1345 -217.55089005097093;
+	setAttr ".ktv[1250:1439]" 1346 -217.60088843960861 1347 -217.65619973186779 1348 -217.71354606355243
+		 1349 -217.76968623750602 1350 -217.82165994385312 1351 -217.86699885438492 1352 -217.90388792673164
+		 1353 -217.93126541261259 1354 -217.94885578122921 1355 -217.95713556658703 1356 -217.95723766316021
+		 1357 -217.95080454118369 1358 -217.93980496374462 1359 -217.92633177547995 1360 -217.9123998938656
+		 1361 -217.89976350254128 1362 -217.88976947666089 1363 -217.88326032173882 1364 -217.88053468989528
+		 1365 -217.88136740044948 1366 -217.88508455130724 1367 -217.89068352789005 1368 -217.89698317986063
+		 1369 -217.9027866342239 1370 -217.90703838579182 1371 -217.90895843469286 1372 -217.90813909412611
+		 1373 -217.90459429443115 1374 -217.89875631196534 1375 -217.8914203789931 1376 -217.88364310847862
+		 1377 -217.87660562436642 1378 -217.87145626217773 1379 -217.86915026763407 1380 -217.87030472544805
+		 1381 -217.87508579975244 1382 -217.8831422829268 1383 -217.89359470837172 1384 -217.90508340735568
+		 1385 -217.9158725781017 1386 -217.92400144540716 1387 -217.92746861023267 1388 -217.9244322293186
+		 1389 -217.91340699179426 1390 -217.89343899953417 1391 -217.86424145227315 1392 -217.82627722571286
+		 1393 -217.78077872068849 1394 -217.72970047316659 1395 -217.67560566953512 1396 -217.62149358984286
+		 1397 -217.57058069470384 1398 -217.52605306090231 1403 -217.72351642359115 1404 -217.78419372258918
+		 1405 -217.95591167302911 1406 -218.16004721925722 1407 -218.32615842391132 1408 -218.45166521601678
+		 1409 -218.54130794760053 1410 -218.60521632597283 1411 -218.65642781585336 1412 -218.70755207819002
+		 1413 -218.76733295356064 1414 -218.85411151894493 1415 -218.94354130147494 1416 -219.03378586051772
+		 1417 -219.16740628699748 1418 -219.33417527964889 1419 -219.45720605703997 1420 -219.52706834541749
+		 1421 -219.5889089585832 1422 -218.91724524780611 1423 -218.5547922368979 1424 -217.29274171705543
+		 1425 -215.88333422781852 1426 -215.24156846539441 1427 -216.27625564987162 1428 -221.70864129752221
+		 1429 -245.98048676281476 1430 -298.03098646977048 1431 -312.30006628795286 1432 -311.64035112587925
+		 1433 -311.43562529783156 1434 -311.34095664746127 1435 -311.31976382201356 1436 -311.29842478375997
+		 1437 -311.27704338585977 1438 -311.25572393255163 1439 -311.23457066875301 1440 -311.21368726524634
+		 1441 -311.19317630207507 1442 -311.17313875287249 1443 -311.15367347292579 1444 -311.13487669384187
+		 1445 -311.11684152772358 1446 -311.09965748378585 1447 -311.08341000033812 1448 -311.06817999503079
+		 1449 -311.05404343621058 1450 -311.04107093814758 1451 -311.02932738279247 1452 -311.01887157058309
+		 1453 -311.00975590266614 1454 -311.00202609670953 1455 -310.99572093827231 1460 -311.40471202716355
+		 1461 -311.51575844720332 1462 -312.19093724591448 1463 -312.2258905675111 1464 -340.57085083777196
+		 1465 -396.87974414136448 1466 -388.32985977463971 1467 -384.41702765976095 1468 -384.04739219040619
+		 1469 -384.04414478708998 1470 -384.03896789740077 1471 -384.03188649869259 1472 -384.02293496231181
+		 1473 -384.01215688960463 1474 -383.99960490015451 1475 -383.98534037325015 1476 -383.9694331438854
+		 1477 -383.95196115489438 1478 -383.93301006710965 1479 -383.91267282970375 1480 -383.89104921312781
+		 1481 -383.86824530729365 1482 -383.84437298785065 1483 -383.8195493535946 1484 -383.79389613819495
+		 1485 -383.76753909955221 1486 -383.7406073901966 1487 -383.71323291219778 1488 -383.68554966010271
+		 1489 -383.65769305542119 1490 -383.6297992761717 1491 -383.60200458495837 1492 -383.57444465899408
+		 1493 -383.54725392540831 1494 -383.52056490508488 1495 -383.49450756817282 1496 -383.46920870429273
+		 1497 -383.44479131034279 1498 -383.42137399867124 1499 -383.39907042825229 1500 -383.37798876135912
+		 1501 -383.35823114808909 1506 -365.90225663043151 1507 -365.50489906324225 1508 -360.59403449346536
+		 1509 -370.25791402161985 1510 -319.44075859573996 1511 -237.0634218741929 1512 -212.0830169621953
+		 1513 -204.69268246265446 1514 -204.04739219040613 1515 -204.04414478708998 1516 -204.03896789740077
+		 1517 -204.03188649869256 1518 -204.02293496231181 1519 -204.01215688960463 1520 -203.99960490015454
+		 1521 -203.98534037325018 1522 -203.9694331438854 1523 -203.95196115489438 1524 -203.93301006710962
+		 1525 -203.91267282970372 1526 -203.89104921312787 1527 -203.86824530729368 1528 -203.84437298785062
+		 1529 -203.81954935359462 1530 -203.7938961381949 1531 -203.76753909955224 1532 -203.7406073901966
+		 1533 -203.71323291219781 1534 -203.68554966010274 1535 -203.65769305542122 1536 -203.6297992761717
+		 1537 -203.60200458495834 1538 -203.57444465899414 1539 -203.54725392540831 1540 -203.52056490508491
+		 1541 -203.49450756817279 1542 -203.46920870429275 1543 -203.44479131034279 1544 -203.42137399867124
+		 1545 -203.39907042825226 1546 -203.37798876135915 1547 -203.35823114808906;
 createNode animCurveTA -n "HandL_rotateY";
-	rename -uid "6DA8A003-4BA6-36EF-9157-ECAFF46FB07C";
+	rename -uid "7FA2C12F-4EA7-91E9-5308-A49F94528F2B";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 2.971877811975963 1 3.0124091694897728 2 3.0501171380212986
 		 3 3.084819489396422 4 3.1163489062677963 5 3.1445537651771467 6 3.1692988386838117
 		 7 3.1904659137589819 8 3.2079543241305917 9 3.2216813947470944 10 3.2315827970124338
@@ -12710,71 +12687,68 @@ createNode animCurveTA -n "HandL_rotateY";
 		 1291 27.670023109525133 1292 27.695592685277369 1293 27.719553874985987 1294 27.741643567573732
 		 1299 27.741643567573732 1300 27.731610987644846 1301 27.682802387229028 1302 27.609170443414875
 		 1303 27.525213707661408 1304 27.446427643876529 1305 27.389262631642964 1306 27.370645808537724
-		 1307 27.407111995143847 1308 27.49858551697416 1309 27.329326733222356 1310 26.629304499043105
-		 1311 25.457779306090064 1312 23.882291910239584 1313 21.989689017665199 1314 19.896241155125157
-		 1315 17.754582485964775 1316 15.752615464373603 1317 14.096326808039592 1318 12.970246310479682
-		 1319 12.48393344350464 1320 12.633617222497321 1321 13.306514117431151 1322 14.323200435774982
-		 1323 15.487775043134947 1324 16.621700625904417 1325 17.576792275649023 1326 18.234111969782798
-		 1327 18.527271245408301 1328 18.455187247397028 1329 18.175022961396831 1330 17.86981356196371
-		 1331 17.587529890063994 1332 17.376472674962475 1333 17.285100224898205 1338 17.493182955589774
-		 1339 17.509087542150798 1340 17.521205506861769 1341 17.530173416460819 1342 17.536596054077993
-		 1343 17.541002519490693 1344 17.5438148940834 1345 17.54533098067272;
-	setAttr ".ktv[1250:1449]" 1346 17.545721093283241 1347 17.545037431361486 1348 17.543233405966294
-		 1349 17.540189518014678 1350 17.535742076529594 1351 17.529711174889446 1352 17.521924848385567
-		 1353 17.512237118468153 1354 17.50053857939206 1355 17.486759198198659 1356 17.470863987505783
-		 1357 17.452843092298526 1358 17.432698534833413 1359 17.410430320480771 1360 17.386024766429514
-		 1361 17.35944773823395 1362 17.3306449606036 1363 17.299550743972404 1364 17.266105416789184
-		 1365 17.230280592337454 1366 17.192110266852875 1367 17.151724780906761 1368 17.109383994506135
-		 1369 17.065505706662364 1370 17.020685427521617 1371 16.975704080879154 1372 16.93152104137944
-		 1373 16.889251036511602 1374 16.850124794534558 1375 16.815434804535727 1376 16.786469061893083
-		 1377 16.764437066120561 1378 16.750393464321192 1379 16.745165434594799 1380 16.749290044304537
-		 1381 16.762967316086893 1382 16.786033589273032 1383 16.817958071560842 1384 16.857863421603952
-		 1385 16.904569037166393 1386 16.956653714320876 1387 17.012532729114923 1388 17.070543340002782
-		 1389 17.129032287085703 1390 17.186439047192152 1391 17.241369292539062 1392 17.292654056147921
-		 1393 17.339391386465717 1394 17.380968656290701 1395 17.417065089941154 1396 17.447635428757316
-		 1397 17.472876922031254 1398 17.493182955589774 1403 17.350135488966096 1404 17.45065851410833
-		 1405 17.704310370084588 1406 17.683467059846397 1407 17.03928298428783 1408 15.855882782762567
-		 1409 14.223923937005228 1410 12.247912680873588 1411 10.04686687142773 1412 7.747878337436318
-		 1413 5.4753275661819165 1414 3.3937966036436173 1415 1.6680172956783985 1416 -0.13436629069233663
-		 1417 -2.245288335320923 1418 -4.1537312572361111 1419 -5.2705522507622744 1420 -5.8038947184723879
-		 1421 -6.2723381483304621 1422 -8.2786170160382309 1423 -9.4817978266407952 1424 -7.7019011875138208
-		 1425 -3.8831540509303482 1426 1.1099083553594837 1427 6.9342490105795633 1428 13.470804332209079
-		 1429 21.275756643523678 1430 29.98644953132974 1431 38.980699724857253 1432 47.892605646709349
-		 1433 56.068296709058117 1434 62.552082714600111 1435 61.335714569099409 1436 58.944074753698487
-		 1437 57.565087641322371 1438 56.97436033622435 1439 57.161548675324681 1440 58.241967639114343
-		 1441 59.805879035048541 1442 61.423649102894402 1443 62.729977646387134 1444 63.470912547092809
-		 1445 63.676410402060682 1446 63.668286369776709 1447 63.660666778223941 1448 63.653598190875584
-		 1449 63.647124448290235 1450 63.641286262868007 1451 63.636120832152336 1452 63.631661476681792
-		 1453 63.627937308171013 1454 63.624972933440894 1455 63.62278819903748 1456 63.621397980878065
-		 1457 63.620812022559832 1458 63.62103482517432 1459 63.622065590609431 1460 63.623898219410009
-		 1461 63.626521363332799 1462 63.629918531792669 1463 63.634068250480169 1464 63.638944269555367
-		 1465 63.644515818013396 1470 64.032703897151364 1471 63.846847933525623 1472 60.710121218449842
-		 1473 47.102470540933986 1474 -10.622432271665639 1475 10.249578718653979 1476 6.5551529155336672
-		 1477 3.3440760259386559 1478 3.0368983202321012 1479 3.0476050645917225 1480 3.0553359663282373
-		 1481 3.0600548921716051 1482 3.0617403355017387 1483 3.0603854925414233 1484 3.0559982682014977
-		 1485 3.0486012120784243 1486 3.0382313854179506 1487 3.0249401601578798 1488 3.0087929514468583
-		 1489 2.9898688853047219 1490 2.9682604033417292 1491 2.9440728066894928 1492 2.9174237415159574
-		 1493 2.8884426286982934 1494 2.8572700404170743 1495 2.8240570266062432 1496 2.7889643943532945
-		 1497 2.7521619434896429 1498 2.7138276617465942 1499 2.6741468829758936 1500 2.63331141204845
-		 1501 2.5915186201516853 1502 2.548970514303897 1503 2.5058727849970124 1504 2.4624338359636964
-		 1505 2.4188638001453571 1506 2.3753735460103282 1507 2.3321736784402951 1508 2.2894735384618188
-		 1509 2.2474802061539019 1510 2.2063975111066689 1511 2.1664250548388826 1516 152.25835643242627
-		 1517 152.26102287304749 1518 151.99925258199858 1519 147.15777333164115 1520 128.55435621938878
-		 1521 149.5905541145936 1522 169.86411267113749 1523 176.40678893216435 1524 176.9631016797679
-		 1525 176.95239493540831 1526 176.94466403367176 1527 176.93994510782838 1528 176.93825966449825
-		 1529 176.93961450745857 1530 176.94400173179852 1531 176.95139878792159 1532 176.96176861458204
-		 1533 176.97505983984212 1534 176.99120704855315 1535 177.01013111469527 1536 177.03173959665827
-		 1537 177.05592719331051 1538 177.08257625848404 1539 177.1115573713017 1540 177.14272995958291
-		 1541 177.17594297339375 1542 177.21103560564671 1543 177.24783805651035 1544 177.28617233825341
-		 1545 177.32585311702411 1546 177.36668858795156 1547 177.4084813798483 1548 177.4510294856961
-		 1549 177.49412721500298 1550 177.53756616403632 1551 177.58113619985465 1552 177.62462645398966
-		 1553 177.66782632155969 1554 177.71052646153819 1555 177.75251979384609 1556 177.79360248889336
-		 1557 177.83357494516113;
+		 1307 27.407111995143847 1308 27.49858551697416 1309 27.309435501911668 1310 26.541537457606495
+		 1311 25.235563372562808 1312 23.434774465763546 1313 21.198872431071475 1314 18.616383408560921
+		 1315 15.813725322135753 1316 12.957352596818312 1317 10.243296699458332 1318 7.8694294449218365
+		 1319 5.9940909424964719 1320 4.6975191362949476 1321 3.9664017426538938 1322 3.7084586801196382
+		 1323 3.7853197498161424 1324 4.0456407974610817 1325 4.3474537576277958 1326 4.5684977511600531
+		 1327 4.6371352666264993 1328 4.5417899911587138 1329 4.3459726572721644 1330 4.1329227383278528
+		 1331 3.9349551635795335 1332 3.7847370169572976 1333 3.7151159069430419 1338 4.0687009303603707
+		 1339 4.0997227504047515 1340 4.1220352475012287 1341 4.1356300524741076 1342 4.1408202016422324
+		 1343 4.1382230175291559 1344 4.1287228022691256 1345 4.1134154069264444;
+	setAttr ".ktv[1250:1439]" 1346 4.0935386242193514 1347 4.0703937650864939 1348 4.045264534173354
+		 1349 4.0193393599304876 1350 3.9936427371084129 1351 3.9689800760045664 1352 3.9458992386461134
+		 1353 3.9246705746559867 1354 3.9052859853961044 1355 3.8874764038904956 1356 3.8707460766930515
+		 1357 3.8544211403310187 1358 3.8377091786236144 1359 3.8197657483734933 1360 3.7997633388646666
+		 1361 3.7769579868844749 1362 3.7507489028096859 1363 3.7207270312003349 1364 3.6867094543978141
+		 1365 3.6487578496616098 1366 3.6071806613984108 1367 3.5625200502400736 1368 3.5155258437637138
+		 1369 3.4671195070345044 1370 3.4183515200763268 1371 3.3703555182479565 1372 3.3243022052360844
+		 1373 3.2813555016872193 1374 3.2426327583826384 1375 3.2091702299135747 1376 3.1818944284346862
+		 1377 3.161599483674479 1378 3.1489302342627865 1379 3.1443704711832821 1380 3.1482355538495761
+		 1381 3.1606685321743648 1382 3.1816389393308468 1383 3.2109435634069974 1384 3.2482087397592254
+		 1385 3.292893993768518 1386 3.3442971641987311 1387 3.4015614130667355 1388 3.4636847532816684
+		 1389 3.5295328874476732 1390 3.5978562434556256 1391 3.6673121032089329 1392 3.7364926238775467
+		 1393 3.8039593040877855 1394 3.8682840024889926 1395 3.9280959419972081 1396 3.9821332430062655
+		 1397 4.0292965030155266 1398 4.0687009303603707 1403 3.8384008137078509 1404 3.9187248661776786
+		 1405 4.1131341990986936 1406 4.0656858901786235 1407 3.4919350444728141 1408 2.4724918781168341
+		 1409 1.0936269199498971 1410 -0.54851663372622317 1411 -2.3497339429623034 1412 -4.205085015881223
+		 1413 -6.0183746126937638 1414 -7.6613247046434889 1415 -8.9871665002919148 1416 -10.355656784354997
+		 1417 -11.988125627666037 1418 -13.481571463613832 1419 -14.347374227795402 1420 -14.756464337998775
+		 1421 -15.12536196781717 1422 -18.119122053435078 1423 -20.134750639066759 1424 -17.570204581048671
+		 1425 -10.814172942845053 1426 -0.37907684787954843 1427 13.037281077749013 1428 27.185553394539429
+		 1429 42.355938320419945 1430 29.323562663003006 1431 -7.5545531525412297 1432 -4.0902256752968826
+		 1433 -2.363271156723572 1434 -1.7545955750288604 1435 -1.7084647776211703 1436 -1.6617877760167648
+		 1437 -1.6147912504883826 1438 -1.5677035940720805 1439 -1.520753811429739 1440 -1.4741704113809577
+		 1441 -1.4281802983219427 1442 -1.3830076678275398 1443 -1.3388729117869764 1444 -1.2959915384558574
+		 1445 -1.2545731128082556 1446 -1.214820222548461 1447 -1.176927475087066 1448 -1.1410805306970075
+		 1449 -1.1074551769485219 1450 -1.0762164493662285 1451 -1.0475178030672376 1452 -1.0215003399178075
+		 1453 -0.99829209549382847 1454 -0.97800738984396129 1455 -0.96074624573800471 1460 -1.1944745157778958
+		 1461 -1.5415049296631806 1462 -3.569296202847295 1463 -5.2070517039830095 1464 44.461305442630646
+		 1465 14.300958490974642 1466 5.7064387111087846 1467 3.2383319452232016 1468 3.0368983202321012
+		 1469 3.0476050645917225 1470 3.0553359663282373 1471 3.0600548921716051 1472 3.0617403355017387
+		 1473 3.0603854925414233 1474 3.0559982682014977 1475 3.0486012120784243 1476 3.0382313854179506
+		 1477 3.0249401601578798 1478 3.0087929514468583 1479 2.9898688853047219 1480 2.9682604033417292
+		 1481 2.9440728066894928 1482 2.9174237415159574 1483 2.8884426286982934 1484 2.8572700404170743
+		 1485 2.8240570266062432 1486 2.7889643943532945 1487 2.7521619434896429 1488 2.7138276617465942
+		 1489 2.6741468829758936 1490 2.63331141204845 1491 2.5915186201516853 1492 2.548970514303897
+		 1493 2.5058727849970124 1494 2.4624338359636964 1495 2.4188638001453571 1496 2.3753735460103282
+		 1497 2.3321736784402951 1498 2.2894735384618188 1499 2.2474802061539019 1500 2.2063975111066689
+		 1501 2.1664250548388826 1506 152.25835643242627 1507 152.26102287304749 1508 151.99925258199858
+		 1509 147.15777333164115 1510 128.55435621938878 1511 149.5905541145936 1512 169.86411267113749
+		 1513 176.40678893216435 1514 176.9631016797679 1515 176.95239493540831 1516 176.94466403367176
+		 1517 176.93994510782838 1518 176.93825966449825 1519 176.93961450745857 1520 176.94400173179852
+		 1521 176.95139878792159 1522 176.96176861458204 1523 176.97505983984212 1524 176.99120704855315
+		 1525 177.01013111469527 1526 177.03173959665827 1527 177.05592719331051 1528 177.08257625848404
+		 1529 177.1115573713017 1530 177.14272995958291 1531 177.17594297339375 1532 177.21103560564671
+		 1533 177.24783805651035 1534 177.28617233825341 1535 177.32585311702411 1536 177.36668858795156
+		 1537 177.4084813798483 1538 177.4510294856961 1539 177.49412721500298 1540 177.53756616403632
+		 1541 177.58113619985465 1542 177.62462645398966 1543 177.66782632155969 1544 177.71052646153819
+		 1545 177.75251979384609 1546 177.79360248889336 1547 177.83357494516113;
 createNode animCurveTA -n "HandL_rotateZ";
-	rename -uid "B28E5DE0-4C4F-41D3-F72B-65967B661444";
+	rename -uid "90431A24-4D0F-8815-0852-AB87AB187592";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -1.7038866614370807 1 -1.7281629200031394 2 -1.7506862381102228
 		 3 -1.7713390688464081 4 -1.7900138371761836 5 -1.8066136020706574 6 -1.8210526470968551
 		 7 -1.8332569941781465 8 -1.8431648360623203 9 -1.8507268839200675 10 -1.8559066274358105
@@ -13081,71 +13055,68 @@ createNode animCurveTA -n "HandL_rotateZ";
 		 1291 -182.71623190672355 1292 -182.72958997980163 1293 -182.74257775555199 1294 -182.75504903272727
 		 1299 -182.75504903272727 1300 -182.69826668081427 1301 -182.53957953060831 1302 -182.3210965584035
 		 1303 -182.08426888420931 1304 -181.86913328189024 1305 -181.71424642528584 1306 -181.65735942082733
-		 1307 -181.73416790280405 1308 -181.9464970389314 1309 -182.24525017674904 1310 -182.56191932146922
-		 1311 -182.85062640826209 1312 -183.06960976806414 1313 -183.19374658466521 1314 -183.22345075414739
-		 1315 -183.18703763878639 1316 -183.13559130062612 1317 -183.1329319358602 1318 -183.24504439016042
-		 1319 -183.5295400223045 1320 -184.02157584244114 1321 -184.71824461045472 1322 -185.57195743679961
-		 1323 -186.49911086433667 1324 -187.39847507259668 1325 -188.16904361039798 1326 -188.7210368396554
-		 1327 -188.99137547382946 1328 -188.96490458519224 1329 -188.77173428911081 1330 -188.56313321022506
-		 1331 -188.37317752750016 1332 -188.23469516427349 1333 -188.17985375515789 1338 -188.09780113017686
-		 1339 -188.08721257807076 1340 -188.08053892652521 1341 -188.07868374676906 1342 -188.08216606378363
-		 1343 -188.09107990492123 1344 -188.10509062985517 1345 -188.12346766882899;
-	setAttr ".ktv[1250:1449]" 1346 -188.14515007208223 1347 -188.16883844332338 1348 -188.19310461635263
-		 1349 -188.21650901313251 1350 -188.23771511446722 1351 -188.25559093056503 1352 -188.26928874285622
-		 1353 -188.27829657515932 1354 -188.2824576337369 1355 -188.28195706177388 1356 -188.2772784805731
-		 1357 -188.26913563205818 1358 -188.25838671944385 1359 -188.24594054657263 1360 -188.23266414107979
-		 1361 -188.21930116343759 1362 -188.20640909950092 1363 -188.19432114396477 1364 -188.18313601630342
-		 1365 -188.17273597400646 1366 -188.16283029640567 1367 -188.15301880867014 1368 -188.14286788155616
-		 1369 -188.13199001073119 1370 -188.12011770438852 1371 -188.10716304200352 1372 -188.09325584789133
-		 1373 -188.07875577534043 1374 -188.06423645220261 1375 -188.05044287097172 1376 -188.03822607679911
-		 1377 -188.02846161011365 1378 -188.02195986285227 1379 -188.01937737037503 1380 -188.021138046327
-		 1381 -188.02737252290376 1382 -188.03788219394971 1383 -188.05213241884613 1384 -188.06927679534925
-		 1385 -188.08821162711604 1386 -188.10765689319055 1387 -188.12625739416109 1388 -188.14269554726511
-		 1389 -188.15580577791391 1390 -188.16467982456101 1391 -188.1687526823201 1392 -188.16786039480564
-		 1393 -188.16226337009513 1394 -188.15263212172977 1395 -188.13999598593239 1396 -188.12565903893253
-		 1397 -188.11109071486553 1398 -188.09780113017686 1403 -188.14090321412436 1404 -188.19402633847804
-		 1405 -188.33577521946185 1406 -188.33799849788525 1407 -188.01382789472936 1408 -187.4131535641574
-		 1409 -186.59325247150076 1410 -185.61822736688018 1411 -184.55596254473014 1412 -183.47277776127677
-		 1413 -182.42746940147339 1414 -181.49039174870893 1415 -180.72569651888114 1416 -179.94212140127576
-		 1417 -179.04051833431615 1418 -178.23283784316013 1419 -177.76294938694124 1420 -177.5391604970041
-		 1421 -177.34123960664317 1422 -176.50824175606209 1423 -176.03500228629312 1424 -176.81491722930093
-		 1425 -178.41179037189971 1426 -180.45226695804084 1427 -182.86140149748715 1428 -185.75096963410823
-		 1429 -189.38081419716519 1430 -193.70997881590327 1431 -199.18670016577724 1432 -207.38726805413108
-		 1433 -221.16631170979301 1434 -245.10039588466643 1435 -299.43402890509151 1436 -308.44022585481827
-		 1437 -312.39088159938711 1438 -313.93894165647299 1439 -313.52120461948027 1440 -310.66715028465717
-		 1441 -305.74993227851292 1442 -299.16202650033426 1443 -291.6030986660486 1444 -284.9896592765532
-		 1445 -282.19959171279697 1446 -282.10802905791519 1447 -282.0220618389688 1448 -281.94212986861703
-		 1449 -281.86864336716485 1450 -281.80198053636042 1451 -281.74248530108054 1452 -281.69046523910822
-		 1453 -281.64618971785779 1454 -281.60988825522725 1455 -281.58174911978529 1456 -281.56191818326562
-		 1457 -281.55049803588543 1458 -281.54754737237062 1459 -281.5530806538232 1460 -281.56706804774302
-		 1461 -281.58943564570063 1462 -281.62006595537417 1463 -281.65879866100317 1464 -281.70543164378699
-		 1465 -281.75972225143249 1470 -284.88004763071302 1471 -287.80234830851361 1472 -307.66360625861847
-		 1473 -334.88985848526954 1474 -355.19014155430648 1475 -367.92228099266896 1476 -364.16462207322076
-		 1477 -361.93086221708552 1478 -361.73703719085194 1479 -361.74292266973328 1480 -361.74697108462806
-		 1481 -361.74916371854374 1482 -361.74949168457687 1483 -361.74795593345107 1484 -361.74456719823689
-		 1485 -361.7393458775544 1486 -361.73232185913747 1487 -361.72353428618158 1488 -361.71303126939
-		 1489 -361.70086954808204 1490 -361.68711410410839 1491 -361.67183773264844 1492 -361.65512057422097
-		 1493 -361.63704961243212 1494 -361.61771814211102 1495 -361.59722521254082 1496 -361.57567505048468
-		 1497 -361.55317646764081 1498 -361.52984225703392 1499 -361.50578858267204 1500 -361.4811343665761
-		 1501 -361.45600067702452 1502 -361.43051012156036 1503 -361.40478624798607 1504 -361.37895295623503
-		 1505 -361.35313392365356 1506 -361.32745204588105 1507 -361.30202889516187 1508 -361.27698419758553
-		 1509 -361.25243533042959 1510 -361.2284968404777 1511 -361.20527998391185 1516 -362.75504903272724
-		 1517 -362.55153642274166 1518 -360.0572969704931 1519 -364.50679048981118 1520 -325.25838234630174
-		 1521 -223.4566234280897 1522 -187.76132157395762 1523 -182.1083388562611 1524 -181.73703719085191
-		 1525 -181.74292266973328 1526 -181.74697108462803 1527 -181.74916371854374 1528 -181.74949168457687
-		 1529 -181.7479559334511 1530 -181.74456719823692 1531 -181.7393458775544 1532 -181.7323218591375
-		 1533 -181.72353428618152 1534 -181.71303126939 1535 -181.70086954808204 1536 -181.68711410410836
-		 1537 -181.67183773264847 1538 -181.65512057422097 1539 -181.63704961243207 1540 -181.61771814211104
-		 1541 -181.59722521254091 1542 -181.57567505048468 1543 -181.55317646764081 1544 -181.52984225703386
-		 1545 -181.50578858267198 1546 -181.4811343665761 1547 -181.45600067702455 1548 -181.43051012156027
-		 1549 -181.40478624798607 1550 -181.37895295623503 1551 -181.35313392365356 1552 -181.32745204588105
-		 1553 -181.30202889516184 1554 -181.27698419758553 1555 -181.25243533042956 1556 -181.22849684047767
-		 1557 -181.20527998391185;
+		 1307 -181.73416790280405 1308 -181.9464970389314 1309 -182.28735405120943 1310 -182.71861075864982
+		 1311 -183.16892262630466 1312 -183.56252569364176 1313 -183.83466724406858 1314 -183.94413407885878
+		 1315 -183.87972490075521 1316 -183.65933926917791 1317 -183.32431448140457 1318 -182.93409473765504
+		 1319 -182.56239588082963 1320 -182.28868130872777 1321 -182.17965518276299 1322 -182.26667326762171
+		 1323 -182.53191627159131 1324 -182.91030495730593 1325 -183.30408189525383 1326 -183.60261473134128
+		 1327 -183.72566563419082 1328 -183.65267586727356 1329 -183.46503602531288 1330 -183.26403701411556
+		 1331 -183.08069606449774 1332 -182.94436406570085 1333 -182.88347103430789 1338 -183.11925339906188
+		 1339 -183.13895643184259 1340 -183.15329312478255 1341 -183.16248265507676 1342 -183.16687504920978
+		 1343 -183.16692795463945 1344 -183.16318139842329 1345 -183.15623118738438;
+	setAttr ".ktv[1250:1439]" 1346 -183.14670134852281 1347 -183.13521596701418 1348 -183.12237097056843
+		 1349 -183.10870676550223 1350 -183.09468302327679 1351 -183.08065720218127 1352 -183.06686845340795
+		 1353 -183.05342835229195 1354 -183.04031943377447 1355 -183.02740187547568 1356 -183.01442797536077
+		 1357 -183.0010634310959 1358 -182.98691393937196 1359 -182.97155534888029 1360 -182.95456552430997
+		 1361 -182.9355561701756 1362 -182.91420305347771 1363 -182.89027327940917 1364 -182.8636484605185
+		 1365 -182.83434275931572 1366 -182.80251489892387 1367 -182.76847337476747 1368 -182.73267431590989
+		 1369 -182.69571177195067 1370 -182.65830063931293 1371 -182.62125294870125 1372 -182.58544874206632
+		 1373 -182.55180318800538 1374 -182.52123184268274 1375 -182.49461600998566 1376 -182.47276998115041
+		 1377 -182.45641157641356 1378 -182.44613694349346 1379 -182.44240008640756 1380 -182.4454972000444
+		 1381 -182.45555564468478 1382 -182.47252734230108 1383 -182.49618649470861 1384 -182.52613174793117
+		 1385 -182.56179316240818 1386 -182.60244449319381 1387 -182.6472212557093 1388 -182.695144809477
+		 1389 -182.7451522457801 1390 -182.79613127795375 1391 -182.84695870539207 1392 -182.89654047029484
+		 1393 -182.94385095656446 1394 -182.98796906982466 1395 -183.02810881926703 1396 -183.06364258013622
+		 1397 -183.09411588773204 1398 -183.11925339906188 1403 -182.96430246002257 1404 -183.03274002133949
+		 1405 -183.20234496374059 1406 -183.18881423308042 1407 -182.7565164148622 1408 -181.96192916010307
+		 1409 -180.87107818669523 1410 -179.56205837481804 1411 -178.12164023146602 1412 -176.63707303986004
+		 1413 -175.18698564117801 1414 -173.87008582754555 1415 -172.80479738764078 1416 -171.7080551740132
+		 1417 -170.39614001008593 1418 -169.18402663348232 1419 -168.47206885669843 1420 -168.13090487513804
+		 1421 -167.82360024929079 1422 -165.90473309493211 1423 -164.65837015835871 1424 -167.05234764847768
+		 1425 -172.27024364084906 1426 -179.73218251347552 1427 -189.40088380394039 1428 -202.15532741274399
+		 1429 -236.51763640721762 1430 -317.39002604822235 1431 -368.22139779252592 1432 -364.58667290681461
+		 1433 -362.67454396783762 1434 -361.9932210903911 1435 -361.9423199308406 1436 -361.89072640291357
+		 1437 -361.83868930994197 1438 -361.78646098820491 1439 -361.73429610410562 1440 -361.68245041256898
+		 1441 -361.63117948257974 1442 -361.58073739649387 1443 -361.53137543043209 1444 -361.48334072369335
+		 1445 -361.43687494568945 1446 -361.39221296938558 1447 -361.34958156062874 1448 -361.30919809303197
+		 1449 -361.27126929826369 1450 -361.2359900616467 1451 -361.20354227289681 1452 -361.17409374163475
+		 1453 -361.1477971869665 1454 -361.12478930996662 1455 -361.10518995730513 1460 -361.35429039449383
+		 1461 -361.74278565960839 1462 -363.99051036334299 1463 -366.08049136396522 1464 -344.52420136865032
+		 1465 -372.3092677364786 1466 -363.81283026462529 1467 -361.8785188452955 1468 -361.73703719085194
+		 1469 -361.74292266973328 1470 -361.74697108462806 1471 -361.74916371854374 1472 -361.74949168457687
+		 1473 -361.74795593345107 1474 -361.74456719823689 1475 -361.7393458775544 1476 -361.73232185913747
+		 1477 -361.72353428618158 1478 -361.71303126939 1479 -361.70086954808204 1480 -361.68711410410839
+		 1481 -361.67183773264844 1482 -361.65512057422097 1483 -361.63704961243212 1484 -361.61771814211102
+		 1485 -361.59722521254082 1486 -361.57567505048468 1487 -361.55317646764081 1488 -361.52984225703392
+		 1489 -361.50578858267204 1490 -361.4811343665761 1491 -361.45600067702452 1492 -361.43051012156036
+		 1493 -361.40478624798607 1494 -361.37895295623503 1495 -361.35313392365356 1496 -361.32745204588105
+		 1497 -361.30202889516187 1498 -361.27698419758553 1499 -361.25243533042959 1500 -361.2284968404777
+		 1501 -361.20527998391185 1506 -362.75504903272724 1507 -362.55153642274166 1508 -360.0572969704931
+		 1509 -364.50679048981118 1510 -325.25838234630174 1511 -223.4566234280897 1512 -187.76132157395762
+		 1513 -182.1083388562611 1514 -181.73703719085191 1515 -181.74292266973328 1516 -181.74697108462803
+		 1517 -181.74916371854374 1518 -181.74949168457687 1519 -181.7479559334511 1520 -181.74456719823692
+		 1521 -181.7393458775544 1522 -181.7323218591375 1523 -181.72353428618152 1524 -181.71303126939
+		 1525 -181.70086954808204 1526 -181.68711410410836 1527 -181.67183773264847 1528 -181.65512057422097
+		 1529 -181.63704961243207 1530 -181.61771814211104 1531 -181.59722521254091 1532 -181.57567505048468
+		 1533 -181.55317646764081 1534 -181.52984225703386 1535 -181.50578858267198 1536 -181.4811343665761
+		 1537 -181.45600067702455 1538 -181.43051012156027 1539 -181.40478624798607 1540 -181.37895295623503
+		 1541 -181.35313392365356 1542 -181.32745204588105 1543 -181.30202889516184 1544 -181.27698419758553
+		 1545 -181.25243533042956 1546 -181.22849684047767 1547 -181.20527998391185;
 createNode animCurveTA -n "IndexL1_rotateX";
-	rename -uid "3BF78B9E-4C17-189E-1E95-4C8DD214A1F8";
+	rename -uid "6ECB90C1-4558-F07B-B8B9-36B567C1408F";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 37.20000000000001 1 37.20000000000001 2 37.20000000000001
 		 3 37.20000000000001 4 37.20000000000001 5 37.20000000000001 6 37.20000000000001 7 37.20000000000001
 		 8 37.20000000000001 9 37.2 10 37.20000000000001 11 37.20000000000001 12 37.20000000000001
@@ -13421,7 +13392,7 @@ createNode animCurveTA -n "IndexL1_rotateX";
 		 1314 84 1315 84 1316 84 1317 84 1318 84 1319 84 1320 84 1321 84 1322 84 1323 84 1324 84
 		 1325 84 1326 84 1327 84 1328 84 1329 84 1330 84 1331 84 1332 84 1333 84 1338 84 1339 84
 		 1340 84 1341 84 1342 84 1343 84 1344 84 1345 84;
-	setAttr ".ktv[1250:1449]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
+	setAttr ".ktv[1250:1439]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
 		 1353 84 1354 84 1355 84 1356 84 1357 84 1358 84 1359 84 1360 84 1361 84 1362 84 1363 84
 		 1364 84 1365 84 1366 84 1367 84 1368 84 1369 84 1370 84 1371 84 1372 84 1373 84 1374 84
 		 1375 84 1376 84 1377 84 1378 84 1379 84 1380 84 1381 84 1382 84 1383 84 1384 84 1385 84
@@ -13431,33 +13402,32 @@ createNode animCurveTA -n "IndexL1_rotateX";
 		 1423 84 1424 84 1425 84 1426 84 1427 84 1428 84 1429 84 1430 84 1431 84 1432 84 1433 84
 		 1434 84 1435 84 1436 84 1437 84 1438 84 1439 84 1440 84 1441 84 1442 84 1443 84 1444 84
 		 1445 84 1446 84 1447 84 1448 84 1449 84 1450 84 1451 84 1452 84 1453 84 1454 84 1455 84
-		 1456 84 1457 84 1458 84 1459 84 1460 84 1461 84 1462 84 1463 84 1464 84 1465 84 1470 84
-		 1471 83.748203229904178 1472 80.929321289062486 1473 72.909053277969349 1474 60.599999999999994
-		 1475 48.290946722030647 1476 40.270678710937503 1477 37.451796770095825 1478 37.20000000000001
-		 1479 37.20000000000001 1480 37.20000000000001 1481 37.20000000000001 1482 37.20000000000001
-		 1483 37.20000000000001 1484 37.20000000000001 1485 37.20000000000001 1486 37.20000000000001
-		 1487 37.20000000000001 1488 37.20000000000001 1489 37.20000000000001 1490 37.20000000000001
-		 1491 37.20000000000001 1492 37.20000000000001 1493 37.20000000000001 1494 37.20000000000001
-		 1495 37.20000000000001 1496 37.20000000000001 1497 37.20000000000001 1498 37.20000000000001
-		 1499 37.20000000000001 1500 37.20000000000001 1501 37.20000000000001 1502 37.20000000000001
-		 1503 37.20000000000001 1504 37.20000000000001 1505 37.20000000000001 1506 37.20000000000001
-		 1507 37.20000000000001 1508 37.20000000000001 1509 37.20000000000001 1510 37.20000000000001
-		 1511 37.20000000000001 1516 84 1517 83.748203229904178 1518 80.929321289062486 1519 72.909053277969349
-		 1520 60.599999999999994 1521 48.290946722030647 1522 40.270678710937503 1523 37.451796770095825
-		 1524 37.20000000000001 1525 37.20000000000001 1526 37.20000000000001 1527 37.20000000000001
-		 1528 37.20000000000001 1529 37.20000000000001 1530 37.20000000000001 1531 37.20000000000001
-		 1532 37.20000000000001 1533 37.20000000000001 1534 37.20000000000001 1535 37.20000000000001
-		 1536 37.20000000000001 1537 37.20000000000001 1538 37.20000000000001 1539 37.20000000000001
-		 1540 37.20000000000001 1541 37.20000000000001 1542 37.20000000000001 1543 37.20000000000001
-		 1544 37.20000000000001 1545 37.20000000000001 1546 37.20000000000001 1547 37.20000000000001
-		 1548 37.20000000000001 1549 37.20000000000001 1550 37.20000000000001 1551 37.20000000000001
-		 1552 37.20000000000001 1553 37.20000000000001 1554 37.20000000000001 1555 37.20000000000001
-		 1556 37.20000000000001 1557 37.20000000000001;
+		 1460 84 1461 83.748203229904178 1462 80.929321289062486 1463 72.909053277969349 1464 60.599999999999994
+		 1465 48.290946722030647 1466 40.270678710937503 1467 37.451796770095825 1468 37.20000000000001
+		 1469 37.20000000000001 1470 37.20000000000001 1471 37.20000000000001 1472 37.20000000000001
+		 1473 37.20000000000001 1474 37.20000000000001 1475 37.20000000000001 1476 37.20000000000001
+		 1477 37.20000000000001 1478 37.20000000000001 1479 37.20000000000001 1480 37.20000000000001
+		 1481 37.20000000000001 1482 37.20000000000001 1483 37.20000000000001 1484 37.20000000000001
+		 1485 37.20000000000001 1486 37.20000000000001 1487 37.20000000000001 1488 37.20000000000001
+		 1489 37.20000000000001 1490 37.20000000000001 1491 37.20000000000001 1492 37.20000000000001
+		 1493 37.20000000000001 1494 37.20000000000001 1495 37.20000000000001 1496 37.20000000000001
+		 1497 37.20000000000001 1498 37.20000000000001 1499 37.20000000000001 1500 37.20000000000001
+		 1501 37.20000000000001 1506 84 1507 83.748203229904178 1508 80.929321289062486 1509 72.909053277969349
+		 1510 60.599999999999994 1511 48.290946722030647 1512 40.270678710937503 1513 37.451796770095825
+		 1514 37.20000000000001 1515 37.20000000000001 1516 37.20000000000001 1517 37.20000000000001
+		 1518 37.20000000000001 1519 37.20000000000001 1520 37.20000000000001 1521 37.20000000000001
+		 1522 37.20000000000001 1523 37.20000000000001 1524 37.20000000000001 1525 37.20000000000001
+		 1526 37.20000000000001 1527 37.20000000000001 1528 37.20000000000001 1529 37.20000000000001
+		 1530 37.20000000000001 1531 37.20000000000001 1532 37.20000000000001 1533 37.20000000000001
+		 1534 37.20000000000001 1535 37.20000000000001 1536 37.20000000000001 1537 37.20000000000001
+		 1538 37.20000000000001 1539 37.20000000000001 1540 37.20000000000001 1541 37.20000000000001
+		 1542 37.20000000000001 1543 37.20000000000001 1544 37.20000000000001 1545 37.20000000000001
+		 1546 37.20000000000001 1547 37.20000000000001;
 createNode animCurveTA -n "IndexL1_rotateY";
-	rename -uid "48492163-47DC-1798-12C4-EBAFE8FE0F3A";
+	rename -uid "630208F6-4238-5958-4A56-168EB2AAC663";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -2.9250000000000003 1 -2.9250000000000003 2 -2.9250000000000003
 		 3 -2.9250000000000003 4 -2.9250000000000012 5 -2.9250000000000012 6 -2.9250000000000003
 		 7 -2.9250000000000012 8 -2.9250000000000003 9 -2.9250000000000003 10 -2.9250000000000003
@@ -13740,7 +13710,7 @@ createNode animCurveTA -n "IndexL1_rotateY";
 		 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0
 		 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0
 		 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -13749,33 +13719,32 @@ createNode animCurveTA -n "IndexL1_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 -0.015737298130989178 1472 -0.19191741943359372 1473 -0.69318417012691513
-		 1474 -1.4625 1475 -2.2318158298730846 1476 -2.7330825805664074 1477 -2.9092627018690109
-		 1478 -2.9250000000000003 1479 -2.9250000000000003 1480 -2.9250000000000003 1481 -2.9250000000000003
-		 1482 -2.9250000000000003 1483 -2.9250000000000003 1484 -2.9250000000000003 1485 -2.9250000000000003
-		 1486 -2.9250000000000003 1487 -2.9250000000000003 1488 -2.9250000000000003 1489 -2.9250000000000003
-		 1490 -2.9250000000000003 1491 -2.9250000000000003 1492 -2.9250000000000003 1493 -2.9250000000000003
-		 1494 -2.9250000000000003 1495 -2.9250000000000003 1496 -2.9250000000000003 1497 -2.9250000000000003
-		 1498 -2.9250000000000003 1499 -2.9250000000000003 1500 -2.9250000000000003 1501 -2.9250000000000003
-		 1502 -2.9250000000000003 1503 -2.9250000000000003 1504 -2.9250000000000003 1505 -2.9250000000000003
-		 1506 -2.9250000000000003 1507 -2.9250000000000003 1508 -2.9250000000000003 1509 -2.9250000000000003
-		 1510 -2.9250000000000003 1511 -2.9250000000000003 1516 0 1517 -0.015737298130989178
-		 1518 -0.19191741943359372 1519 -0.69318417012691513 1520 -1.4625 1521 -2.2318158298730846
-		 1522 -2.7330825805664074 1523 -2.9092627018690109 1524 -2.9250000000000003 1525 -2.9250000000000003
-		 1526 -2.9250000000000003 1527 -2.9250000000000003 1528 -2.9250000000000003 1529 -2.9250000000000003
-		 1530 -2.9250000000000003 1531 -2.9250000000000003 1532 -2.9250000000000003 1533 -2.9250000000000003
-		 1534 -2.9250000000000003 1535 -2.9250000000000003 1536 -2.9250000000000003 1537 -2.9250000000000003
-		 1538 -2.9250000000000003 1539 -2.9250000000000003 1540 -2.9250000000000003 1541 -2.9250000000000003
-		 1542 -2.9250000000000003 1543 -2.9250000000000003 1544 -2.9250000000000003 1545 -2.9250000000000003
-		 1546 -2.9250000000000003 1547 -2.9250000000000003 1548 -2.9250000000000003 1549 -2.9250000000000003
-		 1550 -2.9250000000000003 1551 -2.9250000000000003 1552 -2.9250000000000003 1553 -2.9250000000000003
-		 1554 -2.9250000000000003 1555 -2.9250000000000003 1556 -2.9250000000000003 1557 -2.9250000000000003;
+		 1454 0 1455 0 1460 0 1461 -0.015737298130989178 1462 -0.19191741943359372 1463 -0.69318417012691513
+		 1464 -1.4625 1465 -2.2318158298730846 1466 -2.7330825805664074 1467 -2.9092627018690109
+		 1468 -2.9250000000000003 1469 -2.9250000000000003 1470 -2.9250000000000003 1471 -2.9250000000000003
+		 1472 -2.9250000000000003 1473 -2.9250000000000003 1474 -2.9250000000000003 1475 -2.9250000000000003
+		 1476 -2.9250000000000003 1477 -2.9250000000000003 1478 -2.9250000000000003 1479 -2.9250000000000003
+		 1480 -2.9250000000000003 1481 -2.9250000000000003 1482 -2.9250000000000003 1483 -2.9250000000000003
+		 1484 -2.9250000000000003 1485 -2.9250000000000003 1486 -2.9250000000000003 1487 -2.9250000000000003
+		 1488 -2.9250000000000003 1489 -2.9250000000000003 1490 -2.9250000000000003 1491 -2.9250000000000003
+		 1492 -2.9250000000000003 1493 -2.9250000000000003 1494 -2.9250000000000003 1495 -2.9250000000000003
+		 1496 -2.9250000000000003 1497 -2.9250000000000003 1498 -2.9250000000000003 1499 -2.9250000000000003
+		 1500 -2.9250000000000003 1501 -2.9250000000000003 1506 0 1507 -0.015737298130989178
+		 1508 -0.19191741943359372 1509 -0.69318417012691513 1510 -1.4625 1511 -2.2318158298730846
+		 1512 -2.7330825805664074 1513 -2.9092627018690109 1514 -2.9250000000000003 1515 -2.9250000000000003
+		 1516 -2.9250000000000003 1517 -2.9250000000000003 1518 -2.9250000000000003 1519 -2.9250000000000003
+		 1520 -2.9250000000000003 1521 -2.9250000000000003 1522 -2.9250000000000003 1523 -2.9250000000000003
+		 1524 -2.9250000000000003 1525 -2.9250000000000003 1526 -2.9250000000000003 1527 -2.9250000000000003
+		 1528 -2.9250000000000003 1529 -2.9250000000000003 1530 -2.9250000000000003 1531 -2.9250000000000003
+		 1532 -2.9250000000000003 1533 -2.9250000000000003 1534 -2.9250000000000003 1535 -2.9250000000000003
+		 1536 -2.9250000000000003 1537 -2.9250000000000003 1538 -2.9250000000000003 1539 -2.9250000000000003
+		 1540 -2.9250000000000003 1541 -2.9250000000000003 1542 -2.9250000000000003 1543 -2.9250000000000003
+		 1544 -2.9250000000000003 1545 -2.9250000000000003 1546 -2.9250000000000003 1547 -2.9250000000000003;
 createNode animCurveTA -n "IndexL1_rotateZ";
-	rename -uid "887FDC73-4CE3-BF70-9CAF-01800819A4BE";
+	rename -uid "1FFDD06D-44B6-0316-9632-7DBB5307CC1B";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 9.9521992363137242e-17 1 9.9521992363137242e-17
 		 2 9.9521992363137242e-17 3 9.9521992363137242e-17 4 0 5 0 6 9.9521992363137242e-17
 		 7 0 8 9.9521992363137242e-17 9 0 10 9.9521992363137242e-17 11 0 12 9.9521992363137242e-17
@@ -14041,7 +14010,7 @@ createNode animCurveTA -n "IndexL1_rotateZ";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -14050,40 +14019,39 @@ createNode animCurveTA -n "IndexL1_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 -1.5530052741395243e-18 1472 2.4848222844338548e-17 1473 -4.9699804133124422e-17
-		 1474 -9.9424722031654017e-17 1475 -9.9467785487561433e-17 1476 -9.9505520410684679e-17
-		 1477 9.9520599423161441e-17 1478 9.9521992363137242e-17 1479 9.9521992363137242e-17
-		 1480 9.9521992363137242e-17 1481 9.9521992363137242e-17 1482 9.9521992363137242e-17
-		 1483 9.9521992363137242e-17 1484 9.9521992363137242e-17 1485 9.9521992363137242e-17
-		 1486 9.9521992363137242e-17 1487 9.9521992363137242e-17 1488 9.9521992363137242e-17
-		 1489 9.9521992363137242e-17 1490 9.9521992363137242e-17 1491 9.9521992363137242e-17
-		 1492 9.9521992363137242e-17 1493 9.9521992363137242e-17 1494 9.9521992363137242e-17
-		 1495 9.9521992363137242e-17 1496 9.9521992363137242e-17 1497 9.9521992363137242e-17
-		 1498 9.9521992363137242e-17 1499 9.9521992363137242e-17 1500 9.9521992363137242e-17
-		 1501 9.9521992363137242e-17 1502 9.9521992363137242e-17 1503 9.9521992363137242e-17
-		 1504 9.9521992363137242e-17 1505 9.9521992363137242e-17 1506 9.9521992363137242e-17
-		 1507 9.9521992363137242e-17 1508 9.9521992363137242e-17 1509 9.9521992363137242e-17
-		 1510 9.9521992363137242e-17 1511 9.9521992363137242e-17 1516 0 1517 -1.5530052741395243e-18
-		 1518 2.4848222844338548e-17 1519 -4.9699804133124422e-17 1520 -9.9424722031654017e-17
-		 1521 -9.9467785487561433e-17 1522 -9.9505520410684679e-17 1523 9.9520599423161441e-17
-		 1524 9.9521992363137242e-17 1525 9.9521992363137242e-17 1526 9.9521992363137242e-17
-		 1527 9.9521992363137242e-17 1528 9.9521992363137242e-17 1529 9.9521992363137242e-17
-		 1530 9.9521992363137242e-17 1531 9.9521992363137242e-17 1532 9.9521992363137242e-17
-		 1533 9.9521992363137242e-17 1534 9.9521992363137242e-17 1535 9.9521992363137242e-17
-		 1536 9.9521992363137242e-17 1537 9.9521992363137242e-17 1538 9.9521992363137242e-17
-		 1539 9.9521992363137242e-17 1540 9.9521992363137242e-17 1541 9.9521992363137242e-17
-		 1542 9.9521992363137242e-17 1543 9.9521992363137242e-17 1544 9.9521992363137242e-17
-		 1545 9.9521992363137242e-17 1546 9.9521992363137242e-17 1547 9.9521992363137242e-17
-		 1548 9.9521992363137242e-17 1549 9.9521992363137242e-17 1550 9.9521992363137242e-17
-		 1551 9.9521992363137242e-17 1552 9.9521992363137242e-17 1553 9.9521992363137242e-17
-		 1554 9.9521992363137242e-17 1555 9.9521992363137242e-17 1556 9.9521992363137242e-17
-		 1557 9.9521992363137242e-17;
+		 1454 0 1455 0 1460 0 1461 -1.5530052741395243e-18 1462 2.4848222844338548e-17 1463 -4.9699804133124422e-17
+		 1464 -9.9424722031654017e-17 1465 -9.9467785487561433e-17 1466 -9.9505520410684679e-17
+		 1467 9.9520599423161441e-17 1468 9.9521992363137242e-17 1469 9.9521992363137242e-17
+		 1470 9.9521992363137242e-17 1471 9.9521992363137242e-17 1472 9.9521992363137242e-17
+		 1473 9.9521992363137242e-17 1474 9.9521992363137242e-17 1475 9.9521992363137242e-17
+		 1476 9.9521992363137242e-17 1477 9.9521992363137242e-17 1478 9.9521992363137242e-17
+		 1479 9.9521992363137242e-17 1480 9.9521992363137242e-17 1481 9.9521992363137242e-17
+		 1482 9.9521992363137242e-17 1483 9.9521992363137242e-17 1484 9.9521992363137242e-17
+		 1485 9.9521992363137242e-17 1486 9.9521992363137242e-17 1487 9.9521992363137242e-17
+		 1488 9.9521992363137242e-17 1489 9.9521992363137242e-17 1490 9.9521992363137242e-17
+		 1491 9.9521992363137242e-17 1492 9.9521992363137242e-17 1493 9.9521992363137242e-17
+		 1494 9.9521992363137242e-17 1495 9.9521992363137242e-17 1496 9.9521992363137242e-17
+		 1497 9.9521992363137242e-17 1498 9.9521992363137242e-17 1499 9.9521992363137242e-17
+		 1500 9.9521992363137242e-17 1501 9.9521992363137242e-17 1506 0 1507 -1.5530052741395243e-18
+		 1508 2.4848222844338548e-17 1509 -4.9699804133124422e-17 1510 -9.9424722031654017e-17
+		 1511 -9.9467785487561433e-17 1512 -9.9505520410684679e-17 1513 9.9520599423161441e-17
+		 1514 9.9521992363137242e-17 1515 9.9521992363137242e-17 1516 9.9521992363137242e-17
+		 1517 9.9521992363137242e-17 1518 9.9521992363137242e-17 1519 9.9521992363137242e-17
+		 1520 9.9521992363137242e-17 1521 9.9521992363137242e-17 1522 9.9521992363137242e-17
+		 1523 9.9521992363137242e-17 1524 9.9521992363137242e-17 1525 9.9521992363137242e-17
+		 1526 9.9521992363137242e-17 1527 9.9521992363137242e-17 1528 9.9521992363137242e-17
+		 1529 9.9521992363137242e-17 1530 9.9521992363137242e-17 1531 9.9521992363137242e-17
+		 1532 9.9521992363137242e-17 1533 9.9521992363137242e-17 1534 9.9521992363137242e-17
+		 1535 9.9521992363137242e-17 1536 9.9521992363137242e-17 1537 9.9521992363137242e-17
+		 1538 9.9521992363137242e-17 1539 9.9521992363137242e-17 1540 9.9521992363137242e-17
+		 1541 9.9521992363137242e-17 1542 9.9521992363137242e-17 1543 9.9521992363137242e-17
+		 1544 9.9521992363137242e-17 1545 9.9521992363137242e-17 1546 9.9521992363137242e-17
+		 1547 9.9521992363137242e-17;
 createNode animCurveTA -n "IndexL2_rotateX";
-	rename -uid "2BEF7BCE-4A15-E41E-C50D-8DB9871A656F";
+	rename -uid "3BFD3F47-4F6D-E11F-1B6E-478025FD3D13";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 36.25 1 36.25 2 36.25 3 36.25 4 36.25 5 36.25 6 36.25
 		 7 36.25 8 36.25 9 36.25 10 36.25 11 36.25 12 36.25 13 36.25 14 36.25 15 36.25 16 36.25
 		 17 36.25 18 36.25 19 36.25 20 36.25 21 36.25 22 36.25 23 36.25 24 36.25 25 36.25
@@ -14264,7 +14232,7 @@ createNode animCurveTA -n "IndexL2_rotateX";
 		 1317 85 1318 85 1319 85 1320 85 1321 85 1322 85 1323 85 1324 85 1325 85 1326 85 1327 85
 		 1328 85 1329 85 1330 85 1331 85 1332 85 1333 85 1338 85 1339 85 1340 85 1341 85 1342 85
 		 1343 85 1344 85 1345 85;
-	setAttr ".ktv[1250:1449]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
+	setAttr ".ktv[1250:1439]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
 		 1353 85 1354 85 1355 85 1356 85 1357 85 1358 85 1359 85 1360 85 1361 85 1362 85 1363 85
 		 1364 85 1365 85 1366 85 1367 85 1368 85 1369 85 1370 85 1371 85 1372 85 1373 85 1374 85
 		 1375 85 1376 85 1377 85 1378 85 1379 85 1380 85 1381 85 1382 85 1383 85 1384 85 1385 85
@@ -14274,25 +14242,24 @@ createNode animCurveTA -n "IndexL2_rotateX";
 		 1423 85 1424 85 1425 85 1426 85 1427 85 1428 85 1429 85 1430 85 1431 85 1432 85 1433 85
 		 1434 85 1435 85 1436 85 1437 85 1438 85 1439 85 1440 85 1441 85 1442 85 1443 85 1444 85
 		 1445 85 1446 85 1447 85 1448 85 1449 85 1450 85 1451 85 1452 85 1453 85 1454 85 1455 85
-		 1456 85 1457 85 1458 85 1459 85 1460 85 1461 85 1462 85 1463 85 1464 85 1465 85 1470 85
-		 1471 84.737711697816849 1472 81.801376342773438 1473 73.44693049788475 1474 60.625000000000007
-		 1475 47.80306950211525 1476 39.448623657226562 1477 36.512288302183151 1478 36.25
-		 1479 36.25 1480 36.25 1481 36.25 1482 36.25 1483 36.25 1484 36.25 1485 36.25 1486 36.25
-		 1487 36.25 1488 36.25 1489 36.25 1490 36.25 1491 36.25 1492 36.25 1493 36.25 1494 36.25
-		 1495 36.25 1496 36.25 1497 36.25 1498 36.25 1499 36.25 1500 36.25 1501 36.25 1502 36.25
-		 1503 36.25 1504 36.25 1505 36.25 1506 36.25 1507 36.25 1508 36.25 1509 36.25 1510 36.25
-		 1511 36.25 1516 85 1517 84.737711697816849 1518 81.801376342773438 1519 73.44693049788475
-		 1520 60.625000000000007 1521 47.80306950211525 1522 39.448623657226562 1523 36.512288302183151
-		 1524 36.25 1525 36.25 1526 36.25 1527 36.25 1528 36.25 1529 36.25 1530 36.25 1531 36.25
-		 1532 36.25 1533 36.25 1534 36.25 1535 36.25 1536 36.25 1537 36.25 1538 36.25 1539 36.25
-		 1540 36.25 1541 36.25 1542 36.25 1543 36.25 1544 36.25 1545 36.25 1546 36.25 1547 36.25
-		 1548 36.25 1549 36.25 1550 36.25 1551 36.25 1552 36.25 1553 36.25 1554 36.25 1555 36.25
-		 1556 36.25 1557 36.25;
+		 1460 85 1461 84.737711697816849 1462 81.801376342773438 1463 73.44693049788475 1464 60.625000000000007
+		 1465 47.80306950211525 1466 39.448623657226562 1467 36.512288302183151 1468 36.25
+		 1469 36.25 1470 36.25 1471 36.25 1472 36.25 1473 36.25 1474 36.25 1475 36.25 1476 36.25
+		 1477 36.25 1478 36.25 1479 36.25 1480 36.25 1481 36.25 1482 36.25 1483 36.25 1484 36.25
+		 1485 36.25 1486 36.25 1487 36.25 1488 36.25 1489 36.25 1490 36.25 1491 36.25 1492 36.25
+		 1493 36.25 1494 36.25 1495 36.25 1496 36.25 1497 36.25 1498 36.25 1499 36.25 1500 36.25
+		 1501 36.25 1506 85 1507 84.737711697816849 1508 81.801376342773438 1509 73.44693049788475
+		 1510 60.625000000000007 1511 47.80306950211525 1512 39.448623657226562 1513 36.512288302183151
+		 1514 36.25 1515 36.25 1516 36.25 1517 36.25 1518 36.25 1519 36.25 1520 36.25 1521 36.25
+		 1522 36.25 1523 36.25 1524 36.25 1525 36.25 1526 36.25 1527 36.25 1528 36.25 1529 36.25
+		 1530 36.25 1531 36.25 1532 36.25 1533 36.25 1534 36.25 1535 36.25 1536 36.25 1537 36.25
+		 1538 36.25 1539 36.25 1540 36.25 1541 36.25 1542 36.25 1543 36.25 1544 36.25 1545 36.25
+		 1546 36.25 1547 36.25;
 createNode animCurveTA -n "IndexL2_rotateY";
-	rename -uid "B14FC09D-4220-B671-313D-4A9F17655049";
+	rename -uid "CF8DFE57-4ACB-11C3-5756-8AB4EDB73919";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -14389,7 +14356,7 @@ createNode animCurveTA -n "IndexL2_rotateY";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -14398,19 +14365,19 @@ createNode animCurveTA -n "IndexL2_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "IndexL2_rotateZ";
-	rename -uid "F29B356F-48C8-A753-D82F-CFB63764394C";
+	rename -uid "800E778C-49F9-662D-E647-339FD46622CE";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -14507,7 +14474,7 @@ createNode animCurveTA -n "IndexL2_rotateZ";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -14516,19 +14483,19 @@ createNode animCurveTA -n "IndexL2_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "MiddleL1_rotateX";
-	rename -uid "70A12F1A-47B3-03C8-03A3-A4990F1E7DB4";
+	rename -uid "DABDF2B0-45B3-75D9-3483-CDB249ED7B3A";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 37.2 1 37.2 2 37.2 3 37.2 4 37.2 5 37.2 6 37.2 7 37.2
 		 8 37.199999999999996 9 37.2 10 37.2 11 37.2 12 37.2 13 37.2 14 37.2 15 37.2 16 37.199999999999996
 		 17 37.199999999999996 18 37.2 19 37.199999999999996 20 37.2 21 37.2 22 37.2 23 37.2
@@ -14742,7 +14709,7 @@ createNode animCurveTA -n "MiddleL1_rotateX";
 		 1317 84 1318 84 1319 84 1320 84 1321 84 1322 84 1323 84 1324 84 1325 84 1326 84 1327 84
 		 1328 84 1329 84 1330 84 1331 84 1332 84 1333 84 1338 84 1339 84 1340 84 1341 84 1342 84
 		 1343 84 1344 84 1345 84;
-	setAttr ".ktv[1250:1449]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
+	setAttr ".ktv[1250:1439]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
 		 1353 84 1354 84 1355 84 1356 84 1357 84 1358 84 1359 84 1360 84 1361 84 1362 84 1363 84
 		 1364 84 1365 84 1366 84 1367 84 1368 84 1369 84 1370 84 1371 84 1372 84 1373 84 1374 84
 		 1375 84 1376 84 1377 84 1378 84 1379 84 1380 84 1381 84 1382 84 1383 84 1384 84 1385 84
@@ -14752,24 +14719,23 @@ createNode animCurveTA -n "MiddleL1_rotateX";
 		 1423 84 1424 84 1425 84 1426 84 1427 84 1428 84 1429 84 1430 84 1431 84 1432 84 1433 84
 		 1434 84 1435 84 1436 84 1437 84 1438 84 1439 84 1440 84 1441 84 1442 84 1443 84 1444 84
 		 1445 84 1446 84 1447 84 1448 84 1449 84 1450 84 1451 84 1452 84 1453 84 1454 84 1455 84
-		 1456 84 1457 84 1458 84 1459 84 1460 84 1461 84 1462 84 1463 84 1464 84 1465 84 1470 84
-		 1471 83.748203229904178 1472 80.9293212890625 1473 72.909053277969335 1474 60.600000000000009
-		 1475 48.29094672203064 1476 40.270678710937503 1477 37.451796770095818 1478 37.2
-		 1479 37.2 1480 37.2 1481 37.2 1482 37.2 1483 37.2 1484 37.199999999999996 1485 37.2
-		 1486 37.2 1487 37.2 1488 37.2 1489 37.2 1490 37.2 1491 37.2 1492 37.2 1493 37.2 1494 37.2
-		 1495 37.2 1496 37.2 1497 37.2 1498 37.2 1499 37.2 1500 37.2 1501 37.2 1502 37.2 1503 37.2
-		 1504 37.2 1505 37.2 1506 37.2 1507 37.2 1508 37.2 1509 37.2 1510 37.2 1511 37.2 1516 84
-		 1517 83.748203229904178 1518 80.9293212890625 1519 72.909053277969335 1520 60.600000000000009
-		 1521 48.29094672203064 1522 40.270678710937503 1523 37.451796770095818 1524 37.2
-		 1525 37.2 1526 37.2 1527 37.2 1528 37.2 1529 37.2 1530 37.199999999999996 1531 37.2
-		 1532 37.2 1533 37.2 1534 37.2 1535 37.2 1536 37.2 1537 37.2 1538 37.2 1539 37.2 1540 37.2
-		 1541 37.2 1542 37.2 1543 37.2 1544 37.2 1545 37.2 1546 37.2 1547 37.2 1548 37.2 1549 37.2
-		 1550 37.2 1551 37.2 1552 37.2 1553 37.2 1554 37.2 1555 37.2 1556 37.2 1557 37.2;
+		 1460 84 1461 83.748203229904178 1462 80.9293212890625 1463 72.909053277969335 1464 60.600000000000009
+		 1465 48.29094672203064 1466 40.270678710937503 1467 37.451796770095818 1468 37.2
+		 1469 37.2 1470 37.2 1471 37.2 1472 37.2 1473 37.2 1474 37.199999999999996 1475 37.2
+		 1476 37.2 1477 37.2 1478 37.2 1479 37.2 1480 37.2 1481 37.2 1482 37.2 1483 37.2 1484 37.2
+		 1485 37.2 1486 37.2 1487 37.2 1488 37.2 1489 37.2 1490 37.2 1491 37.2 1492 37.2 1493 37.2
+		 1494 37.2 1495 37.2 1496 37.2 1497 37.2 1498 37.2 1499 37.2 1500 37.2 1501 37.2 1506 84
+		 1507 83.748203229904178 1508 80.9293212890625 1509 72.909053277969335 1510 60.600000000000009
+		 1511 48.29094672203064 1512 40.270678710937503 1513 37.451796770095818 1514 37.2
+		 1515 37.2 1516 37.2 1517 37.2 1518 37.2 1519 37.2 1520 37.199999999999996 1521 37.2
+		 1522 37.2 1523 37.2 1524 37.2 1525 37.2 1526 37.2 1527 37.2 1528 37.2 1529 37.2 1530 37.2
+		 1531 37.2 1532 37.2 1533 37.2 1534 37.2 1535 37.2 1536 37.2 1537 37.2 1538 37.2 1539 37.2
+		 1540 37.2 1541 37.2 1542 37.2 1543 37.2 1544 37.2 1545 37.2 1546 37.2 1547 37.2;
 createNode animCurveTA -n "MiddleL1_rotateY";
-	rename -uid "6960FCD6-44FF-7037-25AB-1AB924DDFED8";
+	rename -uid "D7C86152-4ECE-AA1D-E381-039873C71B42";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -0.9750000000000002 1 -0.9750000000000002 2 -0.9750000000000002
 		 3 -0.9750000000000002 4 -0.9750000000000002 5 -0.9750000000000002 6 -0.9750000000000002
 		 7 -0.9750000000000002 8 -0.9750000000000002 9 -0.9750000000000002 10 -0.9750000000000002
@@ -15067,7 +15033,7 @@ createNode animCurveTA -n "MiddleL1_rotateY";
 		 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0
 		 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0
 		 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -15076,33 +15042,32 @@ createNode animCurveTA -n "MiddleL1_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 -0.0052457660436630582 1472 -0.06397247314453125 1473 -0.23106139004230508
-		 1474 -0.4875 1475 -0.74393860995769501 1476 -0.91102752685546906 1477 -0.96975423395633686
-		 1478 -0.9750000000000002 1479 -0.9750000000000002 1480 -0.9750000000000002 1481 -0.9750000000000002
-		 1482 -0.9750000000000002 1483 -0.9750000000000002 1484 -0.9750000000000002 1485 -0.9750000000000002
-		 1486 -0.9750000000000002 1487 -0.9750000000000002 1488 -0.9750000000000002 1489 -0.9750000000000002
-		 1490 -0.9750000000000002 1491 -0.9750000000000002 1492 -0.9750000000000002 1493 -0.9750000000000002
-		 1494 -0.9750000000000002 1495 -0.9750000000000002 1496 -0.9750000000000002 1497 -0.9750000000000002
-		 1498 -0.9750000000000002 1499 -0.9750000000000002 1500 -0.9750000000000002 1501 -0.9750000000000002
-		 1502 -0.9750000000000002 1503 -0.9750000000000002 1504 -0.9750000000000002 1505 -0.9750000000000002
-		 1506 -0.9750000000000002 1507 -0.9750000000000002 1508 -0.9750000000000002 1509 -0.9750000000000002
-		 1510 -0.9750000000000002 1511 -0.9750000000000002 1516 0 1517 -0.0052457660436630582
-		 1518 -0.06397247314453125 1519 -0.23106139004230508 1520 -0.4875 1521 -0.74393860995769501
-		 1522 -0.91102752685546906 1523 -0.96975423395633686 1524 -0.9750000000000002 1525 -0.9750000000000002
-		 1526 -0.9750000000000002 1527 -0.9750000000000002 1528 -0.9750000000000002 1529 -0.9750000000000002
-		 1530 -0.9750000000000002 1531 -0.9750000000000002 1532 -0.9750000000000002 1533 -0.9750000000000002
-		 1534 -0.9750000000000002 1535 -0.9750000000000002 1536 -0.9750000000000002 1537 -0.9750000000000002
-		 1538 -0.9750000000000002 1539 -0.9750000000000002 1540 -0.9750000000000002 1541 -0.9750000000000002
-		 1542 -0.9750000000000002 1543 -0.9750000000000002 1544 -0.9750000000000002 1545 -0.9750000000000002
-		 1546 -0.9750000000000002 1547 -0.9750000000000002 1548 -0.9750000000000002 1549 -0.9750000000000002
-		 1550 -0.9750000000000002 1551 -0.9750000000000002 1552 -0.9750000000000002 1553 -0.9750000000000002
-		 1554 -0.9750000000000002 1555 -0.9750000000000002 1556 -0.9750000000000002 1557 -0.9750000000000002;
+		 1454 0 1455 0 1460 0 1461 -0.0052457660436630582 1462 -0.06397247314453125 1463 -0.23106139004230508
+		 1464 -0.4875 1465 -0.74393860995769501 1466 -0.91102752685546906 1467 -0.96975423395633686
+		 1468 -0.9750000000000002 1469 -0.9750000000000002 1470 -0.9750000000000002 1471 -0.9750000000000002
+		 1472 -0.9750000000000002 1473 -0.9750000000000002 1474 -0.9750000000000002 1475 -0.9750000000000002
+		 1476 -0.9750000000000002 1477 -0.9750000000000002 1478 -0.9750000000000002 1479 -0.9750000000000002
+		 1480 -0.9750000000000002 1481 -0.9750000000000002 1482 -0.9750000000000002 1483 -0.9750000000000002
+		 1484 -0.9750000000000002 1485 -0.9750000000000002 1486 -0.9750000000000002 1487 -0.9750000000000002
+		 1488 -0.9750000000000002 1489 -0.9750000000000002 1490 -0.9750000000000002 1491 -0.9750000000000002
+		 1492 -0.9750000000000002 1493 -0.9750000000000002 1494 -0.9750000000000002 1495 -0.9750000000000002
+		 1496 -0.9750000000000002 1497 -0.9750000000000002 1498 -0.9750000000000002 1499 -0.9750000000000002
+		 1500 -0.9750000000000002 1501 -0.9750000000000002 1506 0 1507 -0.0052457660436630582
+		 1508 -0.06397247314453125 1509 -0.23106139004230508 1510 -0.4875 1511 -0.74393860995769501
+		 1512 -0.91102752685546906 1513 -0.96975423395633686 1514 -0.9750000000000002 1515 -0.9750000000000002
+		 1516 -0.9750000000000002 1517 -0.9750000000000002 1518 -0.9750000000000002 1519 -0.9750000000000002
+		 1520 -0.9750000000000002 1521 -0.9750000000000002 1522 -0.9750000000000002 1523 -0.9750000000000002
+		 1524 -0.9750000000000002 1525 -0.9750000000000002 1526 -0.9750000000000002 1527 -0.9750000000000002
+		 1528 -0.9750000000000002 1529 -0.9750000000000002 1530 -0.9750000000000002 1531 -0.9750000000000002
+		 1532 -0.9750000000000002 1533 -0.9750000000000002 1534 -0.9750000000000002 1535 -0.9750000000000002
+		 1536 -0.9750000000000002 1537 -0.9750000000000002 1538 -0.9750000000000002 1539 -0.9750000000000002
+		 1540 -0.9750000000000002 1541 -0.9750000000000002 1542 -0.9750000000000002 1543 -0.9750000000000002
+		 1544 -0.9750000000000002 1545 -0.9750000000000002 1546 -0.9750000000000002 1547 -0.9750000000000002;
 createNode animCurveTA -n "MiddleL1_rotateZ";
-	rename -uid "479EA626-4491-A199-F8EE-199040399011";
+	rename -uid "4000B1E7-4CD9-7BC1-A120-88BA4BD72BC0";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -15266,7 +15231,7 @@ createNode animCurveTA -n "MiddleL1_rotateZ";
 		 1308 0 1309 0 1310 0 1311 0 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0
 		 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0
 		 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -15275,20 +15240,20 @@ createNode animCurveTA -n "MiddleL1_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 3.8825130551684401e-19 1472 -6.2120247343119197e-18 1473 0 1474 0 1475 0
+		 1454 0 1455 0 1460 0 1461 3.8825130551684401e-19 1462 -6.2120247343119197e-18 1463 0
+		 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0
 		 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0
 		 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0
-		 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0
-		 1516 0 1517 3.8825130551684401e-19 1518 -6.2120247343119197e-18 1519 0 1520 0 1521 0
+		 1500 0 1501 0 1506 0 1507 3.8825130551684401e-19 1508 -6.2120247343119197e-18 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "MiddleL2_rotateX";
-	rename -uid "91B35549-4146-5018-5F20-C9BE673CF38E";
+	rename -uid "42AF136B-4F38-70E3-EA3E-0B8FDDD7636E";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 36.25 1 36.25 2 36.25 3 36.25 4 36.25 5 36.25 6 36.25
 		 7 36.25 8 36.25 9 36.25 10 36.25 11 36.25 12 36.25 13 36.25 14 36.25 15 36.25 16 36.25
 		 17 36.25 18 36.25 19 36.25 20 36.25 21 36.25 22 36.25 23 36.25 24 36.25 25 36.25
@@ -15470,7 +15435,7 @@ createNode animCurveTA -n "MiddleL2_rotateX";
 		 1317 85 1318 85 1319 85 1320 85 1321 85 1322 85 1323 85 1324 85 1325 85 1326 85 1327 85
 		 1328 85 1329 85 1330 85 1331 85 1332 85 1333 85 1338 85 1339 85 1340 85 1341 85 1342 85
 		 1343 85 1344 85 1345 85;
-	setAttr ".ktv[1250:1449]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
+	setAttr ".ktv[1250:1439]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
 		 1353 85 1354 85 1355 85 1356 85 1357 85 1358 85 1359 85 1360 85 1361 85 1362 85 1363 85
 		 1364 85 1365 85 1366 85 1367 85 1368 85 1369 85 1370 85 1371 85 1372 85 1373 85 1374 85
 		 1375 85 1376 85 1377 85 1378 85 1379 85 1380 85 1381 85 1382 85 1383 85 1384 85 1385 85
@@ -15480,25 +15445,24 @@ createNode animCurveTA -n "MiddleL2_rotateX";
 		 1423 85 1424 85 1425 85 1426 85 1427 85 1428 85 1429 85 1430 85 1431 85 1432 85 1433 85
 		 1434 85 1435 85 1436 85 1437 85 1438 85 1439 85 1440 85 1441 85 1442 85 1443 85 1444 85
 		 1445 85 1446 85 1447 85 1448 85 1449 85 1450 85 1451 85 1452 85 1453 85 1454 85 1455 85
-		 1456 85 1457 85 1458 85 1459 85 1460 85 1461 85 1462 85 1463 85 1464 85 1465 85 1470 85
-		 1471 84.737711697816849 1472 81.801376342773438 1473 73.44693049788475 1474 60.625000000000007
-		 1475 47.80306950211525 1476 39.448623657226562 1477 36.512288302183151 1478 36.25
-		 1479 36.25 1480 36.25 1481 36.25 1482 36.25 1483 36.25 1484 36.25 1485 36.25 1486 36.25
-		 1487 36.25 1488 36.25 1489 36.25 1490 36.25 1491 36.25 1492 36.25 1493 36.25 1494 36.25
-		 1495 36.25 1496 36.25 1497 36.25 1498 36.25 1499 36.25 1500 36.25 1501 36.25 1502 36.25
-		 1503 36.25 1504 36.25 1505 36.25 1506 36.25 1507 36.25 1508 36.25 1509 36.25 1510 36.25
-		 1511 36.25 1516 85 1517 84.737711697816849 1518 81.801376342773438 1519 73.44693049788475
-		 1520 60.625000000000007 1521 47.80306950211525 1522 39.448623657226562 1523 36.512288302183151
-		 1524 36.25 1525 36.25 1526 36.25 1527 36.25 1528 36.25 1529 36.25 1530 36.25 1531 36.25
-		 1532 36.25 1533 36.25 1534 36.25 1535 36.25 1536 36.25 1537 36.25 1538 36.25 1539 36.25
-		 1540 36.25 1541 36.25 1542 36.25 1543 36.25 1544 36.25 1545 36.25 1546 36.25 1547 36.25
-		 1548 36.25 1549 36.25 1550 36.25 1551 36.25 1552 36.25 1553 36.25 1554 36.25 1555 36.25
-		 1556 36.25 1557 36.25;
+		 1460 85 1461 84.737711697816849 1462 81.801376342773438 1463 73.44693049788475 1464 60.625000000000007
+		 1465 47.80306950211525 1466 39.448623657226562 1467 36.512288302183151 1468 36.25
+		 1469 36.25 1470 36.25 1471 36.25 1472 36.25 1473 36.25 1474 36.25 1475 36.25 1476 36.25
+		 1477 36.25 1478 36.25 1479 36.25 1480 36.25 1481 36.25 1482 36.25 1483 36.25 1484 36.25
+		 1485 36.25 1486 36.25 1487 36.25 1488 36.25 1489 36.25 1490 36.25 1491 36.25 1492 36.25
+		 1493 36.25 1494 36.25 1495 36.25 1496 36.25 1497 36.25 1498 36.25 1499 36.25 1500 36.25
+		 1501 36.25 1506 85 1507 84.737711697816849 1508 81.801376342773438 1509 73.44693049788475
+		 1510 60.625000000000007 1511 47.80306950211525 1512 39.448623657226562 1513 36.512288302183151
+		 1514 36.25 1515 36.25 1516 36.25 1517 36.25 1518 36.25 1519 36.25 1520 36.25 1521 36.25
+		 1522 36.25 1523 36.25 1524 36.25 1525 36.25 1526 36.25 1527 36.25 1528 36.25 1529 36.25
+		 1530 36.25 1531 36.25 1532 36.25 1533 36.25 1534 36.25 1535 36.25 1536 36.25 1537 36.25
+		 1538 36.25 1539 36.25 1540 36.25 1541 36.25 1542 36.25 1543 36.25 1544 36.25 1545 36.25
+		 1546 36.25 1547 36.25;
 createNode animCurveTA -n "MiddleL2_rotateY";
-	rename -uid "C14DCD1C-48E6-8988-D5B0-48B39B02BA54";
+	rename -uid "BF018709-49B8-F265-F314-9E930CEC54EA";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -15595,7 +15559,7 @@ createNode animCurveTA -n "MiddleL2_rotateY";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -15604,19 +15568,19 @@ createNode animCurveTA -n "MiddleL2_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "MiddleL2_rotateZ";
-	rename -uid "17B1279E-4151-8B24-19D6-56A79637D5AC";
+	rename -uid "A99701AE-4850-B1CF-FB75-BF8CA4D6F441";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -15713,7 +15677,7 @@ createNode animCurveTA -n "MiddleL2_rotateZ";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -15722,19 +15686,19 @@ createNode animCurveTA -n "MiddleL2_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "RingL1_rotateX";
-	rename -uid "D1EB3965-4B31-224C-A076-269B4A00D125";
+	rename -uid "47A06C9F-4F23-E65B-1EBB-E998B8A5049E";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 37.2 1 37.2 2 37.2 3 37.2 4 37.2 5 37.2 6 37.2 7 37.2
 		 8 37.2 9 37.199999999999996 10 37.2 11 37.2 12 37.2 13 37.2 14 37.2 15 37.2 16 37.2
 		 17 37.2 18 37.2 19 37.2 20 37.2 21 37.2 22 37.2 23 37.2 24 37.2 25 37.2 26 37.2 27 37.2
@@ -15946,7 +15910,7 @@ createNode animCurveTA -n "RingL1_rotateX";
 		 1309 84 1310 84 1311 84 1312 84 1313 84 1314 84 1315 84 1316 84 1317 84 1318 84 1319 84
 		 1320 84 1321 84 1322 84 1323 84 1324 84 1325 84 1326 84 1327 84 1328 84 1329 84 1330 84
 		 1331 84 1332 84 1333 84 1338 84 1339 84 1340 84 1341 84 1342 84 1343 84 1344 84 1345 84;
-	setAttr ".ktv[1250:1449]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
+	setAttr ".ktv[1250:1439]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
 		 1353 84 1354 84 1355 84 1356 84 1357 84 1358 84 1359 84 1360 84 1361 84 1362 84 1363 84
 		 1364 84 1365 84 1366 84 1367 84 1368 84 1369 84 1370 84 1371 84 1372 84 1373 84 1374 84
 		 1375 84 1376 84 1377 84 1378 84 1379 84 1380 84 1381 84 1382 84 1383 84 1384 84 1385 84
@@ -15956,24 +15920,23 @@ createNode animCurveTA -n "RingL1_rotateX";
 		 1423 84 1424 84 1425 84 1426 84 1427 84 1428 84 1429 84 1430 84 1431 84 1432 84 1433 84
 		 1434 84 1435 84 1436 84 1437 84 1438 84 1439 84 1440 84 1441 84 1442 84 1443 84 1444 84
 		 1445 84 1446 84 1447 84 1448 84 1449 84 1450 84 1451 84 1452 84 1453 84 1454 84 1455 84
-		 1456 84 1457 84 1458 84 1459 84 1460 84 1461 84 1462 84 1463 84 1464 84 1465 84 1470 84
-		 1471 83.748203229904178 1472 80.9293212890625 1473 72.909053277969335 1474 60.600000000000009
-		 1475 48.29094672203064 1476 40.270678710937503 1477 37.451796770095818 1478 37.2
-		 1479 37.2 1480 37.2 1481 37.2 1482 37.2 1483 37.2 1484 37.2 1485 37.2 1486 37.2 1487 37.2
-		 1488 37.2 1489 37.2 1490 37.2 1491 37.2 1492 37.2 1493 37.2 1494 37.2 1495 37.2 1496 37.2
-		 1497 37.2 1498 37.2 1499 37.2 1500 37.199999999999996 1501 37.2 1502 37.2 1503 37.2
-		 1504 37.2 1505 37.2 1506 37.2 1507 37.2 1508 37.2 1509 37.2 1510 37.2 1511 37.2 1516 84
-		 1517 83.748203229904178 1518 80.9293212890625 1519 72.909053277969335 1520 60.600000000000009
-		 1521 48.29094672203064 1522 40.270678710937503 1523 37.451796770095818 1524 37.2
-		 1525 37.2 1526 37.2 1527 37.2 1528 37.2 1529 37.2 1530 37.2 1531 37.2 1532 37.2 1533 37.2
-		 1534 37.2 1535 37.2 1536 37.2 1537 37.2 1538 37.2 1539 37.2 1540 37.2 1541 37.2 1542 37.2
-		 1543 37.2 1544 37.2 1545 37.2 1546 37.199999999999996 1547 37.2 1548 37.2 1549 37.2
-		 1550 37.2 1551 37.2 1552 37.2 1553 37.2 1554 37.2 1555 37.2 1556 37.2 1557 37.2;
+		 1460 84 1461 83.748203229904178 1462 80.9293212890625 1463 72.909053277969335 1464 60.600000000000009
+		 1465 48.29094672203064 1466 40.270678710937503 1467 37.451796770095818 1468 37.2
+		 1469 37.2 1470 37.2 1471 37.2 1472 37.2 1473 37.2 1474 37.2 1475 37.2 1476 37.2 1477 37.2
+		 1478 37.2 1479 37.2 1480 37.2 1481 37.2 1482 37.2 1483 37.2 1484 37.2 1485 37.2 1486 37.2
+		 1487 37.2 1488 37.2 1489 37.2 1490 37.199999999999996 1491 37.2 1492 37.2 1493 37.2
+		 1494 37.2 1495 37.2 1496 37.2 1497 37.2 1498 37.2 1499 37.2 1500 37.2 1501 37.2 1506 84
+		 1507 83.748203229904178 1508 80.9293212890625 1509 72.909053277969335 1510 60.600000000000009
+		 1511 48.29094672203064 1512 40.270678710937503 1513 37.451796770095818 1514 37.2
+		 1515 37.2 1516 37.2 1517 37.2 1518 37.2 1519 37.2 1520 37.2 1521 37.2 1522 37.2 1523 37.2
+		 1524 37.2 1525 37.2 1526 37.2 1527 37.2 1528 37.2 1529 37.2 1530 37.2 1531 37.2 1532 37.2
+		 1533 37.2 1534 37.2 1535 37.2 1536 37.199999999999996 1537 37.2 1538 37.2 1539 37.2
+		 1540 37.2 1541 37.2 1542 37.2 1543 37.2 1544 37.2 1545 37.2 1546 37.2 1547 37.2;
 createNode animCurveTA -n "RingL1_rotateY";
-	rename -uid "31A2A3EA-4505-2932-98C7-AF9F280A73BA";
+	rename -uid "A506D208-432F-B1C8-E42B-5ABC5EC19477";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0.9750000000000002 1 0.9750000000000002 2 0.9750000000000002
 		 3 0.9750000000000002 4 0.9750000000000002 5 0.9750000000000002 6 0.9750000000000002
 		 7 0.9750000000000002 8 0.9750000000000002 9 0.9750000000000002 10 0.9750000000000002
@@ -16270,7 +16233,7 @@ createNode animCurveTA -n "RingL1_rotateY";
 		 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0
 		 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0
 		 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -16279,33 +16242,32 @@ createNode animCurveTA -n "RingL1_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 0.0052457660436630582 1472 0.06397247314453125 1473 0.23106139004230508
-		 1474 0.4875 1475 0.74393860995769501 1476 0.91102752685546906 1477 0.96975423395633686
-		 1478 0.9750000000000002 1479 0.9750000000000002 1480 0.9750000000000002 1481 0.9750000000000002
-		 1482 0.9750000000000002 1483 0.9750000000000002 1484 0.9750000000000002 1485 0.9750000000000002
-		 1486 0.9750000000000002 1487 0.9750000000000002 1488 0.9750000000000002 1489 0.9750000000000002
-		 1490 0.9750000000000002 1491 0.9750000000000002 1492 0.9750000000000002 1493 0.9750000000000002
-		 1494 0.9750000000000002 1495 0.9750000000000002 1496 0.9750000000000002 1497 0.9750000000000002
-		 1498 0.9750000000000002 1499 0.9750000000000002 1500 0.9750000000000002 1501 0.9750000000000002
-		 1502 0.9750000000000002 1503 0.9750000000000002 1504 0.9750000000000002 1505 0.9750000000000002
-		 1506 0.9750000000000002 1507 0.9750000000000002 1508 0.9750000000000002 1509 0.9750000000000002
-		 1510 0.9750000000000002 1511 0.9750000000000002 1516 0 1517 0.0052457660436630582
-		 1518 0.06397247314453125 1519 0.23106139004230508 1520 0.4875 1521 0.74393860995769501
-		 1522 0.91102752685546906 1523 0.96975423395633686 1524 0.9750000000000002 1525 0.9750000000000002
-		 1526 0.9750000000000002 1527 0.9750000000000002 1528 0.9750000000000002 1529 0.9750000000000002
-		 1530 0.9750000000000002 1531 0.9750000000000002 1532 0.9750000000000002 1533 0.9750000000000002
-		 1534 0.9750000000000002 1535 0.9750000000000002 1536 0.9750000000000002 1537 0.9750000000000002
-		 1538 0.9750000000000002 1539 0.9750000000000002 1540 0.9750000000000002 1541 0.9750000000000002
-		 1542 0.9750000000000002 1543 0.9750000000000002 1544 0.9750000000000002 1545 0.9750000000000002
-		 1546 0.9750000000000002 1547 0.9750000000000002 1548 0.9750000000000002 1549 0.9750000000000002
-		 1550 0.9750000000000002 1551 0.9750000000000002 1552 0.9750000000000002 1553 0.9750000000000002
-		 1554 0.9750000000000002 1555 0.9750000000000002 1556 0.9750000000000002 1557 0.9750000000000002;
+		 1454 0 1455 0 1460 0 1461 0.0052457660436630582 1462 0.06397247314453125 1463 0.23106139004230508
+		 1464 0.4875 1465 0.74393860995769501 1466 0.91102752685546906 1467 0.96975423395633686
+		 1468 0.9750000000000002 1469 0.9750000000000002 1470 0.9750000000000002 1471 0.9750000000000002
+		 1472 0.9750000000000002 1473 0.9750000000000002 1474 0.9750000000000002 1475 0.9750000000000002
+		 1476 0.9750000000000002 1477 0.9750000000000002 1478 0.9750000000000002 1479 0.9750000000000002
+		 1480 0.9750000000000002 1481 0.9750000000000002 1482 0.9750000000000002 1483 0.9750000000000002
+		 1484 0.9750000000000002 1485 0.9750000000000002 1486 0.9750000000000002 1487 0.9750000000000002
+		 1488 0.9750000000000002 1489 0.9750000000000002 1490 0.9750000000000002 1491 0.9750000000000002
+		 1492 0.9750000000000002 1493 0.9750000000000002 1494 0.9750000000000002 1495 0.9750000000000002
+		 1496 0.9750000000000002 1497 0.9750000000000002 1498 0.9750000000000002 1499 0.9750000000000002
+		 1500 0.9750000000000002 1501 0.9750000000000002 1506 0 1507 0.0052457660436630582
+		 1508 0.06397247314453125 1509 0.23106139004230508 1510 0.4875 1511 0.74393860995769501
+		 1512 0.91102752685546906 1513 0.96975423395633686 1514 0.9750000000000002 1515 0.9750000000000002
+		 1516 0.9750000000000002 1517 0.9750000000000002 1518 0.9750000000000002 1519 0.9750000000000002
+		 1520 0.9750000000000002 1521 0.9750000000000002 1522 0.9750000000000002 1523 0.9750000000000002
+		 1524 0.9750000000000002 1525 0.9750000000000002 1526 0.9750000000000002 1527 0.9750000000000002
+		 1528 0.9750000000000002 1529 0.9750000000000002 1530 0.9750000000000002 1531 0.9750000000000002
+		 1532 0.9750000000000002 1533 0.9750000000000002 1534 0.9750000000000002 1535 0.9750000000000002
+		 1536 0.9750000000000002 1537 0.9750000000000002 1538 0.9750000000000002 1539 0.9750000000000002
+		 1540 0.9750000000000002 1541 0.9750000000000002 1542 0.9750000000000002 1543 0.9750000000000002
+		 1544 0.9750000000000002 1545 0.9750000000000002 1546 0.9750000000000002 1547 0.9750000000000002;
 createNode animCurveTA -n "RingL1_rotateZ";
-	rename -uid "22C644EC-43D6-6061-9D43-DDB76D3C7BF8";
+	rename -uid "C62580E4-42E2-8530-D9B3-1ABF59AAD597";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -16473,7 +16435,7 @@ createNode animCurveTA -n "RingL1_rotateZ";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -16482,20 +16444,20 @@ createNode animCurveTA -n "RingL1_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 -3.8825130551684401e-19 1472 6.2120247343119197e-18 1473 0 1474 0 1475 0
+		 1454 0 1455 0 1460 0 1461 -3.8825130551684401e-19 1462 6.2120247343119197e-18 1463 0
+		 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0
 		 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0
 		 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0
-		 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0
-		 1516 0 1517 -3.8825130551684401e-19 1518 6.2120247343119197e-18 1519 0 1520 0 1521 0
+		 1500 0 1501 0 1506 0 1507 -3.8825130551684401e-19 1508 6.2120247343119197e-18 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "RingL2_rotateX";
-	rename -uid "B40ED684-4012-3535-A168-C997C71250F3";
+	rename -uid "3EAC6C66-4787-96BC-E8DA-95BB5374B957";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 36.25 1 36.25 2 36.25 3 36.25 4 36.25 5 36.25 6 36.25
 		 7 36.25 8 36.25 9 36.25 10 36.25 11 36.25 12 36.25 13 36.25 14 36.25 15 36.25 16 36.25
 		 17 36.25 18 36.25 19 36.25 20 36.25 21 36.25 22 36.25 23 36.25 24 36.25 25 36.25
@@ -16676,7 +16638,7 @@ createNode animCurveTA -n "RingL2_rotateX";
 		 1317 85 1318 85 1319 85 1320 85 1321 85 1322 85 1323 85 1324 85 1325 85 1326 85 1327 85
 		 1328 85 1329 85 1330 85 1331 85 1332 85 1333 85 1338 85 1339 85 1340 85 1341 85 1342 85
 		 1343 85 1344 85 1345 85;
-	setAttr ".ktv[1250:1449]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
+	setAttr ".ktv[1250:1439]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
 		 1353 85 1354 85 1355 85 1356 85 1357 85 1358 85 1359 85 1360 85 1361 85 1362 85 1363 85
 		 1364 85 1365 85 1366 85 1367 85 1368 85 1369 85 1370 85 1371 85 1372 85 1373 85 1374 85
 		 1375 85 1376 85 1377 85 1378 85 1379 85 1380 85 1381 85 1382 85 1383 85 1384 85 1385 85
@@ -16686,25 +16648,24 @@ createNode animCurveTA -n "RingL2_rotateX";
 		 1423 85 1424 85 1425 85 1426 85 1427 85 1428 85 1429 85 1430 85 1431 85 1432 85 1433 85
 		 1434 85 1435 85 1436 85 1437 85 1438 85 1439 85 1440 85 1441 85 1442 85 1443 85 1444 85
 		 1445 85 1446 85 1447 85 1448 85 1449 85 1450 85 1451 85 1452 85 1453 85 1454 85 1455 85
-		 1456 85 1457 85 1458 85 1459 85 1460 85 1461 85 1462 85 1463 85 1464 85 1465 85 1470 85
-		 1471 84.737711697816849 1472 81.801376342773438 1473 73.44693049788475 1474 60.625000000000007
-		 1475 47.80306950211525 1476 39.448623657226562 1477 36.512288302183151 1478 36.25
-		 1479 36.25 1480 36.25 1481 36.25 1482 36.25 1483 36.25 1484 36.25 1485 36.25 1486 36.25
-		 1487 36.25 1488 36.25 1489 36.25 1490 36.25 1491 36.25 1492 36.25 1493 36.25 1494 36.25
-		 1495 36.25 1496 36.25 1497 36.25 1498 36.25 1499 36.25 1500 36.25 1501 36.25 1502 36.25
-		 1503 36.25 1504 36.25 1505 36.25 1506 36.25 1507 36.25 1508 36.25 1509 36.25 1510 36.25
-		 1511 36.25 1516 85 1517 84.737711697816849 1518 81.801376342773438 1519 73.44693049788475
-		 1520 60.625000000000007 1521 47.80306950211525 1522 39.448623657226562 1523 36.512288302183151
-		 1524 36.25 1525 36.25 1526 36.25 1527 36.25 1528 36.25 1529 36.25 1530 36.25 1531 36.25
-		 1532 36.25 1533 36.25 1534 36.25 1535 36.25 1536 36.25 1537 36.25 1538 36.25 1539 36.25
-		 1540 36.25 1541 36.25 1542 36.25 1543 36.25 1544 36.25 1545 36.25 1546 36.25 1547 36.25
-		 1548 36.25 1549 36.25 1550 36.25 1551 36.25 1552 36.25 1553 36.25 1554 36.25 1555 36.25
-		 1556 36.25 1557 36.25;
+		 1460 85 1461 84.737711697816849 1462 81.801376342773438 1463 73.44693049788475 1464 60.625000000000007
+		 1465 47.80306950211525 1466 39.448623657226562 1467 36.512288302183151 1468 36.25
+		 1469 36.25 1470 36.25 1471 36.25 1472 36.25 1473 36.25 1474 36.25 1475 36.25 1476 36.25
+		 1477 36.25 1478 36.25 1479 36.25 1480 36.25 1481 36.25 1482 36.25 1483 36.25 1484 36.25
+		 1485 36.25 1486 36.25 1487 36.25 1488 36.25 1489 36.25 1490 36.25 1491 36.25 1492 36.25
+		 1493 36.25 1494 36.25 1495 36.25 1496 36.25 1497 36.25 1498 36.25 1499 36.25 1500 36.25
+		 1501 36.25 1506 85 1507 84.737711697816849 1508 81.801376342773438 1509 73.44693049788475
+		 1510 60.625000000000007 1511 47.80306950211525 1512 39.448623657226562 1513 36.512288302183151
+		 1514 36.25 1515 36.25 1516 36.25 1517 36.25 1518 36.25 1519 36.25 1520 36.25 1521 36.25
+		 1522 36.25 1523 36.25 1524 36.25 1525 36.25 1526 36.25 1527 36.25 1528 36.25 1529 36.25
+		 1530 36.25 1531 36.25 1532 36.25 1533 36.25 1534 36.25 1535 36.25 1536 36.25 1537 36.25
+		 1538 36.25 1539 36.25 1540 36.25 1541 36.25 1542 36.25 1543 36.25 1544 36.25 1545 36.25
+		 1546 36.25 1547 36.25;
 createNode animCurveTA -n "RingL2_rotateY";
-	rename -uid "73C9C5E8-45F4-1CCC-E349-7FB744C40030";
+	rename -uid "D6E1C26A-4CBB-E970-543B-4B8941197927";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -16801,7 +16762,7 @@ createNode animCurveTA -n "RingL2_rotateY";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -16810,19 +16771,19 @@ createNode animCurveTA -n "RingL2_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "RingL2_rotateZ";
-	rename -uid "AFF3589D-44F7-1597-4FF5-62B1CAB9CC4E";
+	rename -uid "567278F1-4192-8E00-20AE-B280177756A1";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -16919,7 +16880,7 @@ createNode animCurveTA -n "RingL2_rotateZ";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -16928,19 +16889,19 @@ createNode animCurveTA -n "RingL2_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "PinkyL1_rotateX";
-	rename -uid "516FDF96-4899-6D2A-ACCA-55985F609F7D";
+	rename -uid "355CFCC5-4025-CC7B-740C-8DAD2527E4B4";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 37.20000000000001 1 37.20000000000001 2 37.20000000000001
 		 3 37.20000000000001 4 37.20000000000001 5 37.20000000000001 6 37.20000000000001 7 37.20000000000001
 		 8 37.20000000000001 9 37.20000000000001 10 37.20000000000001 11 37.20000000000001
@@ -17216,7 +17177,7 @@ createNode animCurveTA -n "PinkyL1_rotateX";
 		 1314 84 1315 84 1316 84 1317 84 1318 84 1319 84 1320 84 1321 84 1322 84 1323 84 1324 84
 		 1325 84 1326 84 1327 84 1328 84 1329 84 1330 84 1331 84 1332 84 1333 84 1338 84 1339 84
 		 1340 84 1341 84 1342 84 1343 84 1344 84 1345 84;
-	setAttr ".ktv[1250:1449]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
+	setAttr ".ktv[1250:1439]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
 		 1353 84 1354 84 1355 84 1356 84 1357 84 1358 84 1359 84 1360 84 1361 84 1362 84 1363 84
 		 1364 84 1365 84 1366 84 1367 84 1368 84 1369 84 1370 84 1371 84 1372 84 1373 84 1374 84
 		 1375 84 1376 84 1377 84 1378 84 1379 84 1380 84 1381 84 1382 84 1383 84 1384 84 1385 84
@@ -17226,33 +17187,32 @@ createNode animCurveTA -n "PinkyL1_rotateX";
 		 1423 84 1424 84 1425 84 1426 84 1427 84 1428 84 1429 84 1430 84 1431 84 1432 84 1433 84
 		 1434 84 1435 84 1436 84 1437 84 1438 84 1439 84 1440 84 1441 84 1442 84 1443 84 1444 84
 		 1445 84 1446 84 1447 84 1448 84 1449 84 1450 84 1451 84 1452 84 1453 84 1454 84 1455 84
-		 1456 84 1457 84 1458 84 1459 84 1460 84 1461 84 1462 84 1463 84 1464 84 1465 84 1470 84
-		 1471 83.748203229904178 1472 80.929321289062486 1473 72.909053277969349 1474 60.599999999999994
-		 1475 48.290946722030647 1476 40.270678710937503 1477 37.451796770095825 1478 37.20000000000001
-		 1479 37.20000000000001 1480 37.20000000000001 1481 37.20000000000001 1482 37.20000000000001
-		 1483 37.20000000000001 1484 37.20000000000001 1485 37.20000000000001 1486 37.20000000000001
-		 1487 37.20000000000001 1488 37.20000000000001 1489 37.20000000000001 1490 37.20000000000001
-		 1491 37.20000000000001 1492 37.20000000000001 1493 37.20000000000001 1494 37.20000000000001
-		 1495 37.20000000000001 1496 37.20000000000001 1497 37.20000000000001 1498 37.20000000000001
-		 1499 37.20000000000001 1500 37.20000000000001 1501 37.20000000000001 1502 37.20000000000001
-		 1503 37.20000000000001 1504 37.20000000000001 1505 37.20000000000001 1506 37.20000000000001
-		 1507 37.20000000000001 1508 37.20000000000001 1509 37.20000000000001 1510 37.20000000000001
-		 1511 37.20000000000001 1516 84 1517 83.748203229904178 1518 80.929321289062486 1519 72.909053277969349
-		 1520 60.599999999999994 1521 48.290946722030647 1522 40.270678710937503 1523 37.451796770095825
-		 1524 37.20000000000001 1525 37.20000000000001 1526 37.20000000000001 1527 37.20000000000001
-		 1528 37.20000000000001 1529 37.20000000000001 1530 37.20000000000001 1531 37.20000000000001
-		 1532 37.20000000000001 1533 37.20000000000001 1534 37.20000000000001 1535 37.20000000000001
-		 1536 37.20000000000001 1537 37.20000000000001 1538 37.20000000000001 1539 37.20000000000001
-		 1540 37.20000000000001 1541 37.20000000000001 1542 37.20000000000001 1543 37.20000000000001
-		 1544 37.20000000000001 1545 37.20000000000001 1546 37.20000000000001 1547 37.20000000000001
-		 1548 37.20000000000001 1549 37.20000000000001 1550 37.20000000000001 1551 37.20000000000001
-		 1552 37.20000000000001 1553 37.20000000000001 1554 37.20000000000001 1555 37.20000000000001
-		 1556 37.20000000000001 1557 37.20000000000001;
+		 1460 84 1461 83.748203229904178 1462 80.929321289062486 1463 72.909053277969349 1464 60.599999999999994
+		 1465 48.290946722030647 1466 40.270678710937503 1467 37.451796770095825 1468 37.20000000000001
+		 1469 37.20000000000001 1470 37.20000000000001 1471 37.20000000000001 1472 37.20000000000001
+		 1473 37.20000000000001 1474 37.20000000000001 1475 37.20000000000001 1476 37.20000000000001
+		 1477 37.20000000000001 1478 37.20000000000001 1479 37.20000000000001 1480 37.20000000000001
+		 1481 37.20000000000001 1482 37.20000000000001 1483 37.20000000000001 1484 37.20000000000001
+		 1485 37.20000000000001 1486 37.20000000000001 1487 37.20000000000001 1488 37.20000000000001
+		 1489 37.20000000000001 1490 37.20000000000001 1491 37.20000000000001 1492 37.20000000000001
+		 1493 37.20000000000001 1494 37.20000000000001 1495 37.20000000000001 1496 37.20000000000001
+		 1497 37.20000000000001 1498 37.20000000000001 1499 37.20000000000001 1500 37.20000000000001
+		 1501 37.20000000000001 1506 84 1507 83.748203229904178 1508 80.929321289062486 1509 72.909053277969349
+		 1510 60.599999999999994 1511 48.290946722030647 1512 40.270678710937503 1513 37.451796770095825
+		 1514 37.20000000000001 1515 37.20000000000001 1516 37.20000000000001 1517 37.20000000000001
+		 1518 37.20000000000001 1519 37.20000000000001 1520 37.20000000000001 1521 37.20000000000001
+		 1522 37.20000000000001 1523 37.20000000000001 1524 37.20000000000001 1525 37.20000000000001
+		 1526 37.20000000000001 1527 37.20000000000001 1528 37.20000000000001 1529 37.20000000000001
+		 1530 37.20000000000001 1531 37.20000000000001 1532 37.20000000000001 1533 37.20000000000001
+		 1534 37.20000000000001 1535 37.20000000000001 1536 37.20000000000001 1537 37.20000000000001
+		 1538 37.20000000000001 1539 37.20000000000001 1540 37.20000000000001 1541 37.20000000000001
+		 1542 37.20000000000001 1543 37.20000000000001 1544 37.20000000000001 1545 37.20000000000001
+		 1546 37.20000000000001 1547 37.20000000000001;
 createNode animCurveTA -n "PinkyL1_rotateY";
-	rename -uid "F3E26629-4F48-31A1-E5AB-258C818F4FD0";
+	rename -uid "52EABDC7-43DF-8C04-F29B-0390FBD01C67";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 2.9250000000000003 1 2.9250000000000003 2 2.9250000000000003
 		 3 2.9250000000000003 4 2.9250000000000012 5 2.9250000000000012 6 2.9250000000000003
 		 7 2.9250000000000012 8 2.9250000000000003 9 2.9250000000000003 10 2.9250000000000003
@@ -17534,7 +17494,7 @@ createNode animCurveTA -n "PinkyL1_rotateY";
 		 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0
 		 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0
 		 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -17543,33 +17503,32 @@ createNode animCurveTA -n "PinkyL1_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 0.015737298130989178 1472 0.19191741943359372 1473 0.69318417012691513
-		 1474 1.4625 1475 2.2318158298730846 1476 2.7330825805664074 1477 2.9092627018690109
-		 1478 2.9250000000000003 1479 2.9250000000000003 1480 2.9250000000000003 1481 2.9250000000000003
-		 1482 2.9250000000000003 1483 2.9250000000000003 1484 2.9250000000000003 1485 2.9250000000000003
-		 1486 2.9250000000000003 1487 2.9250000000000003 1488 2.9250000000000003 1489 2.9250000000000003
-		 1490 2.9250000000000003 1491 2.9250000000000003 1492 2.9250000000000003 1493 2.9250000000000003
-		 1494 2.9250000000000003 1495 2.9250000000000003 1496 2.9250000000000003 1497 2.9250000000000003
-		 1498 2.9250000000000003 1499 2.9250000000000003 1500 2.9250000000000003 1501 2.9250000000000003
-		 1502 2.9250000000000003 1503 2.9250000000000003 1504 2.9250000000000003 1505 2.9250000000000003
-		 1506 2.9250000000000003 1507 2.9250000000000003 1508 2.9250000000000003 1509 2.9250000000000003
-		 1510 2.9250000000000003 1511 2.9250000000000003 1516 0 1517 0.015737298130989178
-		 1518 0.19191741943359372 1519 0.69318417012691513 1520 1.4625 1521 2.2318158298730846
-		 1522 2.7330825805664074 1523 2.9092627018690109 1524 2.9250000000000003 1525 2.9250000000000003
-		 1526 2.9250000000000003 1527 2.9250000000000003 1528 2.9250000000000003 1529 2.9250000000000003
-		 1530 2.9250000000000003 1531 2.9250000000000003 1532 2.9250000000000003 1533 2.9250000000000003
-		 1534 2.9250000000000003 1535 2.9250000000000003 1536 2.9250000000000003 1537 2.9250000000000003
-		 1538 2.9250000000000003 1539 2.9250000000000003 1540 2.9250000000000003 1541 2.9250000000000003
-		 1542 2.9250000000000003 1543 2.9250000000000003 1544 2.9250000000000003 1545 2.9250000000000003
-		 1546 2.9250000000000003 1547 2.9250000000000003 1548 2.9250000000000003 1549 2.9250000000000003
-		 1550 2.9250000000000003 1551 2.9250000000000003 1552 2.9250000000000003 1553 2.9250000000000003
-		 1554 2.9250000000000003 1555 2.9250000000000003 1556 2.9250000000000003 1557 2.9250000000000003;
+		 1454 0 1455 0 1460 0 1461 0.015737298130989178 1462 0.19191741943359372 1463 0.69318417012691513
+		 1464 1.4625 1465 2.2318158298730846 1466 2.7330825805664074 1467 2.9092627018690109
+		 1468 2.9250000000000003 1469 2.9250000000000003 1470 2.9250000000000003 1471 2.9250000000000003
+		 1472 2.9250000000000003 1473 2.9250000000000003 1474 2.9250000000000003 1475 2.9250000000000003
+		 1476 2.9250000000000003 1477 2.9250000000000003 1478 2.9250000000000003 1479 2.9250000000000003
+		 1480 2.9250000000000003 1481 2.9250000000000003 1482 2.9250000000000003 1483 2.9250000000000003
+		 1484 2.9250000000000003 1485 2.9250000000000003 1486 2.9250000000000003 1487 2.9250000000000003
+		 1488 2.9250000000000003 1489 2.9250000000000003 1490 2.9250000000000003 1491 2.9250000000000003
+		 1492 2.9250000000000003 1493 2.9250000000000003 1494 2.9250000000000003 1495 2.9250000000000003
+		 1496 2.9250000000000003 1497 2.9250000000000003 1498 2.9250000000000003 1499 2.9250000000000003
+		 1500 2.9250000000000003 1501 2.9250000000000003 1506 0 1507 0.015737298130989178
+		 1508 0.19191741943359372 1509 0.69318417012691513 1510 1.4625 1511 2.2318158298730846
+		 1512 2.7330825805664074 1513 2.9092627018690109 1514 2.9250000000000003 1515 2.9250000000000003
+		 1516 2.9250000000000003 1517 2.9250000000000003 1518 2.9250000000000003 1519 2.9250000000000003
+		 1520 2.9250000000000003 1521 2.9250000000000003 1522 2.9250000000000003 1523 2.9250000000000003
+		 1524 2.9250000000000003 1525 2.9250000000000003 1526 2.9250000000000003 1527 2.9250000000000003
+		 1528 2.9250000000000003 1529 2.9250000000000003 1530 2.9250000000000003 1531 2.9250000000000003
+		 1532 2.9250000000000003 1533 2.9250000000000003 1534 2.9250000000000003 1535 2.9250000000000003
+		 1536 2.9250000000000003 1537 2.9250000000000003 1538 2.9250000000000003 1539 2.9250000000000003
+		 1540 2.9250000000000003 1541 2.9250000000000003 1542 2.9250000000000003 1543 2.9250000000000003
+		 1544 2.9250000000000003 1545 2.9250000000000003 1546 2.9250000000000003 1547 2.9250000000000003;
 createNode animCurveTA -n "PinkyL1_rotateZ";
-	rename -uid "4FF67C2A-4FF6-F446-E096-0090DEF9B273";
+	rename -uid "DD8701D9-4FF5-B9B9-BC0F-EEABE609F5EE";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -9.9521992363137242e-17 1 -9.9521992363137242e-17
 		 2 -9.9521992363137242e-17 3 -9.9521992363137242e-17 4 0 5 0 6 -9.9521992363137242e-17
 		 7 0 8 -9.9521992363137242e-17 9 -9.9521992363137242e-17 10 -9.9521992363137242e-17
@@ -17837,7 +17796,7 @@ createNode animCurveTA -n "PinkyL1_rotateZ";
 		 1308 0 1309 0 1310 0 1311 0 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0
 		 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0
 		 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -17846,40 +17805,39 @@ createNode animCurveTA -n "PinkyL1_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 1.5530052741395243e-18 1472 -2.4848222844338548e-17 1473 4.9699804133124422e-17
-		 1474 9.9424722031654017e-17 1475 9.9467785487561433e-17 1476 9.9505520410684679e-17
-		 1477 -9.9520599423161441e-17 1478 -9.9521992363137242e-17 1479 -9.9521992363137242e-17
-		 1480 -9.9521992363137242e-17 1481 -9.9521992363137242e-17 1482 -9.9521992363137242e-17
-		 1483 -9.9521992363137242e-17 1484 -9.9521992363137242e-17 1485 -9.9521992363137242e-17
-		 1486 -9.9521992363137242e-17 1487 -9.9521992363137242e-17 1488 -9.9521992363137242e-17
-		 1489 -9.9521992363137242e-17 1490 -9.9521992363137242e-17 1491 -9.9521992363137242e-17
-		 1492 -9.9521992363137242e-17 1493 -9.9521992363137242e-17 1494 -9.9521992363137242e-17
-		 1495 -9.9521992363137242e-17 1496 -9.9521992363137242e-17 1497 -9.9521992363137242e-17
-		 1498 -9.9521992363137242e-17 1499 -9.9521992363137242e-17 1500 -9.9521992363137242e-17
-		 1501 -9.9521992363137242e-17 1502 -9.9521992363137242e-17 1503 -9.9521992363137242e-17
-		 1504 -9.9521992363137242e-17 1505 -9.9521992363137242e-17 1506 -9.9521992363137242e-17
-		 1507 -9.9521992363137242e-17 1508 -9.9521992363137242e-17 1509 -9.9521992363137242e-17
-		 1510 -9.9521992363137242e-17 1511 -9.9521992363137242e-17 1516 0 1517 1.5530052741395243e-18
-		 1518 -2.4848222844338548e-17 1519 4.9699804133124422e-17 1520 9.9424722031654017e-17
-		 1521 9.9467785487561433e-17 1522 9.9505520410684679e-17 1523 -9.9520599423161441e-17
-		 1524 -9.9521992363137242e-17 1525 -9.9521992363137242e-17 1526 -9.9521992363137242e-17
-		 1527 -9.9521992363137242e-17 1528 -9.9521992363137242e-17 1529 -9.9521992363137242e-17
-		 1530 -9.9521992363137242e-17 1531 -9.9521992363137242e-17 1532 -9.9521992363137242e-17
-		 1533 -9.9521992363137242e-17 1534 -9.9521992363137242e-17 1535 -9.9521992363137242e-17
-		 1536 -9.9521992363137242e-17 1537 -9.9521992363137242e-17 1538 -9.9521992363137242e-17
-		 1539 -9.9521992363137242e-17 1540 -9.9521992363137242e-17 1541 -9.9521992363137242e-17
-		 1542 -9.9521992363137242e-17 1543 -9.9521992363137242e-17 1544 -9.9521992363137242e-17
-		 1545 -9.9521992363137242e-17 1546 -9.9521992363137242e-17 1547 -9.9521992363137242e-17
-		 1548 -9.9521992363137242e-17 1549 -9.9521992363137242e-17 1550 -9.9521992363137242e-17
-		 1551 -9.9521992363137242e-17 1552 -9.9521992363137242e-17 1553 -9.9521992363137242e-17
-		 1554 -9.9521992363137242e-17 1555 -9.9521992363137242e-17 1556 -9.9521992363137242e-17
-		 1557 -9.9521992363137242e-17;
+		 1454 0 1455 0 1460 0 1461 1.5530052741395243e-18 1462 -2.4848222844338548e-17 1463 4.9699804133124422e-17
+		 1464 9.9424722031654017e-17 1465 9.9467785487561433e-17 1466 9.9505520410684679e-17
+		 1467 -9.9520599423161441e-17 1468 -9.9521992363137242e-17 1469 -9.9521992363137242e-17
+		 1470 -9.9521992363137242e-17 1471 -9.9521992363137242e-17 1472 -9.9521992363137242e-17
+		 1473 -9.9521992363137242e-17 1474 -9.9521992363137242e-17 1475 -9.9521992363137242e-17
+		 1476 -9.9521992363137242e-17 1477 -9.9521992363137242e-17 1478 -9.9521992363137242e-17
+		 1479 -9.9521992363137242e-17 1480 -9.9521992363137242e-17 1481 -9.9521992363137242e-17
+		 1482 -9.9521992363137242e-17 1483 -9.9521992363137242e-17 1484 -9.9521992363137242e-17
+		 1485 -9.9521992363137242e-17 1486 -9.9521992363137242e-17 1487 -9.9521992363137242e-17
+		 1488 -9.9521992363137242e-17 1489 -9.9521992363137242e-17 1490 -9.9521992363137242e-17
+		 1491 -9.9521992363137242e-17 1492 -9.9521992363137242e-17 1493 -9.9521992363137242e-17
+		 1494 -9.9521992363137242e-17 1495 -9.9521992363137242e-17 1496 -9.9521992363137242e-17
+		 1497 -9.9521992363137242e-17 1498 -9.9521992363137242e-17 1499 -9.9521992363137242e-17
+		 1500 -9.9521992363137242e-17 1501 -9.9521992363137242e-17 1506 0 1507 1.5530052741395243e-18
+		 1508 -2.4848222844338548e-17 1509 4.9699804133124422e-17 1510 9.9424722031654017e-17
+		 1511 9.9467785487561433e-17 1512 9.9505520410684679e-17 1513 -9.9520599423161441e-17
+		 1514 -9.9521992363137242e-17 1515 -9.9521992363137242e-17 1516 -9.9521992363137242e-17
+		 1517 -9.9521992363137242e-17 1518 -9.9521992363137242e-17 1519 -9.9521992363137242e-17
+		 1520 -9.9521992363137242e-17 1521 -9.9521992363137242e-17 1522 -9.9521992363137242e-17
+		 1523 -9.9521992363137242e-17 1524 -9.9521992363137242e-17 1525 -9.9521992363137242e-17
+		 1526 -9.9521992363137242e-17 1527 -9.9521992363137242e-17 1528 -9.9521992363137242e-17
+		 1529 -9.9521992363137242e-17 1530 -9.9521992363137242e-17 1531 -9.9521992363137242e-17
+		 1532 -9.9521992363137242e-17 1533 -9.9521992363137242e-17 1534 -9.9521992363137242e-17
+		 1535 -9.9521992363137242e-17 1536 -9.9521992363137242e-17 1537 -9.9521992363137242e-17
+		 1538 -9.9521992363137242e-17 1539 -9.9521992363137242e-17 1540 -9.9521992363137242e-17
+		 1541 -9.9521992363137242e-17 1542 -9.9521992363137242e-17 1543 -9.9521992363137242e-17
+		 1544 -9.9521992363137242e-17 1545 -9.9521992363137242e-17 1546 -9.9521992363137242e-17
+		 1547 -9.9521992363137242e-17;
 createNode animCurveTA -n "PinkyL2_rotateX";
-	rename -uid "187AA6FF-4979-A8E9-5A57-0F9F282B41E7";
+	rename -uid "BE848EC6-4D3C-CF0A-0755-0DB6C3FFDEF3";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 36.25 1 36.25 2 36.25 3 36.25 4 36.25 5 36.25 6 36.25
 		 7 36.25 8 36.25 9 36.25 10 36.25 11 36.25 12 36.25 13 36.25 14 36.25 15 36.25 16 36.25
 		 17 36.25 18 36.25 19 36.25 20 36.25 21 36.25 22 36.25 23 36.25 24 36.25 25 36.25
@@ -18060,7 +18018,7 @@ createNode animCurveTA -n "PinkyL2_rotateX";
 		 1317 85 1318 85 1319 85 1320 85 1321 85 1322 85 1323 85 1324 85 1325 85 1326 85 1327 85
 		 1328 85 1329 85 1330 85 1331 85 1332 85 1333 85 1338 85 1339 85 1340 85 1341 85 1342 85
 		 1343 85 1344 85 1345 85;
-	setAttr ".ktv[1250:1449]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
+	setAttr ".ktv[1250:1439]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
 		 1353 85 1354 85 1355 85 1356 85 1357 85 1358 85 1359 85 1360 85 1361 85 1362 85 1363 85
 		 1364 85 1365 85 1366 85 1367 85 1368 85 1369 85 1370 85 1371 85 1372 85 1373 85 1374 85
 		 1375 85 1376 85 1377 85 1378 85 1379 85 1380 85 1381 85 1382 85 1383 85 1384 85 1385 85
@@ -18070,25 +18028,24 @@ createNode animCurveTA -n "PinkyL2_rotateX";
 		 1423 85 1424 85 1425 85 1426 85 1427 85 1428 85 1429 85 1430 85 1431 85 1432 85 1433 85
 		 1434 85 1435 85 1436 85 1437 85 1438 85 1439 85 1440 85 1441 85 1442 85 1443 85 1444 85
 		 1445 85 1446 85 1447 85 1448 85 1449 85 1450 85 1451 85 1452 85 1453 85 1454 85 1455 85
-		 1456 85 1457 85 1458 85 1459 85 1460 85 1461 85 1462 85 1463 85 1464 85 1465 85 1470 85
-		 1471 84.737711697816849 1472 81.801376342773438 1473 73.44693049788475 1474 60.625000000000007
-		 1475 47.80306950211525 1476 39.448623657226562 1477 36.512288302183151 1478 36.25
-		 1479 36.25 1480 36.25 1481 36.25 1482 36.25 1483 36.25 1484 36.25 1485 36.25 1486 36.25
-		 1487 36.25 1488 36.25 1489 36.25 1490 36.25 1491 36.25 1492 36.25 1493 36.25 1494 36.25
-		 1495 36.25 1496 36.25 1497 36.25 1498 36.25 1499 36.25 1500 36.25 1501 36.25 1502 36.25
-		 1503 36.25 1504 36.25 1505 36.25 1506 36.25 1507 36.25 1508 36.25 1509 36.25 1510 36.25
-		 1511 36.25 1516 85 1517 84.737711697816849 1518 81.801376342773438 1519 73.44693049788475
-		 1520 60.625000000000007 1521 47.80306950211525 1522 39.448623657226562 1523 36.512288302183151
-		 1524 36.25 1525 36.25 1526 36.25 1527 36.25 1528 36.25 1529 36.25 1530 36.25 1531 36.25
-		 1532 36.25 1533 36.25 1534 36.25 1535 36.25 1536 36.25 1537 36.25 1538 36.25 1539 36.25
-		 1540 36.25 1541 36.25 1542 36.25 1543 36.25 1544 36.25 1545 36.25 1546 36.25 1547 36.25
-		 1548 36.25 1549 36.25 1550 36.25 1551 36.25 1552 36.25 1553 36.25 1554 36.25 1555 36.25
-		 1556 36.25 1557 36.25;
+		 1460 85 1461 84.737711697816849 1462 81.801376342773438 1463 73.44693049788475 1464 60.625000000000007
+		 1465 47.80306950211525 1466 39.448623657226562 1467 36.512288302183151 1468 36.25
+		 1469 36.25 1470 36.25 1471 36.25 1472 36.25 1473 36.25 1474 36.25 1475 36.25 1476 36.25
+		 1477 36.25 1478 36.25 1479 36.25 1480 36.25 1481 36.25 1482 36.25 1483 36.25 1484 36.25
+		 1485 36.25 1486 36.25 1487 36.25 1488 36.25 1489 36.25 1490 36.25 1491 36.25 1492 36.25
+		 1493 36.25 1494 36.25 1495 36.25 1496 36.25 1497 36.25 1498 36.25 1499 36.25 1500 36.25
+		 1501 36.25 1506 85 1507 84.737711697816849 1508 81.801376342773438 1509 73.44693049788475
+		 1510 60.625000000000007 1511 47.80306950211525 1512 39.448623657226562 1513 36.512288302183151
+		 1514 36.25 1515 36.25 1516 36.25 1517 36.25 1518 36.25 1519 36.25 1520 36.25 1521 36.25
+		 1522 36.25 1523 36.25 1524 36.25 1525 36.25 1526 36.25 1527 36.25 1528 36.25 1529 36.25
+		 1530 36.25 1531 36.25 1532 36.25 1533 36.25 1534 36.25 1535 36.25 1536 36.25 1537 36.25
+		 1538 36.25 1539 36.25 1540 36.25 1541 36.25 1542 36.25 1543 36.25 1544 36.25 1545 36.25
+		 1546 36.25 1547 36.25;
 createNode animCurveTA -n "PinkyL2_rotateY";
-	rename -uid "991560C5-46BA-191E-B8F1-D792E0DEBED2";
+	rename -uid "5C54292C-46FB-C0AA-19F1-43A5BCC4869C";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -18185,7 +18142,7 @@ createNode animCurveTA -n "PinkyL2_rotateY";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -18194,19 +18151,19 @@ createNode animCurveTA -n "PinkyL2_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "PinkyL2_rotateZ";
-	rename -uid "15A132BA-499F-D6A7-602C-D5965570AC7F";
+	rename -uid "D82BCA7C-4C8E-D2A6-D021-42BD99802861";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -18303,7 +18260,7 @@ createNode animCurveTA -n "PinkyL2_rotateZ";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -18312,19 +18269,19 @@ createNode animCurveTA -n "PinkyL2_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "ThumbL1_rotateX";
-	rename -uid "74A7B4CF-4EEC-3CFA-9190-FE964E8A8C06";
+	rename -uid "F1196EFF-40E0-B89D-334E-029DE22F713C";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 17.700000000000003 1 17.700000000000003 2 17.700000000000003
 		 3 17.700000000000003 4 17.700000000000003 5 17.700000000000003 6 17.700000000000003
 		 7 17.700000000000003 8 17.700000000000003 9 17.700000000000003 10 17.700000000000003
@@ -18595,7 +18552,7 @@ createNode animCurveTA -n "ThumbL1_rotateX";
 		 1331 31.999999999999993 1332 31.999999999999993 1333 31.999999999999993 1338 31.999999999999993
 		 1339 31.999999999999993 1340 31.999999999999993 1341 31.999999999999993 1342 31.999999999999993
 		 1343 31.999999999999993 1344 31.999999999999993 1345 31.999999999999993;
-	setAttr ".ktv[1250:1449]" 1346 31.999999999999993 1347 31.999999999999993 1348 31.999999999999993
+	setAttr ".ktv[1250:1439]" 1346 31.999999999999993 1347 31.999999999999993 1348 31.999999999999993
 		 1349 31.999999999999993 1350 31.999999999999993 1351 31.999999999999993 1352 31.999999999999993
 		 1353 31.999999999999993 1354 31.999999999999993 1355 31.999999999999993 1356 31.999999999999993
 		 1357 31.999999999999993 1358 31.999999999999993 1359 31.999999999999993 1360 31.999999999999993
@@ -18621,36 +18578,33 @@ createNode animCurveTA -n "ThumbL1_rotateX";
 		 1441 31.999999999999993 1442 31.999999999999993 1443 31.999999999999993 1444 31.999999999999993
 		 1445 31.999999999999993 1446 31.999999999999993 1447 31.999999999999993 1448 31.999999999999993
 		 1449 31.999999999999993 1450 31.999999999999993 1451 31.999999999999993 1452 31.999999999999993
-		 1453 31.999999999999993 1454 31.999999999999993 1455 31.999999999999993 1456 31.999999999999993
-		 1457 31.999999999999993 1458 31.999999999999993 1459 31.999999999999993 1460 31.999999999999993
-		 1461 31.999999999999993 1462 31.999999999999993 1463 31.999999999999993 1464 31.999999999999993
-		 1465 31.999999999999993 1470 31.999999999999993 1471 31.923062098026275 1472 31.061737060546871
-		 1473 28.611099612712867 1474 24.850000000000005 1475 21.088900387287143 1476 18.638262939453128
-		 1477 17.776937901973728 1478 17.700000000000003 1479 17.700000000000003 1480 17.700000000000003
+		 1453 31.999999999999993 1454 31.999999999999993 1455 31.999999999999993 1460 31.999999999999993
+		 1461 31.923062098026275 1462 31.061737060546871 1463 28.611099612712867 1464 24.850000000000005
+		 1465 21.088900387287143 1466 18.638262939453128 1467 17.776937901973728 1468 17.700000000000003
+		 1469 17.700000000000003 1470 17.700000000000003 1471 17.700000000000003 1472 17.700000000000003
+		 1473 17.700000000000003 1474 17.700000000000003 1475 17.700000000000003 1476 17.700000000000003
+		 1477 17.700000000000003 1478 17.700000000000003 1479 17.700000000000003 1480 17.700000000000003
 		 1481 17.700000000000003 1482 17.700000000000003 1483 17.700000000000003 1484 17.700000000000003
 		 1485 17.700000000000003 1486 17.700000000000003 1487 17.700000000000003 1488 17.700000000000003
 		 1489 17.700000000000003 1490 17.700000000000003 1491 17.700000000000003 1492 17.700000000000003
 		 1493 17.700000000000003 1494 17.700000000000003 1495 17.700000000000003 1496 17.700000000000003
 		 1497 17.700000000000003 1498 17.700000000000003 1499 17.700000000000003 1500 17.700000000000003
-		 1501 17.700000000000003 1502 17.700000000000003 1503 17.700000000000003 1504 17.700000000000003
-		 1505 17.700000000000003 1506 17.700000000000003 1507 17.700000000000003 1508 17.700000000000003
-		 1509 17.700000000000003 1510 17.700000000000003 1511 17.700000000000003 1516 31.999999999999993
-		 1517 31.923062098026275 1518 31.061737060546871 1519 28.611099612712867 1520 24.850000000000005
-		 1521 21.088900387287143 1522 18.638262939453128 1523 17.776937901973728 1524 17.700000000000003
+		 1501 17.700000000000003 1506 31.999999999999993 1507 31.923062098026275 1508 31.061737060546871
+		 1509 28.611099612712867 1510 24.850000000000005 1511 21.088900387287143 1512 18.638262939453128
+		 1513 17.776937901973728 1514 17.700000000000003 1515 17.700000000000003 1516 17.700000000000003
+		 1517 17.700000000000003 1518 17.700000000000003 1519 17.700000000000003 1520 17.700000000000003
+		 1521 17.700000000000003 1522 17.700000000000003 1523 17.700000000000003 1524 17.700000000000003
 		 1525 17.700000000000003 1526 17.700000000000003 1527 17.700000000000003 1528 17.700000000000003
 		 1529 17.700000000000003 1530 17.700000000000003 1531 17.700000000000003 1532 17.700000000000003
 		 1533 17.700000000000003 1534 17.700000000000003 1535 17.700000000000003 1536 17.700000000000003
 		 1537 17.700000000000003 1538 17.700000000000003 1539 17.700000000000003 1540 17.700000000000003
 		 1541 17.700000000000003 1542 17.700000000000003 1543 17.700000000000003 1544 17.700000000000003
-		 1545 17.700000000000003 1546 17.700000000000003 1547 17.700000000000003 1548 17.700000000000003
-		 1549 17.700000000000003 1550 17.700000000000003 1551 17.700000000000003 1552 17.700000000000003
-		 1553 17.700000000000003 1554 17.700000000000003 1555 17.700000000000003 1556 17.700000000000003
-		 1557 17.700000000000003;
+		 1545 17.700000000000003 1546 17.700000000000003 1547 17.700000000000003;
 createNode animCurveTA -n "ThumbL1_rotateY";
-	rename -uid "912D13F4-4CE8-125F-B113-F888D3B9D713";
+	rename -uid "611C893C-4979-AAD8-6B82-5AAE9BB0283F";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 18.499999999999996 1 18.499999999999996 2 18.499999999999996
 		 3 18.499999999999996 4 18.499999999999996 5 18.499999999999996 6 18.499999999999996
 		 7 18.499999999999996 8 18.499999999999996 9 18.499999999999996 10 18.499999999999996
@@ -18916,7 +18870,7 @@ createNode animCurveTA -n "ThumbL1_rotateY";
 		 1317 38 1318 38 1319 38 1320 38 1321 38 1322 38 1323 38 1324 38 1325 38 1326 38 1327 38
 		 1328 38 1329 38 1330 38 1331 38 1332 38 1333 38 1338 38 1339 38 1340 38 1341 38 1342 38
 		 1343 38 1344 38 1345 38;
-	setAttr ".ktv[1250:1449]" 1346 38 1347 38 1348 38 1349 38 1350 38 1351 38 1352 38
+	setAttr ".ktv[1250:1439]" 1346 38 1347 38 1348 38 1349 38 1350 38 1351 38 1352 38
 		 1353 38 1354 38 1355 38 1356 38 1357 38 1358 38 1359 38 1360 38 1361 38 1362 38 1363 38
 		 1364 38 1365 38 1366 38 1367 38 1368 38 1369 38 1370 38 1371 38 1372 38 1373 38 1374 38
 		 1375 38 1376 38 1377 38 1378 38 1379 38 1380 38 1381 38 1382 38 1383 38 1384 38 1385 38
@@ -18926,33 +18880,32 @@ createNode animCurveTA -n "ThumbL1_rotateY";
 		 1423 38 1424 38 1425 38 1426 38 1427 38 1428 38 1429 38 1430 38 1431 38 1432 38 1433 38
 		 1434 38 1435 38 1436 38 1437 38 1438 38 1439 38 1440 38 1441 38 1442 38 1443 38 1444 38
 		 1445 38 1446 38 1447 38 1448 38 1449 38 1450 38 1451 38 1452 38 1453 38 1454 38 1455 38
-		 1456 38 1457 38 1458 38 1459 38 1460 38 1461 38 1462 38 1463 38 1464 38 1465 38 1470 38
-		 1471 37.89508467912674 1472 36.720550537109375 1473 33.378772199153893 1474 28.25
-		 1475 23.121227800846107 1476 19.779449462890621 1477 18.604915320873264 1478 18.499999999999996
-		 1479 18.499999999999996 1480 18.499999999999996 1481 18.499999999999996 1482 18.499999999999996
-		 1483 18.499999999999996 1484 18.499999999999996 1485 18.499999999999996 1486 18.499999999999996
-		 1487 18.499999999999996 1488 18.499999999999996 1489 18.499999999999996 1490 18.499999999999996
-		 1491 18.499999999999996 1492 18.499999999999996 1493 18.499999999999996 1494 18.499999999999996
-		 1495 18.499999999999996 1496 18.499999999999996 1497 18.499999999999996 1498 18.499999999999996
-		 1499 18.499999999999996 1500 18.499999999999996 1501 18.499999999999996 1502 18.499999999999996
-		 1503 18.499999999999996 1504 18.499999999999996 1505 18.499999999999996 1506 18.499999999999996
-		 1507 18.499999999999996 1508 18.499999999999996 1509 18.499999999999996 1510 18.499999999999996
-		 1511 18.499999999999996 1516 38 1517 37.89508467912674 1518 36.720550537109375 1519 33.378772199153893
-		 1520 28.25 1521 23.121227800846107 1522 19.779449462890621 1523 18.604915320873264
-		 1524 18.499999999999996 1525 18.499999999999996 1526 18.499999999999996 1527 18.499999999999996
-		 1528 18.499999999999996 1529 18.499999999999996 1530 18.499999999999996 1531 18.499999999999996
-		 1532 18.499999999999996 1533 18.499999999999996 1534 18.499999999999996 1535 18.499999999999996
-		 1536 18.499999999999996 1537 18.499999999999996 1538 18.499999999999996 1539 18.499999999999996
-		 1540 18.499999999999996 1541 18.499999999999996 1542 18.499999999999996 1543 18.499999999999996
-		 1544 18.499999999999996 1545 18.499999999999996 1546 18.499999999999996 1547 18.499999999999996
-		 1548 18.499999999999996 1549 18.499999999999996 1550 18.499999999999996 1551 18.499999999999996
-		 1552 18.499999999999996 1553 18.499999999999996 1554 18.499999999999996 1555 18.499999999999996
-		 1556 18.499999999999996 1557 18.499999999999996;
+		 1460 38 1461 37.89508467912674 1462 36.720550537109375 1463 33.378772199153893 1464 28.25
+		 1465 23.121227800846107 1466 19.779449462890621 1467 18.604915320873264 1468 18.499999999999996
+		 1469 18.499999999999996 1470 18.499999999999996 1471 18.499999999999996 1472 18.499999999999996
+		 1473 18.499999999999996 1474 18.499999999999996 1475 18.499999999999996 1476 18.499999999999996
+		 1477 18.499999999999996 1478 18.499999999999996 1479 18.499999999999996 1480 18.499999999999996
+		 1481 18.499999999999996 1482 18.499999999999996 1483 18.499999999999996 1484 18.499999999999996
+		 1485 18.499999999999996 1486 18.499999999999996 1487 18.499999999999996 1488 18.499999999999996
+		 1489 18.499999999999996 1490 18.499999999999996 1491 18.499999999999996 1492 18.499999999999996
+		 1493 18.499999999999996 1494 18.499999999999996 1495 18.499999999999996 1496 18.499999999999996
+		 1497 18.499999999999996 1498 18.499999999999996 1499 18.499999999999996 1500 18.499999999999996
+		 1501 18.499999999999996 1506 38 1507 37.89508467912674 1508 36.720550537109375 1509 33.378772199153893
+		 1510 28.25 1511 23.121227800846107 1512 19.779449462890621 1513 18.604915320873264
+		 1514 18.499999999999996 1515 18.499999999999996 1516 18.499999999999996 1517 18.499999999999996
+		 1518 18.499999999999996 1519 18.499999999999996 1520 18.499999999999996 1521 18.499999999999996
+		 1522 18.499999999999996 1523 18.499999999999996 1524 18.499999999999996 1525 18.499999999999996
+		 1526 18.499999999999996 1527 18.499999999999996 1528 18.499999999999996 1529 18.499999999999996
+		 1530 18.499999999999996 1531 18.499999999999996 1532 18.499999999999996 1533 18.499999999999996
+		 1534 18.499999999999996 1535 18.499999999999996 1536 18.499999999999996 1537 18.499999999999996
+		 1538 18.499999999999996 1539 18.499999999999996 1540 18.499999999999996 1541 18.499999999999996
+		 1542 18.499999999999996 1543 18.499999999999996 1544 18.499999999999996 1545 18.499999999999996
+		 1546 18.499999999999996 1547 18.499999999999996;
 createNode animCurveTA -n "ThumbL1_rotateZ";
-	rename -uid "47D94CD4-4204-7424-CC52-44804CCCBD89";
+	rename -uid "3378A276-4403-BFB2-2BED-E2852A32638F";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -3.5000000000000018 1 -3.5000000000000018 2 -3.5000000000000018
 		 3 -3.5000000000000018 4 -3.4999999999999996 5 -3.4999999999999996 6 -3.5000000000000018
 		 7 -3.4999999999999996 8 -3.5000000000000018 9 -3.5000000000000018 10 -3.5000000000000018
@@ -19233,7 +19186,7 @@ createNode animCurveTA -n "ThumbL1_rotateZ";
 		 1320 -10 1321 -10 1322 -10 1323 -10 1324 -10 1325 -10 1326 -10 1327 -10 1328 -10
 		 1329 -10 1330 -10 1331 -10 1332 -10 1333 -10 1338 -10 1339 -10 1340 -10 1341 -10
 		 1342 -10 1343 -10 1344 -10 1345 -10;
-	setAttr ".ktv[1250:1449]" 1346 -10 1347 -10 1348 -10 1349 -10 1350 -10 1351 -10
+	setAttr ".ktv[1250:1439]" 1346 -10 1347 -10 1348 -10 1349 -10 1350 -10 1351 -10
 		 1352 -10 1353 -10 1354 -10 1355 -10 1356 -10 1357 -10 1358 -10 1359 -10 1360 -10
 		 1361 -10 1362 -10 1363 -10 1364 -10 1365 -10 1366 -10 1367 -10 1368 -10 1369 -10
 		 1370 -10 1371 -10 1372 -10 1373 -10 1374 -10 1375 -10 1376 -10 1377 -10 1378 -10
@@ -19245,33 +19198,32 @@ createNode animCurveTA -n "ThumbL1_rotateZ";
 		 1428 -10 1429 -10 1430 -10 1431 -10 1432 -10 1433 -10 1434 -10 1435 -10 1436 -10
 		 1437 -10 1438 -10 1439 -10 1440 -10 1441 -10 1442 -10 1443 -10 1444 -10 1445 -10
 		 1446 -10 1447 -10 1448 -10 1449 -10 1450 -10 1451 -10 1452 -10 1453 -10 1454 -10
-		 1455 -10 1456 -10 1457 -10 1458 -10 1459 -10 1460 -10 1461 -10 1462 -10 1463 -10
-		 1464 -10 1465 -10 1470 -10 1471 -9.9650282263755781 1472 -9.5735168457031268 1473 -8.4595907330512983
-		 1474 -6.75 1475 -5.0404092669487008 1476 -3.9264831542968741 1477 -3.5349717736244197
-		 1478 -3.5000000000000018 1479 -3.5000000000000018 1480 -3.5000000000000018 1481 -3.5000000000000018
-		 1482 -3.5000000000000018 1483 -3.5000000000000018 1484 -3.5000000000000018 1485 -3.5000000000000018
-		 1486 -3.5000000000000018 1487 -3.5000000000000018 1488 -3.5000000000000018 1489 -3.5000000000000018
-		 1490 -3.5000000000000018 1491 -3.5000000000000018 1492 -3.5000000000000018 1493 -3.5000000000000018
-		 1494 -3.5000000000000018 1495 -3.5000000000000018 1496 -3.5000000000000018 1497 -3.5000000000000018
-		 1498 -3.5000000000000018 1499 -3.5000000000000018 1500 -3.5000000000000018 1501 -3.5000000000000018
-		 1502 -3.5000000000000018 1503 -3.5000000000000018 1504 -3.5000000000000018 1505 -3.5000000000000018
-		 1506 -3.5000000000000018 1507 -3.5000000000000018 1508 -3.5000000000000018 1509 -3.5000000000000018
-		 1510 -3.5000000000000018 1511 -3.5000000000000018 1516 -10 1517 -9.9650282263755781
-		 1518 -9.5735168457031268 1519 -8.4595907330512983 1520 -6.75 1521 -5.0404092669487008
-		 1522 -3.9264831542968741 1523 -3.5349717736244197 1524 -3.5000000000000018 1525 -3.5000000000000018
-		 1526 -3.5000000000000018 1527 -3.5000000000000018 1528 -3.5000000000000018 1529 -3.5000000000000018
-		 1530 -3.5000000000000018 1531 -3.5000000000000018 1532 -3.5000000000000018 1533 -3.5000000000000018
-		 1534 -3.5000000000000018 1535 -3.5000000000000018 1536 -3.5000000000000018 1537 -3.5000000000000018
-		 1538 -3.5000000000000018 1539 -3.5000000000000018 1540 -3.5000000000000018 1541 -3.5000000000000018
-		 1542 -3.5000000000000018 1543 -3.5000000000000018 1544 -3.5000000000000018 1545 -3.5000000000000018
-		 1546 -3.5000000000000018 1547 -3.5000000000000018 1548 -3.5000000000000018 1549 -3.5000000000000018
-		 1550 -3.5000000000000018 1551 -3.5000000000000018 1552 -3.5000000000000018 1553 -3.5000000000000018
-		 1554 -3.5000000000000018 1555 -3.5000000000000018 1556 -3.5000000000000018 1557 -3.5000000000000018;
+		 1455 -10 1460 -10 1461 -9.9650282263755781 1462 -9.5735168457031268 1463 -8.4595907330512983
+		 1464 -6.75 1465 -5.0404092669487008 1466 -3.9264831542968741 1467 -3.5349717736244197
+		 1468 -3.5000000000000018 1469 -3.5000000000000018 1470 -3.5000000000000018 1471 -3.5000000000000018
+		 1472 -3.5000000000000018 1473 -3.5000000000000018 1474 -3.5000000000000018 1475 -3.5000000000000018
+		 1476 -3.5000000000000018 1477 -3.5000000000000018 1478 -3.5000000000000018 1479 -3.5000000000000018
+		 1480 -3.5000000000000018 1481 -3.5000000000000018 1482 -3.5000000000000018 1483 -3.5000000000000018
+		 1484 -3.5000000000000018 1485 -3.5000000000000018 1486 -3.5000000000000018 1487 -3.5000000000000018
+		 1488 -3.5000000000000018 1489 -3.5000000000000018 1490 -3.5000000000000018 1491 -3.5000000000000018
+		 1492 -3.5000000000000018 1493 -3.5000000000000018 1494 -3.5000000000000018 1495 -3.5000000000000018
+		 1496 -3.5000000000000018 1497 -3.5000000000000018 1498 -3.5000000000000018 1499 -3.5000000000000018
+		 1500 -3.5000000000000018 1501 -3.5000000000000018 1506 -10 1507 -9.9650282263755781
+		 1508 -9.5735168457031268 1509 -8.4595907330512983 1510 -6.75 1511 -5.0404092669487008
+		 1512 -3.9264831542968741 1513 -3.5349717736244197 1514 -3.5000000000000018 1515 -3.5000000000000018
+		 1516 -3.5000000000000018 1517 -3.5000000000000018 1518 -3.5000000000000018 1519 -3.5000000000000018
+		 1520 -3.5000000000000018 1521 -3.5000000000000018 1522 -3.5000000000000018 1523 -3.5000000000000018
+		 1524 -3.5000000000000018 1525 -3.5000000000000018 1526 -3.5000000000000018 1527 -3.5000000000000018
+		 1528 -3.5000000000000018 1529 -3.5000000000000018 1530 -3.5000000000000018 1531 -3.5000000000000018
+		 1532 -3.5000000000000018 1533 -3.5000000000000018 1534 -3.5000000000000018 1535 -3.5000000000000018
+		 1536 -3.5000000000000018 1537 -3.5000000000000018 1538 -3.5000000000000018 1539 -3.5000000000000018
+		 1540 -3.5000000000000018 1541 -3.5000000000000018 1542 -3.5000000000000018 1543 -3.5000000000000018
+		 1544 -3.5000000000000018 1545 -3.5000000000000018 1546 -3.5000000000000018 1547 -3.5000000000000018;
 createNode animCurveTA -n "ThumbL2_rotateX";
-	rename -uid "8701D5B9-4D44-2EF3-00ED-15B0D09ECF37";
+	rename -uid "687801AD-45B6-8879-9A9E-CFBCEE1E8529";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 22 1 22 2 22 3 22 4 21.999999999999996 5 21.999999999999996
 		 6 22 7 21.999999999999996 8 22 9 22 10 22 11 21.999999999999996 12 22 13 21.999999999999996
 		 14 22 15 22 16 22 17 22 18 22 19 22 20 22 21 22 22 22 23 22 24 22 25 22 26 22 27 22
@@ -19476,7 +19428,7 @@ createNode animCurveTA -n "ThumbL2_rotateX";
 		 1331 48.000000000000007 1332 48.000000000000007 1333 48.000000000000007 1338 48.000000000000007
 		 1339 48.000000000000007 1340 48.000000000000007 1341 48.000000000000007 1342 48.000000000000007
 		 1343 48.000000000000007 1344 48.000000000000007 1345 48.000000000000007;
-	setAttr ".ktv[1250:1449]" 1346 48.000000000000007 1347 48.000000000000007 1348 48.000000000000007
+	setAttr ".ktv[1250:1439]" 1346 48.000000000000007 1347 48.000000000000007 1348 48.000000000000007
 		 1349 48.000000000000007 1350 48.000000000000007 1351 48.000000000000007 1352 48.000000000000007
 		 1353 48.000000000000007 1354 48.000000000000007 1355 48.000000000000007 1356 48.000000000000007
 		 1357 48.000000000000007 1358 48.000000000000007 1359 48.000000000000007 1360 48.000000000000007
@@ -19502,24 +19454,22 @@ createNode animCurveTA -n "ThumbL2_rotateX";
 		 1441 48.000000000000007 1442 48.000000000000007 1443 48.000000000000007 1444 48.000000000000007
 		 1445 48.000000000000007 1446 48.000000000000007 1447 48.000000000000007 1448 48.000000000000007
 		 1449 48.000000000000007 1450 48.000000000000007 1451 48.000000000000007 1452 48.000000000000007
-		 1453 48.000000000000007 1454 48.000000000000007 1455 48.000000000000007 1456 48.000000000000007
-		 1457 48.000000000000007 1458 48.000000000000007 1459 48.000000000000007 1460 48.000000000000007
-		 1461 48.000000000000007 1462 48.000000000000007 1463 48.000000000000007 1464 48.000000000000007
-		 1465 48.000000000000007 1470 48.000000000000007 1471 47.860112905502319 1472 46.2940673828125
-		 1473 41.8383629322052 1474 35 1475 28.1616370677948 1476 23.7059326171875 1477 22.139887094497684
-		 1478 22 1479 22 1480 22 1481 22 1482 22 1483 22 1484 22 1485 22 1486 22 1487 22 1488 22
-		 1489 22 1490 22 1491 22 1492 22 1493 22 1494 22 1495 22 1496 22 1497 22 1498 22 1499 22
-		 1500 22 1501 22 1502 22 1503 22 1504 22 1505 22 1506 22 1507 22 1508 22 1509 22 1510 22
-		 1511 22 1516 48.000000000000007 1517 47.860112905502319 1518 46.2940673828125 1519 41.8383629322052
-		 1520 35 1521 28.1616370677948 1522 23.7059326171875 1523 22.139887094497684 1524 22
-		 1525 22 1526 22 1527 22 1528 22 1529 22 1530 22 1531 22 1532 22 1533 22 1534 22 1535 22
-		 1536 22 1537 22 1538 22 1539 22 1540 22 1541 22 1542 22 1543 22 1544 22 1545 22 1546 22
-		 1547 22 1548 22 1549 22 1550 22 1551 22 1552 22 1553 22 1554 22 1555 22 1556 22 1557 22;
+		 1453 48.000000000000007 1454 48.000000000000007 1455 48.000000000000007 1460 48.000000000000007
+		 1461 47.860112905502319 1462 46.2940673828125 1463 41.8383629322052 1464 35 1465 28.1616370677948
+		 1466 23.7059326171875 1467 22.139887094497684 1468 22 1469 22 1470 22 1471 22 1472 22
+		 1473 22 1474 22 1475 22 1476 22 1477 22 1478 22 1479 22 1480 22 1481 22 1482 22 1483 22
+		 1484 22 1485 22 1486 22 1487 22 1488 22 1489 22 1490 22 1491 22 1492 22 1493 22 1494 22
+		 1495 22 1496 22 1497 22 1498 22 1499 22 1500 22 1501 22 1506 48.000000000000007 1507 47.860112905502319
+		 1508 46.2940673828125 1509 41.8383629322052 1510 35 1511 28.1616370677948 1512 23.7059326171875
+		 1513 22.139887094497684 1514 22 1515 22 1516 22 1517 22 1518 22 1519 22 1520 22 1521 22
+		 1522 22 1523 22 1524 22 1525 22 1526 22 1527 22 1528 22 1529 22 1530 22 1531 22 1532 22
+		 1533 22 1534 22 1535 22 1536 22 1537 22 1538 22 1539 22 1540 22 1541 22 1542 22 1543 22
+		 1544 22 1545 22 1546 22 1547 22;
 createNode animCurveTA -n "ThumbL2_rotateY";
-	rename -uid "7FB05104-4083-1FFB-67A9-919495C24679";
+	rename -uid "55B4B887-46C3-EDBE-D5D9-70BC4DA54523";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -19616,7 +19566,7 @@ createNode animCurveTA -n "ThumbL2_rotateY";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -19625,19 +19575,19 @@ createNode animCurveTA -n "ThumbL2_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "ThumbL2_rotateZ";
-	rename -uid "9C2F2B68-4973-8A68-B3FB-DB8836BFB4BD";
+	rename -uid "CB1D65D0-4EE1-5F0C-083E-E38DBAF27599";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -19734,7 +19684,7 @@ createNode animCurveTA -n "ThumbL2_rotateZ";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -19743,19 +19693,19 @@ createNode animCurveTA -n "ThumbL2_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "ShoulderR_rotateX";
-	rename -uid "92027995-490B-E5DD-5A6F-69AA3620B873";
+	rename -uid "989AD2D5-471B-F192-E521-839836E2CE5E";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 10.39155213415663 1 10.365824553849363 2 10.341194248400475
 		 3 10.317784049090927 4 10.295710837568739 5 10.275084921668835 6 10.256009444489829
 		 7 10.238579830631156 8 10.222883273266879 9 10.208998265469335 10 10.196994178900228
@@ -20062,71 +20012,68 @@ createNode animCurveTA -n "ShoulderR_rotateX";
 		 1291 -0.082306165127321446 1292 -0.11134572510990785 1293 -0.13992995195147065 1294 -0.16773274553654322
 		 1299 -0.16773274553654322 1300 -0.056404448915309942 1301 0.25735060054885023 1302 0.68799806090385152
 		 1303 1.1522008501542587 1304 1.5709934016497962 1305 1.8700030326541404 1306 1.9774658372326022
-		 1307 1.79454884206216 1308 1.2874896149426032 1309 0.44437599114536058 1310 -0.75053636862393058
-		 1311 -2.279923819182919 1312 -4.1132417508744803 1313 -6.1960726022216335 1314 -8.4413489772447399
-		 1315 -10.724065519915607 1316 -12.882496549911217 1317 -14.729999597810352 1318 -16.080567593988189
-		 1319 -16.786571218412174 1320 -16.778945596317104 1321 -16.093578185420142 1322 -14.870401272800519
-		 1323 -13.324608613264788 1324 -11.702791033142921 1325 -10.240312000943069 1326 -9.1297458597240766
-		 1327 -8.3921996597304336 1328 -8.0022090247466586 1329 -7.7787409553331495 1330 -7.5256576490557254
-		 1331 -7.2918260370341192 1332 -7.1300281977128739 1333 -7.0952147804677601 1338 -5.7988292307206137
-		 1339 -5.6740871154485513 1340 -5.5872598635559276 1341 -5.5412445675137851 1342 -5.5367608205451067
-		 1343 -5.5722689092297566 1344 -5.6440720127158928 1345 -5.7465948526252184;
-	setAttr ".ktv[1250:1449]" 1346 -5.8728124076403976 1347 -6.0147873294027683 1348 -6.1642654633115113
-		 1349 -6.3132760249694737 1350 -6.4546859744695722 1351 -6.5826656333676468 1352 -6.6930329560433064
-		 1353 -6.7834555635551377 1354 -6.8535015195566116 1355 -6.9045411764441411 1356 -6.939512910906072
-		 1357 -6.9625750279791525 1358 -6.9786743055620395 1359 -6.9930681225941456 1360 -7.0108411700119841
-		 1361 -7.0364585851986687 1362 -7.0733943262735464 1363 -7.1238664937349343 1364 -7.1887005410840246
-		 1365 -7.267328014405944 1366 -7.3579142826267585 1367 -7.4575955375441971 1368 -7.5627948489654093
-		 1369 -7.669580438763 1370 -7.7740270932216786 1371 -7.8725436169493701 1372 -7.9621348153203391
-		 1373 -8.0405747974379391 1374 -8.1064784811288924 1375 -8.1592691570076372 1376 -8.1990509705604584
-		 1377 -8.2264053386448861 1378 -8.2421387127784786 1379 -8.2470148074504124 1380 -8.241506609427482
-		 1381 -8.2256016502852471 1382 -8.1986881152438116 1383 -8.1595399254231413 1384 -8.1064070939079205
-		 1385 -8.0372049611130976 1386 -7.9497840443861811 1387 -7.842252691795581 1388 -7.7133185546296597
-		 1389 -7.5626125227428709 1390 -7.3909600431496996 1391 -7.2005690806537386 1392 -6.9951106247768049
-		 1393 -6.779675920973939 1394 -6.5606040466145119 1395 -6.3451838068881203 1396 -6.1412449687012129
-		 1397 -5.9566651376933946 1398 -5.7988292307206137 1403 -6.6118328627324559 1404 -6.5568815702058805
-		 1405 -6.4562802442130147 1406 -6.2991607301147718 1407 -6.071828458649092 1408 -5.7640855683442798
-		 1409 -5.3739934701603911 1410 -4.9105520657483881 1411 -4.3941039452083173 1412 -3.8548464601748438
-		 1413 -3.3302508047354538 1414 -2.7087315729869892 1415 -1.9697499863535803 1416 -1.3182151756520941
-		 1417 -0.9772453621503473 1418 -0.87837691204699786 1419 -0.8069070297036619 1420 -0.76925313525691996
-		 1421 -0.77167070074291144 1422 1.400443305320064 1423 4.1082939473866178 1424 7.5064333814872475
-		 1425 11.061025132751171 1426 10.48793722072249 1427 9.943308605441203 1428 9.4052657012834491
-		 1429 8.9374204100715477 1430 8.6966061589252384 1431 8.7290788093207787 1432 8.7477061038400485
-		 1433 8.3992299689066758 1434 8.6818909635217345 1435 8.8004419420126769 1436 8.812688651522393
-		 1437 8.8082254842915759 1438 8.8223816675292497 1439 8.8480219533920597 1440 8.8779466088672976
-		 1441 8.9048017774109844 1442 8.9210731400089553 1443 8.9191675088991911 1444 8.9059977757117661
-		 1445 8.893557960125321 1446 8.881909145640746 1447 8.8711086020029981 1448 8.8612094961291188
-		 1449 8.8522606224736275 1450 8.8443061543492263 1451 8.8373854176242084 1452 8.8315326881106824
-		 1453 8.8267770138396848 1454 8.8231420632920212 1455 8.8206460005172751 1456 8.8193013879291176
-		 1457 8.8191151174136149 1458 8.8200883702299429 1459 8.8222166060206764 1460 8.8254895810827882
-		 1461 8.8298913958823544 1462 8.8354005716261845 1463 8.8419901555343738 1464 8.8496278542896594
-		 1465 8.8582761949741897 1470 9.5704637892144717 1471 9.5823046597354722 1472 9.5999587952145635
-		 1473 9.6249063283805789 1474 9.6588108602705347 1475 9.7037558705835849 1476 9.5220370784869157
-		 1477 8.1371056844621563 1478 6.8681152831069578 1479 4.6795116840865418 1480 1.7954012607785725
-		 1481 -0.79217237193435186 1482 -2.2361769205353847 1483 -1.4151994118428861 1484 3.2230407124393721
-		 1485 13.428616221762987 1486 29.658996209572855 1487 48.441283817404802 1488 64.046415374528536
-		 1489 74.102477228337094 1490 79.561761476627197 1491 82.084916998931064 1492 82.92728502810796
-		 1493 83.101706784637656 1494 83.155480136221144 1495 83.151371777843252 1496 83.146700050431619
-		 1497 80.653689008003838 1498 72.042000407904737 1499 58.164052986777826 1500 43.608405659655766
-		 1501 31.991815638132067 1502 23.865346948298459 1503 18.447342721551937 1504 14.938188992471018
-		 1505 12.764296979808917 1506 11.522144880190551 1507 10.903959559254893 1508 10.663618483627246
-		 1509 10.614347519256599 1510 10.633636818784117 1511 10.661353227899317 1516 -0.16773274553654338
-		 1517 -0.13791486094167008 1518 -0.016426330762462096 1519 0.18884319394306648 1520 0.46881779997209161
-		 1521 0.81391803469401913 1522 1.2145932575285254 1523 1.6616617028501524 1524 2.1464690807183655
-		 1525 3.3131286304543979 1526 5.6523611568261902 1527 8.9794966828994234 1528 13.288341289707954
-		 1529 18.74394089072705 1530 25.596827869524517 1531 34.256489426123238 1532 45.166147121504132
-		 1533 57.510794184368201 1534 68.509441979565935 1535 76.102616954783215 1536 80.415740945823728
-		 1537 82.4521164365852 1538 83.077592770977148 1539 83.138444203763427 1540 83.155480136221144
-		 1541 83.151371777843252 1542 83.146700050431619 1543 80.653689008003838 1544 72.042000407904737
-		 1545 58.164052986777826 1546 43.608405659655766 1547 31.991815638132067 1548 23.865346948298459
-		 1549 18.447342721551937 1550 14.938188992471018 1551 12.764296979808917 1552 11.522144880190551
-		 1553 10.903959559254893 1554 10.663618483627246 1555 10.614347519256599 1556 10.633636818784117
-		 1557 10.661353227899317;
+		 1307 1.79454884206216 1308 1.2874896149426032 1309 0.45230182949420633 1310 -0.71871164098515061
+		 1311 -2.20907838810838 1312 -3.9943002221684529 1313 -6.0366516054354786 1314 -8.2818881373600544
+		 1315 -10.657583318627255 1316 -13.073085797055327 1317 -15.421693084059267 1318 -17.586271517922793
+		 1319 -19.449723322576514 1320 -20.910769840391179 1321 -21.903103614062445 1322 -22.412716703382362
+		 1323 -22.486213146958587 1324 -22.224412572440379 1325 -21.760519127780739 1326 -21.227526803284359
+		 1327 -20.700979871132283 1328 -20.2585946436554 1329 -19.843665317164067 1330 -19.38326381138673
+		 1331 -18.958170235636128 1332 -18.652577841304915 1333 -18.552520120861761 1338 -17.519917141560853
+		 1339 -17.417263830441382 1340 -17.346576391573443 1341 -17.311007882767967 1342 -17.311681288352769
+		 1343 -17.347582602295159 1344 -17.415632643162997 1345 -17.510931451598804;
+	setAttr ".ktv[1250:1439]" 1346 -17.627150813898851 1347 -17.757035756033456 1348 -17.892966587691486
+		 1349 -18.027529912470531 1350 -18.154049524306071 1351 -18.267035074710556 1352 -18.362516278949819
+		 1353 -18.438241756530019 1354 -18.4937332272894 1355 -18.530196982977372 1356 -18.550304943641208
+		 1357 -18.55786696710922 1358 -18.557424138016543 1359 -18.553799054240798 1360 -18.551642974282174
+		 1361 -18.555020327351048 1362 -18.567067915809922 1363 -18.589758982674883 1364 -18.623791625314439
+		 1365 -18.668607923368004 1366 -18.722536236461515 1367 -18.783036236553436 1368 -18.847016019023187
+		 1369 -18.911184247843643 1370 -18.972398245935292 1371 -19.027971122679133 1372 -19.075906842514488
+		 1373 -19.115040725344215 1374 -19.145073293018537 1375 -19.166496711398693 1376 -19.18042441975086
+		 1377 -19.188344965870424 1378 -19.191829613202628 1379 -19.192228995427172 1380 -19.190396134865011
+		 1381 -19.186470998031272 1382 -19.179755414108026 1383 -19.168697212191582 1384 -19.15099000576204
+		 1385 -19.123781751516763 1386 -19.083972759009772 1387 -19.028573771312974 1388 -18.955088161283616
+		 1389 -18.861879666784784 1390 -18.748488291742134 1391 -18.615861455541737 1392 -18.466474413766427
+		 1393 -18.30432267932704 1394 -18.134779117784632 1395 -17.964319232031908 1396 -17.800129578914891
+		 1397 -17.649625764569084 1398 -17.519917141560853 1403 -18.158496180090186 1404 -18.233080910826803
+		 1405 -18.470493505395215 1406 -18.82120890208089 1407 -19.230143819191948 1408 -19.643347722909198
+		 1409 -20.014465056610579 1410 -20.310180075056415 1411 -20.513565461662733 1412 -20.624691705742439
+		 1413 -20.658638881476019 1414 -20.631236189551768 1415 -20.510688640616266 1416 -20.33647269034957
+		 1417 -20.227533479552523 1418 -20.201455357836856 1419 -20.187022216248195 1420 -20.186332253965031
+		 1421 -20.201272280976916 1422 -14.801086692468335 1423 -10.640087432344528 1424 -9.1757795240745406
+		 1425 -10.461675582939762 1426 -11.843373065717925 1427 -9.3642365612745397 1428 -4.0307963040711305
+		 1429 -0.96646307922848551 1430 -2.0590266182809884 1431 -2.6839586135845144 1432 -2.8948032838429372
+		 1433 -2.9046922000581041 1434 -2.9143255221568474 1435 -2.9236562747567811 1436 -2.9326390995785832
+		 1437 -2.9412304745342963 1438 -2.9493889211480058 1439 -2.9570751993839317 1440 -2.9642524890699793
+		 1441 -2.9708865572174266 1442 -2.9769459106507967 1443 -2.9824019334740903 1444 -2.9872290090085021
+		 1445 -2.9914046259422786 1446 -2.9949094685333435 1447 -2.9977274908000155 1448 -2.9998459747219277
+		 1449 -3.001255572554355 1450 -3.0019503334300639 1451 -3.0019277144879242 1452 -3.0011885768222633
+		 1453 -2.99973716659491 1454 -2.997581081691 1455 -2.9947312243315007 1460 -1.8274856697389914
+		 1461 -1.881284558600897 1462 -2.0289022777781773 1463 -2.2433269004231078 1464 -2.4972280833293872
+		 1465 -2.7625996917819111 1466 -3.0105313001305989 1467 -3.2112072471091881 1468 -3.3342856810716257
+		 1469 -3.1210268676289497 1470 -2.3507802599233107 1471 -0.30383084085928469 1472 4.0977661894616375
+		 1473 11.528209391363351 1474 22.465915696105967 1475 36.358153430758748 1476 50.962333837386772
+		 1477 63.452232797763344 1478 72.392704595618696 1479 77.958270420496234 1480 81.01193699802225
+		 1481 82.458571005161858 1482 82.976527611930564 1483 83.113311468576399 1484 83.155480136221144
+		 1485 83.151371777843252 1486 83.146700050431619 1487 80.653689008003838 1488 72.042000407904737
+		 1489 58.164052986777826 1490 43.608405659655766 1491 31.991815638132067 1492 23.865346948298459
+		 1493 18.447342721551937 1494 14.938188992471018 1495 12.764296979808917 1496 11.522144880190551
+		 1497 10.903959559254893 1498 10.663618483627246 1499 10.614347519256599 1500 10.633636818784117
+		 1501 10.661353227899317 1506 -0.16773274553654338 1507 -0.13791486094167008 1508 -0.016426330762462096
+		 1509 0.18884319394306648 1510 0.46881779997209161 1511 0.81391803469401913 1512 1.2145932575285254
+		 1513 1.6616617028501524 1514 2.1464690807183655 1515 3.3131286304543979 1516 5.6523611568261902
+		 1517 8.9794966828994234 1518 13.288341289707954 1519 18.74394089072705 1520 25.596827869524517
+		 1521 34.256489426123238 1522 45.166147121504132 1523 57.510794184368201 1524 68.509441979565935
+		 1525 76.102616954783215 1526 80.415740945823728 1527 82.4521164365852 1528 83.077592770977148
+		 1529 83.138444203763427 1530 83.155480136221144 1531 83.151371777843252 1532 83.146700050431619
+		 1533 80.653689008003838 1534 72.042000407904737 1535 58.164052986777826 1536 43.608405659655766
+		 1537 31.991815638132067 1538 23.865346948298459 1539 18.447342721551937 1540 14.938188992471018
+		 1541 12.764296979808917 1542 11.522144880190551 1543 10.903959559254893 1544 10.663618483627246
+		 1545 10.614347519256599 1546 10.633636818784117 1547 10.661353227899317;
 createNode animCurveTA -n "ShoulderR_rotateY";
-	rename -uid "AECDEB13-4C21-B265-A664-26945D8B667F";
+	rename -uid "47FBCD73-4B9F-2B90-F5D7-A483465831BD";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -24.871489981561187 1 -24.849401009329 2 -24.829264043579048
 		 3 -24.81117968560752 4 -24.795238449669945 5 -24.78152027576121 6 -24.770094096518857
 		 7 -24.761017461180622 8 -24.754336219184903 9 -24.750084265630939 10 -24.748283350425353
@@ -20433,71 +20380,68 @@ createNode animCurveTA -n "ShoulderR_rotateY";
 		 1291 -4.4017262999097113 1292 -4.347145906666456 1293 -4.2962011422354589 1294 -4.2494556194875264
 		 1299 -4.2494556194875264 1300 -4.2078419574623265 1301 -4.144027254358809 1302 -4.059513535142548
 		 1303 -3.9592744164524833 1304 -3.8557929874897994 1305 -3.7699965859368936 1306 -3.7279714287319514
-		 1307 -3.7413968295836231 1308 -3.7949830247736509 1309 -3.8708354907434908 1310 -3.9121298355422329
-		 1311 -3.8261918633920931 1312 -3.5065847125338601 1313 -2.83966200755204 1314 -1.7131320078344734
-		 1315 -0.02909566891633527 1316 2.2766885796668017 1317 5.2101147338937359 1318 8.6947421472862061
-		 1319 12.561028058869436 1320 16.562271570384407 1321 20.419362849300629 1322 23.877124495304972
-		 1323 26.74563211517582 1324 28.910782759319456 1325 30.31778387370289 1326 30.941930294059667
-		 1327 30.958004084941507 1328 30.624432722403874 1329 30.096967019361966 1330 29.525073614310788
-		 1331 28.998839148495993 1332 28.607086295283949 1333 28.437848197628124 1338 28.818076577177639
-		 1339 28.846867196177371 1340 28.86885562431312 1341 28.885253117415576 1342 28.897195952002843
-		 1343 28.905665716492482 1344 28.911432302320591 1345 28.915022260138368;
-	setAttr ".ktv[1250:1449]" 1346 28.91671292898091 1347 28.916550427144408 1348 28.914387420850527
-		 1349 28.909934812972711 1350 28.902820362837126 1351 28.892646931916435 1352 28.879043604744808
-		 1353 28.861704284930727 1354 28.840410325738219 1355 28.815036061378468 1356 28.785538464818437
-		 1357 28.751934283534613 1358 28.7142696484661 1359 28.672588130305883 1360 28.626903431033039
-		 1361 28.57718233943903 1362 28.523342329469386 1363 28.465266395821935 1364 28.402835606752944
-		 1365 28.335977632034783 1366 28.264727390212009 1367 28.189294147269869 1368 28.110128053923354
-		 1369 28.027978366324767 1370 27.94393555688573 1371 27.859450247920282 1372 27.776323396222253
-		 1373 27.696664359234706 1374 27.622816244058512 1375 27.557251061535773 1376 27.502440391760132
-		 1377 27.460710179495578 1378 27.434090570133538 1379 27.4241730534774 1380 27.43198737012807
-		 1381 27.457909545644419 1382 27.501610097547822 1383 27.562048116544759 1384 27.637512903167917
-		 1385 27.72571058762599 1386 27.823889152180662 1387 27.928991956770311 1388 28.037827588408984
-		 1389 28.147242818833234 1390 28.25428570501786 1391 28.356347289989756 1392 28.451272720823781
-		 1393 28.537435586641472 1394 28.613772558136684 1395 28.679778666095881 1396 28.73546651957497
-		 1397 28.781295224580973 1398 28.818076577177639 1403 28.55631803604474 1404 28.866820574771648
-		 1405 29.690005023797372 1406 30.936498112639509 1407 32.512166647754668 1408 34.3177159464136
-		 1409 36.25094431412716 1410 38.211314611662353 1411 40.105400352098016 1412 41.851406657307692
-		 1413 43.381409525933663 1414 45.045766421067043 1415 46.822721471240619 1416 48.22884611858904
-		 1417 48.925366097566375 1418 49.14756613202416 1419 49.323436785806109 1420 49.439149307114995
-		 1421 49.480776320932875 1422 45.231724443443269 1423 41.314958353792164 1424 37.497688825722435
-		 1425 34.221717773787404 1426 31.645796295392422 1427 29.163787503190754 1428 26.757721735870934
-		 1429 23.843178787479296 1430 20.430781400185726 1431 16.913548658204338 1432 13.680009823526738
-		 1433 10.803640105283808 1434 8.7711537657469023 1435 7.7980913315726257 1436 7.5729732699460142
-		 1437 7.5642479740240338 1438 7.5728662266744644 1439 7.5919604895318287 1440 7.6146133855862663
-		 1441 7.6337717683104938 1442 7.6422439517084095 1443 7.6327845029483834 1444 7.6121019574453355
-		 1445 7.5917651397374133 1446 7.5718734009636721 1447 7.5525239616576343 1448 7.5338114320043941
-		 1449 7.5158273442193524 1450 7.498659699459167 1451 7.4823925316122359 1452 7.4671054902390006
-		 1453 7.452873444841857 1454 7.4397661125398198 1455 7.427847711105942 1456 7.4171766391964615
-		 1457 7.4078051854591829 1458 7.3997792680579195 1459 7.3931382059883664 1460 7.3879145233914221
-		 1461 7.3841337878931119 1462 7.3818144838168367 1463 7.3809679209255536 1464 7.3815981791590541
-		 1465 7.3837020896373895 1470 6.6935027940019189 1471 6.8104786804175355 1472 7.0909035245537213
-		 1473 7.484796971023874 1474 7.9425085952477836 1475 8.414341125541295 1476 8.5482176605347195
-		 1477 7.0803695013792405 1478 5.6112571880786914 1479 2.0470154599330859 1480 -3.8549861233184624
-		 1481 -10.875794172751252 1482 -18.798048115940706 1483 -27.643728733148336 1484 -37.099332223193954
-		 1485 -45.942141280091292 1486 -52.033033150249921 1487 -53.732268642902234 1488 -51.49579934241121
-		 1489 -47.030055343637237 1490 -41.781459357913612 1491 -36.803366260364427 1492 -32.967887743491808
-		 1493 -30.642708146631691 1494 -29.836912905754755 1495 -29.84725933916646 1496 -29.857659090437785
-		 1497 -30.928656997409366 1498 -32.252609065257083 1499 -32.573105084740185 1500 -32.230983062766335
-		 1501 -31.58149256905547 1502 -30.598775186950995 1503 -29.307724896519435 1504 -27.974124038694143
-		 1505 -26.868896595632634 1506 -26.112268219711506 1507 -25.684200837186278 1508 -25.493601820365299
-		 1509 -25.439256143161266 1510 -25.443693682987021 1511 -25.463765458477759 1516 -4.2494556194875264
-		 1517 -4.323566015621739 1518 -4.5946569542717715 1519 -5.044918275365581 1520 -5.6549542125241974
-		 1521 -6.4050859455433571 1522 -7.2764044054807604 1523 -8.2514853842340106 1524 -9.3147770714773994
-		 1525 -11.049365197949596 1526 -13.828256301426322 1527 -17.409205622067578 1528 -21.715074575491535
-		 1529 -26.796339756221286 1530 -32.646088837632483 1531 -38.723035177448565 1532 -43.524741382089424
-		 1533 -45.227693094157168 1534 -43.463567826019528 1535 -39.742792637631865 1536 -35.854087553920635
-		 1537 -32.825942201976062 1538 -31.007384067004075 1539 -30.123392761521092 1540 -29.836912905754755
-		 1541 -29.84725933916646 1542 -29.857659090437785 1543 -30.928656997409366 1544 -32.252609065257083
-		 1545 -32.573105084740185 1546 -32.230983062766335 1547 -31.58149256905547 1548 -30.598775186950995
-		 1549 -29.307724896519435 1550 -27.974124038694143 1551 -26.868896595632634 1552 -26.112268219711506
-		 1553 -25.684200837186278 1554 -25.493601820365299 1555 -25.439256143161266 1556 -25.443693682987021
-		 1557 -25.463765458477759;
+		 1307 -3.7413968295836231 1308 -3.7949830247736509 1309 -3.8699187512510784 1310 -3.9180923968098882
+		 1311 -3.8674867844231891 1312 -3.6415407158129347 1313 -3.165356036286012 1314 -2.3705383918648599
+		 1315 -1.199571006365449 1316 0.38915649877569636 1317 2.4145463708569794 1318 4.8637152214026074
+		 1319 7.6817133881301434 1320 10.763520367761458 1321 13.953736992668356 1322 17.058435015859317
+		 1323 19.868312818943934 1324 22.185268222183858 1325 23.841675783057649 1326 24.706262554434748
+		 1327 24.917633727390626 1328 24.723612879551297 1329 24.310296423049884 1330 23.868303957993955
+		 1331 23.463367252365849 1332 23.157479992411293 1333 23.010507162882135 1338 23.925600169157253
+		 1339 24.005738911922599 1340 24.06333347328216 1341 24.09836978258819 1342 24.111658457665651
+		 1343 24.104790413413294 1344 24.080042241288591 1345 24.040236103596101;
+	setAttr ".ktv[1250:1439]" 1346 23.98856361612922 1347 23.928386765756162 1348 23.86303084910319
+		 1349 23.795584650132451 1350 23.728721850383021 1351 23.664555401704497 1352 23.604533707354843
+		 1353 23.549384282079025 1354 23.499107311470244 1355 23.453018337099042 1356 23.409836247966215
+		 1357 23.367809951320844 1358 23.324874641983737 1359 23.278826639020831 1360 23.227504490246279
+		 1361 23.168963639976557 1362 23.101632553971815 1363 23.024439841589796 1364 22.936904508694095
+		 1365 22.839184754924553 1366 22.73208430600647 1367 22.617018705870837 1368 22.495946892571997
+		 1369 22.371275483079799 1370 22.245744392991359 1371 22.122302755854776 1372 22.003983704683286
+		 1373 21.893785581800902 1374 21.794565688133623 1375 21.708950891168502 1376 21.639267409519572
+		 1377 21.587490038337279 1378 21.555209169544963 1379 21.543612414342725 1380 21.553476660710857
+		 1381 21.585166144090454 1382 21.638632619968906 1383 21.713414919281398 1384 21.808636832753585
+		 1385 21.923004108618464 1386 22.054803026462192 1387 22.201904231007475 1388 22.361776074257236
+		 1389 22.531511560414273 1390 22.707872193981505 1391 22.887350782725662 1392 23.066253771775742
+		 1393 23.240802179184445 1394 23.40724877188379 1395 23.562007758965727 1396 23.701791905523894
+		 1397 23.823750509598636 1398 23.925600169157253 1403 23.330496491525032 1404 23.650818253669311
+		 1405 24.482208203098924 1406 25.74703973181639 1407 27.364579630105553 1408 29.246473520504534
+		 1409 31.295846408926078 1410 33.410247273564892 1411 35.487288376951568 1412 37.430873646573168
+		 1413 39.155852112010905 1414 41.051850626139107 1415 43.101909939004315 1416 44.744554215019775
+		 1417 45.562982097826811 1418 45.820625797246883 1419 46.022293545360817 1420 46.151929121682066
+		 1421 46.19340325926909 1422 39.966310495459972 1423 34.380331314702723 1424 28.445378110192795
+		 1425 21.397514339001869 1426 11.485736158247223 1427 -2.5510544920423652 1428 -16.983424907233186
+		 1429 -30.402030161594087 1430 -38.167862925058998 1431 -42.702712265994627 1432 -44.214355110477229
+		 1433 -44.242249313577638 1434 -44.270900823744633 1435 -44.300168073590797 1436 -44.329906800592063
+		 1437 -44.359970783032935 1438 -44.390212579008569 1439 -44.420484264339152 1440 -44.450638165391709
+		 1441 -44.480527582972996 1442 -44.51000750364949 1443 -44.5389352950667 1444 -44.56717138207118
+		 1445 -44.594579900683442 1446 -44.621029327224875 1447 -44.64639308015871 1448 -44.67055009246419
+		 1449 -44.693385352617646 1450 -44.714790412501813 1451 -44.734663860800694 1452 -44.752911760661028
+		 1453 -44.769448050608126 1454 -44.784194907892932 1455 -44.797083073617323 1460 -45.008034154072675
+		 1461 -44.964837553186136 1462 -44.900668778847773 1463 -44.842875229450662 1464 -44.819573909957676
+		 1465 -44.862252225888888 1466 -45.007159432489857 1467 -45.295571650842213 1468 -45.773009444579706
+		 1469 -46.900719830933497 1470 -48.95757356094736 1471 -51.710923250478629 1472 -54.845238627212211
+		 1473 -57.907293583756989 1474 -60.274117036923464 1475 -61.175274659276546 1476 -60.002925508906749
+		 1477 -56.727574188063528 1478 -51.875571249597982 1479 -46.20402343300524 1480 -40.536575150066341
+		 1481 -35.693705898366851 1482 -32.346480928394008 1483 -30.480128938353658 1484 -29.836912905754755
+		 1485 -29.84725933916646 1486 -29.857659090437785 1487 -30.928656997409366 1488 -32.252609065257083
+		 1489 -32.573105084740185 1490 -32.230983062766335 1491 -31.58149256905547 1492 -30.598775186950995
+		 1493 -29.307724896519435 1494 -27.974124038694143 1495 -26.868896595632634 1496 -26.112268219711506
+		 1497 -25.684200837186278 1498 -25.493601820365299 1499 -25.439256143161266 1500 -25.443693682987021
+		 1501 -25.463765458477759 1506 -4.2494556194875264 1507 -4.323566015621739 1508 -4.5946569542717715
+		 1509 -5.044918275365581 1510 -5.6549542125241974 1511 -6.4050859455433571 1512 -7.2764044054807604
+		 1513 -8.2514853842340106 1514 -9.3147770714773994 1515 -11.049365197949596 1516 -13.828256301426322
+		 1517 -17.409205622067578 1518 -21.715074575491535 1519 -26.796339756221286 1520 -32.646088837632483
+		 1521 -38.723035177448565 1522 -43.524741382089424 1523 -45.227693094157168 1524 -43.463567826019528
+		 1525 -39.742792637631865 1526 -35.854087553920635 1527 -32.825942201976062 1528 -31.007384067004075
+		 1529 -30.123392761521092 1530 -29.836912905754755 1531 -29.84725933916646 1532 -29.857659090437785
+		 1533 -30.928656997409366 1534 -32.252609065257083 1535 -32.573105084740185 1536 -32.230983062766335
+		 1537 -31.58149256905547 1538 -30.598775186950995 1539 -29.307724896519435 1540 -27.974124038694143
+		 1541 -26.868896595632634 1542 -26.112268219711506 1543 -25.684200837186278 1544 -25.493601820365299
+		 1545 -25.439256143161266 1546 -25.443693682987021 1547 -25.463765458477759;
 createNode animCurveTA -n "ShoulderR_rotateZ";
-	rename -uid "7E970FF9-4C78-E5D8-0C67-6880455ED48A";
+	rename -uid "F1AFF75D-491D-F2C4-7877-419F3BC18740";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 20.422333024723436 1 20.422333024723422 2 20.422333024723432
 		 3 20.422333024723436 4 20.422333024723429 5 20.422333024723429 6 20.422333024723439
 		 7 20.422333024723436 8 20.422333024723436 9 20.422333024723436 10 20.422333024723436
@@ -20803,58 +20747,65 @@ createNode animCurveTA -n "ShoulderR_rotateZ";
 		 1292 34.251592263327673 1293 34.224294142563693 1294 34.199249800625708 1299 34.199249800625708
 		 1300 34.17695782036774 1301 34.142778265522217 1302 34.097521872390274 1303 34.043858674561349
 		 1304 33.988475270505418 1305 33.942568615097528 1306 33.92008621346136 1307 33.927268196892641
-		 1308 33.955936906384693 1309 34.441059104118743 1310 35.757609633514605 1311 37.823142508875549
-		 1312 40.572333663040588 1313 43.948322764206701 1314 47.894388823212772 1315 52.346205822620036
-		 1316 57.225334019166681 1317 62.434893798578067 1318 67.858282203002759 1319 73.361272874723483
-		 1320 78.797158752122954 1321 84.014131304741511 1322 88.863887344064764 1323 93.21018813476249
-		 1324 96.935657002261181 1325 99.945003440947659 1326 102.16367982600927 1327 103.5315787963773
-		 1328 104 1329 104 1330 104 1331 104 1332 104 1333 104 1338 104.00000000000001 1339 104
-		 1340 104 1341 104 1342 104 1343 104 1344 104.00000000000001 1345 104.00000000000001;
-	setAttr ".ktv[1250:1449]" 1346 104.00000000000001 1347 104.00000000000001 1348 104
-		 1349 104 1350 104.00000000000001 1351 104 1352 104 1353 104 1354 104 1355 104.00000000000001
-		 1356 104 1357 104 1358 104 1359 104 1360 104 1361 104 1362 104 1363 104 1364 104.00000000000001
-		 1365 104 1366 104.00000000000001 1367 104.00000000000001 1368 104.00000000000001
-		 1369 104.00000000000001 1370 104 1371 104 1372 104 1373 104 1374 104.00000000000001
-		 1375 104.00000000000001 1376 104.00000000000001 1377 104 1378 104.00000000000001
-		 1379 104.00000000000001 1380 104.00000000000001 1381 104 1382 104.00000000000001
-		 1383 104 1384 104.00000000000001 1385 104 1386 104 1387 104 1388 104 1389 104 1390 104
-		 1391 104 1392 104 1393 104.00000000000001 1394 104 1395 104 1396 104 1397 104 1398 104.00000000000001
-		 1403 104.00000000000001 1404 104.00000000000001 1405 104 1406 104.00000000000001
-		 1407 104.00000000000001 1408 104 1409 104 1410 104.00000000000001 1411 104 1412 104
-		 1413 104.00000000000003 1414 104 1415 104.00000000000003 1416 104.00000000000001
-		 1417 104 1418 104 1419 104.00000000000003 1420 104 1421 104.00000000000003 1422 104
-		 1423 104 1424 104.00000000000001 1425 104 1426 104 1427 104.00000000000001 1428 104
-		 1429 104.00000000000001 1430 104 1431 104 1432 104 1433 104.00000000000001 1434 104
-		 1435 104 1436 104 1437 104 1438 104 1439 104 1440 104.00000000000001 1441 104 1442 104.00000000000001
-		 1443 104 1444 104 1445 104.00000000000001 1446 104 1447 104.00000000000001 1448 104
-		 1449 104 1450 104 1451 104 1452 104.00000000000001 1453 104 1454 104.00000000000001
-		 1455 104 1456 104 1457 104 1458 104.00000000000001 1459 104 1460 104 1461 104.00000000000001
-		 1462 104.00000000000001 1463 104 1464 104 1465 104 1470 104 1471 104.00000000000001
-		 1472 104 1473 104.00000000000001 1474 104.00000000000001 1475 104 1476 104.00000000000003
-		 1477 104 1478 104.00000000000001 1479 104 1480 104 1481 103.5198892586691 1482 101.79994288648962
-		 1483 98.240636884441571 1484 91.882358768810263 1485 81.470061194494804 1486 66.652824695699437
-		 1487 50.497989304512743 1488 38.075437776993134 1489 31.156840489102919 1490 28.319389851491959
-		 1491 27.513557097800483 1492 27.157134321937221 1493 26.803182946816385 1494 26.671670997093823
-		 1495 26.653756721864102 1496 26.635742166096673 1497 24.735879936600963 1498 22.252047609645235
-		 1499 21.501993953560511 1500 21.725673497593924 1501 21.983109426568426 1502 22.125932322535956
-		 1503 22.081585558092467 1504 21.814083761323655 1505 21.426897581780796 1506 21.052255063458908
-		 1507 20.765971558715783 1508 20.582938189327724 1509 20.483940992912043 1510 20.439950080105675
-		 1511 20.425315991235479 1516 34.199249800625708 1517 34.238956749678138 1518 34.384278932806687
-		 1519 34.625930910363167 1520 34.953951319321654 1521 35.35839701234044 1522 35.829904139119712
-		 1523 36.360065163647548 1524 36.941627294721485 1525 37.899327938315821 1526 39.461906985549689
-		 1527 41.570950223587339 1528 43.958172993510878 1529 46.143234910506031 1530 47.432431217058536
-		 1531 46.715358252727185 1532 42.881813068954813 1533 36.564186252235906 1534 30.735389107223458
-		 1535 27.532491688757808 1536 26.642514301349486 1537 26.789387976139658 1538 26.873435546961773
-		 1539 26.730548321623992 1540 26.671670997093823 1541 26.653756721864102 1542 26.635742166096673
-		 1543 24.735879936600963 1544 22.252047609645235 1545 21.501993953560511 1546 21.725673497593924
-		 1547 21.983109426568426 1548 22.125932322535956 1549 22.081585558092467 1550 21.814083761323655
-		 1551 21.426897581780796 1552 21.052255063458908 1553 20.765971558715783 1554 20.582938189327724
-		 1555 20.483940992912043 1556 20.439950080105675 1557 20.425315991235479;
+		 1308 33.955936906384693 1309 34.323638381914691 1310 35.291509881368079 1311 36.767189723718346
+		 1312 38.664522464850229 1313 40.905483179450464 1314 43.421167571225517 1315 46.15198940467446
+		 1316 49.047118685514263 1317 52.063095189744267 1318 55.161443239829744 1319 58.305068522256583
+		 1320 61.453392005389702 1321 64.55669827681659 1322 67.550963055429236 1323 70.355056233294576
+		 1324 72.872084936052659 1325 74.9954554473656 1326 76.61849424588047 1327 77.644257257836856
+		 1328 78.000000000000014 1329 78.000000000000014 1330 78.000000000000014 1331 78.000000000000014
+		 1332 78.000000000000014 1333 78.000000000000014 1338 78.000000000000014 1339 78.000000000000014
+		 1340 78 1341 78.000000000000028 1342 78.000000000000014 1343 78.000000000000014 1344 78.000000000000014
+		 1345 78.000000000000014;
+	setAttr ".ktv[1250:1439]" 1346 78.000000000000014 1347 78.000000000000014 1348 78
+		 1349 78.000000000000014 1350 78.000000000000014 1351 78.000000000000014 1352 78.000000000000014
+		 1353 78.000000000000014 1354 78.000000000000014 1355 78.000000000000014 1356 78.000000000000014
+		 1357 78 1358 78 1359 78.000000000000014 1360 78 1361 78.000000000000014 1362 78.000000000000014
+		 1363 78 1364 78.000000000000014 1365 78.000000000000014 1366 78.000000000000014 1367 78.000000000000028
+		 1368 78.000000000000014 1369 78.000000000000028 1370 78.000000000000014 1371 77.999999999999986
+		 1372 78 1373 78.000000000000014 1374 78.000000000000014 1375 78.000000000000014 1376 78.000000000000014
+		 1377 78.000000000000028 1378 78.000000000000014 1379 78.000000000000014 1380 78.000000000000014
+		 1381 78.000000000000014 1382 78.000000000000014 1383 78.000000000000014 1384 78 1385 78.000000000000014
+		 1386 78.000000000000014 1387 78.000000000000014 1388 78.000000000000014 1389 78.000000000000014
+		 1390 78 1391 78.000000000000028 1392 78 1393 78.000000000000014 1394 78.000000000000014
+		 1395 78.000000000000014 1396 78.000000000000014 1397 78.000000000000014 1398 78.000000000000014
+		 1403 78 1404 78.000000000000014 1405 78.000000000000014 1406 78.000000000000014 1407 78.000000000000014
+		 1408 77.999999999999986 1409 78.000000000000014 1410 78.000000000000028 1411 78.000000000000014
+		 1412 78.000000000000014 1413 78 1414 78 1415 78.000000000000014 1416 78.000000000000028
+		 1417 78.000000000000014 1418 78.000000000000014 1419 78.000000000000028 1420 78.000000000000014
+		 1421 78.000000000000014 1422 78.000000000000014 1423 78.000000000000014 1424 78.000000000000014
+		 1425 78.000000000000014 1426 78.000000000000014 1427 78.000000000000014 1428 78.000000000000028
+		 1429 78.000000000000014 1430 78.000000000000014 1431 78.000000000000014 1432 78.000000000000014
+		 1433 78.000000000000014 1434 77.999999999999986 1435 78.000000000000014 1436 78.000000000000014
+		 1437 78.000000000000014 1438 78.000000000000014 1439 78.000000000000014 1440 78.000000000000014
+		 1441 78.000000000000028 1442 78.000000000000014 1443 78.000000000000014 1444 78.000000000000014
+		 1445 78.000000000000014 1446 77.999999999999986 1447 78.000000000000014 1448 78 1449 78.000000000000014
+		 1450 78.000000000000014 1451 78 1452 78.000000000000014 1453 78.000000000000014 1454 78
+		 1455 78.000000000000014 1460 78.000000000000014 1461 78.000000000000014 1462 78.000000000000028
+		 1463 78.000000000000014 1464 78.000000000000028 1465 77.999999999999986 1466 78.000000000000014
+		 1467 78 1468 78.000000000000014 1469 78.000000000000014 1470 78.000000000000014 1471 77.113966472934095
+		 1472 74.235233253468039 1473 68.908583144721959 1474 60.809779932535577 1475 50.504363823826651
+		 1476 40.087219443840432 1477 32.109629567600919 1478 27.651822187655913 1479 26.145140736978114
+		 1480 26.332850448932817 1481 26.960500787596761 1482 27.065880025281768 1483 26.780359846953214
+		 1484 26.671670997093823 1485 26.653756721864102 1486 26.635742166096673 1487 24.735879936600963
+		 1488 22.252047609645235 1489 21.501993953560511 1490 21.725673497593924 1491 21.983109426568426
+		 1492 22.125932322535956 1493 22.081585558092467 1494 21.814083761323655 1495 21.426897581780796
+		 1496 21.052255063458908 1497 20.765971558715783 1498 20.582938189327724 1499 20.483940992912043
+		 1500 20.439950080105675 1501 20.425315991235479 1506 34.199249800625708 1507 34.238956749678138
+		 1508 34.384278932806687 1509 34.625930910363167 1510 34.953951319321654 1511 35.35839701234044
+		 1512 35.829904139119712 1513 36.360065163647548 1514 36.941627294721485 1515 37.899327938315821
+		 1516 39.461906985549689 1517 41.570950223587339 1518 43.958172993510878 1519 46.143234910506031
+		 1520 47.432431217058536 1521 46.715358252727185 1522 42.881813068954813 1523 36.564186252235906
+		 1524 30.735389107223458 1525 27.532491688757808 1526 26.642514301349486 1527 26.789387976139658
+		 1528 26.873435546961773 1529 26.730548321623992 1530 26.671670997093823 1531 26.653756721864102
+		 1532 26.635742166096673 1533 24.735879936600963 1534 22.252047609645235 1535 21.501993953560511
+		 1536 21.725673497593924 1537 21.983109426568426 1538 22.125932322535956 1539 22.081585558092467
+		 1540 21.814083761323655 1541 21.426897581780796 1542 21.052255063458908 1543 20.765971558715783
+		 1544 20.582938189327724 1545 20.483940992912043 1546 20.439950080105675 1547 20.425315991235479;
 createNode animCurveTA -n "ElbowR_rotateX";
-	rename -uid "BB44F98F-4EF4-2A99-000F-C091AA00504D";
+	rename -uid "B0D840E5-4414-35D1-9B69-A18276A27B80";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -36.205125692537699 1 -36.174438552380153 2 -36.145094532476428
 		 3 -36.117251283664878 4 -36.091059150345146 5 -36.066660157856028 6 -36.04418704663447
 		 7 -36.023762362890089 8 -36.005497615001559 9 -35.989492504192064 10 -35.97583423728409
@@ -21161,71 +21112,68 @@ createNode animCurveTA -n "ElbowR_rotateX";
 		 1291 -389.56191007939606 1292 -389.50150442193768 1293 -389.44380800225065 1294 -389.38946646976814
 		 1299 -389.38946646976814 1300 -389.2919790301903 1301 -389.0858864241423 1302 -388.79306653047888
 		 1303 -388.44603468291291 1304 -388.0976201297288 1305 -387.82099046902272 1306 -387.70010915955322
-		 1307 -387.72907812277765 1308 -387.81692205649171 1309 -387.63127655682723 1310 -386.78848395020975
-		 1311 -385.07755793976037 1312 -382.2024251946541 1313 -377.79732495483967 1314 -371.49015724503681
-		 1315 -363.08537423044316 1316 -352.89417891330959 1317 -341.96935878987364 1318 -331.77208224624877
-		 1319 -323.40600080421359 1320 -317.23753206184165 1321 -313.09081738999828 1322 -310.56119701226703
-		 1323 -309.19744265487935 1324 -308.5765231810314 1325 -308.33589958270676 1326 -308.1948052848258
-		 1327 -308.14469366746721 1328 -308.26446123656484 1329 -308.48654051387354 1330 -308.74924575867612
-		 1331 -308.99900742856425 1332 -309.17195915750881 1333 -309.19852453651043 1338 -310.67931358795482
-		 1339 -310.8156242873178 1340 -310.91307726073677 1341 -310.97039257717472 1342 -310.9881362988516
-		 1343 -310.96871268279494 1344 -310.91619403636616 1345 -310.83600270986756;
-	setAttr ".ktv[1250:1449]" 1346 -310.73448119019605 1347 -310.61840051254774 1348 -310.49446160324294
-		 1349 -310.36883888474546 1350 -310.24680313047486 1351 -310.1324451110122 1352 -310.02850698774569
-		 1353 -309.9363175327689 1354 -309.85582121063675 1355 -309.78568934461083 1356 -309.72350217949236
-		 1357 -309.66599140582304 1358 -309.60933183088451 1359 -309.54946765841117 1360 -309.48245387566948
-		 1361 -309.40478822636857 1362 -309.31370630406991 1363 -309.20741321419513 1364 -309.08523075862388
-		 1365 -308.94764855963359 1366 -308.79627912431533 1367 -308.63372812440412 1368 -308.46339989420483
-		 1369 -308.28926296192782 1370 -308.11560112195434 1371 -307.94677293561074 1372 -307.78699795732956
-		 1373 -307.64018272272551 1374 -307.50979444177091 1375 -307.39878565737018 1376 -307.309568678792
-		 1377 -307.24403413233307 1378 -307.20360351956992 1379 -307.18930172611897 1380 -307.20183284729706
-		 1381 -307.24164241876866 1382 -307.30895172765202 1383 -307.40375519830172 1384 -307.52577896071682
-		 1385 -307.67440609163691 1386 -307.84858001751678 1387 -308.04670095756779 1388 -308.26653067866204
-		 1389 -308.50511880324507 1390 -308.75876073722134 1391 -309.02299442969189 1392 -309.29264166663302
-		 1393 -309.56189954992618 1394 -309.82448828438413 1395 -310.07386068746445 1396 -310.30347514194193
-		 1397 -310.5071259505433 1398 -310.67931358795482 1403 -309.71728814610299 1404 -309.74558954138286
-		 1405 -309.74265787284742 1406 -309.75992927221586 1407 -309.85630304421397 1408 -310.08325905933981
-		 1409 -310.47324394567818 1410 -311.03239891576453 1411 -311.73829519119141 1412 -312.54233454245184
-		 1413 -313.37549612771437 1414 -314.42656661557487 1415 -315.73291765683859 1416 -316.90993293234317
-		 1417 -317.51966088351259 1418 -317.67915151630712 1419 -317.79527788866886 1420 -317.85831520894482
-		 1421 -317.85892675192014 1422 -324.06631305657845 1423 -331.14789777813803 1424 -339.68132812700168
-		 1425 -348.54686322616368 1426 -348.50707397792445 1427 -348.51830870236859 1428 -348.54225589394878
-		 1429 -348.73656202784133 1430 -349.46880334801085 1431 -350.8486092530452 1432 -352.23156099146968
-		 1433 -352.8395954573574 1434 -352.95300288891741 1435 -353.00197767949913 1436 -353.01142475700777
-		 1437 -353.01128146793008 1438 -353.01242464778471 1439 -353.0143720478311 1440 -353.01663591419555
-		 1441 -353.01871383507176 1442 -353.02008783688245 1443 -353.02023233317203 1444 -353.01961893019177
-		 1445 -353.01906903017482 1446 -353.01858518772281 1447 -353.01816963992792 1448 -353.01782429779598
-		 1449 -353.01755073913398 1450 -353.01735020289459 1451 -353.01722358496454 1452 -353.017171435384
-		 1453 -353.01719395697802 1454 -353.01729100538086 1455 -353.01746209043318 1456 -353.01770637893094
-		 1457 -353.01802269870376 1458 -353.01840954400217 1459 -353.0188650821737 1460 -353.01938716160345
-		 1461 -353.01997332090269 1462 -353.02062079932261 1463 -353.02132654837226 1464 -353.02208724462002
-		 1465 -353.02289930365492 1470 -353.12022515066332 1471 -353.11758363402186 1472 -353.11003383006693
-		 1473 -353.0992056827987 1474 -353.0867932228482 1475 -353.07468042110037 1476 -352.57643174181129
-		 1477 -349.62940302440001 1478 -346.91365713981526 1479 -341.80520144680474 1480 -334.15333720050455
-		 1481 -325.48653114699499 1482 -316.22002726728272 1483 -306.88307693701847 1484 -298.89521175985595
-		 1485 -296.68649989809421 1486 -320.61921185020577 1487 -382.1038265549202 1488 -398.37430339502725
-		 1489 -400.24205684194771 1490 -399.24605520794313 1491 -398.18796420976372 1492 -398.61840711522086
-		 1493 -399.78649104017393 1494 -400.16134642552584 1495 -400.13081416067541 1496 -400.09667144043141
-		 1497 -403.50916476732556 1498 -406.02053629380885 1499 -384.08951405071724 1500 -462.48450460781157
-		 1501 -467.10613349689646 1502 -506.72586510665633 1503 -547.14208453378933 1504 -563.39045818857585
-		 1505 -569.72038064536434 1506 -572.65682750242775 1507 -574.30085297524568 1508 -575.34687016775104
-		 1509 -576.01021309296448 1510 -576.37489263801217 1511 -576.5277156244689 1516 -569.38946646976819
-		 1517 -569.57842598874095 1518 -570.19716631428605 1519 -571.22123363753519 1520 -572.62908264898567
-		 1521 -574.40110824462363 1522 -576.51833590221349 1523 -578.96070077214574 1524 -581.70498584801328
-		 1525 -586.75877657625722 1526 -595.57370982255043 1527 -606.04794530612321 1528 -615.76593093753206
-		 1529 -623.09740153403277 1530 -627.19442510504962 1531 -627.93113969751346 1532 -625.44613090652558
-		 1533 -619.85619151447304 1534 -611.48720560286392 1535 -601.56954149343323 1536 -592.24957638896456
-		 1537 -585.4035033618195 1538 -581.93955220358544 1539 -580.63963294603957 1540 -580.16134642552572
-		 1541 -580.13081416067541 1542 -580.09667144043135 1543 -583.50916476732561 1544 -586.02053629380873
-		 1545 -564.08951405071718 1546 -642.48450460781157 1547 -647.1061334968964 1548 -686.72586510665644
-		 1549 -727.14208453378933 1550 -743.39045818857585 1551 -749.72038064536446 1552 -752.65682750242786
-		 1553 -754.30085297524568 1554 -755.34687016775104 1555 -756.01021309296448 1556 -756.37489263801217
-		 1557 -756.5277156244689;
+		 1307 -387.72907812277765 1308 -387.81692205649171 1309 -387.6451758474235 1310 -386.8493593621788
+		 1311 -385.2412933278905 1312 -382.57285324158516 1313 -378.56031604130794 1314 -372.94688609588883
+		 1315 -365.63977997219763 1316 -356.9135839013461 1317 -347.52628617489262 1318 -338.51324406361937
+		 1319 -330.73036048663761 1320 -324.56588480403587 1321 -319.99603241325644 1322 -316.78177345261872
+		 1323 -314.62020572870716 1324 -313.22029128834527 1325 -312.3358083551052 1326 -311.78416113818599
+		 1327 -311.55736737258752 1328 -311.6857746330769 1329 -312.02307971288013 1330 -312.41228890039588
+		 1331 -312.77966840719779 1332 -313.04071064040608 1333 -313.10502691440547 1338 -314.53327378279255
+		 1339 -314.66593721895111 1340 -314.76023110023391 1341 -314.81451300371771 1342 -314.82905181110613
+		 1343 -314.80604313574298 1344 -314.74945655893936 1345 -314.66472692136443;
+	setAttr ".ktv[1250:1439]" 1346 -314.55832352735229 1347 -314.43724629062575 1348 -314.30850384182844
+		 1349 -314.17862519556394 1350 -314.053245812927 1351 -313.93679431415421 1352 -313.83229147407678
+		 1353 -313.74126140928922 1354 -313.66374743848547 1355 -313.59842168477769 1356 -313.54277653647125
+		 1357 -313.49338553951168 1358 -313.44621948016891 1359 -313.39699968426805 1360 -313.341565539486
+		 1361 -313.27622859714018 1362 -313.19808337393351 1363 -313.10524679036598 1364 -312.99700462741771
+		 1365 -312.8738536964853 1366 -312.73744070796795 1367 -312.59041066947185 1368 -312.4361868519394
+		 1369 -312.27870959120708 1370 -312.12216222518373 1371 -311.97071005360232 1372 -311.82827360515381
+		 1373 -311.69835192030325 1374 -311.58390577701579 1375 -311.48730501711918 1376 -311.41033822952085
+		 1377 -311.35427688561845 1378 -311.31997985412852 1379 -311.30801884264889 1380 -311.31880192381288
+		 1381 -311.35267210788129 1382 -311.40996160598462 1383 -311.49098974718777 1384 -311.59600219784983
+		 1385 -311.72505917052837 1386 -311.87788854106122 1387 -312.05372459608049 1388 -312.25115394609168
+		 1389 -312.46798759478588 1390 -312.70117378264518 1391 -312.94676181601614 1392 -313.19992398480963
+		 1393 -313.45504119058489 1394 -313.70585722397271 1395 -313.94570508368798 1396 -314.16780452709963
+		 1397 -314.36562212077456 1398 -314.53327378279255 1403 -313.61228911465327 1404 -313.54372548176326
+		 1405 -313.28040051089221 1406 -312.90450807648767 1407 -312.50751093647193 1408 -312.17425691061516
+		 1409 -311.97026782776373 1410 -311.93319327447301 1411 -312.06901479322886 1412 -312.35273508392004
+		 1413 -312.73262095282462 1414 -313.26339785283068 1415 -314.01624589705898 1416 -314.79397000916407
+		 1417 -315.25142848326283 1418 -315.40417514726965 1419 -315.51498791469112 1420 -315.5744117109449
+		 1421 -315.57343215388721 1422 -326.4392656733005 1423 -334.58163160034388 1424 -336.64495884926481
+		 1425 -332.36905743251214 1426 -327.02127439049343 1427 -328.72844995358315 1428 -338.32162001802578
+		 1429 -344.9999245229269 1430 -339.11437116167286 1431 -333.21783796319369 1432 -330.58632623874348
+		 1433 -330.5547234215552 1434 -330.52504391431904 1435 -330.49743256545992 1436 -330.47202080754568
+		 1437 -330.44892608426181 1438 -330.42825141003971 1439 -330.41008506156555 1440 -330.39450039851499
+		 1441 -330.38155580910865 1442 -330.37129477446928 1443 -330.36374604432052 1444 -330.35892391531678
+		 1445 -330.35682860226046 1446 -330.35744669164609 1447 -330.36075166638972 1448 -330.36670449025439
+		 1449 -330.37525424036147 1450 -330.38633877627899 1451 -330.39988543450085 1452 -330.41581173763069
+		 1453 -330.43402610828463 1454 -330.45442857856426 1455 -330.47691148694162 1460 -336.30281761078101
+		 1461 -335.85879070275473 1462 -334.56852351624013 1463 -332.41476288526366 1464 -329.28807614247546
+		 1465 -324.98943076196497 1466 -319.21370359870645 1467 -311.51859259253047 1468 -301.30078396200668
+		 1469 -282.8271549069234 1470 -234.85936512999254 1471 -180.98796033155773 1472 -157.2744202727518
+		 1473 -140.86959294718903 1474 -123.96347489604732 1475 -104.83945894229697 1476 -85.46613981567269
+		 1477 -69.288664197701735 1478 -57.566572269536067 1479 -49.494452999199133 1480 -44.056369487518744
+		 1481 -40.813677878598789 1482 -39.871490262771594 1483 -40.10023125818946 1484 -40.161346425525807
+		 1485 -40.130814160675413 1486 -40.096671440431386 1487 -43.509164767325537 1488 -46.020536293808782
+		 1489 -24.08951405071722 1490 -102.48450460781157 1491 -107.10613349689643 1492 -146.72586510665641
+		 1493 -187.14208453378936 1494 -203.39045818857588 1495 -209.72038064536437 1496 -212.65682750242789
+		 1497 -214.30085297524568 1498 -215.34687016775106 1499 -216.01021309296442 1500 -216.3748926380122
+		 1501 -216.5277156244689 1506 -209.38946646976817 1507 -209.578425988741 1508 -210.19716631428602
+		 1509 -211.22123363753514 1510 -212.62908264898564 1511 -214.40110824462363 1512 -216.51833590221347
+		 1513 -218.9607007721456 1514 -221.70498584801337 1515 -226.7587765762573 1516 -235.5737098225504
+		 1517 -246.04794530612324 1518 -255.76593093753186 1519 -263.09740153403277 1520 -267.19442510504956
+		 1521 -267.93113969751352 1522 -265.44613090652558 1523 -259.85619151447304 1524 -251.48720560286395
+		 1525 -241.56954149343326 1526 -232.24957638896456 1527 -225.40350336181939 1528 -221.93955220358538
+		 1529 -220.6396329460396 1530 -220.16134642552581 1531 -220.13081416067541 1532 -220.09667144043144
+		 1533 -223.50916476732556 1534 -226.02053629380876 1535 -204.08951405071721 1536 -282.48450460781157
+		 1537 -287.10613349689646 1538 -326.72586510665639 1539 -367.14208453378933 1540 -383.39045818857585
+		 1541 -389.7203806453644 1542 -392.65682750242786 1543 -394.30085297524573 1544 -395.34687016775109
+		 1545 -396.01021309296453 1546 -396.37489263801217 1547 -396.5277156244689;
 createNode animCurveTA -n "ElbowR_rotateY";
-	rename -uid "BD5C78AA-4971-20B7-E738-1D91D52EB9E1";
+	rename -uid "D814AEBE-48C6-0683-1074-0E9DE0F155D2";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 59.389224937586469 1 59.39525000773304 2 59.401122028506386
 		 3 59.406820438190266 4 59.412325465312584 5 59.41761806596562 6 59.422679861119022
 		 7 59.427493077439145 8 59.43204049499996 9 59.436305405056117 10 59.440271580756644
@@ -21532,71 +21480,68 @@ createNode animCurveTA -n "ElbowR_rotateY";
 		 1291 42.644316657770851 1292 42.612298137831203 1293 42.582683129893226 1294 42.555821312099994
 		 1299 42.555821312099994 1300 42.376033317341047 1301 41.935501381083718 1302 41.33046722473275
 		 1303 40.660756757975243 1304 40.03401487991237 1305 39.566714037564665 1306 39.380789776513119
-		 1307 39.590502892100083 1308 40.194592356023868 1309 41.291886680185122 1310 42.950104872624138
-		 1311 45.052823945443052 1312 47.44616377763694 1313 49.907153802859021 1314 52.105549692874689
-		 1315 53.578081352868487 1316 53.766045433210188 1317 52.17485427422919 1318 48.604244474710057
-		 1319 43.258351810908252 1320 36.658549923354741 1321 29.481294282952639 1322 22.413861084455942
-		 1323 16.040171311684183 1324 10.774387505227834 1325 6.8618568947779757 1326 4.4339402959025529
-		 1327 3.2580937005045452 1328 3.0387701056833922 1329 3.3276877308277051 1330 3.6385016742902407
-		 1331 3.9224303069186224 1332 4.1332904119656373 1333 4.2266228026907271 1338 3.9666858152402766
-		 1339 3.9467592282730855 1340 3.9315136787633906 1341 3.9201606223845489 1342 3.9119425557745595
-		 1343 3.9061826353278528 1344 3.9023257299840397 1345 3.8999680805715355;
-	setAttr ".ktv[1250:1449]" 1346 3.8988727490102346 1347 3.8989689145742807 1348 3.9003348412306069
-		 1349 3.9031666452348714 1350 3.9077372337764409 1351 3.9143513518693447 1352 3.92330316121783
-		 1353 3.9348420894838152 1354 3.9491510294138257 1355 3.9663387173558871 1356 3.9864457235093664
-		 1357 4.0094613503267249 1358 4.0353471763833255 1359 4.064062192353739 1360 4.0955845042966414
-		 1361 4.1299253350553329 1362 4.1671323255959285 1363 4.2072806501075943 1364 4.2504519532345784
-		 1365 4.2967024237373082 1366 4.3460223834759182 1367 4.3982906360064566 1368 4.4532275579383729
-		 1369 4.5103515608747013 1370 4.5689440506597094 1371 4.6280282274110052 1372 4.6863668195172927
-		 1373 4.7424829504504604 1374 4.7947066898876471 1375 4.8412474520147359 1376 4.8802894431705726
-		 1377 4.9101041644243448 1378 4.9291710159287767 1379 4.936294865374915 1380 4.9307085211408728
-		 1381 4.9121487121965801 1382 4.8808964788531926 1383 4.8377765757182907 1384 4.7841150620604598
-		 1385 4.7216590060006673 1386 4.6524664141115606 1387 4.5787774799622705 1388 4.5028796231513804
-		 1389 4.4269784756315387 1390 4.3530851855673722 1391 4.2829276013408846 1392 4.2178896211317864
-		 1393 4.1589797672339381 1394 4.1068272673718749 1395 4.0617018433685192 1396 4.0235521307077944
-		 1397 3.992057187440452 1398 3.9666858152402766 1403 4.1465867016260738 1404 3.8164160441536943
-		 1405 2.9209868965162848 1406 1.556208899007907 1407 -0.16914737578722869 1408 -2.1308492242194879
-		 1409 -4.1945084077499883 1410 -6.2282243814521259 1411 -8.1183682073987686 1412 -9.7828340699851388
-		 1413 -11.177418958264351 1414 -12.730769302472554 1415 -14.290769879663141 1416 -15.321334977297557
-		 1417 -15.662570323094064 1418 -15.638829646947205 1419 -15.623047035793249 1420 -15.616873205372315
-		 1421 -15.62171869780955 1422 -11.776574008809019 1423 -7.4368759486616787 1424 -3.4892577156479438
-		 1425 -0.96758233009723749 1426 -0.10417085219531293 1427 0.52199259569638234 1428 0.91062491058474282
-		 1429 2.3024977208930202 1430 4.6296841957008645 1431 6.983259141349742 1432 8.4966452671018438
-		 1433 9.0139223159758455 1434 9.1025717194097684 1435 9.1401465474541777 1436 9.1473461839936405
-		 1437 9.1472370994905994 1438 9.1481072908674275 1439 9.1495891318251825 1440 9.1513109514392745
-		 1441 9.1528905612787668 1442 9.1539346475229095 1443 9.1540444292884668 1444 9.1535783683262153
-		 1445 9.1531605009578936 1446 9.1527927869884333 1447 9.1524769435272422 1448 9.152214438072189
-		 1449 9.1520064827536505 1450 9.1518540297387965 1451 9.1517577677924695 1452 9.1517181199879669
-		 1453 9.1517352425569349 1454 9.151809024865722 1455 9.1519390905033031 1456 9.1521247994634294
-		 1457 9.152365251403431 1458 9.1526592899597468 1459 9.1530055081002875 1460 9.1534022544922138
-		 1461 9.1538476408633098 1462 9.1543395503341731 1463 9.1548756466973487 1464 9.1554533846185659
-		 1465 9.1560700207334307 1470 9.2291502353453172 1471 9.2271881756014213 1472 9.2215738112691117
-		 1473 9.2135045885275861 1474 9.2042301055121047 1475 9.1951540987780014 1476 9.8575371673859955
-		 1477 13.934003224890569 1478 17.782318622698394 1479 24.886052899462246 1480 34.947411979406894
-		 1481 45.320512336944603 1482 55.089072981434519 1483 63.935965096587154 1484 71.823987272599823
-		 1485 78.793275279859301 1486 84.186757691852037 1487 82.545559657946356 1488 75.106706577056144
-		 1489 66.530618315610582 1490 58.459270122782584 1491 52.280000204373515 1492 49.261748470775558
-		 1493 48.41633381073099 1494 48.119100916631453 1495 48.121035460353802 1496 48.121630182838345
-		 1497 55.053811091008484 1498 70.384870928408333 1499 84.695472810284457 1500 95.440277017673452
-		 1501 97.35189752003113 1502 97.278403533566305 1503 101.16789163136247 1504 107.24536904624971
-		 1505 112.56836546908058 1506 116.31761639353866 1507 118.59650788548356 1508 119.80271393667044
-		 1509 120.34900788159644 1510 120.55432004144875 1511 120.6178006474854 1516 137.44417868790001
-		 1517 137.3178174791295 1518 136.92462511662995 1519 136.30278683301006 1520 135.49867828954859
-		 1521 134.56302629585585 1522 133.5476967700445 1523 132.50323970177001 1524 131.47710041769378
-		 1525 130.14571431325032 1526 129.14932852125673 1527 129.29862315643024 1528 130.61992814361292
-		 1529 132.93327647121291 1530 135.41561210306955 1531 136.99245858877728 1532 136.87172050566147
-		 1533 135.18164255448974 1534 133.1485456341824 1535 132.193855962816 1536 132.66470194917494
-		 1537 133.56433726576489 1538 133.27319155958889 1539 132.23101845612331 1540 131.88089908336855
-		 1541 131.8789645396462 1542 131.87836981716165 1543 124.94618890899152 1544 109.61512907159167
-		 1545 95.304527189715543 1546 84.559722982326548 1547 82.64810247996887 1548 82.721596466433695
-		 1549 78.832108368637535 1550 72.754630953750294 1551 67.431634530919425 1552 63.682383606461336
-		 1553 61.403492114516446 1554 60.19728606332955 1555 59.650992118403551 1556 59.445679958551239
-		 1557 59.38219935251459;
+		 1307 39.590502892100083 1308 40.194592356023868 1309 41.283598520350324 1310 42.917025240854585
+		 1311 44.975956078357463 1312 47.305735140282934 1313 49.695432642090204 1314 51.858923577929168
+		 1315 53.433890912849385 1316 54.027567536506993 1317 53.327862093587306 1318 51.234845199695066
+		 1319 47.910444645871152 1320 43.710220808201385 1321 39.070617351428744 1322 34.423224135398804
+		 1323 30.148091748245072 1324 26.554175138640652 1325 23.878815640928813 1326 22.301152815002951
+		 1327 21.631479179341511 1328 21.581695004192294 1329 21.863228480190941 1330 22.157652325448733
+		 1331 22.422387977846132 1332 22.621911779618333 1333 22.724904676066636 1338 21.998372562820535
+		 1339 21.936249462096374 1340 21.890381627853447 1341 21.860089545346774 1342 21.844230866484974
+		 1343 21.841267184922188 1344 21.849369111781144 1345 21.866550643843112;
+	setAttr ".ktv[1250:1439]" 1346 21.890816419643645 1347 21.920302091006079 1348 21.9533896732686
+		 1349 21.988785675454462 1350 22.025558048287358 1351 22.063136030996215 1352 22.101282713037126
+		 1353 22.140052407451414 1354 22.179743750084949 1355 22.22085572502381 1356 22.264049031829792
+		 1357 22.310110881497536 1358 22.359918630403179 1359 22.414397226539169 1360 22.474467131005685
+		 1361 22.540982438305853 1362 22.61466222523514 1363 22.696020590434134 1364 22.785301677535021
+		 1365 22.882425113041247 1366 22.986945276436487 1367 23.098025571221633 1368 23.214427278488849
+		 1369 23.334512166625508 1370 23.456258765634182 1371 23.577293566618351 1372 23.694939605940874
+		 1373 23.80628522934655 1374 23.908274898511031 1375 23.997821712671406 1376 24.071938269235854
+		 1377 24.127879224160427 1378 24.163286134593406 1379 24.176323443814152 1380 24.165794123426384
+		 1381 24.131224562106535 1382 24.072910601687809 1383 23.991919863291393 1384 23.890049333907765
+		 1385 23.769741246500349 1386 23.633964206219673 1387 23.486069854914824 1388 23.329637642142966
+		 1389 23.168321032538049 1390 23.005707436585773 1391 22.845201300223319 1392 22.689935483048835
+		 1393 22.542711004894137 1394 22.405960425032539 1395 22.281726623907691 1396 22.171647545160916
+		 1397 22.076939076531414 1398 21.998372562820535 1403 22.487325339665166 1404 22.173053410737282
+		 1405 21.352657101262871 1406 20.094818752175417 1407 18.475466597094137 1408 16.58538880161624
+		 1409 14.530592736934379 1410 12.425409753817258 1411 10.381101904136727 1412 8.4942711573983338
+		 1413 6.8390033335247624 1414 4.9607052679274011 1415 2.9608492040581145 1416 1.4756080004945342
+		 1417 0.85331778767814259 1418 0.76252369848786994 1419 0.69196191702220722 1420 0.64689318102318405
+		 1421 0.63266734631705634 1422 3.4053456445824644 1423 6.2917865899485639 1424 9.6949237922840883
+		 1425 14.751116995254629 1426 24.751650793444185 1427 42.109208496106412 1428 57.967535152776897
+		 1429 67.938064071471274 1430 75.180065343701287 1431 78.66557361205912 1432 79.672162942097941
+		 1433 79.659361125005077 1434 79.64624720220479 1435 79.63288244326472 1436 79.619329861764172
+		 1437 79.605653947771941 1438 79.591920382495076 1439 79.578195735974106 1440 79.564547148983664
+		 1441 79.551042000581148 1442 79.537747563023942 1443 79.52473064604213 1444 79.512057232709822
+		 1445 79.499792109389332 1446 79.487998492436347 1447 79.47673765453608 1448 79.466068553693674
+		 1449 79.456047468019662 1450 79.4467276395319 1451 79.438158930233342 1452 79.430387493723515
+		 1453 79.423455465553886 1454 79.417400675444938 1455 79.412256384346108 1460 79.421416880959612
+		 1461 79.591847635926342 1462 80.044124392728975 1463 80.717768282913994 1464 81.550133822896356
+		 1465 82.480705056233248 1466 83.452720638474318 1467 84.412320078561052 1468 85.305491711786587
+		 1469 86.494765968136292 1470 87.517016171810297 1471 86.324837184284064 1472 84.153573681660333
+		 1473 82.184809040662742 1474 80.523744512371962 1475 78.704623084379705 1476 75.923104266085829
+		 1477 71.665302558261644 1478 66.133505779964992 1479 60.049971514015958 1480 54.36838958262782
+		 1481 50.133728337648279 1482 48.366051281948813 1483 48.182242711471275 1484 48.119100916631453
+		 1485 48.121035460353802 1486 48.121630182838345 1487 55.053811091008484 1488 70.384870928408333
+		 1489 84.695472810284457 1490 95.440277017673452 1491 97.35189752003113 1492 97.278403533566305
+		 1493 101.16789163136247 1494 107.24536904624971 1495 112.56836546908058 1496 116.31761639353866
+		 1497 118.59650788548356 1498 119.80271393667044 1499 120.34900788159644 1500 120.55432004144875
+		 1501 120.6178006474854 1506 137.44417868790001 1507 137.3178174791295 1508 136.92462511662995
+		 1509 136.30278683301006 1510 135.49867828954859 1511 134.56302629585585 1512 133.5476967700445
+		 1513 132.50323970177001 1514 131.47710041769378 1515 130.14571431325032 1516 129.14932852125673
+		 1517 129.29862315643024 1518 130.61992814361292 1519 132.93327647121291 1520 135.41561210306955
+		 1521 136.99245858877728 1522 136.87172050566147 1523 135.18164255448974 1524 133.1485456341824
+		 1525 132.193855962816 1526 132.66470194917494 1527 133.56433726576489 1528 133.27319155958889
+		 1529 132.23101845612331 1530 131.88089908336855 1531 131.8789645396462 1532 131.87836981716165
+		 1533 124.94618890899152 1534 109.61512907159167 1535 95.304527189715543 1536 84.559722982326548
+		 1537 82.64810247996887 1538 82.721596466433695 1539 78.832108368637535 1540 72.754630953750294
+		 1541 67.431634530919425 1542 63.682383606461336 1543 61.403492114516446 1544 60.19728606332955
+		 1545 59.650992118403551 1546 59.445679958551239 1547 59.38219935251459;
 createNode animCurveTA -n "ElbowR_rotateZ";
-	rename -uid "8B72BA87-43F3-0006-023B-2890ADACF6B2";
+	rename -uid "73803D69-4D24-ECB1-845E-868000EACD79";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -18.056149568965807 1 -18.013355325137979 2 -17.972460431294166
 		 3 -17.93367510574453 4 -17.897199278321168 5 -17.863221409406094 6 -17.831917370033018
 		 7 -17.803449392107467 8 -17.777965097244149 9 -17.755596612083281 10 -17.736459777235698
@@ -21903,71 +21848,68 @@ createNode animCurveTA -n "ElbowR_rotateZ";
 		 1291 -389.37069711804673 1292 -389.29222425350343 1293 -389.2175155355024 1294 -389.14739381761075
 		 1299 -389.14739381761075 1300 -389.09370225995508 1301 -389.01691853155762 1302 -388.90564117702399
 		 1303 -388.75850292239204 1304 -388.59382598141497 1305 -388.45024881866817 1306 -388.37765192270416
-		 1307 -388.38078574150012 1308 -388.40904476562048 1309 -388.45739366789775 1310 -388.44936140710246
-		 1311 -388.17523772469013 1312 -387.35349724980404 1313 -385.63484576032687 1314 -382.65326520987622
-		 1315 -378.19352801030863 1316 -372.50181807046022 1317 -366.49890055439903 1318 -361.43138091054874
-		 1319 -358.11120976814271 1320 -356.57639816592518 1321 -356.35921020578786 1322 -356.87771328333486
-		 1323 -357.66186288410529 1324 -358.41698151900329 1325 -358.99887760336736 1326 -359.35717272179346
-		 1327 -359.53211811340395 1328 -359.57240427398966 1329 -359.54490469188511 1330 -359.51867161808281
-		 1331 -359.49730183243065 1332 -359.48206567673913 1333 -359.4729409566196 1338 -359.59651246008212
-		 1339 -359.60723925724017 1340 -359.61478663131919 1341 -359.61908578884618 1342 -359.62019632389712
-		 1343 -359.61830975844146 1344 -359.61374249612572 1345 -359.60691765485393;
-	setAttr ".ktv[1250:1449]" 1346 -359.59833697633377 1347 -359.58854558896195 1348 -359.57809344979376
-		 1349 -359.5674975853849 1350 -359.55720878509987 1351 -359.54758538432407 1352 -359.53887554704608
-		 1353 -359.53120835357839 1354 -359.5245932382403 1355 -359.51892694899516 1356 -359.51400710737795
-		 1357 -359.50955144450512 1358 -359.50522170467633 1359 -359.50065095946985 1360 -359.49547269925438
-		 1361 -359.48934969887813 1362 -359.48200045689265 1363 -359.47322110981401 1364 -359.46290115695285
-		 1365 -359.4510320214514 1366 -359.43770826533211 1367 -359.42312199681794 1368 -359.407551525131
-		 1369 -359.39134558268591 1370 -359.37490448752334 1371 -359.35865956049525 1372 -359.34305205077578
-		 1373 -359.32851282248674 1374 -359.31544409751211 1375 -359.30420454023613 1376 -359.29509877839939
-		 1377 -359.2883719827355 1378 -359.28420937966348 1379 -359.2827396849861 1380 -359.28404067298749
-		 1381 -359.2881447127134 1382 -359.29504230053777 1383 -359.30468239735404 1384 -359.31696952654011
-		 1385 -359.33175874082866 1386 -359.34885034265608 1387 -359.36798639754113 1388 -359.38885059691586
-		 1389 -359.41107211820395 1390 -359.43423314587818 1391 -359.4578790058556 1392 -359.48152964617771
-		 1393 -359.50469149211665 1394 -359.52686934750528 1395 -359.54757872130511 1396 -359.56635942703861
-		 1397 -359.58279131255989 1398 -359.59651246008212 1403 -359.51850912353751 1404 -359.56068166353128
-		 1405 -359.66916468356595 1406 -359.82817349848472 1407 -360.01799257945146 1408 -360.21519413406941
-		 1409 -360.39528651705683 1410 -360.5372282067467 1411 -360.62805524497435 1412 -360.66567795354388
-		 1413 -360.65880012771805 1414 -360.61243574105418 1415 -360.501949237085 1416 -360.36121664077632
-		 1417 -360.27403018059408 1418 -360.24590906819373 1419 -360.22565791041757 1420 -360.21503697989817
-		 1421 -360.21578323621713 1422 -359.70797025354182 1423 -359.46280802052149 1424 -359.53965774713816
-		 1425 -359.81083299880294 1426 -359.98071573624367 1427 -360.09151149730656 1428 -360.15085183745015
-		 1429 -360.36229980117599 1430 -360.70972399916059 1431 -361.07762073842713 1432 -361.31719550151013
-		 1433 -361.34214941436704 1434 -361.40189805349382 1435 -361.42731624759983 1436 -361.43048004515396
-		 1437 -361.42972653729265 1438 -361.4322001177502 1439 -361.43666692521356 1440 -361.44188141393494
-		 1441 -361.44656887310964 1442 -361.44942407006351 1443 -361.44912701385471 1444 -361.4468769827227
-		 1445 -361.44475560137124 1446 -361.44277319434616 1447 -361.44093941769989 1448 -361.43926321197353
-		 1449 -361.43775275850146 1450 -361.43641543925543 1451 -361.43525780042876 1452 -361.43428551994754
-		 1453 -361.43350337907879 1454 -361.43291523828623 1455 -361.43252401746867 1456 -361.4323316806948
-		 1457 -361.43233922552758 1458 -361.43254667701086 1459 -361.43295308636868 1460 -361.43355653444729
-		 1461 -361.43435413990159 1462 -361.43534207211121 1463 -361.43651556878228 1464 -361.43786895816982
-		 1465 -361.43939568583096 1470 -361.5698965996317 1471 -361.57153598805678 1472 -361.57351192682347
-		 1473 -361.57627495189587 1474 -361.58031480750276 1475 -361.58621921462191 1476 -361.67023023261339
-		 1477 -362.03296573316112 1478 -362.21393535527778 1479 -362.17613537308614 1480 -361.25521048913885
-		 1481 -358.59215258999711 1482 -353.31212406925141 1483 -345.31381624333505 1484 -335.65062164790521
-		 1485 -329.0241964969527 1486 -346.83474796496449 1487 -401.74355213627621 1488 -411.82003634936103
-		 1489 -408.22989657929332 1490 -402.63303692947261 1491 -397.86751028272442 1492 -395.40232364298686
-		 1493 -394.61813361554624 1494 -394.31794343522228 1495 -394.29852494109724 1496 -394.27623223964468
-		 1497 -398.12398520924233 1498 -402.04266471005985 1499 -381.73621600838828 1500 -459.66692126081784
-		 1501 -461.13017970527534 1502 -496.59456328765532 1503 -533.50887101817 1504 -547.46629634680335
-		 1505 -552.54162413543941 1506 -554.88709646066536 1507 -556.29905533566171 1508 -557.28415734107102
-		 1509 -557.95479915528006 1510 -558.34248714102785 1511 -558.51333382317114 1516 -569.14739381761069
-		 1517 -569.33367684929567 1518 -569.96465680654717 1519 -571.01678979386679 1520 -572.47024378914364
-		 1521 -574.30774100650535 1522 -576.51308717190318 1523 -579.0693252667869 1524 -581.95658299592742
-		 1525 -587.60856995822542 1526 -597.91324228792814 1527 -610.71232871716018 1528 -623.40066550141387
-		 1529 -634.08163778904191 1530 -641.48136519120897 1531 -644.74297666017378 1532 -642.96408532614078
-		 1533 -635.51104540022175 1534 -623.04056868565567 1535 -608.07780770231125 1536 -594.10743715730098
-		 1537 -583.71879149247832 1538 -577.89444869984072 1539 -575.24136439756194 1540 -574.31794343522222
-		 1541 -574.2985249410973 1542 -574.27623223964474 1543 -578.12398520924239 1544 -582.04266471005974
-		 1545 -561.73621600838828 1546 -639.66692126081784 1547 -641.13017970527528 1548 -676.59456328765532
-		 1549 -713.50887101817011 1550 -727.46629634680346 1551 -732.54162413543941 1552 -734.88709646066536
-		 1553 -736.29905533566171 1554 -737.28415734107102 1555 -737.95479915528006 1556 -738.34248714102785
-		 1557 -738.51333382317114;
+		 1307 -388.38078574150012 1308 -388.40904476562048 1309 -388.3613017670317 1310 -388.07368269237162
+		 1311 -387.35235363199013 1312 -385.94804591209686 1313 -383.57769852044595 1314 -379.98382819207899
+		 1315 -375.06730078534565 1316 -369.08480664900588 1317 -362.75758710547672 1318 -357.05767329350886
+		 1319 -352.7451688682595 1320 -350.07962023549283 1321 -348.88458610590374 1322 -348.76401004074933
+		 1323 -349.27899065198164 1324 -350.04380047160555 1325 -350.76261533079975 1326 -351.23146881497399
+		 1327 -351.48016100647214 1328 -351.6050029435321 1329 -351.67400237624565 1330 -351.76261013153021
+		 1331 -351.85133049255091 1332 -351.91374234975677 1333 -351.91962067633955 1338 -352.67294439871489
+		 1339 -352.74173881572926 1340 -352.79002649841414 1341 -352.8168841777125 1342 -352.82236870330178
+		 1343 -352.80753384543272 1344 -352.7743743259706 1345 -352.72569798041764;
+	setAttr ".ktv[1250:1439]" 1346 -352.6649343805102 1347 -352.59589515594752 1348 -352.52250654845221
+		 1349 -352.44853753779006 1350 -352.37734680209434 1351 -352.311669018597 1352 -352.25345629246686
+		 1353 -352.20378478265201 1354 -352.1628307592901 1355 -352.1299149541627 1356 -352.10360937065775
+		 1357 -352.08189667969469 1358 -352.06236888415009 1359 -352.04244916424904 1360 -352.01961898974741
+		 1361 -351.99163208213162 1362 -351.95669795530188 1363 -351.91362065416166 1364 -351.86188272733415
+		 1365 -351.80166989544085 1366 -351.73383761121062 1367 -351.65982603309925 1368 -351.58153425987297
+		 1369 -351.50116763342504 1370 -351.42107339064768 1371 -351.34358001086088 1372 -351.27085444640426
+		 1373 -351.20478922757042 1374 -351.14692832628469 1375 -351.09843672112959 1376 -351.06011393637118
+		 1377 -351.03244669147625 1378 -351.01569070952934 1379 -351.00996746125145 1380 -351.01535905523633
+		 1381 -351.03198438670347 1382 -351.06004237868052 1383 -351.09981343012419 1384 -351.15161712754787
+		 1385 -351.21573153842854 1386 -351.29228555705106 1387 -351.38113969895778 1388 -351.48177192811232
+		 1389 -351.59318373432347 1390 -351.7138384907725 1391 -351.84164008982071 1392 -351.9739558555147
+		 1393 -352.10768428299701 1394 -352.2393653403675 1395 -352.3653286343951 1396 -352.48187232581165
+		 1397 -352.5854630571389 1398 -352.67294439871489 1403 -352.19690488172807 1404 -352.28449169719448
+		 1405 -352.49667023748736 1406 -352.8368513052871 1407 -353.30697831419491 1408 -353.89744875583307
+		 1409 -354.58260396275745 1410 -355.32252076204026 1411 -356.06971361630099 1412 -356.77770679181833
+		 1413 -357.408196083392 1414 -358.12729197326507 1415 -358.89129801380665 1416 -359.4529586550438
+		 1417 -359.68554970294673 1418 -359.71940622732001 1419 -359.74557231563011 1420 -359.76215405203283
+		 1421 -359.76719768768584 1422 -359.09910165153917 1423 -358.81310807667785 1424 -358.4186506723612
+		 1425 -357.21332863671103 1426 -354.45193008240233 1427 -351.42790967034074 1428 -353.53313209267367
+		 1429 -357.61442951107216 1430 -352.19034959293583 1431 -346.47491235592202 1432 -343.88983099331847
+		 1433 -343.85420931229112 1434 -343.82064469606343 1435 -343.78930096774559 1436 -343.76032792585653
+		 1437 -343.73386067807155 1438 -343.71001910851504 1439 -343.68890747840561 1440 -343.6706141580172
+		 1441 -343.65521148619666 1442 -343.6427557520949 1443 -343.63328729233507 1444 -343.62683069560154
+		 1445 -343.62339510559917 1446 -343.62297461249545 1447 -343.62554872236535 1448 -343.63108289376879
+		 1449 -343.63952913043568 1450 -343.65082661908036 1451 -343.66490240163228 1452 -343.6816720716015
+		 1453 -343.70104048492453 1454 -343.72290247639069 1455 -343.74714357365468 1460 -350.16311484976831
+		 1461 -349.69880520611861 1462 -348.35667287443619 1463 -346.13210262249413 1464 -342.92790210880315
+		 1465 -338.5571440680315 1466 -332.72687391517735 1467 -325.00732612567845 1468 -314.80873072277114
+		 1469 -297.10664848294493 1470 -251.2080783809977 1471 -199.89586383984712 1472 -178.40815066167917
+		 1473 -163.55508565181677 1474 -147.17721267980349 1475 -127.3007022862373 1476 -105.80286147331439
+		 1477 -86.236784159266662 1478 -70.177901862880304 1479 -57.333971108527308 1480 -47.319002025878092
+		 1481 -40.237150932298981 1482 -36.441145424183162 1483 -34.874577672167661 1484 -34.317943435222226
+		 1485 -34.298524941097256 1486 -34.276232239644699 1487 -38.123985209242385 1488 -42.04266471005981
+		 1489 -21.736216008388315 1490 -99.666921260817873 1491 -101.13017970527527 1492 -136.59456328765526
+		 1493 -173.50887101816991 1494 -187.46629634680329 1495 -192.54162413543941 1496 -194.88709646066539
+		 1497 -196.29905533566159 1498 -197.28415734107099 1499 -197.95479915528011 1500 -198.34248714102785
+		 1501 -198.51333382317114 1506 -209.14739381761072 1507 -209.3336768492957 1508 -209.96465680654725
+		 1509 -211.01678979386676 1510 -212.47024378914367 1511 -214.30774100650532 1512 -216.51308717190321
+		 1513 -219.06932526678685 1514 -221.95658299592745 1515 -227.60856995822544 1516 -237.91324228792809
+		 1517 -250.7123287171602 1518 -263.40066550141387 1519 -274.08163778904196 1520 -281.48136519120891
+		 1521 -284.74297666017378 1522 -282.96408532614072 1523 -275.51104540022175 1524 -263.04056868565561
+		 1525 -248.0778077023113 1526 -234.10743715730104 1527 -223.71879149247818 1528 -217.89444869984067
+		 1529 -215.24136439756197 1530 -214.31794343522222 1531 -214.29852494109724 1532 -214.27623223964468
+		 1533 -218.12398520924239 1534 -222.0426647100598 1535 -201.73621600838831 1536 -279.66692126081784
+		 1537 -281.13017970527528 1538 -316.59456328765526 1539 -353.50887101816988 1540 -367.46629634680329
+		 1541 -372.54162413543941 1542 -374.88709646066536 1543 -376.29905533566159 1544 -377.28415734107102
+		 1545 -377.95479915528017 1546 -378.34248714102785 1547 -378.51333382317108;
 createNode animCurveTA -n "HandR_rotateX";
-	rename -uid "44AE864B-4CF2-BC0E-AB47-80BF86EA85E1";
+	rename -uid "A4E2A484-43E9-EC6F-D3FD-45A577587A28";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 17.70338342354604 1 17.726675489244521 2 17.748827003847772
 		 3 17.769732736679231 4 17.78929356773806 5 17.807416916485234 6 17.824017138940459
 		 7 17.839015892251737 8 17.852342466034781 9 17.86393407989458 10 17.873736146639313
@@ -22274,71 +22216,68 @@ createNode animCurveTA -n "HandR_rotateX";
 		 1291 39.945458512717387 1292 39.90830430620467 1293 39.872929724998528 1294 39.839664386107899
 		 1299 39.839664386107899 1300 40.477218373511334 1301 42.172028848049642 1302 44.532715992587278
 		 1303 47.14600563091826 1304 49.571444073311156 1305 51.35426515182526 1306 52.040613878552264
-		 1307 51.30188373373295 1308 49.234057414775478 1309 47.467471659098941 1310 47.607944259473854
-		 1311 50.081485559055089 1312 55.503327590507716 1313 64.208368630644102 1314 75.381117237428057
-		 1315 86.819914420801979 1316 96.467350967060554 1317 103.76512689464069 1318 109.23055780239395
-		 1319 113.58859766848978 1320 117.36637749983865 1321 120.83065533966052 1322 124.04947484107443
-		 1323 126.97450306652495 1324 129.50701376435077 1325 131.54009943099331 1326 132.98136664988306
-		 1327 133.84808378531739 1328 134.17419084042606 1329 134.221619944412 1330 134.28412356516873
-		 1331 134.34859358531929 1332 134.39565154084099 1333 134.40244364911669 1338 134.56108983618375
-		 1339 134.57073300144987 1340 134.57990560880035 1341 134.59014471712305 1342 134.60266169058204
-		 1343 134.6182580817665 1344 134.63726089028134 1345 134.65948413133984;
-	setAttr ".ktv[1250:1449]" 1346 134.68422664148872 1347 134.71031554925952 1348 134.73620007970388
-		 1349 134.76009217097007 1350 134.78014088223182 1351 134.79461944566998 1352 134.80209942544616
-		 1353 134.80158713918973 1354 134.79260325571823 1355 134.77519599763534 1356 134.74988946544383
-		 1357 134.71757882208937 1358 134.67939138154307 1359 134.63653585885001 1360 134.59016108284362
-		 1361 134.54124125347607 1362 134.4904988522851 1363 134.43837016991867 1364 134.38501326704269
-		 1365 134.33035450678628 1366 134.27416738246606 1367 134.21617561574794 1368 134.15617083984341
-		 1369 134.09413340062633 1370 134.0303431991006 1371 133.96546673183397 1372 133.90060729763206
-		 1373 133.83730818003411 1374 133.777503414498 1375 133.72341687621147 1376 133.67741686048865
-		 1377 133.64183896494993 1378 133.61879403647058 1379 133.60997976565747 1380 133.61651422333014
-		 1381 133.63880761431147 1382 133.67648527664832 1383 133.72837088844199 1384 133.79253416289021
-		 1385 133.86640205584501 1386 133.94692673288426 1387 134.03079752539213 1388 134.11467849174943
-		 1389 134.1954489671306 1390 134.27042272343192 1391 134.33752292467881 1392 134.39539521531685
-		 1393 134.44344945539524 1394 134.48183042445928 1395 134.51132729745888 1396 134.53323881917939
-		 1397 134.5492143507438 1398 134.56108983618375 1403 134.42949017868335 1404 134.40424011645055
-		 1405 134.30927696382957 1406 134.27913722805408 1407 134.41668172321678 1408 134.69871800164208
-		 1409 135.08583458326325 1410 135.53045287538566 1411 135.9851114136176 1412 136.40886928844867
-		 1413 136.77021091636101 1414 137.16414906309143 1415 137.63510162883179 1416 138.00768634364374
-		 1417 138.05146524996479 1418 137.86212949397481 1419 137.7369188850403 1420 137.67542041131469
-		 1421 137.59725059806647 1422 141.48301977060686 1423 145.94378753002161 1424 151.58619694462763
-		 1425 157.32159701650909 1426 158.01390629530721 1427 158.4772095086623 1428 158.58381056907021
-		 1429 158.20099413669988 1430 157.22220035044688 1431 155.35989511498028 1432 151.52788581127075
-		 1433 142.96506390466706 1434 119.37944635144203 1435 72.847677201315335 1436 65.753378287649554
-		 1437 62.415813425420431 1438 61.715705505470787 1439 63.196739836198759 1440 67.235875980402966
-		 1441 73.203503509896478 1442 80.198833616151461 1443 86.945870013129166 1444 91.986921001291876
-		 1445 93.981022951090836 1446 94.055426066290636 1447 94.1275665577826 1448 94.197076572499
-		 1449 94.26360059152907 1450 94.326797499399405 1451 94.386342585867411 1452 94.441929463460482
-		 1453 94.493271884513419 1454 94.540105442212791 1455 94.58218914112706 1456 94.619306823883292
-		 1457 94.651268442008387 1458 94.677911160474579 1459 94.699100287145924 1460 94.71473002008122
-		 1461 94.724724007484255 1462 94.729035716972604 1463 94.727648612734058 1464 94.720576141014021
-		 1465 94.707861526217428 1470 96.507668266666641 1471 96.119527464913631 1472 95.196898186276869
-		 1473 93.901818691808899 1474 92.397649159371881 1475 90.849678561760214 1476 88.228313584986182
-		 1477 80.782266435658201 1478 75.407810473971779 1479 70.040737622005011 1480 66.926571807941016
-		 1481 66.228514045244623 1482 66.541048576021296 1483 67.158052038621634 1484 67.98382065877739
-		 1485 70.039152176866352 1486 76.101473863967229 1487 90.447162600270516 1488 112.30838671525929
-		 1489 129.75589996104492 1490 138.16541700423539 1491 141.69045166927572 1492 144.47131310953174
-		 1493 147.44030910364322 1494 148.60610489182986 1495 148.58888765394931 1496 148.56923344281782
-		 1497 154.55795449264949 1498 178.3914146258472 1499 263.19666822909966 1500 221.17171844912409
-		 1501 197.24072596218389 1502 197.55190248267147 1503 199.06403263610574 1504 199.609930918088
-		 1505 199.3839398169255 1506 198.84679127059803 1507 198.30542541707524 1508 197.89128118206023
-		 1509 197.62703759872178 1510 197.4850197276071 1511 197.42075722496637 1516 219.8396643861079
-		 1517 219.49572865546202 1518 218.55993252886566 1519 217.13618024279876 1520 215.34733566131226
-		 1521 213.3192776083626 1522 211.16796843080678 1523 208.99117507292908 1524 206.86503362545128
-		 1525 204.33139832755489 1526 201.82390807985144 1527 199.77544853205029 1528 198.40811043718585
-		 1529 198.04212724942479 1530 198.93581766676809 1531 201.63371048277099 1532 207.26873149824578
-		 1533 218.37631718006111 1534 240.21260469082841 1535 273.20815642357229 1536 299.35305956899231
-		 1537 313.32702702244978 1538 321.57627243509006 1539 326.84600016167059 1540 328.60610489182983
-		 1541 328.58888765394931 1542 328.56923344281779 1543 334.55795449264951 1544 358.39141462584718
-		 1545 443.19666822909966 1546 401.17171844912406 1547 377.24072596218389 1548 377.55190248267144
-		 1549 379.06403263610582 1550 379.60993091808803 1551 379.38393981692559 1552 378.84679127059803
-		 1553 378.30542541707524 1554 377.8912811820602 1555 377.62703759872181 1556 377.4850197276071
-		 1557 377.42075722496634;
+		 1307 51.30188373373295 1308 49.234057414775478 1309 47.236349383443539 1310 46.663755402142243
+		 1311 47.970930981353945 1312 52.051638192679611 1313 60.177534049675323 1314 73.215136161145054
+		 1315 89.535694606648676 1316 104.79501417006576 1317 116.21647830944674 1318 124.08157408453469
+		 1319 129.63152469548197 1320 133.84512597346037 1321 137.28508621423521 1322 140.21725875784892
+		 1323 142.73262932016479 1324 144.83092286227196 1325 146.4724277157629 1326 147.60942222581306
+		 1327 148.26318845088437 1328 148.47013058779214 1329 148.44860285508105 1330 148.43739689212714
+		 1331 148.43450776724379 1332 148.43114861426264 1333 148.41488117294926 1338 148.63284764165917
+		 1339 148.64653067877313 1340 148.65908693982664 1341 148.67242772788435 1342 148.68807156637294
+		 1343 148.70703712887371 1344 148.72976308570895 1345 148.75606294943796;
+	setAttr ".ktv[1250:1439]" 1346 148.78512576899396 1347 148.81557244959424 1348 148.84557174978394
+		 1349 148.8730105864326 1350 148.89570255838848 1351 148.91160958156121 1352 148.91904684158933
+		 1353 148.91684238436162 1354 148.90442951210838 1355 148.88186121952202 1356 148.84974870679673
+		 1357 148.80913778747924 1358 148.76134545186295 1359 148.70778261899585 1360 148.64978810370781
+		 1361 148.58849403835993 1362 148.52473610613407 1363 148.45901474765535 1364 148.39150733384244
+		 1365 148.32212672991312 1366 148.25061853358079 1367 148.17668694295637 1368 148.10013710195952
+		 1369 148.02101968810553 1370 147.93976179631699 1371 147.85726757578007 1372 147.77497338327814
+		 1373 147.69484587246018 1374 147.6193172925004 1375 147.55115954641258 1376 147.49330606507525
+		 1377 147.4486370217262 1378 147.41974785780673 1379 147.40872304135792 1380 147.41693650859892
+		 1381 147.44489781523549 1382 147.49215923936671 1383 147.55729439638057 1384 147.63795355617196
+		 1385 147.73099480492206 1386 147.83268349167528 1387 147.93894533887092 1388 148.04565190712486
+		 1389 148.14891192505269 1390 148.24533961588781 1391 148.33227261453689 1392 148.40791774081939
+		 1393 148.47141219469319 1394 148.52279911526367 1395 148.56292766662855 1396 148.59329652363536
+		 1397 148.61586402187393 1398 148.63284764165917 1403 148.4568655909992 1404 148.42055097604083
+		 1405 148.28571253704837 1406 148.25939662343401 1407 148.50638157343985 1408 148.99200114540881
+		 1409 149.66037530303097 1410 150.44390402470194 1411 151.27320037545883 1412 152.084654918144
+		 1413 152.82390190896567 1414 153.5512530411859 1415 154.32284058657223 1416 155.0345869174742
+		 1417 155.45754671930209 1418 155.60734874686827 1419 155.69851006846156 1420 155.74980176767781
+		 1421 155.7547762626632 1422 161.15947086270995 1423 165.10299747881425 1424 165.91215334881582
+		 1425 163.02913406593109 1426 157.60336805099763 1427 148.80007526946861 1428 107.40645519799827
+		 1429 28.658358215858339 1430 14.905535302790808 1431 13.074022170530275 1432 13.070624409973398
+		 1433 13.050810349200528 1434 13.043324658073193 1435 13.038371932925337 1436 13.03361551319265
+		 1437 13.029079159077352 1438 13.024785627660831 1439 13.020756549300387 1440 13.017012308412276
+		 1441 13.013571929488206 1442 13.01045296918619 1443 13.007671415316302 1444 13.005241593514752
+		 1445 13.003176082361755 1446 13.001485637650655 1447 13.000179126460408 1448 12.999263471616635
+		 1449 12.998743607055014 1450 12.998622444518141 1451 12.998900851932087 1452 12.999577643714156
+		 1453 13.000649583169512 1454 13.002111397031829 1455 13.003955802104462 1460 13.693996379882437
+		 1461 13.671544070301671 1462 13.615347924175826 1463 13.543196108582347 1464 13.472296515001847
+		 1465 13.418244775496973 1466 13.394472732925474 1467 13.412200272054573 1468 13.480983514476113
+		 1469 14.324405322971652 1470 16.476158233122359 1471 19.474167583394056 1472 22.765345224443319
+		 1473 25.877833585784973 1474 28.407885781564698 1475 30.135168702775477 1476 31.214086363377245
+		 1477 32.983480672966088 1478 40.81648831316091 1479 71.956259181782016 1480 118.4336205675869
+		 1481 136.60011153548217 1482 143.5225080653247 1483 147.38620528524396 1484 148.60610489182986
+		 1485 148.58888765394931 1486 148.56923344281782 1487 154.55795449264949 1488 178.3914146258472
+		 1489 263.19666822909966 1490 221.17171844912409 1491 197.24072596218389 1492 197.55190248267147
+		 1493 199.06403263610574 1494 199.609930918088 1495 199.3839398169255 1496 198.84679127059803
+		 1497 198.30542541707524 1498 197.89128118206023 1499 197.62703759872178 1500 197.4850197276071
+		 1501 197.42075722496637 1506 219.8396643861079 1507 219.49572865546202 1508 218.55993252886566
+		 1509 217.13618024279876 1510 215.34733566131226 1511 213.3192776083626 1512 211.16796843080678
+		 1513 208.99117507292908 1514 206.86503362545128 1515 204.33139832755489 1516 201.82390807985144
+		 1517 199.77544853205029 1518 198.40811043718585 1519 198.04212724942479 1520 198.93581766676809
+		 1521 201.63371048277099 1522 207.26873149824578 1523 218.37631718006111 1524 240.21260469082841
+		 1525 273.20815642357229 1526 299.35305956899231 1527 313.32702702244978 1528 321.57627243509006
+		 1529 326.84600016167059 1530 328.60610489182983 1531 328.58888765394931 1532 328.56923344281779
+		 1533 334.55795449264951 1534 358.39141462584718 1535 443.19666822909966 1536 401.17171844912406
+		 1537 377.24072596218389 1538 377.55190248267144 1539 379.06403263610582 1540 379.60993091808803
+		 1541 379.38393981692559 1542 378.84679127059803 1543 378.30542541707524 1544 377.8912811820602
+		 1545 377.62703759872181 1546 377.4850197276071 1547 377.42075722496634;
 createNode animCurveTA -n "HandR_rotateY";
-	rename -uid "B225452B-4AC1-C08F-FA06-93AC36FD3506";
+	rename -uid "B0D7D182-43C6-051E-0BBC-B79C823B2A4A";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -25.634025546919801 1 -25.6506735414719 2 -25.665767753615103
 		 3 -25.6792395629395 4 -25.691028162164343 5 -25.701080758615504 6 -25.70935274017587
 		 7 -25.715807806717841 8 -25.720418068092975 9 -25.723164109780587 10 -25.724035027286249
@@ -22645,71 +22584,68 @@ createNode animCurveTA -n "HandR_rotateY";
 		 1291 -105.94111293039565 1292 -105.93337781316237 1293 -105.9254263856503 1294 -105.91735159472394
 		 1299 -105.91735159472394 1300 -105.91128475558709 1301 -105.91355803754662 1302 -105.94151084864546
 		 1303 -106.00400444371544 1304 -106.09122699298361 1305 -106.17257062449681 1306 -106.20512277656273
-		 1307 -106.17929778338782 1308 -106.13407813018118 1309 -106.00002756232217 1310 -105.69707435953751
-		 1311 -105.31464634523986 1312 -105.0539914918794 1313 -105.28183617613713 1314 -106.51923410791231
-		 1315 -109.2454508166924 1316 -113.62413165051267 1317 -119.4367901522432 1318 -126.20039042867501
-		 1319 -133.31008078339323 1320 -140.18090287624449 1321 -146.36779172028287 1322 -151.61830969141587
-		 1323 -155.85356383885491 1324 -159.11224031431189 1325 -161.49079050566772 1326 -163.09395465959247
-		 1327 -164.07141176808267 1328 -164.50608851345362 1329 -164.671541586871 1330 -164.85018523668015
-		 1331 -165.01460888132647 1332 -165.13772939642456 1333 -165.19244604236187 1338 -165.07150557833356
-		 1339 -165.06315076904534 1340 -165.05627518430333 1341 -165.0501752495941 1342 -165.04426789049981
-		 1343 -165.0381344791397 1344 -165.03154949536435 1345 -165.02449205308005;
-	setAttr ".ktv[1250:1449]" 1346 -165.01713924629331 1347 -165.00984147882045 1348 -165.0030815916179
-		 1349 -164.99742151383543 1350 -164.9934419787356 1351 -164.99168212466321 1352 -164.99258616059905
-		 1353 -164.99646351128612 1354 -165.00346701702472 1355 -165.01359114841335 1356 -165.02668928553788
-		 1357 -165.0425064405425 1358 -165.06072183385501 1359 -165.08099475115631 1360 -165.10300716798318
-		 1361 -165.1264975804194 1362 -165.15128203541678 1363 -165.17726018565358 1364 -165.2044060244875
-		 1365 -165.23274461059825 1366 -165.26231749441786 1367 -165.29314069344727 1368 -165.32515991610279
-		 1369 -165.35820824764122 1370 -165.39197158540966 1371 -165.42596663479915 1372 -165.45953519674916
-		 1373 -165.49185684803294 1374 -165.52198012468452 1375 -165.54887025867495 1376 -165.57146971260528
-		 1377 -165.58876647394649 1378 -165.59986444604485 1379 -165.60405028578944 1380 -165.6008515347165
-		 1381 -165.59008166065195 1382 -165.57186849093262 1383 -165.54666339596173 1384 -165.51522951475354
-		 1385 -165.47860842859581 1386 -165.4380661150264 1387 -165.39502079025922 1388 -165.35095725003222
-		 1389 -165.30733424790489 1390 -165.26549289199266 1391 -165.22657458333245 1392 -165.19145638827331
-		 1393 -165.16070990893456 1394 -165.13458695264291 1395 -165.11303210215269 1396 -165.09571925818145
-		 1397 -165.08210690624514 1398 -165.07150557833356 1403 -165.16052251129224 1404 -165.18358116679744
-		 1405 -165.26633146014501 1406 -165.73987580026713 1407 -166.85724637551075 1408 -168.49068991952214
-		 1409 -170.51419486423353 1410 -172.80090934423845 1411 -175.22458521075581 1412 -177.66478102779698
-		 1413 -180.01383525782268 1414 -182.20917510523472 1415 -184.05214310948793 1416 -185.86108433049367
-		 1417 -187.86941524483942 1418 -189.64884384668508 1419 -190.68365942799119 1420 -191.17444642093037
-		 1421 -191.61741487399632 1422 -192.96132206094595 1423 -193.48360895809626 1424 -191.06484475065847
-		 1425 -186.68422626638005 1426 -181.21640013346519 1427 -174.67801008430837 1428 -167.26280891489108
-		 1429 -158.46607058097064 1430 -148.41254831656161 1431 -137.65088369381036 1432 -126.85245028543866
-		 1433 -116.63548133872408 1434 -108.25501034161162 1435 -106.67434194404453 1436 -107.50285686300248
-		 1437 -108.01752118433745 1438 -108.15389482786522 1439 -107.92973895829684 1440 -107.3674073072949
-		 1441 -106.73549778525148 1442 -106.26079215435057 1443 -106.03834343267243 1444 -106.01209346019662
-		 1445 -106.02985923944951 1446 -106.0200018315809 1447 -106.01091810490541 1448 -106.00265026175748
-		 1449 -105.99523626654306 1450 -105.98870970682574 1451 -105.98309968045727 1452 -105.97843070824879
-		 1453 -105.97472267146458 1454 -105.97199077323229 1455 -105.97024552281225 1456 -105.96949274154959
-		 1457 -105.96973358924829 1458 -105.97096460966102 1459 -105.973177793773 1460 -105.9763606595797
-		 1461 -105.98049634710443 1462 -105.98556372747973 1463 -105.99153752501108 1464 -105.99838845125558
-		 1465 -106.00608335027405 1470 -106.68759783854387 1471 -106.68940797865068 1472 -106.68742450502758
-		 1473 -106.69253999350123 1474 -106.71429516580164 1475 -106.75853733433682 1476 -107.09807449511885
-		 1477 -109.01087926783509 1478 -111.00895437988255 1479 -114.94523326508781 1480 -120.72489756636634
-		 1481 -125.92003519622874 1482 -129.12848632080707 1483 -129.91196249612912 1484 -127.8570969666641
-		 1485 -122.94827732724586 1486 -116.26713860487929 1487 -110.36037548970808 1488 -108.18092931690896
-		 1489 -109.71602234736434 1490 -112.11251345418965 1491 -113.29294127546736 1492 -112.30706310609322
-		 1493 -110.61821238587353 1494 -110.05067604050592 1495 -110.07749194939862 1496 -110.1067996395516
-		 1497 -105.23648146313306 1498 -95.841445892904929 1499 -92.36440602666849 1500 -93.28069337545864
-		 1501 -101.65564704264671 1502 -113.78968502484921 1503 -126.04182806738542 1504 -136.32883070491843
-		 1505 -143.91318464020097 1506 -148.95022461906885 1507 -151.98165127404087 1508 -153.61937455427326
-		 1509 -154.39632476772877 1510 -154.71109098518355 1511 -154.81946094797254 1516 -74.082648405276046
-		 1517 -74.031168691074797 1518 -73.86961291239912 1519 -73.602744373281013 1520 -73.23560117592541
-		 1521 -72.774877596832496 1522 -72.22969101435686 1523 -71.611655591966937 1524 -70.934427341720777
-		 1525 -69.402310331842386 1526 -66.582787551311682 1527 -63.254063238452645 1528 -60.247537462585854
-		 1529 -58.383301099858421 1530 -58.452997935386385 1531 -60.899406833681873 1532 -65.488910192757317
-		 1533 -71.18426725512947 1534 -76.041398185440613 1535 -77.35144429058451 1536 -74.919464835334352
-		 1537 -71.815072564276917 1538 -70.354040110858108 1539 -70.102749569052136 1540 -69.949323959494095
-		 1541 -69.922508050601365 1542 -69.89320036044839 1543 -74.763518536866926 1544 -84.158554107095057
-		 1545 -87.635593973331524 1546 -86.719306624541346 1547 -78.344352957353308 1548 -66.210314975150794
-		 1549 -53.95817193261459 1550 -43.671169295081597 1551 -36.086815359799026 1552 -31.049775380931145
-		 1553 -28.018348725959136 1554 -26.380625445726753 1555 -25.603675232271229 1556 -25.28890901481644
-		 1557 -25.180539052027445;
+		 1307 -106.17929778338782 1308 -106.13407813018118 1309 -105.90745841028316 1310 -105.33112689805215
+		 1311 -104.46634557525674 1312 -103.43454294958566 1313 -102.48893386268878 1314 -102.11252549411682
+		 1315 -102.96696925925434 1316 -105.47073117688736 1317 -109.47808163405185 1318 -114.51391634014283
+		 1319 -120.05858183906184 1320 -125.65087072372 1321 -130.92507812574908 1322 -135.62805043144138
+		 1323 -139.61474922302415 1324 -142.8259260888689 1325 -145.25741826632199 1326 -146.92888635850184
+		 1327 -147.955109236602 1328 -148.41174888811767 1329 -148.58241955610248 1330 -148.77072437827829
+		 1331 -148.94652118867253 1332 -149.07773836401955 1333 -149.13105029274843 1338 -149.07487240037491
+		 1339 -149.07053098203136 1340 -149.06739850731049 1341 -149.06536712701464 1342 -149.06432563252551
+		 1343 -149.0641703646119 1344 -149.06480876776459 1345 -149.06615625967027;
+	setAttr ".ktv[1250:1439]" 1346 -149.06812895025806 1347 -149.07063576673494 1348 -149.07357345332127
+		 1349 -149.07682681131831 1350 -149.0802748226011 1351 -149.08380150328219 1352 -149.08730898135275
+		 1353 -149.09072972495221 1354 -149.09403515415974 1355 -149.09723888010714 1356 -149.10039417611702
+		 1357 -149.10358657539629 1358 -149.10692335346747 1359 -149.11052190578766 1360 -149.11449869961794
+		 1361 -149.11895977553274 1362 -149.12399300465975 1363 -149.12966176036272 1364 -149.13599950604794
+		 1365 -149.1430050325848 1366 -149.15063854270585 1367 -149.1588192356335 1368 -149.16742526857396
+		 1369 -149.17629683950054 1370 -149.1852426665879 1371 -149.19404947839408 1372 -149.20249348552051
+		 1373 -149.21035237737055 1374 -149.21741629894171 1375 -149.22349652706038 1376 -149.22843109773763
+		 1377 -149.23208728832284 1378 -149.23436146942672 1379 -149.23517728427811 1380 -149.23448331808362
+		 1381 -149.23225137958369 1382 -149.22847626966691 1383 -149.22317751786062 1384 -149.21640308899447
+		 1385 -149.20823455567844 1386 -149.19879275261562 1387 -149.18824254059231 1388 -149.17679509068267
+		 1389 -149.16470613986695 1390 -149.15226903936343 1391 -149.13980213810865 1392 -149.12763105404622
+		 1393 -149.11606752250111 1394 -149.10538752397795 1395 -149.09581199647783 1396 -149.08749338615877
+		 1397 -149.08051047204577 1398 -149.07487240037491 1403 -149.11094184652362 1404 -149.1234397656344
+		 1405 -149.16679839176282 1406 -149.66434629951704 1407 -150.94750743963155 1408 -152.88218670343792
+		 1409 -155.3308592073395 1410 -158.14707478021424 1411 -161.17620815388392 1412 -164.26206117773674
+		 1413 -167.25668168697732 1414 -170.08990686882174 1415 -172.54297326581644 1416 -174.96474260077807
+		 1417 -177.55799639142535 1418 -179.80599781489585 1419 -181.13057022523259 1420 -181.76789442699683
+		 1421 -182.32352393153153 1422 -186.01674175276327 1423 -188.91261270978791 1424 -184.4170292848936
+		 1425 -172.18361137174165 1426 -153.39083520353896 1427 -128.00934583754122 1428 -104.75252404481876
+		 1429 -116.65936967220397 1430 -149.54286728963308 1431 -186.11961685327697 1432 -183.00989093122777
+		 1433 -181.34899646726203 1434 -180.76929698061781 1435 -180.72986698667421 1436 -180.6896889983046
+		 1437 -180.64895795388597 1438 -180.60787181851001 1439 -180.56663062817734 1440 -180.52543551724963
+		 1441 -180.48448773388432 1442 -180.4439876483616 1443 -180.40413375937709 1444 -180.36512170350142
+		 1445 -180.32714327310637 1446 -180.29038544811817 1447 -180.25502944698226 1448 -180.2212498022071
+		 1449 -180.18921346579879 1450 -180.15907894979932 1451 -180.13099550700105 1452 -180.10510235672913
+		 1453 -180.0815279603618 1454 -180.06038935099497 1455 -180.0417915213612 1460 -179.58286335762199
+		 1461 -179.80236304018445 1462 -180.34049541953678 1463 -181.11584203215375 1464 -182.04755160640278
+		 1465 -183.05602434412063 1466 -184.06286648066532 1467 -184.99007475906205 1468 -185.75842511667497
+		 1469 -186.30239590987108 1470 -186.56360497749756 1471 -185.60614992421645 1472 -182.51281762840964
+		 1473 -177.03749125995125 1474 -168.73555536023483 1475 -157.18307171217774 1476 -142.54840127390059
+		 1477 -126.29615859443189 1478 -111.24982350200153 1479 -101.6463494846903 1480 -102.22787667094228
+		 1481 -106.49106393845517 1482 -108.91845653379198 1483 -109.74463084040339 1484 -110.05067604050592
+		 1485 -110.07749194939862 1486 -110.1067996395516 1487 -105.23648146313306 1488 -95.841445892904929
+		 1489 -92.36440602666849 1490 -93.28069337545864 1491 -101.65564704264671 1492 -113.78968502484921
+		 1493 -126.04182806738542 1494 -136.32883070491843 1495 -143.91318464020097 1496 -148.95022461906885
+		 1497 -151.98165127404087 1498 -153.61937455427326 1499 -154.39632476772877 1500 -154.71109098518355
+		 1501 -154.81946094797254 1506 -74.082648405276046 1507 -74.031168691074797 1508 -73.86961291239912
+		 1509 -73.602744373281013 1510 -73.23560117592541 1511 -72.774877596832496 1512 -72.22969101435686
+		 1513 -71.611655591966937 1514 -70.934427341720777 1515 -69.402310331842386 1516 -66.582787551311682
+		 1517 -63.254063238452645 1518 -60.247537462585854 1519 -58.383301099858421 1520 -58.452997935386385
+		 1521 -60.899406833681873 1522 -65.488910192757317 1523 -71.18426725512947 1524 -76.041398185440613
+		 1525 -77.35144429058451 1526 -74.919464835334352 1527 -71.815072564276917 1528 -70.354040110858108
+		 1529 -70.102749569052136 1530 -69.949323959494095 1531 -69.922508050601365 1532 -69.89320036044839
+		 1533 -74.763518536866926 1534 -84.158554107095057 1535 -87.635593973331524 1536 -86.719306624541346
+		 1537 -78.344352957353308 1538 -66.210314975150794 1539 -53.95817193261459 1540 -43.671169295081597
+		 1541 -36.086815359799026 1542 -31.049775380931145 1543 -28.018348725959136 1544 -26.380625445726753
+		 1545 -25.603675232271229 1546 -25.28890901481644 1547 -25.180539052027445;
 createNode animCurveTA -n "HandR_rotateZ";
-	rename -uid "00C1B29E-430A-C2F4-4934-FEB5B1FD1F19";
+	rename -uid "58BABB43-41CE-FE31-F54C-B1AA0D5D0159";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -7.6258931180368839 1 -7.6413108463885049 2 -7.6557837755091143
 		 3 -7.6692412685645728 4 -7.6816176691473546 5 -7.6928526202463443 6 -7.7028913564645682
 		 7 -7.7116849682289699 8 -7.7191906368954584 9 -7.7253718398063489 10 -7.7301985245073395
@@ -23016,71 +22952,68 @@ createNode animCurveTA -n "HandR_rotateZ";
 		 1291 -38.843557500681769 1292 -38.807765138329266 1293 -38.77376955278956 1294 -38.741884599872712
 		 1299 -38.741884599872712 1300 -39.375640234891144 1301 -41.060421021526196 1302 -43.410043983438285
 		 1303 -46.015390866865552 1304 -48.437732639905903 1305 -50.221150875009776 1306 -50.908787189512715
-		 1307 -50.167385383205037 1308 -48.092387958014221 1309 -46.585730590452229 1310 -47.483139315682998
-		 1311 -51.164105551281821 1312 -58.207045008011477 1313 -68.911766177593876 1314 -82.420458751151131
-		 1315 -96.4732898616342 1316 -108.93369828369231 1317 -119.14542625062603 1318 -127.5183150813485
-		 1319 -134.66833190396378 1320 -141.00980460620738 1321 -146.68927600596356 1322 -151.66627147003791
-		 1323 -155.83899410039029 1324 -159.14265755329203 1325 -161.58186000327163 1326 -163.20750356347511
-		 1327 -164.18526113914942 1328 -164.62643112015635 1329 -164.80319624439963 1330 -164.99955754512186
-		 1331 -165.18346540762377 1332 -165.32036390557795 1333 -165.37424700020688 1338 -165.3404440541762
-		 1339 -165.33749613801209 1340 -165.33567896818738 1341 -165.33509857511419 1342 -165.33581297580358
-		 1343 -165.33783074819493 1344 -165.34110524972488 1345 -165.34552608303395;
-	setAttr ".ktv[1250:1449]" 1346 -165.35091166975224 1347 -165.35700773068442 1348 -165.36349570115482
-		 1349 -165.37001284895325 1350 -165.37618281980417 1351 -165.38165244600265 1352 -165.38612876052028
-		 1353 -165.38940976540732 1354 -165.39140366075102 1355 -165.3921335756414 1356 -165.39172769976943
-		 1357 -165.39039735800574 1358 -165.38840739160642 1359 -165.38604388099554 1360 -165.38358378474274
-		 1361 -165.3812698009344 1362 -165.37929217843751 1363 -165.37777781112277 1364 -165.37678606580539
-		 1365 -165.37631049447353 1366 -165.37628568883784 1367 -165.37659873985984 1368 -165.37710477391079
-		 1369 -165.37764570668492 1370 -165.37807074533484 1371 -165.37825650309534 1372 -165.3781241541445
-		 1373 -165.3776510758791 1374 -165.37687498371903 1375 -165.37588957669138 1376 -165.37483196982836
-		 1377 -165.37386342918964 1378 -165.37314591162422 1379 -165.372817492499 1380 -165.37296989301356
-		 1381 -165.37363103632998 1382 -165.37475496225383 1383 -165.37622061623651 1384 -165.37784008152661
-		 1385 -165.37937579750673 1386 -165.38056524725678 1387 -165.38115056941706 1388 -165.38090966810529
-		 1389 -165.379684828362 1390 -165.37740478846251 1391 -165.37409683665177 1392 -165.36988683888057
-		 1393 -165.36498703410652 1394 -165.35967361359974 1395 -165.35425802630795 1396 -165.34905708210448
-		 1397 -165.34436685744521 1398 -165.3404440541762 1403 -165.35798622266674 1404 -165.36693275017629
-		 1405 -165.39715952575585 1406 -165.82352359640444 1407 -166.93542648119919 1408 -168.59992973554915
-		 1409 -170.66909388978527 1410 -172.98680745051351 1411 -175.40127759446801 1412 -177.77861935349446
-		 1413 -180.01300571457168 1414 -182.04690896524446 1415 -183.68738601418181 1416 -185.25196467005725
-		 1417 -187.01537841899216 1418 -188.62308420088425 1419 -189.56284503360311 1420 -190.00925744286556
-		 1421 -190.42020878202393 1422 -190.12178606998691 1423 -188.95650195234867 1424 -185.9278040791373
-		 1425 -182.78458662364289 1426 -180.49106524624798 1427 -177.9051174066777 1428 -175.05754014887842
-		 1429 -171.64846211461781 1430 -167.59552199838913 1431 -162.82937878729285 1432 -156.54110353859329
-		 1433 -146.0027217674581 1434 -120.66094016458538 1435 -72.141696382876987 1436 -64.720461625644475
-		 1437 -61.216648622142486 1438 -60.478050830540006 1439 -62.03188956228469 1440 -66.266392532866547
-		 1441 -72.505061211590089 1442 -79.798831591111949 1443 -86.822428326932354 1444 -92.067049731705112
-		 1445 -94.141525900731352 1446 -94.218699917145472 1447 -94.293529000651958 1448 -94.365632800283549
-		 1449 -94.434643776290699 1450 -94.500209315962422 1451 -94.56199377932397 1452 -94.619680457967846
-		 1453 -94.672973430807488 1454 -94.721599301300969 1455 -94.765308801667686 1456 -94.803878250794952
-		 1457 -94.837110853883345 1458 -94.864837833388137 1459 -94.886919382456014 1460 -94.903245433796499
-		 1461 -94.913736238742544 1462 -94.918342753114601 1463 -94.917046828376712 1464 -94.909861208425696
-		 1465 -94.896829334175692 1470 -96.791174156653312 1471 -96.386467989119183 1472 -95.424051096165655
-		 1473 -94.07290976313881 1474 -92.503284875208905 1475 -90.887360528677036 1476 -88.146445248456914
-		 1477 -80.260411941219786 1478 -74.417639024790418 1479 -68.172408608654237 1480 -63.639375551487426
-		 1481 -61.712328081038216 1482 -61.815670570692525 1483 -63.640066704422651 1484 -67.260677353341705
-		 1485 -73.428626059796287 1486 -84.181406056983491 1487 -102.97931820840262 1488 -128.60991244816367
-		 1489 -149.08930823674959 1490 -159.86641055449655 1491 -165.0901042553815 1492 -168.81725923311194
-		 1493 -172.21477334784097 1494 -173.53215151775024 1495 -173.51704927168629 1496 -173.49976388666971
-		 1497 -179.10323628203446 1498 -202.79728684939838 1499 -286.37722037306821 1500 -240.64895686860902
-		 1501 -211.00367330446619 1502 -204.50718636466669 1503 -199.6619633058209 1504 -195.43419908961152
-		 1505 -192.20542515148986 1506 -190.03204909970512 1507 -188.70773460488073 1508 -187.97055427758471
-		 1509 -187.59975910256705 1510 -187.43562842386766 1511 -187.37276769681722 1516 -218.74188459987269
-		 1517 -218.39352025908704 1518 -217.44356105969138 1519 -215.99789582642904 1520 -214.18181133484774
-		 1521 -212.12370499511013 1522 -209.94187866646607 1523 -207.73607108809011 1524 -205.58391424400094
-		 1525 -202.94154088137302 1526 -200.17697479571359 1527 -197.88782137477952 1528 -196.48929891694479
-		 1529 -196.45787713711516 1530 -198.31591002777728 1531 -202.94845258472066 1532 -211.76509395718429
-		 1533 -227.18968448116431 1534 -253.78182953591937 1535 -291.06678504194394 1536 -320.4743147843775
-		 1537 -336.56454720088772 1538 -345.90051573780067 1539 -351.62746483575103 1540 -353.53215151775026
-		 1541 -353.51704927168629 1542 -353.49976388666977 1543 -359.10323628203446 1544 -382.79728684939846
-		 1545 -466.37722037306816 1546 -420.64895686860899 1547 -391.00367330446619 1548 -384.50718636466667
-		 1549 -379.66196330582085 1550 -375.43419908961147 1551 -372.20542515148981 1552 -370.03204909970509
-		 1553 -368.70773460488073 1554 -367.97055427758465 1555 -367.59975910256708 1556 -367.43562842386763
-		 1557 -367.37276769681722;
+		 1307 -50.167385383205037 1308 -48.092387958014221 1309 -46.308972840433661 1310 -46.356627349020926
+		 1311 -48.633767165632946 1312 -53.977275827821735 1313 -63.596810741172007 1314 -78.286930500735934
+		 1315 -96.333796376671174 1316 -113.29644105489731 1317 -126.298491496563 1318 -135.53399892118321
+		 1319 -142.18475625776912 1320 -147.20557444609156 1321 -151.16696900052619 1322 -154.36573211099716
+		 1323 -156.9407029111631 1324 -158.95311096960569 1325 -160.43315986310057 1326 -161.4009887545871
+		 1327 -161.95677055688512 1328 -162.18427320614933 1329 -162.25121480934584 1330 -162.3335887383445
+		 1331 -162.41568020346958 1332 -162.47634257000894 1333 -162.49144786549408 1338 -162.60462655011386
+		 1339 -162.6113424050601 1340 -162.61791051203306 1341 -162.62550549655481 1342 -162.63504779338373
+		 1343 -162.64713992188641 1344 -162.66201673841857 1345 -162.67951534562076;
+	setAttr ".ktv[1250:1439]" 1346 -162.69907287032817 1347 -162.71975993414165 1348 -162.74035374085497
+		 1349 -162.75944803920333 1350 -162.77558958878808 1351 -162.78742435909857 1352 -162.79383338037044
+		 1353 -162.79403890240954 1354 -162.78766616386608 1355 -162.77475352081294 1356 -162.75571222377809
+		 1357 -162.7312449369598 1358 -162.70223765692353 1359 -162.6696421561582 1360 -162.63436538817407
+		 1361 -162.59717910796761 1362 -162.55865840874887 1363 -162.51915315814165 1364 -162.47879234733938
+		 1365 -162.43751853146429 1366 -162.39514769172382 1367 -162.35144851983915 1368 -162.30623384207493
+		 1369 -162.25945547487598 1370 -162.21129244510729 1371 -162.16222173298195 1372 -162.11306109609788
+		 1373 -162.06497550443441 1374 -162.01944227100893 1375 -161.97817468785613 1376 -161.94300913830756
+		 1377 -161.91576540198741 1378 -161.89809345027086 1379 -161.89132197192561 1380 -161.89632403516438
+		 1381 -161.91341383965218 1382 -161.9422857623006 1383 -161.98200320016915 1384 -162.0310403443986
+		 1385 -162.08737520261579 1386 -162.14862716981273 1387 -162.21222760559112 1388 -162.27560776784125
+		 1389 -162.33638577023746 1390 -162.3925336415578 1391 -162.44250750327765 1392 -162.48532835351779
+		 1393 -162.52060741576551 1394 -162.5485174278005 1395 -162.56971821478194 1396 -162.58524998336324
+		 1397 -162.59640992199795 1398 -162.60462655011386 1403 -162.50880033354721 1404 -162.49144160919488
+		 1405 -162.4255438114424 1406 -162.64967946208361 1407 -163.43182483780194 1408 -164.67852748359681
+		 1409 -166.27244945399195 1410 -168.081170103993 1411 -169.97112169127533 1412 -171.82223643308538
+		 1413 -173.53887715032735 1414 -175.10655069012083 1415 -176.42957761401121 1416 -177.66003857786708
+		 1417 -178.88540709812082 1418 -179.91202694418388 1419 -180.51046078997953 1420 -180.79620810935936
+		 1421 -181.04603519312985 1422 -182.0483720618877 1423 -182.36007769843351 1424 -181.10724957635077
+		 1425 -177.62339157260587 1426 -169.54198913917324 1427 -154.49073526320805 1428 -107.96226960809871
+		 1429 -26.032594656494002 1430 -7.6843056666908041 1431 1.418164689902722 1432 0.69844105302964321
+		 1433 0.31266870286281095 1434 0.17821309518226827 1435 0.16901294667782793 1436 0.15964924947769829
+		 1437 0.15016715378400661 1438 0.14061235021578067 1439 0.13103085636131354 1440 0.12146880234038329
+		 1441 0.11197221625779979 1442 0.10258681041789255 1443 0.093357769154287951 1444 0.084329539115049187
+		 1445 0.075545622826535652 1446 0.067048376342493776 1447 0.058878811768989223 1448 0.051076405439200084
+		 1449 0.043678912495984455 1450 0.03672218862665045 1451 0.030240019677868466 1452 0.024263959866299662
+		 1453 0.018823179286443732 1454 0.013944321401942534 1455 0.0096513711931413074 1460 -0.1016396427584343
+		 1461 -0.048074614128687368 1462 0.082470522606981012 1463 0.26876090732020919 1464 0.49041030307819838
+		 1465 0.7286912022394828 1466 0.96659483440868244 1467 1.1882522919709875 1468 1.377865848392831
+		 1469 1.6056560124729655 1470 1.9362772753053201 1471 1.9309391424828244 1472 0.9715657723856902
+		 1473 -1.2307117882389653 1474 -4.8154620468004889 1475 -9.7480201312705645 1476 -16.084469427515458
+		 1477 -24.826115275214224 1478 -40.55571633427261 1479 -79.373315138137443 1480 -132.40463337342587
+		 1481 -155.58644081135378 1482 -165.87778140437516 1483 -171.65815412757684 1484 -173.53215151775024
+		 1485 -173.51704927168629 1486 -173.49976388666971 1487 -179.10323628203446 1488 -202.79728684939838
+		 1489 -286.37722037306821 1490 -240.64895686860902 1491 -211.00367330446619 1492 -204.50718636466669
+		 1493 -199.6619633058209 1494 -195.43419908961152 1495 -192.20542515148986 1496 -190.03204909970512
+		 1497 -188.70773460488073 1498 -187.97055427758471 1499 -187.59975910256705 1500 -187.43562842386766
+		 1501 -187.37276769681722 1506 -218.74188459987269 1507 -218.39352025908704 1508 -217.44356105969138
+		 1509 -215.99789582642904 1510 -214.18181133484774 1511 -212.12370499511013 1512 -209.94187866646607
+		 1513 -207.73607108809011 1514 -205.58391424400094 1515 -202.94154088137302 1516 -200.17697479571359
+		 1517 -197.88782137477952 1518 -196.48929891694479 1519 -196.45787713711516 1520 -198.31591002777728
+		 1521 -202.94845258472066 1522 -211.76509395718429 1523 -227.18968448116431 1524 -253.78182953591937
+		 1525 -291.06678504194394 1526 -320.4743147843775 1527 -336.56454720088772 1528 -345.90051573780067
+		 1529 -351.62746483575103 1530 -353.53215151775026 1531 -353.51704927168629 1532 -353.49976388666977
+		 1533 -359.10323628203446 1534 -382.79728684939846 1535 -466.37722037306816 1536 -420.64895686860899
+		 1537 -391.00367330446619 1538 -384.50718636466667 1539 -379.66196330582085 1540 -375.43419908961147
+		 1541 -372.20542515148981 1542 -370.03204909970509 1543 -368.70773460488073 1544 -367.97055427758465
+		 1545 -367.59975910256708 1546 -367.43562842386763 1547 -367.37276769681722;
 createNode animCurveTA -n "IndexR1_rotateX";
-	rename -uid "46B751E4-41DF-0FD3-E22F-D189A6D53BD8";
+	rename -uid "C478969B-4C27-BE66-C1A4-55A6FC5D41A4";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 39.360000000000007 1 39.360000000000007 2 39.360000000000007
 		 3 39.360000000000007 4 39.360000000000007 5 39.360000000000007 6 39.360000000000007
 		 7 39.360000000000007 8 39.360000000000007 9 39.360000000000007 10 39.360000000000007
@@ -23365,7 +23298,7 @@ createNode animCurveTA -n "IndexR1_rotateX";
 		 1312 84 1313 84 1314 84 1315 84 1316 84 1317 84 1318 84 1319 84 1320 84 1321 84 1322 84
 		 1323 84 1324 84 1325 84 1326 84 1327 84 1328 84 1329 84 1330 84 1331 84 1332 84 1333 84
 		 1338 84 1339 84 1340 84 1341 84 1342 84 1343 84 1344 84 1345 84;
-	setAttr ".ktv[1250:1449]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
+	setAttr ".ktv[1250:1439]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
 		 1353 84 1354 84 1355 84 1356 84 1357 84 1358 84 1359 84 1360 84 1361 84 1362 84 1363 84
 		 1364 84 1365 84 1366 84 1367 84 1368 84 1369 84 1370 84 1371 84 1372 84 1373 84 1374 84
 		 1375 84 1376 84 1377 84 1378 84 1379 84 1380 84 1381 84 1382 84 1383 84 1384 84 1385 84
@@ -23375,29 +23308,28 @@ createNode animCurveTA -n "IndexR1_rotateX";
 		 1423 84 1424 84 1425 84 1426 84 1427 84 1428 84 1429 84 1430 84 1431 84 1432 84 1433 84
 		 1434 84 1435 84 1436 84 1437 84 1438 84 1439 84 1440 84 1441 84 1442 84 1443 84 1444 84
 		 1445 84 1446 84 1447 84 1448 84 1449 84 1450 84 1451 84 1452 84 1453 84 1454 84 1455 84
-		 1456 84 1457 84 1458 84 1459 84 1460 84 1461 84 1462 84 1463 84 1464 84 1465 84 1470 84
-		 1471 84 1472 84 1473 84 1474 84 1475 84 1476 84 1477 84 1478 84 1479 84 1480 84 1481 83.986552478134101
-		 1482 83.884876093294466 1483 83.696610787172034 1484 83.4375 1485 83.123287172011672
-		 1486 82.769715743440258 1487 82.39252915451894 1488 82.007470845481052 1489 81.630284256559762
-		 1490 81.27671282798832 1491 80.962499999999977 1492 80.703389212827986 1493 80.51512390670554
-		 1494 80.413447521865905 1495 80.4 1496 80.4 1497 80.4 1498 80.4 1499 79.794520050341745
-		 1500 75.856912022690622 1501 69.91896524651969 1502 63.395488314221993 1503 57.194445556080716
-		 1504 51.833754505969793 1505 47.542245720625921 1506 44.34558504186564 1507 42.137981804744271
-		 1508 40.740530763606394 1509 39.947059369280851 1510 39.558372311524558 1511 39.405793739679233
-		 1516 84 1517 84 1518 84 1519 84 1520 84 1521 84 1522 84 1523 84 1524 84 1525 84 1526 84
-		 1527 83.986552478134101 1528 83.884876093294466 1529 83.696610787172034 1530 83.4375
-		 1531 83.123287172011672 1532 82.769715743440258 1533 82.39252915451894 1534 82.007470845481052
-		 1535 81.630284256559762 1536 81.27671282798832 1537 80.962499999999977 1538 80.703389212827986
-		 1539 80.51512390670554 1540 80.413447521865905 1541 80.4 1542 80.4 1543 80.4 1544 80.4
-		 1545 79.794520050341745 1546 75.856912022690622 1547 69.91896524651969 1548 63.395488314221993
-		 1549 57.194445556080716 1550 51.833754505969793 1551 47.542245720625921 1552 44.34558504186564
-		 1553 42.137981804744271 1554 40.740530763606394 1555 39.947059369280851 1556 39.558372311524558
-		 1557 39.405793739679233;
+		 1460 84 1461 84 1462 84 1463 84 1464 84 1465 84 1466 84 1467 84 1468 84 1469 84 1470 84
+		 1471 83.986552478134101 1472 83.884876093294466 1473 83.696610787172034 1474 83.4375
+		 1475 83.123287172011672 1476 82.769715743440258 1477 82.39252915451894 1478 82.007470845481052
+		 1479 81.630284256559762 1480 81.27671282798832 1481 80.962499999999977 1482 80.703389212827986
+		 1483 80.51512390670554 1484 80.413447521865905 1485 80.4 1486 80.4 1487 80.4 1488 80.4
+		 1489 79.794520050341745 1490 75.856912022690622 1491 69.91896524651969 1492 63.395488314221993
+		 1493 57.194445556080716 1494 51.833754505969793 1495 47.542245720625921 1496 44.34558504186564
+		 1497 42.137981804744271 1498 40.740530763606394 1499 39.947059369280851 1500 39.558372311524558
+		 1501 39.405793739679233 1506 84 1507 84 1508 84 1509 84 1510 84 1511 84 1512 84 1513 84
+		 1514 84 1515 84 1516 84 1517 83.986552478134101 1518 83.884876093294466 1519 83.696610787172034
+		 1520 83.4375 1521 83.123287172011672 1522 82.769715743440258 1523 82.39252915451894
+		 1524 82.007470845481052 1525 81.630284256559762 1526 81.27671282798832 1527 80.962499999999977
+		 1528 80.703389212827986 1529 80.51512390670554 1530 80.413447521865905 1531 80.4
+		 1532 80.4 1533 80.4 1534 80.4 1535 79.794520050341745 1536 75.856912022690622 1537 69.91896524651969
+		 1538 63.395488314221993 1539 57.194445556080716 1540 51.833754505969793 1541 47.542245720625921
+		 1542 44.34558504186564 1543 42.137981804744271 1544 40.740530763606394 1545 39.947059369280851
+		 1546 39.558372311524558 1547 39.405793739679233;
 createNode animCurveTA -n "IndexR1_rotateY";
-	rename -uid "E1B225C8-49CE-9F98-7AA4-F59CE6FC5D8A";
+	rename -uid "7D6E3169-425A-1848-EB54-268C0420CD4E";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 2.79 1 2.79 2 2.79 3 2.79 4 2.79 5 2.79 6 2.79 7 2.79
 		 8 2.7899999999999996 9 2.79 10 2.79 11 2.79 12 2.79 13 2.79 14 2.79 15 2.79 16 2.79
 		 17 2.79 18 2.79 19 2.79 20 2.79 21 2.79 22 2.79 23 2.79 24 2.79 25 2.79 26 2.79 27 2.79
@@ -23592,7 +23524,7 @@ createNode animCurveTA -n "IndexR1_rotateY";
 		 1310 0 1311 0 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0
 		 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0
 		 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -23601,30 +23533,29 @@ createNode animCurveTA -n "IndexR1_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0.0032798833819243081
-		 1482 0.012463556851311676 1483 0.026567055393586017 1484 0.04460641399416921 1485 0.065597667638484194
-		 1486 0.088556851311953358 1487 0.11250000000000013 1488 0.13644314868804686 1489 0.15940233236151605
-		 1490 0.180393586005831 1491 0.19843294460641417 1492 0.212536443148688 1493 0.22172011661807586
-		 1494 0.22500000000000031 1495 0.22500000000000026 1496 0.22500000000000026 1497 0.22500000000000026
-		 1498 0.22500000000000026 1499 0.36328040018600177 1500 0.68523775967395295 1501 1.0835475567718011
-		 1502 1.4865993986326613 1503 1.8506839360053726 1504 2.1531941104000549 1505 2.3867914294518604
-		 1506 2.5544865424668717 1507 2.6655818922247323 1508 2.7324227001702961 1509 2.767901125379943
-		 1510 2.7836574394666682 1511 2.7889223310494353 1516 0 1517 0 1518 0 1519 0 1520 0
-		 1521 0 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0.0032798833819243081 1528 0.012463556851311676
-		 1529 0.026567055393586017 1530 0.04460641399416921 1531 0.065597667638484194 1532 0.088556851311953358
-		 1533 0.11250000000000013 1534 0.13644314868804686 1535 0.15940233236151605 1536 0.180393586005831
-		 1537 0.19843294460641417 1538 0.212536443148688 1539 0.22172011661807586 1540 0.22500000000000031
-		 1541 0.22500000000000026 1542 0.22500000000000026 1543 0.22500000000000026 1544 0.22500000000000026
-		 1545 0.36328040018600177 1546 0.68523775967395295 1547 1.0835475567718011 1548 1.4865993986326613
-		 1549 1.8506839360053726 1550 2.1531941104000549 1551 2.3867914294518604 1552 2.5544865424668717
-		 1553 2.6655818922247323 1554 2.7324227001702961 1555 2.767901125379943 1556 2.7836574394666682
-		 1557 2.7889223310494353;
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
+		 1470 0 1471 0.0032798833819243081 1472 0.012463556851311676 1473 0.026567055393586017
+		 1474 0.04460641399416921 1475 0.065597667638484194 1476 0.088556851311953358 1477 0.11250000000000013
+		 1478 0.13644314868804686 1479 0.15940233236151605 1480 0.180393586005831 1481 0.19843294460641417
+		 1482 0.212536443148688 1483 0.22172011661807586 1484 0.22500000000000031 1485 0.22500000000000026
+		 1486 0.22500000000000026 1487 0.22500000000000026 1488 0.22500000000000026 1489 0.36328040018600177
+		 1490 0.68523775967395295 1491 1.0835475567718011 1492 1.4865993986326613 1493 1.8506839360053726
+		 1494 2.1531941104000549 1495 2.3867914294518604 1496 2.5544865424668717 1497 2.6655818922247323
+		 1498 2.7324227001702961 1499 2.767901125379943 1500 2.7836574394666682 1501 2.7889223310494353
+		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0.0032798833819243081
+		 1518 0.012463556851311676 1519 0.026567055393586017 1520 0.04460641399416921 1521 0.065597667638484194
+		 1522 0.088556851311953358 1523 0.11250000000000013 1524 0.13644314868804686 1525 0.15940233236151605
+		 1526 0.180393586005831 1527 0.19843294460641417 1528 0.212536443148688 1529 0.22172011661807586
+		 1530 0.22500000000000031 1531 0.22500000000000026 1532 0.22500000000000026 1533 0.22500000000000026
+		 1534 0.22500000000000026 1535 0.36328040018600177 1536 0.68523775967395295 1537 1.0835475567718011
+		 1538 1.4865993986326613 1539 1.8506839360053726 1540 2.1531941104000549 1541 2.3867914294518604
+		 1542 2.5544865424668717 1543 2.6655818922247323 1544 2.7324227001702961 1545 2.767901125379943
+		 1546 2.7836574394666682 1547 2.7889223310494353;
 createNode animCurveTA -n "IndexR1_rotateZ";
-	rename -uid "02DFE720-42C7-F1BE-9448-249792A4F966";
+	rename -uid "12451CC3-40E5-848F-36D3-378FE03553BB";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 9.951028851306305e-17 1 9.951028851306305e-17 2 9.951028851306305e-17
 		 3 9.951028851306305e-17 4 9.951028851306305e-17 5 9.951028851306305e-17 6 9.951028851306305e-17
 		 7 9.951028851306305e-17 8 9.951028851306305e-17 9 9.951028851306305e-17 10 9.951028851306305e-17
@@ -23896,7 +23827,7 @@ createNode animCurveTA -n "IndexR1_rotateZ";
 		 1311 0 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0
 		 1323 0 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0
 		 1339 0 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -23905,27 +23836,27 @@ createNode animCurveTA -n "IndexR1_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 1.9412565226286598e-19
-		 1482 0 1483 0 1484 -3.1060113724044103e-18 1485 0 1486 -6.2120282822078929e-18 1487 -6.2120328368988484e-18
-		 1488 1.2424076952803115e-17 1489 0 1490 -1.2424103303323138e-17 1491 -1.2424116234947582e-17
-		 1492 1.2424127202977656e-17 1493 0 1494 0 1495 1.2424137522251852e-17 1496 1.2424137522251852e-17
-		 1497 1.2424137522251852e-17 1498 1.2424137522251852e-17 1499 -2.4848582918287066e-17
-		 1500 0 1501 0 1502 9.9425798529078937e-17 1503 0 1504 0 1505 9.9478635762849218e-17
-		 1506 9.9491199281216909e-17 1507 0 1508 9.950546570948697e-17 1509 0 1510 -9.9509752297862833e-17
-		 1511 9.9510197317957345e-17 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0 1522 0 1523 0
-		 1524 0 1525 0 1526 0 1527 1.9412565226286598e-19 1528 0 1529 0 1530 -3.1060113724044103e-18
-		 1531 0 1532 -6.2120282822078929e-18 1533 -6.2120328368988484e-18 1534 1.2424076952803115e-17
-		 1535 0 1536 -1.2424103303323138e-17 1537 -1.2424116234947582e-17 1538 1.2424127202977656e-17
-		 1539 0 1540 0 1541 1.2424137522251852e-17 1542 1.2424137522251852e-17 1543 1.2424137522251852e-17
-		 1544 1.2424137522251852e-17 1545 -2.4848582918287066e-17 1546 0 1547 0 1548 9.9425798529078937e-17
-		 1549 0 1550 0 1551 9.9478635762849218e-17 1552 9.9491199281216909e-17 1553 0 1554 9.950546570948697e-17
-		 1555 0 1556 -9.9509752297862833e-17 1557 9.9510197317957345e-17;
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
+		 1470 0 1471 1.9412565226286598e-19 1472 0 1473 0 1474 -3.1060113724044103e-18 1475 0
+		 1476 -6.2120282822078929e-18 1477 -6.2120328368988484e-18 1478 1.2424076952803115e-17
+		 1479 0 1480 -1.2424103303323138e-17 1481 -1.2424116234947582e-17 1482 1.2424127202977656e-17
+		 1483 0 1484 0 1485 1.2424137522251852e-17 1486 1.2424137522251852e-17 1487 1.2424137522251852e-17
+		 1488 1.2424137522251852e-17 1489 -2.4848582918287066e-17 1490 0 1491 0 1492 9.9425798529078937e-17
+		 1493 0 1494 0 1495 9.9478635762849218e-17 1496 9.9491199281216909e-17 1497 0 1498 9.950546570948697e-17
+		 1499 0 1500 -9.9509752297862833e-17 1501 9.9510197317957345e-17 1506 0 1507 0 1508 0
+		 1509 0 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 1.9412565226286598e-19
+		 1518 0 1519 0 1520 -3.1060113724044103e-18 1521 0 1522 -6.2120282822078929e-18 1523 -6.2120328368988484e-18
+		 1524 1.2424076952803115e-17 1525 0 1526 -1.2424103303323138e-17 1527 -1.2424116234947582e-17
+		 1528 1.2424127202977656e-17 1529 0 1530 0 1531 1.2424137522251852e-17 1532 1.2424137522251852e-17
+		 1533 1.2424137522251852e-17 1534 1.2424137522251852e-17 1535 -2.4848582918287066e-17
+		 1536 0 1537 0 1538 9.9425798529078937e-17 1539 0 1540 0 1541 9.9478635762849218e-17
+		 1542 9.9491199281216909e-17 1543 0 1544 9.950546570948697e-17 1545 0 1546 -9.9509752297862833e-17
+		 1547 9.9510197317957345e-17;
 createNode animCurveTA -n "IndexR2_rotateX";
-	rename -uid "6A120DAC-4E6B-1CA1-FE77-78ACEAF01739";
+	rename -uid "775FB7A5-428B-2E7B-6015-B58B1E902519";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 38.500000000000007 1 38.500000000000007 2 38.500000000000007
 		 3 38.500000000000007 4 38.500000000000007 5 38.500000000000007 6 38.500000000000007
 		 7 38.500000000000007 8 38.500000000000007 9 38.500000000000007 10 38.500000000000007
@@ -24200,7 +24131,7 @@ createNode animCurveTA -n "IndexR2_rotateX";
 		 1309 85 1310 85 1311 85 1312 85 1313 85 1314 85 1315 85 1316 85 1317 85 1318 85 1319 85
 		 1320 85 1321 85 1322 85 1323 85 1324 85 1325 85 1326 85 1327 85 1328 85 1329 85 1330 85
 		 1331 85 1332 85 1333 85 1338 85 1339 85 1340 85 1341 85 1342 85 1343 85 1344 85 1345 85;
-	setAttr ".ktv[1250:1449]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
+	setAttr ".ktv[1250:1439]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
 		 1353 85 1354 85 1355 85 1356 85 1357 85 1358 85 1359 85 1360 85 1361 85 1362 85 1363 85
 		 1364 85 1365 85 1366 85 1367 85 1368 85 1369 85 1370 85 1371 85 1372 85 1373 85 1374 85
 		 1375 85 1376 85 1377 85 1378 85 1379 85 1380 85 1381 85 1382 85 1383 85 1384 85 1385 85
@@ -24210,29 +24141,28 @@ createNode animCurveTA -n "IndexR2_rotateX";
 		 1423 85 1424 85 1425 85 1426 85 1427 85 1428 85 1429 85 1430 85 1431 85 1432 85 1433 85
 		 1434 85 1435 85 1436 85 1437 85 1438 85 1439 85 1440 85 1441 85 1442 85 1443 85 1444 85
 		 1445 85 1446 85 1447 85 1448 85 1449 85 1450 85 1451 85 1452 85 1453 85 1454 85 1455 85
-		 1456 85 1457 85 1458 85 1459 85 1460 85 1461 85 1462 85 1463 85 1464 85 1465 85 1470 85
-		 1471 85 1472 85 1473 85 1474 85 1475 85 1476 85 1477 85 1478 85 1479 85 1480 85 1481 84.985992164723029
-		 1482 84.880079263848401 1483 84.683969569970841 1484 84.4140625 1485 84.08675747084547
-		 1486 83.718453899416915 1487 83.325551202623899 1488 82.924448797376101 1489 82.531546100583085
-		 1490 82.163242529154516 1491 81.8359375 1492 81.566030430029159 1493 81.369920736151599
-		 1494 81.264007835276971 1495 81.25 1496 81.25 1497 81.25 1498 81.25 1499 80.619291719105973
-		 1500 76.517616690302745 1501 70.332255465124675 1502 63.536966993981238 1503 57.077547454250755
-		 1504 51.493494277051873 1505 47.023172625651981 1506 43.693317751943368 1507 41.393731046608622
-		 1508 39.938052878756665 1509 39.111520176334238 1510 38.706637824504739 1511 38.547701812165869
-		 1516 85 1517 85 1518 85 1519 85 1520 85 1521 85 1522 85 1523 85 1524 85 1525 85 1526 85
-		 1527 84.985992164723029 1528 84.880079263848401 1529 84.683969569970841 1530 84.4140625
-		 1531 84.08675747084547 1532 83.718453899416915 1533 83.325551202623899 1534 82.924448797376101
-		 1535 82.531546100583085 1536 82.163242529154516 1537 81.8359375 1538 81.566030430029159
-		 1539 81.369920736151599 1540 81.264007835276971 1541 81.25 1542 81.25 1543 81.25
-		 1544 81.25 1545 80.619291719105973 1546 76.517616690302745 1547 70.332255465124675
-		 1548 63.536966993981238 1549 57.077547454250755 1550 51.493494277051873 1551 47.023172625651981
-		 1552 43.693317751943368 1553 41.393731046608622 1554 39.938052878756665 1555 39.111520176334238
-		 1556 38.706637824504739 1557 38.547701812165869;
+		 1460 85 1461 85 1462 85 1463 85 1464 85 1465 85 1466 85 1467 85 1468 85 1469 85 1470 85
+		 1471 84.985992164723029 1472 84.880079263848401 1473 84.683969569970841 1474 84.4140625
+		 1475 84.08675747084547 1476 83.718453899416915 1477 83.325551202623899 1478 82.924448797376101
+		 1479 82.531546100583085 1480 82.163242529154516 1481 81.8359375 1482 81.566030430029159
+		 1483 81.369920736151599 1484 81.264007835276971 1485 81.25 1486 81.25 1487 81.25
+		 1488 81.25 1489 80.619291719105973 1490 76.517616690302745 1491 70.332255465124675
+		 1492 63.536966993981238 1493 57.077547454250755 1494 51.493494277051873 1495 47.023172625651981
+		 1496 43.693317751943368 1497 41.393731046608622 1498 39.938052878756665 1499 39.111520176334238
+		 1500 38.706637824504739 1501 38.547701812165869 1506 85 1507 85 1508 85 1509 85 1510 85
+		 1511 85 1512 85 1513 85 1514 85 1515 85 1516 85 1517 84.985992164723029 1518 84.880079263848401
+		 1519 84.683969569970841 1520 84.4140625 1521 84.08675747084547 1522 83.718453899416915
+		 1523 83.325551202623899 1524 82.924448797376101 1525 82.531546100583085 1526 82.163242529154516
+		 1527 81.8359375 1528 81.566030430029159 1529 81.369920736151599 1530 81.264007835276971
+		 1531 81.25 1532 81.25 1533 81.25 1534 81.25 1535 80.619291719105973 1536 76.517616690302745
+		 1537 70.332255465124675 1538 63.536966993981238 1539 57.077547454250755 1540 51.493494277051873
+		 1541 47.023172625651981 1542 43.693317751943368 1543 41.393731046608622 1544 39.938052878756665
+		 1545 39.111520176334238 1546 38.706637824504739 1547 38.547701812165869;
 createNode animCurveTA -n "IndexR2_rotateY";
-	rename -uid "3A11E07C-4D9C-2A08-EF9B-2FB36250DEEB";
+	rename -uid "BA16219E-4747-F3E8-21C6-8A8A277DB441";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -24329,7 +24259,7 @@ createNode animCurveTA -n "IndexR2_rotateY";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -24338,19 +24268,19 @@ createNode animCurveTA -n "IndexR2_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "IndexR2_rotateZ";
-	rename -uid "BFE02FD8-4923-DB46-0EE7-D983966D95C1";
+	rename -uid "A07FC186-4FAB-EEF9-71AB-A1A236B939C0";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -24447,7 +24377,7 @@ createNode animCurveTA -n "IndexR2_rotateZ";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -24456,19 +24386,19 @@ createNode animCurveTA -n "IndexR2_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "MiddleR1_rotateX";
-	rename -uid "13A55B02-444F-C1DE-4C43-FA86E3A0B5FA";
+	rename -uid "00C65A45-4E0D-8324-F129-7DAEA23F1FBF";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 39.359999999999992 1 39.359999999999992 2 39.359999999999992
 		 3 39.359999999999992 4 39.359999999999992 5 39.359999999999992 6 39.359999999999992
 		 7 39.359999999999992 8 39.359999999999992 9 39.359999999999992 10 39.359999999999992
@@ -24754,7 +24684,7 @@ createNode animCurveTA -n "MiddleR1_rotateX";
 		 1313 84 1314 84 1315 84 1316 84 1317 84 1318 84 1319 84 1320 84 1321 84 1322 84 1323 84
 		 1324 84 1325 84 1326 84 1327 84 1328 84 1329 84 1330 84 1331 84 1332 84 1333 84 1338 84
 		 1339 84 1340 84 1341 84 1342 84 1343 84 1344 84 1345 84;
-	setAttr ".ktv[1250:1449]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
+	setAttr ".ktv[1250:1439]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
 		 1353 84 1354 84 1355 84 1356 84 1357 84 1358 84 1359 84 1360 84 1361 84 1362 84 1363 84
 		 1364 84 1365 84 1366 84 1367 84 1368 84 1369 84 1370 84 1371 84 1372 84 1373 84 1374 84
 		 1375 84 1376 84 1377 84 1378 84 1379 84 1380 84 1381 84 1382 84 1383 84 1384 84 1385 84
@@ -24764,28 +24694,27 @@ createNode animCurveTA -n "MiddleR1_rotateX";
 		 1423 84 1424 84 1425 84 1426 84 1427 84 1428 84 1429 84 1430 84 1431 84 1432 84 1433 84
 		 1434 84 1435 84 1436 84 1437 84 1438 84 1439 84 1440 84 1441 84 1442 84 1443 84 1444 84
 		 1445 84 1446 84 1447 84 1448 84 1449 84 1450 84 1451 84 1452 84 1453 84 1454 84 1455 84
-		 1456 84 1457 84 1458 84 1459 84 1460 84 1461 84 1462 84 1463 84 1464 84 1465 84 1470 84
-		 1471 84 1472 84 1473 84 1474 84 1475 84 1476 84 1477 84 1478 84 1479 84 1480 84 1481 84
-		 1482 83.966078134110788 1483 83.836772011661836 1484 83.625599999999977 1485 83.348305539358606
-		 1486 83.020632069970844 1487 82.658323032069958 1488 82.277121865889228 1489 81.892772011661805
-		 1490 81.521016909620982 1491 81.1776 1492 80.878264723032061 1493 80.638754518950435
-		 1494 80.474812827988345 1495 80.402183090379012 1496 80.4 1497 80.4 1498 80.4 1499 80.4
-		 1500 78.931665232041723 1501 74.210063663405165 1502 67.973393358570462 1503 61.471172089585252
-		 1504 55.482822262156262 1505 50.429634419998145 1506 46.471130745662258 1507 43.586635544204796
-		 1508 41.642883439742235 1509 40.44852034990317 1510 39.796375562176735 1511 39.494401226256613
-		 1516 84 1517 84 1518 84 1519 84 1520 84 1521 84 1522 84 1523 84 1524 84 1525 84 1526 84
-		 1527 84 1528 83.966078134110788 1529 83.836772011661836 1530 83.625599999999977 1531 83.348305539358606
-		 1532 83.020632069970844 1533 82.658323032069958 1534 82.277121865889228 1535 81.892772011661805
-		 1536 81.521016909620982 1537 81.1776 1538 80.878264723032061 1539 80.638754518950435
-		 1540 80.474812827988345 1541 80.402183090379012 1542 80.4 1543 80.4 1544 80.4 1545 80.4
-		 1546 78.931665232041723 1547 74.210063663405165 1548 67.973393358570462 1549 61.471172089585252
-		 1550 55.482822262156262 1551 50.429634419998145 1552 46.471130745662258 1553 43.586635544204796
-		 1554 41.642883439742235 1555 40.44852034990317 1556 39.796375562176735 1557 39.494401226256613;
+		 1460 84 1461 84 1462 84 1463 84 1464 84 1465 84 1466 84 1467 84 1468 84 1469 84 1470 84
+		 1471 84 1472 83.966078134110788 1473 83.836772011661836 1474 83.625599999999977 1475 83.348305539358606
+		 1476 83.020632069970844 1477 82.658323032069958 1478 82.277121865889228 1479 81.892772011661805
+		 1480 81.521016909620982 1481 81.1776 1482 80.878264723032061 1483 80.638754518950435
+		 1484 80.474812827988345 1485 80.402183090379012 1486 80.4 1487 80.4 1488 80.4 1489 80.4
+		 1490 78.931665232041723 1491 74.210063663405165 1492 67.973393358570462 1493 61.471172089585252
+		 1494 55.482822262156262 1495 50.429634419998145 1496 46.471130745662258 1497 43.586635544204796
+		 1498 41.642883439742235 1499 40.44852034990317 1500 39.796375562176735 1501 39.494401226256613
+		 1506 84 1507 84 1508 84 1509 84 1510 84 1511 84 1512 84 1513 84 1514 84 1515 84 1516 84
+		 1517 84 1518 83.966078134110788 1519 83.836772011661836 1520 83.625599999999977 1521 83.348305539358606
+		 1522 83.020632069970844 1523 82.658323032069958 1524 82.277121865889228 1525 81.892772011661805
+		 1526 81.521016909620982 1527 81.1776 1528 80.878264723032061 1529 80.638754518950435
+		 1530 80.474812827988345 1531 80.402183090379012 1532 80.4 1533 80.4 1534 80.4 1535 80.4
+		 1536 78.931665232041723 1537 74.210063663405165 1538 67.973393358570462 1539 61.471172089585252
+		 1540 55.482822262156262 1541 50.429634419998145 1542 46.471130745662258 1543 43.586635544204796
+		 1544 41.642883439742235 1545 40.44852034990317 1546 39.796375562176735 1547 39.494401226256613;
 createNode animCurveTA -n "MiddleR1_rotateY";
-	rename -uid "EE5C059D-4C0F-8346-B0C9-2A9F1158ECFA";
+	rename -uid "DEE3DC22-436A-715A-D757-8A8A548E20AF";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0.93 1 0.93 2 0.93 3 0.93 4 0.93 5 0.93 6 0.93 7 0.93
 		 8 0.92999999999999983 9 0.93 10 0.93 11 0.93 12 0.93 13 0.93 14 0.93 15 0.93 16 0.93
 		 17 0.93 18 0.93 19 0.93 20 0.93 21 0.93 22 0.93 23 0.93 24 0.93 25 0.93 26 0.93 27 0.93
@@ -24992,7 +24921,7 @@ createNode animCurveTA -n "MiddleR1_rotateY";
 		 1310 0 1311 0 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0
 		 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0
 		 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -25001,30 +24930,29 @@ createNode animCurveTA -n "MiddleR1_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0.0010932944606414363
-		 1482 0.0041545189504372249 1483 0.0088556851311953344 1484 0.014868804664723066 1485 0.021865889212828057
-		 1486 0.029518950437317778 1487 0.037500000000000033 1488 0.045481049562682285 1489 0.053134110787171999
-		 1490 0.060131195335276999 1491 0.066144314868804718 1492 0.070845481049562689 1493 0.073906705539358644
-		 1494 0.07500000000000008 1495 0.07500000000000008 1496 0.075000000000000067 1497 0.075000000000000067
-		 1498 0.075000000000000067 1499 0.12109346672866723 1500 0.22841258655798435 1501 0.3611825189239336
-		 1502 0.49553313287755357 1503 0.61689464533512406 1504 0.71773137013335198 1505 0.79559714315062002
-		 1506 0.85149551415562408 1507 0.88852729740824377 1508 0.91080756672343177 1509 0.92263370845998127
-		 1510 0.92788581315555563 1511 0.92964077701647796 1516 0 1517 0 1518 0 1519 0 1520 0
-		 1521 0 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0.0010932944606414363 1528 0.0041545189504372249
-		 1529 0.0088556851311953344 1530 0.014868804664723066 1531 0.021865889212828057 1532 0.029518950437317778
-		 1533 0.037500000000000033 1534 0.045481049562682285 1535 0.053134110787171999 1536 0.060131195335276999
-		 1537 0.066144314868804718 1538 0.070845481049562689 1539 0.073906705539358644 1540 0.07500000000000008
-		 1541 0.07500000000000008 1542 0.075000000000000067 1543 0.075000000000000067 1544 0.075000000000000067
-		 1545 0.12109346672866723 1546 0.22841258655798435 1547 0.3611825189239336 1548 0.49553313287755357
-		 1549 0.61689464533512406 1550 0.71773137013335198 1551 0.79559714315062002 1552 0.85149551415562408
-		 1553 0.88852729740824377 1554 0.91080756672343177 1555 0.92263370845998127 1556 0.92788581315555563
-		 1557 0.92964077701647796;
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
+		 1470 0 1471 0.0010932944606414363 1472 0.0041545189504372249 1473 0.0088556851311953344
+		 1474 0.014868804664723066 1475 0.021865889212828057 1476 0.029518950437317778 1477 0.037500000000000033
+		 1478 0.045481049562682285 1479 0.053134110787171999 1480 0.060131195335276999 1481 0.066144314868804718
+		 1482 0.070845481049562689 1483 0.073906705539358644 1484 0.07500000000000008 1485 0.07500000000000008
+		 1486 0.075000000000000067 1487 0.075000000000000067 1488 0.075000000000000067 1489 0.12109346672866723
+		 1490 0.22841258655798435 1491 0.3611825189239336 1492 0.49553313287755357 1493 0.61689464533512406
+		 1494 0.71773137013335198 1495 0.79559714315062002 1496 0.85149551415562408 1497 0.88852729740824377
+		 1498 0.91080756672343177 1499 0.92263370845998127 1500 0.92788581315555563 1501 0.92964077701647796
+		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0.0010932944606414363
+		 1518 0.0041545189504372249 1519 0.0088556851311953344 1520 0.014868804664723066 1521 0.021865889212828057
+		 1522 0.029518950437317778 1523 0.037500000000000033 1524 0.045481049562682285 1525 0.053134110787171999
+		 1526 0.060131195335276999 1527 0.066144314868804718 1528 0.070845481049562689 1529 0.073906705539358644
+		 1530 0.07500000000000008 1531 0.07500000000000008 1532 0.075000000000000067 1533 0.075000000000000067
+		 1534 0.075000000000000067 1535 0.12109346672866723 1536 0.22841258655798435 1537 0.3611825189239336
+		 1538 0.49553313287755357 1539 0.61689464533512406 1540 0.71773137013335198 1541 0.79559714315062002
+		 1542 0.85149551415562408 1543 0.88852729740824377 1544 0.91080756672343177 1545 0.92263370845998127
+		 1546 0.92788581315555563 1547 0.92964077701647796;
 createNode animCurveTA -n "MiddleR1_rotateZ";
-	rename -uid "E5F38580-4CA2-A1BA-67FF-5C95F1864358";
+	rename -uid "CBA2F3CD-4E98-9E13-8490-52BD8820159B";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -25203,7 +25131,7 @@ createNode animCurveTA -n "MiddleR1_rotateZ";
 		 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0
 		 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0
 		 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -25212,22 +25140,21 @@ createNode animCurveTA -n "MiddleR1_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
-		 1482 0 1483 7.76502617054138e-19 1484 0 1485 -1.5530053286503787e-18 1486 0 1487 -3.106011096374956e-18
-		 1488 0 1489 0 1490 -6.2120242832684421e-18 1491 0 1492 0 1493 0 1494 0 1495 0 1496 0
-		 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 4.9699047548639984e-17 1504 0 1505 0
-		 1506 4.9701655380935172e-17 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0
-		 1519 0 1520 0 1521 0 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 7.76502617054138e-19
-		 1530 0 1531 -1.5530053286503787e-18 1532 0 1533 -3.106011096374956e-18 1534 0 1535 0
-		 1536 -6.2120242832684421e-18 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0
-		 1545 0 1546 0 1547 0 1548 0 1549 4.9699047548639984e-17 1550 0 1551 0 1552 4.9701655380935172e-17
-		 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
+		 1470 0 1471 0 1472 0 1473 7.76502617054138e-19 1474 0 1475 -1.5530053286503787e-18
+		 1476 0 1477 -3.106011096374956e-18 1478 0 1479 0 1480 -6.2120242832684421e-18 1481 0
+		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 4.9699047548639984e-17
+		 1494 0 1495 0 1496 4.9701655380935172e-17 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0
+		 1507 0 1508 0 1509 0 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0
+		 1519 7.76502617054138e-19 1520 0 1521 -1.5530053286503787e-18 1522 0 1523 -3.106011096374956e-18
+		 1524 0 1525 0 1526 -6.2120242832684421e-18 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0
+		 1533 0 1534 0 1535 0 1536 0 1537 0 1538 0 1539 4.9699047548639984e-17 1540 0 1541 0
+		 1542 4.9701655380935172e-17 1543 0 1544 0 1545 0 1546 0 1547 0;
 createNode animCurveTA -n "MiddleR2_rotateX";
-	rename -uid "76FDBD67-4E98-3D55-961A-6A8D0AB7F805";
+	rename -uid "DADDA605-4185-B1AB-4D42-BBAC1563E1C3";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 38.500000000000007 1 38.500000000000007 2 38.500000000000007
 		 3 38.500000000000007 4 38.500000000000007 5 38.500000000000007 6 38.500000000000007
 		 7 38.500000000000007 8 38.500000000000007 9 38.500000000000007 10 38.500000000000007
@@ -25504,7 +25431,7 @@ createNode animCurveTA -n "MiddleR2_rotateX";
 		 1318 85 1319 85 1320 85 1321 85 1322 85 1323 85 1324 85 1325 85 1326 85 1327 85 1328 85
 		 1329 85 1330 85 1331 85 1332 85 1333 85 1338 85 1339 85 1340 85 1341 85 1342 85 1343 85
 		 1344 85 1345 85;
-	setAttr ".ktv[1250:1449]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
+	setAttr ".ktv[1250:1439]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
 		 1353 85 1354 85 1355 85 1356 85 1357 85 1358 85 1359 85 1360 85 1361 85 1362 85 1363 85
 		 1364 85 1365 85 1366 85 1367 85 1368 85 1369 85 1370 85 1371 85 1372 85 1373 85 1374 85
 		 1375 85 1376 85 1377 85 1378 85 1379 85 1380 85 1381 85 1382 85 1383 85 1384 85 1385 85
@@ -25514,29 +25441,28 @@ createNode animCurveTA -n "MiddleR2_rotateX";
 		 1423 85 1424 85 1425 85 1426 85 1427 85 1428 85 1429 85 1430 85 1431 85 1432 85 1433 85
 		 1434 85 1435 85 1436 85 1437 85 1438 85 1439 85 1440 85 1441 85 1442 85 1443 85 1444 85
 		 1445 85 1446 85 1447 85 1448 85 1449 85 1450 85 1451 85 1452 85 1453 85 1454 85 1455 85
-		 1456 85 1457 85 1458 85 1459 85 1460 85 1461 85 1462 85 1463 85 1464 85 1465 85 1470 85
-		 1471 85 1472 85 1473 85 1474 85 1475 85 1476 85 1477 85 1478 85 1479 85 1480 85 1481 85
-		 1482 84.964664723032087 1483 84.829970845481043 1484 84.610000000000014 1485 84.321151603498549
-		 1486 83.9798250728863 1487 83.6024198250729 1488 83.205335276967944 1489 82.80497084548108
-		 1490 82.417725947521859 1491 82.060000000000016 1492 81.748192419825074 1493 81.498702623906723
-		 1494 81.327930029154516 1495 81.252274052478143 1496 81.25 1497 81.25 1498 81.25
-		 1499 81.25 1500 79.720484616710138 1501 74.802149649380382 1502 68.30561808184423
-		 1503 61.532470926651321 1504 55.294606523079445 1505 50.03086918749807 1506 45.907427860064843
-		 1507 42.90274535854666 1508 40.878003583064825 1509 39.633875364482464 1510 38.95455787726744
-		 1511 38.640001277350642 1516 85 1517 85 1518 85 1519 85 1520 85 1521 85 1522 85 1523 85
-		 1524 85 1525 85 1526 85 1527 85 1528 84.964664723032087 1529 84.829970845481043 1530 84.610000000000014
-		 1531 84.321151603498549 1532 83.9798250728863 1533 83.6024198250729 1534 83.205335276967944
-		 1535 82.80497084548108 1536 82.417725947521859 1537 82.060000000000016 1538 81.748192419825074
-		 1539 81.498702623906723 1540 81.327930029154516 1541 81.252274052478143 1542 81.25
-		 1543 81.25 1544 81.25 1545 81.25 1546 79.720484616710138 1547 74.802149649380382
-		 1548 68.30561808184423 1549 61.532470926651321 1550 55.294606523079445 1551 50.03086918749807
-		 1552 45.907427860064843 1553 42.90274535854666 1554 40.878003583064825 1555 39.633875364482464
-		 1556 38.95455787726744 1557 38.640001277350642;
+		 1460 85 1461 85 1462 85 1463 85 1464 85 1465 85 1466 85 1467 85 1468 85 1469 85 1470 85
+		 1471 85 1472 84.964664723032087 1473 84.829970845481043 1474 84.610000000000014 1475 84.321151603498549
+		 1476 83.9798250728863 1477 83.6024198250729 1478 83.205335276967944 1479 82.80497084548108
+		 1480 82.417725947521859 1481 82.060000000000016 1482 81.748192419825074 1483 81.498702623906723
+		 1484 81.327930029154516 1485 81.252274052478143 1486 81.25 1487 81.25 1488 81.25
+		 1489 81.25 1490 79.720484616710138 1491 74.802149649380382 1492 68.30561808184423
+		 1493 61.532470926651321 1494 55.294606523079445 1495 50.03086918749807 1496 45.907427860064843
+		 1497 42.90274535854666 1498 40.878003583064825 1499 39.633875364482464 1500 38.95455787726744
+		 1501 38.640001277350642 1506 85 1507 85 1508 85 1509 85 1510 85 1511 85 1512 85 1513 85
+		 1514 85 1515 85 1516 85 1517 85 1518 84.964664723032087 1519 84.829970845481043 1520 84.610000000000014
+		 1521 84.321151603498549 1522 83.9798250728863 1523 83.6024198250729 1524 83.205335276967944
+		 1525 82.80497084548108 1526 82.417725947521859 1527 82.060000000000016 1528 81.748192419825074
+		 1529 81.498702623906723 1530 81.327930029154516 1531 81.252274052478143 1532 81.25
+		 1533 81.25 1534 81.25 1535 81.25 1536 79.720484616710138 1537 74.802149649380382
+		 1538 68.30561808184423 1539 61.532470926651321 1540 55.294606523079445 1541 50.03086918749807
+		 1542 45.907427860064843 1543 42.90274535854666 1544 40.878003583064825 1545 39.633875364482464
+		 1546 38.95455787726744 1547 38.640001277350642;
 createNode animCurveTA -n "MiddleR2_rotateY";
-	rename -uid "0C7D41A6-4ECE-66CC-5372-35825659546C";
+	rename -uid "47D8D44B-4C3A-4E3B-412F-99948A90A495";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -25633,7 +25559,7 @@ createNode animCurveTA -n "MiddleR2_rotateY";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -25642,19 +25568,19 @@ createNode animCurveTA -n "MiddleR2_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "MiddleR2_rotateZ";
-	rename -uid "305B5157-415B-1C2C-BAA1-7E8BAFCA6BDF";
+	rename -uid "90B91817-4EF7-FD85-4510-718615B78815";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -25751,7 +25677,7 @@ createNode animCurveTA -n "MiddleR2_rotateZ";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -25760,19 +25686,19 @@ createNode animCurveTA -n "MiddleR2_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "RingR1_rotateX";
-	rename -uid "C322D7A0-4A1D-C729-781D-6A8A4714E5AB";
+	rename -uid "3B1C53D2-4108-FF68-9023-C797238DCB2C";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 39.359999999999992 1 39.359999999999992 2 39.359999999999992
 		 3 39.359999999999992 4 39.359999999999992 5 39.359999999999992 6 39.359999999999992
 		 7 39.359999999999992 8 39.359999999999992 9 39.359999999999992 10 39.359999999999992
@@ -26059,7 +25985,7 @@ createNode animCurveTA -n "RingR1_rotateX";
 		 1318 84 1319 84 1320 84 1321 84 1322 84 1323 84 1324 84 1325 84 1326 84 1327 84 1328 84
 		 1329 84 1330 84 1331 84 1332 84 1333 84 1338 84 1339 84 1340 84 1341 84 1342 84 1343 84
 		 1344 84 1345 84;
-	setAttr ".ktv[1250:1449]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
+	setAttr ".ktv[1250:1439]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
 		 1353 84 1354 84 1355 84 1356 84 1357 84 1358 84 1359 84 1360 84 1361 84 1362 84 1363 84
 		 1364 84 1365 84 1366 84 1367 84 1368 84 1369 84 1370 84 1371 84 1372 84 1373 84 1374 84
 		 1375 84 1376 84 1377 84 1378 84 1379 84 1380 84 1381 84 1382 84 1383 84 1384 84 1385 84
@@ -26069,28 +25995,27 @@ createNode animCurveTA -n "RingR1_rotateX";
 		 1423 84 1424 84 1425 84 1426 84 1427 84 1428 84 1429 84 1430 84 1431 84 1432 84 1433 84
 		 1434 84 1435 84 1436 84 1437 84 1438 84 1439 84 1440 84 1441 84 1442 84 1443 84 1444 84
 		 1445 84 1446 84 1447 84 1448 84 1449 84 1450 84 1451 84 1452 84 1453 84 1454 84 1455 84
-		 1456 84 1457 84 1458 84 1459 84 1460 84 1461 84 1462 84 1463 84 1464 84 1465 84 1470 84
-		 1471 84 1472 84 1473 84 1474 84 1475 84 1476 84 1477 84 1478 84 1479 84 1480 84 1481 84
-		 1482 83.999451603498557 1483 83.936818950437313 1484 83.7813 1485 83.548638192419816
-		 1486 83.254576967930035 1487 82.914859766763854 1488 82.545230029154524 1489 82.161431195335282
-		 1490 81.779206705539366 1491 81.414300000000011 1492 81.082454518950442 1493 80.799413702623909
-		 1494 80.580920991253663 1495 80.442719825072885 1496 80.4 1497 80.4 1498 80.4 1499 80.4
-		 1500 80.373982743805584 1501 77.771199193843103 1502 72.43092823748951 1503 66.007115707335288
-		 1504 59.595534664863884 1505 53.857136953838328 1506 49.125253336360956 1507 45.497433295247447
-		 1508 42.912738500011407 1509 41.215327953073853 1510 40.205197092671618 1511 39.676955433136548
-		 1516 84 1517 84 1518 84 1519 84 1520 84 1521 84 1522 84 1523 84 1524 84 1525 84 1526 84
-		 1527 84 1528 83.999451603498557 1529 83.936818950437313 1530 83.7813 1531 83.548638192419816
-		 1532 83.254576967930035 1533 82.914859766763854 1534 82.545230029154524 1535 82.161431195335282
-		 1536 81.779206705539366 1537 81.414300000000011 1538 81.082454518950442 1539 80.799413702623909
-		 1540 80.580920991253663 1541 80.442719825072885 1542 80.4 1543 80.4 1544 80.4 1545 80.4
-		 1546 80.373982743805584 1547 77.771199193843103 1548 72.43092823748951 1549 66.007115707335288
-		 1550 59.595534664863884 1551 53.857136953838328 1552 49.125253336360956 1553 45.497433295247447
-		 1554 42.912738500011407 1555 41.215327953073853 1556 40.205197092671618 1557 39.676955433136548;
+		 1460 84 1461 84 1462 84 1463 84 1464 84 1465 84 1466 84 1467 84 1468 84 1469 84 1470 84
+		 1471 84 1472 83.999451603498557 1473 83.936818950437313 1474 83.7813 1475 83.548638192419816
+		 1476 83.254576967930035 1477 82.914859766763854 1478 82.545230029154524 1479 82.161431195335282
+		 1480 81.779206705539366 1481 81.414300000000011 1482 81.082454518950442 1483 80.799413702623909
+		 1484 80.580920991253663 1485 80.442719825072885 1486 80.4 1487 80.4 1488 80.4 1489 80.4
+		 1490 80.373982743805584 1491 77.771199193843103 1492 72.43092823748951 1493 66.007115707335288
+		 1494 59.595534664863884 1495 53.857136953838328 1496 49.125253336360956 1497 45.497433295247447
+		 1498 42.912738500011407 1499 41.215327953073853 1500 40.205197092671618 1501 39.676955433136548
+		 1506 84 1507 84 1508 84 1509 84 1510 84 1511 84 1512 84 1513 84 1514 84 1515 84 1516 84
+		 1517 84 1518 83.999451603498557 1519 83.936818950437313 1520 83.7813 1521 83.548638192419816
+		 1522 83.254576967930035 1523 82.914859766763854 1524 82.545230029154524 1525 82.161431195335282
+		 1526 81.779206705539366 1527 81.414300000000011 1528 81.082454518950442 1529 80.799413702623909
+		 1530 80.580920991253663 1531 80.442719825072885 1532 80.4 1533 80.4 1534 80.4 1535 80.4
+		 1536 80.373982743805584 1537 77.771199193843103 1538 72.43092823748951 1539 66.007115707335288
+		 1540 59.595534664863884 1541 53.857136953838328 1542 49.125253336360956 1543 45.497433295247447
+		 1544 42.912738500011407 1545 41.215327953073853 1546 40.205197092671618 1547 39.676955433136548;
 createNode animCurveTA -n "RingR1_rotateY";
-	rename -uid "EB195726-4989-273E-033F-8CB7650BFFCB";
+	rename -uid "D704FF31-4E17-8E72-17D1-7791B5E6CBF3";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -0.93 1 -0.93 2 -0.93 3 -0.93 4 -0.93 5 -0.93 6 -0.93
 		 7 -0.93 8 -0.92999999999999983 9 -0.93 10 -0.93 11 -0.93 12 -0.93 13 -0.93 14 -0.93
 		 15 -0.93 16 -0.93 17 -0.93 18 -0.93 19 -0.93 20 -0.93 21 -0.93 22 -0.93 23 -0.93
@@ -26302,7 +26227,7 @@ createNode animCurveTA -n "RingR1_rotateY";
 		 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0
 		 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0
 		 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -26311,31 +26236,30 @@ createNode animCurveTA -n "RingR1_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 -0.0010932944606414363
-		 1482 -0.0041545189504372257 1483 -0.0088556851311953327 1484 -0.014868804664723066
-		 1485 -0.02186588921282806 1486 -0.029518950437317778 1487 -0.03750000000000004 1488 -0.045481049562682292
-		 1489 -0.053134110787171999 1490 -0.060131195335277006 1491 -0.066144314868804732
-		 1492 -0.070845481049562675 1493 -0.07390670553935863 1494 -0.075000000000000067 1495 -0.07500000000000008
-		 1496 -0.075000000000000067 1497 -0.075000000000000067 1498 -0.075000000000000067
-		 1499 -0.12109346672866723 1500 -0.22841258655798435 1501 -0.3611825189239336 1502 -0.49553313287755357
-		 1503 -0.61689464533512406 1504 -0.71773137013335198 1505 -0.79559714315061991 1506 -0.85149551415562408
-		 1507 -0.88852729740824399 1508 -0.91080756672343177 1509 -0.92263370845998094 1510 -0.92788581315555585
-		 1511 -0.92964077701647818 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0 1522 0 1523 0
-		 1524 0 1525 0 1526 0 1527 -0.0010932944606414363 1528 -0.0041545189504372257 1529 -0.0088556851311953327
-		 1530 -0.014868804664723066 1531 -0.02186588921282806 1532 -0.029518950437317778 1533 -0.03750000000000004
-		 1534 -0.045481049562682292 1535 -0.053134110787171999 1536 -0.060131195335277006
-		 1537 -0.066144314868804732 1538 -0.070845481049562675 1539 -0.07390670553935863 1540 -0.075000000000000067
-		 1541 -0.07500000000000008 1542 -0.075000000000000067 1543 -0.075000000000000067 1544 -0.075000000000000067
-		 1545 -0.12109346672866723 1546 -0.22841258655798435 1547 -0.3611825189239336 1548 -0.49553313287755357
-		 1549 -0.61689464533512406 1550 -0.71773137013335198 1551 -0.79559714315061991 1552 -0.85149551415562408
-		 1553 -0.88852729740824399 1554 -0.91080756672343177 1555 -0.92263370845998094 1556 -0.92788581315555585
-		 1557 -0.92964077701647818;
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
+		 1470 0 1471 -0.0010932944606414363 1472 -0.0041545189504372257 1473 -0.0088556851311953327
+		 1474 -0.014868804664723066 1475 -0.02186588921282806 1476 -0.029518950437317778 1477 -0.03750000000000004
+		 1478 -0.045481049562682292 1479 -0.053134110787171999 1480 -0.060131195335277006
+		 1481 -0.066144314868804732 1482 -0.070845481049562675 1483 -0.07390670553935863 1484 -0.075000000000000067
+		 1485 -0.07500000000000008 1486 -0.075000000000000067 1487 -0.075000000000000067 1488 -0.075000000000000067
+		 1489 -0.12109346672866723 1490 -0.22841258655798435 1491 -0.3611825189239336 1492 -0.49553313287755357
+		 1493 -0.61689464533512406 1494 -0.71773137013335198 1495 -0.79559714315061991 1496 -0.85149551415562408
+		 1497 -0.88852729740824399 1498 -0.91080756672343177 1499 -0.92263370845998094 1500 -0.92788581315555585
+		 1501 -0.92964077701647818 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1512 0 1513 0
+		 1514 0 1515 0 1516 0 1517 -0.0010932944606414363 1518 -0.0041545189504372257 1519 -0.0088556851311953327
+		 1520 -0.014868804664723066 1521 -0.02186588921282806 1522 -0.029518950437317778 1523 -0.03750000000000004
+		 1524 -0.045481049562682292 1525 -0.053134110787171999 1526 -0.060131195335277006
+		 1527 -0.066144314868804732 1528 -0.070845481049562675 1529 -0.07390670553935863 1530 -0.075000000000000067
+		 1531 -0.07500000000000008 1532 -0.075000000000000067 1533 -0.075000000000000067 1534 -0.075000000000000067
+		 1535 -0.12109346672866723 1536 -0.22841258655798435 1537 -0.3611825189239336 1538 -0.49553313287755357
+		 1539 -0.61689464533512406 1540 -0.71773137013335198 1541 -0.79559714315061991 1542 -0.85149551415562408
+		 1543 -0.88852729740824399 1544 -0.91080756672343177 1545 -0.92263370845998094 1546 -0.92788581315555585
+		 1547 -0.92964077701647818;
 createNode animCurveTA -n "RingR1_rotateZ";
-	rename -uid "7017D677-47F6-E905-F252-5CBBC9DE2498";
+	rename -uid "A6BEFB5D-40FB-9DD4-CAC1-DFB639067C59";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -26512,7 +26436,7 @@ createNode animCurveTA -n "RingR1_rotateZ";
 		 1311 0 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0
 		 1323 0 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0
 		 1339 0 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -26521,23 +26445,23 @@ createNode animCurveTA -n "RingR1_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
-		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 3.106011096374956e-18 1488 0 1489 0 1490 -6.2120242832684436e-18
-		 1491 6.2120250016861947e-18 1492 0 1493 -6.2120260302706608e-18 1494 0 1495 -6.2120261843022013e-18
-		 1496 0 1497 0 1498 0 1499 0 1500 0 1501 -2.4848577166150764e-17 1502 0 1503 -4.9699047548639972e-17
-		 1504 0 1505 -4.9700958369865789e-17 1506 0 1507 -4.9702143202154918e-17 1508 0 1509 4.9702610863160057e-17
-		 1510 0 1511 -4.9702709124777738e-17 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0 1522 0
-		 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 3.106011096374956e-18
-		 1534 0 1535 0 1536 -6.2120242832684436e-18 1537 6.2120250016861947e-18 1538 0 1539 -6.2120260302706608e-18
-		 1540 0 1541 -6.2120261843022013e-18 1542 0 1543 0 1544 0 1545 0 1546 0 1547 -2.4848577166150764e-17
-		 1548 0 1549 -4.9699047548639972e-17 1550 0 1551 -4.9700958369865789e-17 1552 0 1553 -4.9702143202154918e-17
-		 1554 0 1555 4.9702610863160057e-17 1556 0 1557 -4.9702709124777738e-17;
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
+		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 3.106011096374956e-18 1478 0
+		 1479 0 1480 -6.2120242832684436e-18 1481 6.2120250016861947e-18 1482 0 1483 -6.2120260302706608e-18
+		 1484 0 1485 -6.2120261843022013e-18 1486 0 1487 0 1488 0 1489 0 1490 0 1491 -2.4848577166150764e-17
+		 1492 0 1493 -4.9699047548639972e-17 1494 0 1495 -4.9700958369865789e-17 1496 0 1497 -4.9702143202154918e-17
+		 1498 0 1499 4.9702610863160057e-17 1500 0 1501 -4.9702709124777738e-17 1506 0 1507 0
+		 1508 0 1509 0 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0
+		 1520 0 1521 0 1522 0 1523 3.106011096374956e-18 1524 0 1525 0 1526 -6.2120242832684436e-18
+		 1527 6.2120250016861947e-18 1528 0 1529 -6.2120260302706608e-18 1530 0 1531 -6.2120261843022013e-18
+		 1532 0 1533 0 1534 0 1535 0 1536 0 1537 -2.4848577166150764e-17 1538 0 1539 -4.9699047548639972e-17
+		 1540 0 1541 -4.9700958369865789e-17 1542 0 1543 -4.9702143202154918e-17 1544 0 1545 4.9702610863160057e-17
+		 1546 0 1547 -4.9702709124777738e-17;
 createNode animCurveTA -n "RingR2_rotateX";
-	rename -uid "EB6E3B7E-42ED-43C3-B37A-ACA7DD70903D";
+	rename -uid "EF8500D1-477C-3601-A397-00AB373CB21B";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 38.500000000000007 1 38.500000000000007 2 38.500000000000007
 		 3 38.500000000000007 4 38.500000000000007 5 38.500000000000007 6 38.500000000000007
 		 7 38.500000000000007 8 38.500000000000007 9 38.500000000000007 10 38.500000000000007
@@ -26815,7 +26739,7 @@ createNode animCurveTA -n "RingR2_rotateX";
 		 1318 85 1319 85 1320 85 1321 85 1322 85 1323 85 1324 85 1325 85 1326 85 1327 85 1328 85
 		 1329 85 1330 85 1331 85 1332 85 1333 85 1338 85 1339 85 1340 85 1341 85 1342 85 1343 85
 		 1344 85 1345 85;
-	setAttr ".ktv[1250:1449]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
+	setAttr ".ktv[1250:1439]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
 		 1353 85 1354 85 1355 85 1356 85 1357 85 1358 85 1359 85 1360 85 1361 85 1362 85 1363 85
 		 1364 85 1365 85 1366 85 1367 85 1368 85 1369 85 1370 85 1371 85 1372 85 1373 85 1374 85
 		 1375 85 1376 85 1377 85 1378 85 1379 85 1380 85 1381 85 1382 85 1383 85 1384 85 1385 85
@@ -26825,29 +26749,28 @@ createNode animCurveTA -n "RingR2_rotateX";
 		 1423 85 1424 85 1425 85 1426 85 1427 85 1428 85 1429 85 1430 85 1431 85 1432 85 1433 85
 		 1434 85 1435 85 1436 85 1437 85 1438 85 1439 85 1440 85 1441 85 1442 85 1443 85 1444 85
 		 1445 85 1446 85 1447 85 1448 85 1449 85 1450 85 1451 85 1452 85 1453 85 1454 85 1455 85
-		 1456 85 1457 85 1458 85 1459 85 1460 85 1461 85 1462 85 1463 85 1464 85 1465 85 1470 85
-		 1471 85 1472 85 1473 85 1474 85 1475 85 1476 85 1477 85 1478 85 1479 85 1480 85 1481 85
-		 1482 84.99942875364431 1483 84.93418640670555 1484 84.772187500000001 1485 84.5298314504373
-		 1486 84.223517674927123 1487 83.869645590379008 1488 83.484614613702632 1489 83.084824161807575
-		 1490 82.686673651603513 1491 82.306562499999998 1492 81.960890123906722 1493 81.66605594023325
-		 1494 81.438459365889216 1495 81.294499817784256 1496 81.25 1497 81.25 1498 81.25
-		 1499 81.25 1500 81.222898691464167 1501 78.511665826919881 1502 72.948883580718245
-		 1503 66.257412195140915 1504 59.57868194256654 1505 53.601184326914918 1506 48.672138892042661
-		 1507 44.893159682549417 1508 42.200769270845214 1509 40.432633284451931 1510 39.380413638199592
-		 1511 38.83016190951723 1516 85 1517 85 1518 85 1519 85 1520 85 1521 85 1522 85 1523 85
-		 1524 85 1525 85 1526 85 1527 85 1528 84.99942875364431 1529 84.93418640670555 1530 84.772187500000001
-		 1531 84.5298314504373 1532 84.223517674927123 1533 83.869645590379008 1534 83.484614613702632
-		 1535 83.084824161807575 1536 82.686673651603513 1537 82.306562499999998 1538 81.960890123906722
-		 1539 81.66605594023325 1540 81.438459365889216 1541 81.294499817784256 1542 81.25
-		 1543 81.25 1544 81.25 1545 81.25 1546 81.222898691464167 1547 78.511665826919881
-		 1548 72.948883580718245 1549 66.257412195140915 1550 59.57868194256654 1551 53.601184326914918
-		 1552 48.672138892042661 1553 44.893159682549417 1554 42.200769270845214 1555 40.432633284451931
-		 1556 39.380413638199592 1557 38.83016190951723;
+		 1460 85 1461 85 1462 85 1463 85 1464 85 1465 85 1466 85 1467 85 1468 85 1469 85 1470 85
+		 1471 85 1472 84.99942875364431 1473 84.93418640670555 1474 84.772187500000001 1475 84.5298314504373
+		 1476 84.223517674927123 1477 83.869645590379008 1478 83.484614613702632 1479 83.084824161807575
+		 1480 82.686673651603513 1481 82.306562499999998 1482 81.960890123906722 1483 81.66605594023325
+		 1484 81.438459365889216 1485 81.294499817784256 1486 81.25 1487 81.25 1488 81.25
+		 1489 81.25 1490 81.222898691464167 1491 78.511665826919881 1492 72.948883580718245
+		 1493 66.257412195140915 1494 59.57868194256654 1495 53.601184326914918 1496 48.672138892042661
+		 1497 44.893159682549417 1498 42.200769270845214 1499 40.432633284451931 1500 39.380413638199592
+		 1501 38.83016190951723 1506 85 1507 85 1508 85 1509 85 1510 85 1511 85 1512 85 1513 85
+		 1514 85 1515 85 1516 85 1517 85 1518 84.99942875364431 1519 84.93418640670555 1520 84.772187500000001
+		 1521 84.5298314504373 1522 84.223517674927123 1523 83.869645590379008 1524 83.484614613702632
+		 1525 83.084824161807575 1526 82.686673651603513 1527 82.306562499999998 1528 81.960890123906722
+		 1529 81.66605594023325 1530 81.438459365889216 1531 81.294499817784256 1532 81.25
+		 1533 81.25 1534 81.25 1535 81.25 1536 81.222898691464167 1537 78.511665826919881
+		 1538 72.948883580718245 1539 66.257412195140915 1540 59.57868194256654 1541 53.601184326914918
+		 1542 48.672138892042661 1543 44.893159682549417 1544 42.200769270845214 1545 40.432633284451931
+		 1546 39.380413638199592 1547 38.83016190951723;
 createNode animCurveTA -n "RingR2_rotateY";
-	rename -uid "7FFF0C3F-4315-70DE-28CA-57A0FF1C8BDA";
+	rename -uid "27484EA3-4872-FAD2-728A-C68F4DF5855F";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -26944,7 +26867,7 @@ createNode animCurveTA -n "RingR2_rotateY";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -26953,19 +26876,19 @@ createNode animCurveTA -n "RingR2_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "RingR2_rotateZ";
-	rename -uid "04EBBA67-4880-409D-F49E-EBB193670648";
+	rename -uid "1B1C3D29-40F3-8026-113E-23B7FF34F05F";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -27062,7 +26985,7 @@ createNode animCurveTA -n "RingR2_rotateZ";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -27071,19 +26994,19 @@ createNode animCurveTA -n "RingR2_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "PinkyR1_rotateX";
-	rename -uid "2E14AA9A-4C35-D454-DEB3-0DA6D4349EDC";
+	rename -uid "218B4789-4EE6-82E1-BA79-4698786D719B";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 39.360000000000007 1 39.360000000000007 2 39.360000000000007
 		 3 39.360000000000007 4 39.360000000000007 5 39.360000000000007 6 39.360000000000007
 		 7 39.360000000000007 8 39.360000000000007 9 39.360000000000007 10 39.360000000000007
@@ -27368,7 +27291,7 @@ createNode animCurveTA -n "PinkyR1_rotateX";
 		 1311 84 1312 84 1313 84 1314 84 1315 84 1316 84 1317 84 1318 84 1319 84 1320 84 1321 84
 		 1322 84 1323 84 1324 84 1325 84 1326 84 1327 84 1328 84 1329 84 1330 84 1331 84 1332 84
 		 1333 84 1338 84 1339 84 1340 84 1341 84 1342 84 1343 84 1344 84 1345 84;
-	setAttr ".ktv[1250:1449]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
+	setAttr ".ktv[1250:1439]" 1346 84 1347 84 1348 84 1349 84 1350 84 1351 84 1352 84
 		 1353 84 1354 84 1355 84 1356 84 1357 84 1358 84 1359 84 1360 84 1361 84 1362 84 1363 84
 		 1364 84 1365 84 1366 84 1367 84 1368 84 1369 84 1370 84 1371 84 1372 84 1373 84 1374 84
 		 1375 84 1376 84 1377 84 1378 84 1379 84 1380 84 1381 84 1382 84 1383 84 1384 84 1385 84
@@ -27378,28 +27301,27 @@ createNode animCurveTA -n "PinkyR1_rotateX";
 		 1423 84 1424 84 1425 84 1426 84 1427 84 1428 84 1429 84 1430 84 1431 84 1432 84 1433 84
 		 1434 84 1435 84 1436 84 1437 84 1438 84 1439 84 1440 84 1441 84 1442 84 1443 84 1444 84
 		 1445 84 1446 84 1447 84 1448 84 1449 84 1450 84 1451 84 1452 84 1453 84 1454 84 1455 84
-		 1456 84 1457 84 1458 84 1459 84 1460 84 1461 84 1462 84 1463 84 1464 84 1465 84 1470 84
-		 1471 84 1472 84 1473 84 1474 84 1475 84 1476 84 1477 84 1478 84 1479 84 1480 84 1481 83.999999999999986
-		 1482 84 1483 83.991351603498543 1484 83.899200000000022 1485 83.71888513119535 1486 83.466150437317793
-		 1487 83.156739358600589 1488 82.80639533527696 1489 82.430861807580172 1490 82.045882215743447
-		 1491 81.667200000000008 1492 81.310558600583093 1493 80.991701457725938 1494 80.726372011661795
-		 1495 80.5303137026239 1496 80.419269970845477 1497 80.4 1498 80.4 1499 80.4 1500 80.4
-		 1501 80.005467957342375 1502 76.369110457360733 1503 70.5580685446117 1504 64.044892174668419
-		 1505 57.782706087204936 1506 52.323634178422928 1507 47.921307456548448 1508 44.618253397513953
-		 1509 42.318987812073011 1510 40.849654557337111 1511 40.00508242482217 1516 84 1517 84
-		 1518 84 1519 84 1520 84 1521 84 1522 84 1523 84 1524 84 1525 84 1526 84 1527 83.999999999999986
-		 1528 84 1529 83.991351603498543 1530 83.899200000000022 1531 83.71888513119535 1532 83.466150437317793
-		 1533 83.156739358600589 1534 82.80639533527696 1535 82.430861807580172 1536 82.045882215743447
-		 1537 81.667200000000008 1538 81.310558600583093 1539 80.991701457725938 1540 80.726372011661795
-		 1541 80.5303137026239 1542 80.419269970845477 1543 80.4 1544 80.4 1545 80.4 1546 80.4
-		 1547 80.005467957342375 1548 76.369110457360733 1549 70.5580685446117 1550 64.044892174668419
-		 1551 57.782706087204936 1552 52.323634178422928 1553 47.921307456548448 1554 44.618253397513953
-		 1555 42.318987812073011 1556 40.849654557337111 1557 40.00508242482217;
+		 1460 84 1461 84 1462 84 1463 84 1464 84 1465 84 1466 84 1467 84 1468 84 1469 84 1470 84
+		 1471 83.999999999999986 1472 84 1473 83.991351603498543 1474 83.899200000000022 1475 83.71888513119535
+		 1476 83.466150437317793 1477 83.156739358600589 1478 82.80639533527696 1479 82.430861807580172
+		 1480 82.045882215743447 1481 81.667200000000008 1482 81.310558600583093 1483 80.991701457725938
+		 1484 80.726372011661795 1485 80.5303137026239 1486 80.419269970845477 1487 80.4 1488 80.4
+		 1489 80.4 1490 80.4 1491 80.005467957342375 1492 76.369110457360733 1493 70.5580685446117
+		 1494 64.044892174668419 1495 57.782706087204936 1496 52.323634178422928 1497 47.921307456548448
+		 1498 44.618253397513953 1499 42.318987812073011 1500 40.849654557337111 1501 40.00508242482217
+		 1506 84 1507 84 1508 84 1509 84 1510 84 1511 84 1512 84 1513 84 1514 84 1515 84 1516 84
+		 1517 83.999999999999986 1518 84 1519 83.991351603498543 1520 83.899200000000022 1521 83.71888513119535
+		 1522 83.466150437317793 1523 83.156739358600589 1524 82.80639533527696 1525 82.430861807580172
+		 1526 82.045882215743447 1527 81.667200000000008 1528 81.310558600583093 1529 80.991701457725938
+		 1530 80.726372011661795 1531 80.5303137026239 1532 80.419269970845477 1533 80.4 1534 80.4
+		 1535 80.4 1536 80.4 1537 80.005467957342375 1538 76.369110457360733 1539 70.5580685446117
+		 1540 64.044892174668419 1541 57.782706087204936 1542 52.323634178422928 1543 47.921307456548448
+		 1544 44.618253397513953 1545 42.318987812073011 1546 40.849654557337111 1547 40.00508242482217;
 createNode animCurveTA -n "PinkyR1_rotateY";
-	rename -uid "A24385F8-4062-A7FD-9169-3B85421687C6";
+	rename -uid "FCD39C7E-4C5A-7A8F-7A83-F8983F76DECE";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -2.79 1 -2.79 2 -2.79 3 -2.79 4 -2.79 5 -2.79 6 -2.79
 		 7 -2.79 8 -2.7899999999999996 9 -2.79 10 -2.79 11 -2.79 12 -2.79 13 -2.79 14 -2.79
 		 15 -2.79 16 -2.79 17 -2.79 18 -2.79 19 -2.79 20 -2.79 21 -2.79 22 -2.79 23 -2.79
@@ -27602,7 +27524,7 @@ createNode animCurveTA -n "PinkyR1_rotateY";
 		 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0
 		 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0
 		 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -27611,30 +27533,30 @@ createNode animCurveTA -n "PinkyR1_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 -0.0032798833819243081
-		 1482 -0.012463556851311676 1483 -0.026567055393586017 1484 -0.044606413994169203
-		 1485 -0.065597667638484208 1486 -0.088556851311953358 1487 -0.11250000000000013 1488 -0.13644314868804686
-		 1489 -0.15940233236151605 1490 -0.18039358600583102 1491 -0.1984329446064142 1492 -0.21253644314868805
-		 1493 -0.22172011661807586 1494 -0.22500000000000023 1495 -0.22500000000000026 1496 -0.22500000000000023
-		 1497 -0.22500000000000026 1498 -0.22500000000000026 1499 -0.36328040018600172 1500 -0.68523775967395306
-		 1501 -1.0835475567718009 1502 -1.4865993986326609 1503 -1.8506839360053717 1504 -2.1531941104000554
-		 1505 -2.38679142945186 1506 -2.5544865424668712 1507 -2.6655818922247323 1508 -2.7324227001702948
-		 1509 -2.7679011253799435 1510 -2.7836574394666678 1511 -2.7889223310494349 1516 0
-		 1517 0 1518 0 1519 0 1520 0 1521 0 1522 0 1523 0 1524 0 1525 0 1526 0 1527 -0.0032798833819243081
-		 1528 -0.012463556851311676 1529 -0.026567055393586017 1530 -0.044606413994169203
-		 1531 -0.065597667638484208 1532 -0.088556851311953358 1533 -0.11250000000000013 1534 -0.13644314868804686
-		 1535 -0.15940233236151605 1536 -0.18039358600583102 1537 -0.1984329446064142 1538 -0.21253644314868805
-		 1539 -0.22172011661807586 1540 -0.22500000000000023 1541 -0.22500000000000026 1542 -0.22500000000000023
-		 1543 -0.22500000000000026 1544 -0.22500000000000026 1545 -0.36328040018600172 1546 -0.68523775967395306
-		 1547 -1.0835475567718009 1548 -1.4865993986326609 1549 -1.8506839360053717 1550 -2.1531941104000554
-		 1551 -2.38679142945186 1552 -2.5544865424668712 1553 -2.6655818922247323 1554 -2.7324227001702948
-		 1555 -2.7679011253799435 1556 -2.7836574394666678 1557 -2.7889223310494349;
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
+		 1470 0 1471 -0.0032798833819243081 1472 -0.012463556851311676 1473 -0.026567055393586017
+		 1474 -0.044606413994169203 1475 -0.065597667638484208 1476 -0.088556851311953358
+		 1477 -0.11250000000000013 1478 -0.13644314868804686 1479 -0.15940233236151605 1480 -0.18039358600583102
+		 1481 -0.1984329446064142 1482 -0.21253644314868805 1483 -0.22172011661807586 1484 -0.22500000000000023
+		 1485 -0.22500000000000026 1486 -0.22500000000000023 1487 -0.22500000000000026 1488 -0.22500000000000026
+		 1489 -0.36328040018600172 1490 -0.68523775967395306 1491 -1.0835475567718009 1492 -1.4865993986326609
+		 1493 -1.8506839360053717 1494 -2.1531941104000554 1495 -2.38679142945186 1496 -2.5544865424668712
+		 1497 -2.6655818922247323 1498 -2.7324227001702948 1499 -2.7679011253799435 1500 -2.7836574394666678
+		 1501 -2.7889223310494349 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1512 0 1513 0
+		 1514 0 1515 0 1516 0 1517 -0.0032798833819243081 1518 -0.012463556851311676 1519 -0.026567055393586017
+		 1520 -0.044606413994169203 1521 -0.065597667638484208 1522 -0.088556851311953358
+		 1523 -0.11250000000000013 1524 -0.13644314868804686 1525 -0.15940233236151605 1526 -0.18039358600583102
+		 1527 -0.1984329446064142 1528 -0.21253644314868805 1529 -0.22172011661807586 1530 -0.22500000000000023
+		 1531 -0.22500000000000026 1532 -0.22500000000000023 1533 -0.22500000000000026 1534 -0.22500000000000026
+		 1535 -0.36328040018600172 1536 -0.68523775967395306 1537 -1.0835475567718009 1538 -1.4865993986326609
+		 1539 -1.8506839360053717 1540 -2.1531941104000554 1541 -2.38679142945186 1542 -2.5544865424668712
+		 1543 -2.6655818922247323 1544 -2.7324227001702948 1545 -2.7679011253799435 1546 -2.7836574394666678
+		 1547 -2.7889223310494349;
 createNode animCurveTA -n "PinkyR1_rotateZ";
-	rename -uid "CB402EEC-463E-0EF0-EF92-76AA0DC037F6";
+	rename -uid "23CC4277-4A0F-6F15-0957-4FB27FA188F6";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -9.951028851306305e-17 1 -9.951028851306305e-17
 		 2 -9.951028851306305e-17 3 -9.951028851306305e-17 4 -9.951028851306305e-17 5 -9.951028851306305e-17
 		 6 -9.951028851306305e-17 7 -9.951028851306305e-17 8 -9.951028851306305e-17 9 -9.951028851306305e-17
@@ -27947,7 +27869,7 @@ createNode animCurveTA -n "PinkyR1_rotateZ";
 		 1309 0 1310 0 1311 0 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0
 		 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0
 		 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -27956,26 +27878,25 @@ createNode animCurveTA -n "PinkyR1_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
-		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
-		 1482 7.7650262615097708e-19 1483 0 1484 0 1485 0 1486 -1.2424056564415786e-17 1487 6.21203283689885e-18
-		 1488 0 1489 1.2424089806008577e-17 1490 -1.2424103303323141e-17 1491 -1.2424116234947583e-17
-		 1492 1.2424127202977659e-17 1493 0 1494 0 1495 0 1496 1.2424137522251852e-17 1497 -1.2424137522251852e-17
-		 1498 -1.2424137522251852e-17 1499 2.4848582918287054e-17 1500 4.9699721214293468e-17
-		 1501 0 1502 0 1503 0 1504 0 1505 1.9895727152569844e-16 1506 0 1507 0 1508 0 1509 1.9901685104740036e-16
-		 1510 1.9901950459572562e-16 1511 1.9902039463591469e-16 1516 0 1517 0 1518 0 1519 0
-		 1520 0 1521 0 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 7.7650262615097708e-19
-		 1529 0 1530 0 1531 0 1532 -1.2424056564415786e-17 1533 6.21203283689885e-18 1534 0
-		 1535 1.2424089806008577e-17 1536 -1.2424103303323141e-17 1537 -1.2424116234947583e-17
-		 1538 1.2424127202977659e-17 1539 0 1540 0 1541 0 1542 1.2424137522251852e-17 1543 -1.2424137522251852e-17
-		 1544 -1.2424137522251852e-17 1545 2.4848582918287054e-17 1546 4.9699721214293468e-17
-		 1547 0 1548 0 1549 0 1550 0 1551 1.9895727152569844e-16 1552 0 1553 0 1554 0 1555 1.9901685104740036e-16
-		 1556 1.9901950459572562e-16 1557 1.9902039463591469e-16;
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
+		 1470 0 1471 0 1472 7.7650262615097708e-19 1473 0 1474 0 1475 0 1476 -1.2424056564415786e-17
+		 1477 6.21203283689885e-18 1478 0 1479 1.2424089806008577e-17 1480 -1.2424103303323141e-17
+		 1481 -1.2424116234947583e-17 1482 1.2424127202977659e-17 1483 0 1484 0 1485 0 1486 1.2424137522251852e-17
+		 1487 -1.2424137522251852e-17 1488 -1.2424137522251852e-17 1489 2.4848582918287054e-17
+		 1490 4.9699721214293468e-17 1491 0 1492 0 1493 0 1494 0 1495 1.9895727152569844e-16
+		 1496 0 1497 0 1498 0 1499 1.9901685104740036e-16 1500 1.9901950459572562e-16 1501 1.9902039463591469e-16
+		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0
+		 1518 7.7650262615097708e-19 1519 0 1520 0 1521 0 1522 -1.2424056564415786e-17 1523 6.21203283689885e-18
+		 1524 0 1525 1.2424089806008577e-17 1526 -1.2424103303323141e-17 1527 -1.2424116234947583e-17
+		 1528 1.2424127202977659e-17 1529 0 1530 0 1531 0 1532 1.2424137522251852e-17 1533 -1.2424137522251852e-17
+		 1534 -1.2424137522251852e-17 1535 2.4848582918287054e-17 1536 4.9699721214293468e-17
+		 1537 0 1538 0 1539 0 1540 0 1541 1.9895727152569844e-16 1542 0 1543 0 1544 0 1545 1.9901685104740036e-16
+		 1546 1.9901950459572562e-16 1547 1.9902039463591469e-16;
 createNode animCurveTA -n "PinkyR2_rotateX";
-	rename -uid "169FB60B-479C-695A-8375-E6949271E2CE";
+	rename -uid "E4BE6D60-45C5-9D2B-AC23-78B76E55622F";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 38.500000000000007 1 38.500000000000007 2 38.500000000000007
 		 3 38.500000000000007 4 38.500000000000007 5 38.500000000000007 6 38.500000000000007
 		 7 38.500000000000007 8 38.500000000000007 9 38.500000000000007 10 38.500000000000007
@@ -28253,7 +28174,7 @@ createNode animCurveTA -n "PinkyR2_rotateX";
 		 1319 85 1320 85 1321 85 1322 85 1323 85 1324 85 1325 85 1326 85 1327 85 1328 85 1329 85
 		 1330 85 1331 85 1332 85 1333 85 1338 85 1339 85 1340 85 1341 85 1342 85 1343 85 1344 85
 		 1345 85;
-	setAttr ".ktv[1250:1449]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
+	setAttr ".ktv[1250:1439]" 1346 85 1347 85 1348 85 1349 85 1350 85 1351 85 1352 85
 		 1353 85 1354 85 1355 85 1356 85 1357 85 1358 85 1359 85 1360 85 1361 85 1362 85 1363 85
 		 1364 85 1365 85 1366 85 1367 85 1368 85 1369 85 1370 85 1371 85 1372 85 1373 85 1374 85
 		 1375 85 1376 85 1377 85 1378 85 1379 85 1380 85 1381 85 1382 85 1383 85 1384 85 1385 85
@@ -28263,28 +28184,27 @@ createNode animCurveTA -n "PinkyR2_rotateX";
 		 1423 85 1424 85 1425 85 1426 85 1427 85 1428 85 1429 85 1430 85 1431 85 1432 85 1433 85
 		 1434 85 1435 85 1436 85 1437 85 1438 85 1439 85 1440 85 1441 85 1442 85 1443 85 1444 85
 		 1445 85 1446 85 1447 85 1448 85 1449 85 1450 85 1451 85 1452 85 1453 85 1454 85 1455 85
-		 1456 85 1457 85 1458 85 1459 85 1460 85 1461 85 1462 85 1463 85 1464 85 1465 85 1470 85
-		 1471 85 1472 85 1473 85 1474 85 1475 85 1476 85 1477 85 1478 85 1479 85 1480 85 1481 85
-		 1482 85 1483 84.990991253644324 1484 84.895 1485 84.707172011661783 1486 84.443906705539362
-		 1487 84.121603498542257 1488 83.756661807580173 1489 83.365481049562689 1490 82.964460641399427
-		 1491 82.570000000000007 1492 82.198498542274052 1493 81.866355685131197 1494 81.589970845481062
-		 1495 81.385743440233256 1496 81.27007288629737 1497 81.25 1498 81.25 1499 81.25 1500 81.25
-		 1501 80.839029122231651 1502 77.051156726417432 1503 70.997988067303865 1504 64.213429348612948
-		 1505 57.690318840838465 1506 52.003785602523891 1507 47.418028600571304 1508 43.977347289077038
-		 1509 41.582278970909385 1510 40.05172349722617 1511 39.171960859189753 1516 85 1517 85
-		 1518 85 1519 85 1520 85 1521 85 1522 85 1523 85 1524 85 1525 85 1526 85 1527 85 1528 85
-		 1529 84.990991253644324 1530 84.895 1531 84.707172011661783 1532 84.443906705539362
-		 1533 84.121603498542257 1534 83.756661807580173 1535 83.365481049562689 1536 82.964460641399427
-		 1537 82.570000000000007 1538 82.198498542274052 1539 81.866355685131197 1540 81.589970845481062
-		 1541 81.385743440233256 1542 81.27007288629737 1543 81.25 1544 81.25 1545 81.25 1546 81.25
-		 1547 80.839029122231651 1548 77.051156726417432 1549 70.997988067303865 1550 64.213429348612948
-		 1551 57.690318840838465 1552 52.003785602523891 1553 47.418028600571304 1554 43.977347289077038
-		 1555 41.582278970909385 1556 40.05172349722617 1557 39.171960859189753;
+		 1460 85 1461 85 1462 85 1463 85 1464 85 1465 85 1466 85 1467 85 1468 85 1469 85 1470 85
+		 1471 85 1472 85 1473 84.990991253644324 1474 84.895 1475 84.707172011661783 1476 84.443906705539362
+		 1477 84.121603498542257 1478 83.756661807580173 1479 83.365481049562689 1480 82.964460641399427
+		 1481 82.570000000000007 1482 82.198498542274052 1483 81.866355685131197 1484 81.589970845481062
+		 1485 81.385743440233256 1486 81.27007288629737 1487 81.25 1488 81.25 1489 81.25 1490 81.25
+		 1491 80.839029122231651 1492 77.051156726417432 1493 70.997988067303865 1494 64.213429348612948
+		 1495 57.690318840838465 1496 52.003785602523891 1497 47.418028600571304 1498 43.977347289077038
+		 1499 41.582278970909385 1500 40.05172349722617 1501 39.171960859189753 1506 85 1507 85
+		 1508 85 1509 85 1510 85 1511 85 1512 85 1513 85 1514 85 1515 85 1516 85 1517 85 1518 85
+		 1519 84.990991253644324 1520 84.895 1521 84.707172011661783 1522 84.443906705539362
+		 1523 84.121603498542257 1524 83.756661807580173 1525 83.365481049562689 1526 82.964460641399427
+		 1527 82.570000000000007 1528 82.198498542274052 1529 81.866355685131197 1530 81.589970845481062
+		 1531 81.385743440233256 1532 81.27007288629737 1533 81.25 1534 81.25 1535 81.25 1536 81.25
+		 1537 80.839029122231651 1538 77.051156726417432 1539 70.997988067303865 1540 64.213429348612948
+		 1541 57.690318840838465 1542 52.003785602523891 1543 47.418028600571304 1544 43.977347289077038
+		 1545 41.582278970909385 1546 40.05172349722617 1547 39.171960859189753;
 createNode animCurveTA -n "PinkyR2_rotateY";
-	rename -uid "85693AD0-4EB7-D13F-1BCB-E2BB21944D27";
+	rename -uid "737910D9-4E1D-5E7B-BDFC-79AFEB9D32E9";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -28381,7 +28301,7 @@ createNode animCurveTA -n "PinkyR2_rotateY";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -28390,19 +28310,19 @@ createNode animCurveTA -n "PinkyR2_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "PinkyR2_rotateZ";
-	rename -uid "FC8331E7-490D-9476-09DD-99A5D26CD553";
+	rename -uid "37325802-4B8B-293A-4293-C58FEBC4B607";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -28499,7 +28419,7 @@ createNode animCurveTA -n "PinkyR2_rotateZ";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -28508,19 +28428,19 @@ createNode animCurveTA -n "PinkyR2_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "ThumbR1_rotateX";
-	rename -uid "0FF0A470-4C3C-F85A-B3F4-46BAEE76C12D";
+	rename -uid "81A3996A-4775-24A2-158B-D48C45C6C16B";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 18.36 1 18.36 2 18.36 3 18.36 4 18.36 5 18.36 6 18.36
 		 7 18.36 8 18.36 9 18.36 10 18.36 11 18.36 12 18.36 13 18.36 14 18.36 15 18.36 16 18.36
 		 17 18.36 18 18.36 19 18.36 20 18.36 21 18.36 22 18.36 23 18.36 24 18.36 25 18.36
@@ -28728,7 +28648,7 @@ createNode animCurveTA -n "ThumbR1_rotateX";
 		 1330 31.999999999999993 1331 31.999999999999993 1332 31.999999999999993 1333 31.999999999999993
 		 1338 31.999999999999993 1339 31.999999999999993 1340 31.999999999999993 1341 31.999999999999993
 		 1342 31.999999999999993 1343 31.999999999999993 1344 31.999999999999993 1345 31.999999999999993;
-	setAttr ".ktv[1250:1449]" 1346 31.999999999999993 1347 31.999999999999993 1348 31.999999999999993
+	setAttr ".ktv[1250:1439]" 1346 31.999999999999993 1347 31.999999999999993 1348 31.999999999999993
 		 1349 31.999999999999993 1350 31.999999999999993 1351 31.999999999999993 1352 31.999999999999993
 		 1353 31.999999999999993 1354 31.999999999999993 1355 31.999999999999993 1356 31.999999999999993
 		 1357 31.999999999999993 1358 31.999999999999993 1359 31.999999999999993 1360 31.999999999999993
@@ -28754,36 +28674,33 @@ createNode animCurveTA -n "ThumbR1_rotateX";
 		 1441 31.999999999999993 1442 31.999999999999993 1443 31.999999999999993 1444 31.999999999999993
 		 1445 31.999999999999993 1446 31.999999999999993 1447 31.999999999999993 1448 31.999999999999993
 		 1449 31.999999999999993 1450 31.999999999999993 1451 31.999999999999993 1452 31.999999999999993
-		 1453 31.999999999999993 1454 31.999999999999993 1455 31.999999999999993 1456 31.999999999999993
-		 1457 31.999999999999993 1458 31.999999999999993 1459 31.999999999999993 1460 31.999999999999993
+		 1453 31.999999999999993 1454 31.999999999999993 1455 31.999999999999993 1460 31.999999999999993
 		 1461 31.999999999999993 1462 31.999999999999993 1463 31.999999999999993 1464 31.999999999999993
-		 1465 31.999999999999993 1470 31.999999999999993 1471 31.999999999999993 1472 31.999999999999993
-		 1473 31.999999999999993 1474 31.999999999999993 1475 31.999999999999993 1476 31.999999999999993
-		 1477 31.999999999999993 1478 31.999999999999993 1479 31.999999999999993 1480 31.999999999999993
-		 1481 31.983965014577265 1482 31.93906705539359 1483 31.870116618075794 1484 31.781924198250735
-		 1485 31.679300291545182 1486 31.567055393586013 1487 31.449999999999996 1488 31.332944606413985
-		 1489 31.220699708454823 1490 31.118075801749274 1491 31.029883381924193 1492 30.960932944606412
-		 1493 30.916034985422741 1494 30.899999999999991 1495 30.899999999999991 1496 30.899999999999991
-		 1497 30.899999999999991 1498 30.899999999999991 1499 30.223962487979541 1500 28.649948730482894
-		 1501 26.702656389115642 1502 24.732180717795888 1503 22.952211868418175 1504 21.473273238044172
-		 1505 20.331241900457574 1506 19.51139912571751 1507 18.968266304679094 1508 18.641489021389667
-		 1509 18.468038942586947 1510 18.391008073718517 1511 18.36526860375832 1516 31.999999999999993
-		 1517 31.999999999999993 1518 31.999999999999993 1519 31.999999999999993 1520 31.999999999999993
-		 1521 31.999999999999993 1522 31.999999999999993 1523 31.999999999999993 1524 31.999999999999993
-		 1525 31.999999999999993 1526 31.999999999999993 1527 31.983965014577265 1528 31.93906705539359
-		 1529 31.870116618075794 1530 31.781924198250735 1531 31.679300291545182 1532 31.567055393586013
-		 1533 31.449999999999996 1534 31.332944606413985 1535 31.220699708454823 1536 31.118075801749274
-		 1537 31.029883381924193 1538 30.960932944606412 1539 30.916034985422741 1540 30.899999999999991
-		 1541 30.899999999999991 1542 30.899999999999991 1543 30.899999999999991 1544 30.899999999999991
-		 1545 30.223962487979541 1546 28.649948730482894 1547 26.702656389115642 1548 24.732180717795888
-		 1549 22.952211868418175 1550 21.473273238044172 1551 20.331241900457574 1552 19.51139912571751
-		 1553 18.968266304679094 1554 18.641489021389667 1555 18.468038942586947 1556 18.391008073718517
-		 1557 18.36526860375832;
+		 1465 31.999999999999993 1466 31.999999999999993 1467 31.999999999999993 1468 31.999999999999993
+		 1469 31.999999999999993 1470 31.999999999999993 1471 31.983965014577265 1472 31.93906705539359
+		 1473 31.870116618075794 1474 31.781924198250735 1475 31.679300291545182 1476 31.567055393586013
+		 1477 31.449999999999996 1478 31.332944606413985 1479 31.220699708454823 1480 31.118075801749274
+		 1481 31.029883381924193 1482 30.960932944606412 1483 30.916034985422741 1484 30.899999999999991
+		 1485 30.899999999999991 1486 30.899999999999991 1487 30.899999999999991 1488 30.899999999999991
+		 1489 30.223962487979541 1490 28.649948730482894 1491 26.702656389115642 1492 24.732180717795888
+		 1493 22.952211868418175 1494 21.473273238044172 1495 20.331241900457574 1496 19.51139912571751
+		 1497 18.968266304679094 1498 18.641489021389667 1499 18.468038942586947 1500 18.391008073718517
+		 1501 18.36526860375832 1506 31.999999999999993 1507 31.999999999999993 1508 31.999999999999993
+		 1509 31.999999999999993 1510 31.999999999999993 1511 31.999999999999993 1512 31.999999999999993
+		 1513 31.999999999999993 1514 31.999999999999993 1515 31.999999999999993 1516 31.999999999999993
+		 1517 31.983965014577265 1518 31.93906705539359 1519 31.870116618075794 1520 31.781924198250735
+		 1521 31.679300291545182 1522 31.567055393586013 1523 31.449999999999996 1524 31.332944606413985
+		 1525 31.220699708454823 1526 31.118075801749274 1527 31.029883381924193 1528 30.960932944606412
+		 1529 30.916034985422741 1530 30.899999999999991 1531 30.899999999999991 1532 30.899999999999991
+		 1533 30.899999999999991 1534 30.899999999999991 1535 30.223962487979541 1536 28.649948730482894
+		 1537 26.702656389115642 1538 24.732180717795888 1539 22.952211868418175 1540 21.473273238044172
+		 1541 20.331241900457574 1542 19.51139912571751 1543 18.968266304679094 1544 18.641489021389667
+		 1545 18.468038942586947 1546 18.391008073718517 1547 18.36526860375832;
 createNode animCurveTA -n "ThumbR1_rotateY";
-	rename -uid "71A5230A-4097-F0E2-6874-C1842FA01200";
+	rename -uid "6761F8EF-4696-69F6-F677-FDB7D41489AA";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 -19.4 1 -19.4 2 -19.4 3 -19.4 4 -19.4 5 -19.4 6 -19.4
 		 7 -19.4 8 -19.400000000000002 9 -19.4 10 -19.4 11 -19.4 12 -19.4 13 -19.4 14 -19.4
 		 15 -19.4 16 -19.4 17 -19.4 18 -19.4 19 -19.4 20 -19.4 21 -19.4 22 -19.4 23 -19.4
@@ -28996,7 +28913,7 @@ createNode animCurveTA -n "ThumbR1_rotateY";
 		 1320 -38 1321 -38 1322 -38 1323 -38 1324 -38 1325 -38 1326 -38 1327 -38 1328 -38
 		 1329 -38 1330 -38 1331 -38 1332 -38 1333 -38 1338 -38 1339 -38 1340 -38 1341 -38
 		 1342 -38 1343 -38 1344 -38 1345 -38;
-	setAttr ".ktv[1250:1449]" 1346 -38 1347 -38 1348 -38 1349 -38 1350 -38 1351 -38
+	setAttr ".ktv[1250:1439]" 1346 -38 1347 -38 1348 -38 1349 -38 1350 -38 1351 -38
 		 1352 -38 1353 -38 1354 -38 1355 -38 1356 -38 1357 -38 1358 -38 1359 -38 1360 -38
 		 1361 -38 1362 -38 1363 -38 1364 -38 1365 -38 1366 -38 1367 -38 1368 -38 1369 -38
 		 1370 -38 1371 -38 1372 -38 1373 -38 1374 -38 1375 -38 1376 -38 1377 -38 1378 -38
@@ -29008,30 +28925,28 @@ createNode animCurveTA -n "ThumbR1_rotateY";
 		 1428 -38 1429 -38 1430 -38 1431 -38 1432 -38 1433 -38 1434 -38 1435 -38 1436 -38
 		 1437 -38 1438 -38 1439 -38 1440 -38 1441 -38 1442 -38 1443 -38 1444 -38 1445 -38
 		 1446 -38 1447 -38 1448 -38 1449 -38 1450 -38 1451 -38 1452 -38 1453 -38 1454 -38
-		 1455 -38 1456 -38 1457 -38 1458 -38 1459 -38 1460 -38 1461 -38 1462 -38 1463 -38
-		 1464 -38 1465 -38 1470 -38 1471 -38 1472 -38 1473 -38 1474 -38 1475 -38 1476 -38
-		 1477 -38 1478 -38 1479 -38 1480 -38 1481 -37.978134110787167 1482 -37.916909620991262
-		 1483 -37.822886297376094 1484 -37.70262390670554 1485 -37.562682215743422 1486 -37.409620991253654
-		 1487 -37.249999999999993 1488 -37.090379008746353 1489 -36.937317784256578 1490 -36.797376093294467
-		 1491 -36.677113702623906 1492 -36.583090379008745 1493 -36.521865889212826 1494 -36.5
-		 1495 -36.5 1496 -36.5 1497 -36.5 1498 -36.5 1499 -35.578130665426656 1500 -33.431748268840302
-		 1501 -30.776349621521323 1502 -28.089337342448932 1503 -25.662107093297518 1504 -23.645372597332965
-		 1505 -22.088057136987601 1506 -20.970089716887525 1507 -20.229454051835123 1508 -19.783848665531366
-		 1509 -19.547325830800379 1510 -19.442283736888882 1511 -19.407184459670439 1516 -38
-		 1517 -38 1518 -38 1519 -38 1520 -38 1521 -38 1522 -38 1523 -38 1524 -38 1525 -38
-		 1526 -38 1527 -37.978134110787167 1528 -37.916909620991262 1529 -37.822886297376094
-		 1530 -37.70262390670554 1531 -37.562682215743422 1532 -37.409620991253654 1533 -37.249999999999993
-		 1534 -37.090379008746353 1535 -36.937317784256578 1536 -36.797376093294467 1537 -36.677113702623906
-		 1538 -36.583090379008745 1539 -36.521865889212826 1540 -36.5 1541 -36.5 1542 -36.5
-		 1543 -36.5 1544 -36.5 1545 -35.578130665426656 1546 -33.431748268840302 1547 -30.776349621521323
-		 1548 -28.089337342448932 1549 -25.662107093297518 1550 -23.645372597332965 1551 -22.088057136987601
-		 1552 -20.970089716887525 1553 -20.229454051835123 1554 -19.783848665531366 1555 -19.547325830800379
-		 1556 -19.442283736888882 1557 -19.407184459670439;
+		 1455 -38 1460 -38 1461 -38 1462 -38 1463 -38 1464 -38 1465 -38 1466 -38 1467 -38
+		 1468 -38 1469 -38 1470 -38 1471 -37.978134110787167 1472 -37.916909620991262 1473 -37.822886297376094
+		 1474 -37.70262390670554 1475 -37.562682215743422 1476 -37.409620991253654 1477 -37.249999999999993
+		 1478 -37.090379008746353 1479 -36.937317784256578 1480 -36.797376093294467 1481 -36.677113702623906
+		 1482 -36.583090379008745 1483 -36.521865889212826 1484 -36.5 1485 -36.5 1486 -36.5
+		 1487 -36.5 1488 -36.5 1489 -35.578130665426656 1490 -33.431748268840302 1491 -30.776349621521323
+		 1492 -28.089337342448932 1493 -25.662107093297518 1494 -23.645372597332965 1495 -22.088057136987601
+		 1496 -20.970089716887525 1497 -20.229454051835123 1498 -19.783848665531366 1499 -19.547325830800379
+		 1500 -19.442283736888882 1501 -19.407184459670439 1506 -38 1507 -38 1508 -38 1509 -38
+		 1510 -38 1511 -38 1512 -38 1513 -38 1514 -38 1515 -38 1516 -38 1517 -37.978134110787167
+		 1518 -37.916909620991262 1519 -37.822886297376094 1520 -37.70262390670554 1521 -37.562682215743422
+		 1522 -37.409620991253654 1523 -37.249999999999993 1524 -37.090379008746353 1525 -36.937317784256578
+		 1526 -36.797376093294467 1527 -36.677113702623906 1528 -36.583090379008745 1529 -36.521865889212826
+		 1530 -36.5 1531 -36.5 1532 -36.5 1533 -36.5 1534 -36.5 1535 -35.578130665426656 1536 -33.431748268840302
+		 1537 -30.776349621521323 1538 -28.089337342448932 1539 -25.662107093297518 1540 -23.645372597332965
+		 1541 -22.088057136987601 1542 -20.970089716887525 1543 -20.229454051835123 1544 -19.783848665531366
+		 1545 -19.547325830800379 1546 -19.442283736888882 1547 -19.407184459670439;
 createNode animCurveTA -n "ThumbR1_rotateZ";
-	rename -uid "A2DF0803-4912-6A1D-4118-B4940E23BE90";
+	rename -uid "E4677F99-4C42-487B-4AC2-7BAE63A50591";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 3.8 1 3.8 2 3.8 3 3.8 4 3.8 5 3.8 6 3.8 7 3.8 8 3.8
 		 9 3.8 10 3.8 11 3.8 12 3.8 13 3.8 14 3.8 15 3.8 16 3.8 17 3.8 18 3.8 19 3.8 20 3.8
 		 21 3.8 22 3.8 23 3.8 24 3.8 25 3.8 26 3.8 27 3.8 28 3.8 29 3.8 30 3.8 31 3.8 32 3.8
@@ -29205,7 +29120,7 @@ createNode animCurveTA -n "ThumbR1_rotateZ";
 		 1314 10 1315 10 1316 10 1317 10 1318 10 1319 10 1320 10 1321 10 1322 10 1323 10 1324 10
 		 1325 10 1326 10 1327 10 1328 10 1329 10 1330 10 1331 10 1332 10 1333 10 1338 10 1339 10
 		 1340 10 1341 10 1342 10 1343 10 1344 10 1345 10;
-	setAttr ".ktv[1250:1449]" 1346 10 1347 10 1348 10 1349 10 1350 10 1351 10 1352 10
+	setAttr ".ktv[1250:1439]" 1346 10 1347 10 1348 10 1349 10 1350 10 1351 10 1352 10
 		 1353 10 1354 10 1355 10 1356 10 1357 10 1358 10 1359 10 1360 10 1361 10 1362 10 1363 10
 		 1364 10 1365 10 1366 10 1367 10 1368 10 1369 10 1370 10 1371 10 1372 10 1373 10 1374 10
 		 1375 10 1376 10 1377 10 1378 10 1379 10 1380 10 1381 10 1382 10 1383 10 1384 10 1385 10
@@ -29215,30 +29130,29 @@ createNode animCurveTA -n "ThumbR1_rotateZ";
 		 1423 10 1424 10 1425 10 1426 10 1427 10 1428 10 1429 10 1430 10 1431 10 1432 10 1433 10
 		 1434 10 1435 10 1436 10 1437 10 1438 10 1439 10 1440 10 1441 10 1442 10 1443 10 1444 10
 		 1445 10 1446 10 1447 10 1448 10 1449 10 1450 10 1451 10 1452 10 1453 10 1454 10 1455 10
-		 1456 10 1457 10 1458 10 1459 10 1460 10 1461 10 1462 10 1463 10 1464 10 1465 10 1470 10
-		 1471 10 1472 10 1473 10 1474 10 1475 10 1476 10 1477 10 1478 10 1479 10 1480 10 1481 9.9927113702623949
-		 1482 9.9723032069970863 1483 9.9409620991253647 1484 9.9008746355685151 1485 9.8542274052478085
-		 1486 9.8032069970845477 1487 9.7500000000000018 1488 9.6967930029154576 1489 9.6457725947521844
-		 1490 9.5991253644314884 1491 9.5590379008746371 1492 9.5276967930029155 1493 9.5072886297376069
-		 1494 9.4999999999999982 1495 9.4999999999999982 1496 9.4999999999999982 1497 9.4999999999999982
-		 1498 9.4999999999999982 1499 9.1927102218088859 1500 8.477249422946775 1501 7.5921165405071092
-		 1502 6.6964457808163091 1503 5.8873690310991744 1504 5.2151241991109885 1505 4.6960190456625366
-		 1506 4.3233632389625072 1507 4.0764846839450408 1508 3.9279495551771206 1509 3.8491086102667915
-		 1510 3.8140945789629606 1511 3.8023948198901474 1516 10 1517 10 1518 10 1519 10 1520 10
-		 1521 10 1522 10 1523 10 1524 10 1525 10 1526 10 1527 9.9927113702623949 1528 9.9723032069970863
-		 1529 9.9409620991253647 1530 9.9008746355685151 1531 9.8542274052478085 1532 9.8032069970845477
-		 1533 9.7500000000000018 1534 9.6967930029154576 1535 9.6457725947521844 1536 9.5991253644314884
-		 1537 9.5590379008746371 1538 9.5276967930029155 1539 9.5072886297376069 1540 9.4999999999999982
-		 1541 9.4999999999999982 1542 9.4999999999999982 1543 9.4999999999999982 1544 9.4999999999999982
-		 1545 9.1927102218088859 1546 8.477249422946775 1547 7.5921165405071092 1548 6.6964457808163091
-		 1549 5.8873690310991744 1550 5.2151241991109885 1551 4.6960190456625366 1552 4.3233632389625072
-		 1553 4.0764846839450408 1554 3.9279495551771206 1555 3.8491086102667915 1556 3.8140945789629606
-		 1557 3.8023948198901474;
+		 1460 10 1461 10 1462 10 1463 10 1464 10 1465 10 1466 10 1467 10 1468 10 1469 10 1470 10
+		 1471 9.9927113702623949 1472 9.9723032069970863 1473 9.9409620991253647 1474 9.9008746355685151
+		 1475 9.8542274052478085 1476 9.8032069970845477 1477 9.7500000000000018 1478 9.6967930029154576
+		 1479 9.6457725947521844 1480 9.5991253644314884 1481 9.5590379008746371 1482 9.5276967930029155
+		 1483 9.5072886297376069 1484 9.4999999999999982 1485 9.4999999999999982 1486 9.4999999999999982
+		 1487 9.4999999999999982 1488 9.4999999999999982 1489 9.1927102218088859 1490 8.477249422946775
+		 1491 7.5921165405071092 1492 6.6964457808163091 1493 5.8873690310991744 1494 5.2151241991109885
+		 1495 4.6960190456625366 1496 4.3233632389625072 1497 4.0764846839450408 1498 3.9279495551771206
+		 1499 3.8491086102667915 1500 3.8140945789629606 1501 3.8023948198901474 1506 10 1507 10
+		 1508 10 1509 10 1510 10 1511 10 1512 10 1513 10 1514 10 1515 10 1516 10 1517 9.9927113702623949
+		 1518 9.9723032069970863 1519 9.9409620991253647 1520 9.9008746355685151 1521 9.8542274052478085
+		 1522 9.8032069970845477 1523 9.7500000000000018 1524 9.6967930029154576 1525 9.6457725947521844
+		 1526 9.5991253644314884 1527 9.5590379008746371 1528 9.5276967930029155 1529 9.5072886297376069
+		 1530 9.4999999999999982 1531 9.4999999999999982 1532 9.4999999999999982 1533 9.4999999999999982
+		 1534 9.4999999999999982 1535 9.1927102218088859 1536 8.477249422946775 1537 7.5921165405071092
+		 1538 6.6964457808163091 1539 5.8873690310991744 1540 5.2151241991109885 1541 4.6960190456625366
+		 1542 4.3233632389625072 1543 4.0764846839450408 1544 3.9279495551771206 1545 3.8491086102667915
+		 1546 3.8140945789629606 1547 3.8023948198901474;
 createNode animCurveTA -n "ThumbR2_rotateX";
-	rename -uid "CDC75D62-4B9D-A6EF-84C9-1795391AEDF7";
+	rename -uid "0102C2B7-4BFB-E784-8338-1EA86115B6E1";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 23.200000000000003 1 23.200000000000003 2 23.200000000000003
 		 3 23.200000000000003 4 23.2 5 23.200000000000003 6 23.200000000000003 7 23.200000000000003
 		 8 23.200000000000006 9 23.200000000000003 10 23.200000000000003 11 23.200000000000003
@@ -29523,7 +29437,7 @@ createNode animCurveTA -n "ThumbR2_rotateX";
 		 1330 48.000000000000007 1331 48.000000000000007 1332 48.000000000000007 1333 48.000000000000007
 		 1338 48.000000000000007 1339 48.000000000000007 1340 48.000000000000007 1341 48.000000000000007
 		 1342 48.000000000000007 1343 48.000000000000007 1344 48.000000000000007 1345 48.000000000000007;
-	setAttr ".ktv[1250:1449]" 1346 48.000000000000007 1347 48.000000000000007 1348 48.000000000000007
+	setAttr ".ktv[1250:1439]" 1346 48.000000000000007 1347 48.000000000000007 1348 48.000000000000007
 		 1349 48.000000000000007 1350 48.000000000000007 1351 48.000000000000007 1352 48.000000000000007
 		 1353 48.000000000000007 1354 48.000000000000007 1355 48.000000000000007 1356 48.000000000000007
 		 1357 48.000000000000007 1358 48.000000000000007 1359 48.000000000000007 1360 48.000000000000007
@@ -29549,36 +29463,33 @@ createNode animCurveTA -n "ThumbR2_rotateX";
 		 1441 48.000000000000007 1442 48.000000000000007 1443 48.000000000000007 1444 48.000000000000007
 		 1445 48.000000000000007 1446 48.000000000000007 1447 48.000000000000007 1448 48.000000000000007
 		 1449 48.000000000000007 1450 48.000000000000007 1451 48.000000000000007 1452 48.000000000000007
-		 1453 48.000000000000007 1454 48.000000000000007 1455 48.000000000000007 1456 48.000000000000007
-		 1457 48.000000000000007 1458 48.000000000000007 1459 48.000000000000007 1460 48.000000000000007
+		 1453 48.000000000000007 1454 48.000000000000007 1455 48.000000000000007 1460 48.000000000000007
 		 1461 48.000000000000007 1462 48.000000000000007 1463 48.000000000000007 1464 48.000000000000007
-		 1465 48.000000000000007 1470 48.000000000000007 1471 48.000000000000007 1472 48.000000000000007
-		 1473 48.000000000000007 1474 48.000000000000007 1475 48.000000000000007 1476 48.000000000000007
-		 1477 48.000000000000007 1478 48.000000000000007 1479 48.000000000000007 1480 48.000000000000007
-		 1481 47.970845481049565 1482 47.889212827988345 1483 47.763848396501473 1484 47.60349854227406
-		 1485 47.416909620991248 1486 47.212827988338191 1487 46.999999999999993 1488 46.787172011661816
-		 1489 46.583090379008745 1490 46.396501457725947 1491 46.236151603498541 1492 46.110787172011655
-		 1493 46.029154518950435 1494 46.000000000000007 1495 46.000000000000007 1496 46.000000000000007
-		 1497 46.000000000000007 1498 46.000000000000007 1499 44.770840887235543 1500 41.908997691787086
-		 1501 38.36846616202844 1502 34.785783123265233 1503 31.549476124396691 1504 28.860496796443947
-		 1505 26.784076182650146 1506 25.293452955850032 1507 24.30593873578016 1508 23.711798220708484
-		 1509 23.396434441067171 1510 23.256378315851848 1511 23.209579279560582 1516 48.000000000000007
-		 1517 48.000000000000007 1518 48.000000000000007 1519 48.000000000000007 1520 48.000000000000007
-		 1521 48.000000000000007 1522 48.000000000000007 1523 48.000000000000007 1524 48.000000000000007
-		 1525 48.000000000000007 1526 48.000000000000007 1527 47.970845481049565 1528 47.889212827988345
-		 1529 47.763848396501473 1530 47.60349854227406 1531 47.416909620991248 1532 47.212827988338191
-		 1533 46.999999999999993 1534 46.787172011661816 1535 46.583090379008745 1536 46.396501457725947
-		 1537 46.236151603498541 1538 46.110787172011655 1539 46.029154518950435 1540 46.000000000000007
-		 1541 46.000000000000007 1542 46.000000000000007 1543 46.000000000000007 1544 46.000000000000007
-		 1545 44.770840887235543 1546 41.908997691787086 1547 38.36846616202844 1548 34.785783123265233
-		 1549 31.549476124396691 1550 28.860496796443947 1551 26.784076182650146 1552 25.293452955850032
-		 1553 24.30593873578016 1554 23.711798220708484 1555 23.396434441067171 1556 23.256378315851848
-		 1557 23.209579279560582;
+		 1465 48.000000000000007 1466 48.000000000000007 1467 48.000000000000007 1468 48.000000000000007
+		 1469 48.000000000000007 1470 48.000000000000007 1471 47.970845481049565 1472 47.889212827988345
+		 1473 47.763848396501473 1474 47.60349854227406 1475 47.416909620991248 1476 47.212827988338191
+		 1477 46.999999999999993 1478 46.787172011661816 1479 46.583090379008745 1480 46.396501457725947
+		 1481 46.236151603498541 1482 46.110787172011655 1483 46.029154518950435 1484 46.000000000000007
+		 1485 46.000000000000007 1486 46.000000000000007 1487 46.000000000000007 1488 46.000000000000007
+		 1489 44.770840887235543 1490 41.908997691787086 1491 38.36846616202844 1492 34.785783123265233
+		 1493 31.549476124396691 1494 28.860496796443947 1495 26.784076182650146 1496 25.293452955850032
+		 1497 24.30593873578016 1498 23.711798220708484 1499 23.396434441067171 1500 23.256378315851848
+		 1501 23.209579279560582 1506 48.000000000000007 1507 48.000000000000007 1508 48.000000000000007
+		 1509 48.000000000000007 1510 48.000000000000007 1511 48.000000000000007 1512 48.000000000000007
+		 1513 48.000000000000007 1514 48.000000000000007 1515 48.000000000000007 1516 48.000000000000007
+		 1517 47.970845481049565 1518 47.889212827988345 1519 47.763848396501473 1520 47.60349854227406
+		 1521 47.416909620991248 1522 47.212827988338191 1523 46.999999999999993 1524 46.787172011661816
+		 1525 46.583090379008745 1526 46.396501457725947 1527 46.236151603498541 1528 46.110787172011655
+		 1529 46.029154518950435 1530 46.000000000000007 1531 46.000000000000007 1532 46.000000000000007
+		 1533 46.000000000000007 1534 46.000000000000007 1535 44.770840887235543 1536 41.908997691787086
+		 1537 38.36846616202844 1538 34.785783123265233 1539 31.549476124396691 1540 28.860496796443947
+		 1541 26.784076182650146 1542 25.293452955850032 1543 24.30593873578016 1544 23.711798220708484
+		 1545 23.396434441067171 1546 23.256378315851848 1547 23.209579279560582;
 createNode animCurveTA -n "ThumbR2_rotateY";
-	rename -uid "DCAE1D9E-4878-EAF5-B7DE-3F9061F46AC3";
+	rename -uid "32DA86A1-4733-F705-68CA-9589B7EE767D";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -29675,7 +29586,7 @@ createNode animCurveTA -n "ThumbR2_rotateY";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -29684,19 +29595,19 @@ createNode animCurveTA -n "ThumbR2_rotateY";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTA -n "ThumbR2_rotateZ";
-	rename -uid "3E5D493E-40C6-ABFE-42DC-598E3FDB5F9F";
+	rename -uid "0A269AFF-40C6-37ED-FC08-7BA72FF2193F";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -29793,7 +29704,7 @@ createNode animCurveTA -n "ThumbR2_rotateZ";
 		 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0 1325 0 1326 0 1327 0
 		 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0 1341 0 1342 0 1343 0
 		 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -29802,19 +29713,19 @@ createNode animCurveTA -n "ThumbR2_rotateZ";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTL -n "View_translateX";
-	rename -uid "7C449EB9-4BD8-8310-DA61-218D171E7912";
+	rename -uid "6DF75272-40B7-7A94-9E7E-EFB8B1F89E36";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -29913,7 +29824,7 @@ createNode animCurveTL -n "View_translateX";
 		 1311 0 1312 0 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0
 		 1323 0 1324 0 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0
 		 1339 0 1340 0 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -29922,19 +29833,19 @@ createNode animCurveTL -n "View_translateX";
 		 1418 0 1419 0 1420 0 1421 0 1422 0 1423 0 1424 0 1425 0 1426 0 1427 0 1428 0 1429 0
 		 1430 0 1431 0 1432 0 1433 0 1434 0 1435 0 1436 0 1437 0 1438 0 1439 0 1440 0 1441 0
 		 1442 0 1443 0 1444 0 1445 0 1446 0 1447 0 1448 0 1449 0 1450 0 1451 0 1452 0 1453 0
-		 1454 0 1455 0 1456 0 1457 0 1458 0 1459 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0
+		 1454 0 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0
 		 1470 0 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0
 		 1482 0 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0
-		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0
-		 1506 0 1507 0 1508 0 1509 0 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
+		 1494 0 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0
+		 1510 0 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0
 		 1522 0 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0
 		 1534 0 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0
-		 1546 0 1547 0 1548 0 1549 0 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1546 0 1547 0;
 createNode animCurveTL -n "View_translateY";
-	rename -uid "B2C3ED53-410B-2C2F-6001-528C16DD1ECD";
+	rename -uid "6122F64F-4740-27E4-E31E-07B5E5F14B11";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0.018834247910913832 2 0.037576737259217674
 		 3 0.056136156520795018 4 0.074422086070589782 5 0.092345438697930562 6 0.10981889363046606
 		 7 0.12675732195219053 8 0.14307820134296534 9 0.15870201811896775 10 0.17355265461536562
@@ -30248,7 +30159,7 @@ createNode animCurveTL -n "View_translateY";
 		 1331 0.16548225825741161 1332 0.15606041335025278 1333 0.14587825779638938 1338 0
 		 1339 0.037630246776355243 1340 0.074848208694393348 1341 0.11124611797498106 1342 0.14642519150728805
 		 1343 0.17999999999999997 1344 0.21160269082529032 1345 0.24088701828918896;
-	setAttr ".ktv[1250:1449]" 1346 0.26753213717186186 1347 0.29124611797498107 1348 0.31176914536239786
+	setAttr ".ktv[1250:1439]" 1346 0.26753213717186186 1347 0.29124611797498107 1348 0.31176914536239786
 		 1349 0.3288763647513363 1350 0.34238034586625526 1351 0.35213313626417003 1352 0.35802788233257837
 		 1353 0.36 1354 0.35802788233257843 1355 0.35213313626417003 1356 0.34238034586625532
 		 1357 0.32887636475133636 1358 0.31176914536239791 1359 0.29124611797498107 1360 0.26753213717186197
@@ -30266,43 +30177,41 @@ createNode animCurveTL -n "View_translateY";
 		 1410 0.3468556948517037 1411 0.41279415660008423 1412 0.47623490298141941 1413 0.53498539803417322
 		 1414 0.60212825779638945 1415 0.67828263557247503 1416 0.74256559159074487 1417 0.77409789023655873
 		 1418 0.78186533479473208 1419 0.7887467497228251 1420 0.79470860945902533 1421 0.79972186842198223
-		 1422 0.75473235031355501 1423 0.67285639755274618 1424 0.56770056895667143 1425 0.44390106268534102
-		 1426 0.30408677176301668 1427 0.15001103485180592 1428 -0.017047410310382122 1429 -0.19610016511329506
-		 1430 -0.38635090590668741 1431 -0.58713755791116029 1432 -0.7978957818519451 1433 -1.0181346652052681
-		 1434 -1.4081696881827144 1435 -1.5960277237966134 1436 -1.643939586649747 1437 -1.6177710346732117
-		 1438 -1.5329612231230003 1439 -1.4094812599994522 1440 -1.2672990493698764 1441 -1.1263795655242235
-		 1442 -1.0066851414043416 1443 -0.92817576990160955 1444 -0.87684339135620026 1445 -0.82554257881684379
-		 1446 -0.77452472537752171 1447 -0.72404018780991652 1448 -0.67433862918644216 1449 -0.62566936488290548
-		 1450 -0.57828171027511432 1451 -0.53242532843548174 1452 -0.48835057613569083 1453 -0.44630884646972319
-		 1454 -0.40655290642803177 1455 -0.36933722777822753 1456 -0.33491830964026215 1457 -0.30355499118455537
-		 1458 -0.27550875292963062 1459 -0.25104400517136877 1460 -0.23042836213868129 1461 -0.21393290053994274
-		 1462 -0.20183240124057195 1463 -0.19440557289433319 1464 -0.19193525643884621 1465 -0.19470860945902532
-		 1470 0 1471 0.014648859486266312 1472 0.029226351201613741 1473 0.043661455071729457
-		 1474 0.057883844721569822 1475 0.071824230098390424 1476 0.085414695045918032 1477 0.098589028185037064
-		 1478 0.11128304548897303 1479 0.12343490298141935 1480 0.13498539803417323 1481 0.14587825779638941
-		 1482 0.15606041335025275 1483 0.16548225825741161 1484 0.17409789023655875 1485 0.1818653347947321
-		 1486 0.18874674972282507 1487 0.19470860945902535 1488 0.19972186842198222 1489 0.20376210251795926
-		 1490 0.20680962813256368 1491 0.20884959802733738 1492 0.20987207367401009 1493 0.20987207367401009
-		 1494 0.20884959802733741 1495 0.20680962813256368 1496 0.20376210251795926 1497 0.19972186842198225
-		 1498 0.19470860945902535 1499 0.18874674972282504 1500 0.18186533479473213 1501 0.17409789023655875
-		 1502 0.16548225825741161 1503 0.15606041335025278 1504 0.14587825779638938 1505 0.13498539803417328
-		 1506 0.12343490298141938 1507 0.11128304548897303 1508 0.09858902818503712 1509 0.085414695045918088
-		 1510 0.071824230098390465 1511 0.057883844721569926 1516 0 1517 0.014648859486266312
-		 1518 0.029226351201613741 1519 0.043661455071729457 1520 0.057883844721569822 1521 0.071824230098390424
-		 1522 0.085414695045918032 1523 0.098589028185037064 1524 0.11128304548897303 1525 0.12343490298141935
-		 1526 0.13498539803417323 1527 0.14587825779638941 1528 0.15606041335025275 1529 0.16548225825741161
-		 1530 0.17409789023655875 1531 0.1818653347947321 1532 0.18874674972282507 1533 0.19470860945902535
-		 1534 0.19972186842198222 1535 0.20376210251795926 1536 0.20680962813256368 1537 0.20884959802733738
-		 1538 0.20987207367401009 1539 0.20987207367401009 1540 0.20884959802733741 1541 0.20680962813256368
-		 1542 0.20376210251795926 1543 0.19972186842198225 1544 0.19470860945902535 1545 0.18874674972282504
-		 1546 0.18186533479473213 1547 0.17409789023655875 1548 0.16548225825741161 1549 0.15606041335025278
-		 1550 0.14587825779638938 1551 0.13498539803417328 1552 0.12343490298141938 1553 0.11128304548897303
-		 1554 0.09858902818503712 1555 0.085414695045918088 1556 0.071824230098390465 1557 0.057883844721569926;
+		 1422 0.69607163173698716 1423 0.48035316689651719 1424 0.18429374445526614 1425 -0.17975885940566058
+		 1426 -0.60438800520376235 1427 -1.0844497099131243 1428 -1.6160828382050558 1429 -2.1962378974820407
+		 1430 -2.4225003538002401 1431 -2.5608469460965302 1432 -2.6112532502771746 1433 -2.6130067395356673
+		 1434 -2.6060879357627322 1435 -2.5915052897658026 1436 -2.5702631200684554 1437 -2.5433618174059212
+		 1438 -2.5117980683563883 1439 -2.4765650970185806 1440 -2.416804534826448 1441 -2.3152763339644959
+		 1442 -2.17839681926483 1443 -2.0125799755090865 1444 -1.8242377601265611 1445 -1.6197804257693922
+		 1446 -1.4056168511932461 1447 -1.1881548788314908 1448 -0.97380165741822444 1449 -0.76896398799093924
+		 1450 -0.58004867158712781 1451 -0.4134628569408883 1452 -0.2756143864855885 1453 -0.17291213897689511
+		 1454 -0.11176636706694601 1455 -0.098589028185037078 1460 0 1461 0.014648859486266312
+		 1462 0.029226351201613741 1463 0.043661455071729457 1464 0.057883844721569822 1465 0.071824230098390424
+		 1466 0.085414695045918032 1467 0.098589028185037064 1468 0.11128304548897303 1469 0.12343490298141935
+		 1470 0.13498539803417323 1471 0.14587825779638941 1472 0.15606041335025275 1473 0.16548225825741161
+		 1474 0.17409789023655875 1475 0.1818653347947321 1476 0.18874674972282507 1477 0.19470860945902535
+		 1478 0.19972186842198222 1479 0.20376210251795926 1480 0.20680962813256368 1481 0.20884959802733738
+		 1482 0.20987207367401009 1483 0.20987207367401009 1484 0.20884959802733741 1485 0.20680962813256368
+		 1486 0.20376210251795926 1487 0.19972186842198225 1488 0.19470860945902535 1489 0.18874674972282504
+		 1490 0.18186533479473213 1491 0.17409789023655875 1492 0.16548225825741161 1493 0.15606041335025278
+		 1494 0.14587825779638938 1495 0.13498539803417328 1496 0.12343490298141938 1497 0.11128304548897303
+		 1498 0.09858902818503712 1499 0.085414695045918088 1500 0.071824230098390465 1501 0.057883844721569926
+		 1506 0 1507 0.014648859486266312 1508 0.029226351201613741 1509 0.043661455071729457
+		 1510 0.057883844721569822 1511 0.071824230098390424 1512 0.085414695045918032 1513 0.098589028185037064
+		 1514 0.11128304548897303 1515 0.12343490298141935 1516 0.13498539803417323 1517 0.14587825779638941
+		 1518 0.15606041335025275 1519 0.16548225825741161 1520 0.17409789023655875 1521 0.1818653347947321
+		 1522 0.18874674972282507 1523 0.19470860945902535 1524 0.19972186842198222 1525 0.20376210251795926
+		 1526 0.20680962813256368 1527 0.20884959802733738 1528 0.20987207367401009 1529 0.20987207367401009
+		 1530 0.20884959802733741 1531 0.20680962813256368 1532 0.20376210251795926 1533 0.19972186842198225
+		 1534 0.19470860945902535 1535 0.18874674972282504 1536 0.18186533479473213 1537 0.17409789023655875
+		 1538 0.16548225825741161 1539 0.15606041335025278 1540 0.14587825779638938 1541 0.13498539803417328
+		 1542 0.12343490298141938 1543 0.11128304548897303 1544 0.09858902818503712 1545 0.085414695045918088
+		 1546 0.071824230098390465 1547 0.057883844721569926;
 createNode animCurveTL -n "View_translateZ";
-	rename -uid "4539D45D-4FBF-1FE3-62C3-7BA165133BBF";
+	rename -uid "54C22FF2-464A-06E5-D51C-B1B8C2536986";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0 1 0 2 0 3 0 4 0 5 0 6 0 7 0 8 0 9 0 10 0 11 0
 		 12 0 13 0 14 0 15 0 16 0 17 0 18 0 19 0 20 0 21 0 22 0 23 0 24 0 25 0 26 0 27 0 28 0
 		 29 0 30 0 31 0 32 0 33 0 34 0 35 0 36 0 37 0 38 0 39 0 40 0 41 0 42 0 43 0 44 0 45 0
@@ -30444,7 +30353,7 @@ createNode animCurveTL -n "View_translateZ";
 		 1313 0 1314 0 1315 0 1316 0 1317 0 1318 0 1319 0 1320 0 1321 0 1322 0 1323 0 1324 0
 		 1325 0 1326 0 1327 0 1328 0 1329 0 1330 0 1331 0 1332 0 1333 0 1338 0 1339 0 1340 0
 		 1341 0 1342 0 1343 0 1344 0 1345 0;
-	setAttr ".ktv[1250:1449]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
+	setAttr ".ktv[1250:1439]" 1346 0 1347 0 1348 0 1349 0 1350 0 1351 0 1352 0 1353 0
 		 1354 0 1355 0 1356 0 1357 0 1358 0 1359 0 1360 0 1361 0 1362 0 1363 0 1364 0 1365 0
 		 1366 0 1367 0 1368 0 1369 0 1370 0 1371 0 1372 0 1373 0 1374 0 1375 0 1376 0 1377 0
 		 1378 0 1379 0 1380 0 1381 0 1382 0 1383 0 1384 0 1385 0 1386 0 1387 0 1388 0 1389 0
@@ -30452,30 +30361,28 @@ createNode animCurveTL -n "View_translateZ";
 		 1405 -0.027377777777777789 1406 -0.058400000000000021 1407 -0.098133333333333364
 		 1408 -0.14444444444444446 1409 -0.19520000000000004 1410 -0.24826666666666664 1411 -0.30151111111111117
 		 1412 -0.35280000000000006 1413 -0.4 1414 -0.45625000000000004 1415 -0.52222222222222225
-		 1416 -0.57708333333333328 1417 -0.6 1418 -0.6 1419 -0.6 1420 -0.6 1421 -0.6 1422 -0.46380624387665492
-		 1423 -0.22790769283384049 1424 0.069858414085183229 1425 0.41658614163519181 1426 0.80495917197498168
-		 1427 1.2301071199320317 1428 1.6884917734526272 1429 2.1773951878645952 1430 2.6946465953574155
-		 1431 3.2384615760282931 1432 3.8073403654854725 1433 4.4 1434 4.6548450522795157
-		 1435 4.7743399880360169 1436 4.8000000000000007 1437 4.7540307817479155 1438 4.6304427418808061
-		 1439 4.4507153027323891 1440 4.2363278866363823 1441 4.008759915926503 1442 3.7894908129364704
-		 1443 3.6 1444 3.4257963063267693 1445 3.2393898624919188 1446 3.0427620428773614
-		 1447 2.8378942218650076 1448 2.6267677738367725 1449 2.4113640731745671 1450 2.1936644942603047
-		 1451 1.9756504114758968 1452 1.7593031992032566 1453 1.5466042318242974 1454 1.3395348837209302
-		 1455 1.1400765292750683 1456 0.95021054286862483 1457 0.77191829888351149 1458 0.60718117170164088
-		 1459 0.45798053570492547 1460 0.32629776527527832 1461 0.21411423479461175 1462 0.12341131864483829
-		 1463 0.056170391207869604 1464 0.014372826865618873 1465 0 1470 0 1471 0 1472 0 1473 0
-		 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0 1482 0 1483 0 1484 0 1485 0
-		 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0 1494 0 1495 0 1496 0 1497 0
-		 1498 0 1499 0 1500 0 1501 0 1502 0 1503 0 1504 0 1505 0 1506 0 1507 0 1508 0 1509 0
-		 1510 0 1511 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0 1522 0 1523 0 1524 0 1525 0
-		 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0 1534 0 1535 0 1536 0 1537 0
-		 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0 1546 0 1547 0 1548 0 1549 0
-		 1550 0 1551 0 1552 0 1553 0 1554 0 1555 0 1556 0 1557 0;
+		 1416 -0.57708333333333328 1417 -0.6 1418 -0.6 1419 -0.6 1420 -0.6 1421 -0.6 1422 -0.38461905843805594
+		 1423 0.052912922472093005 1424 0.64911170714414246 1425 1.3792618661593412 1426 2.2285201577555447
+		 1427 3.1865986158809232 1428 4.2457849326752397 1429 5.4 1430 5.6222222222222227
+		 1431 5.7555555555555555 1432 5.8000000000000007 1433 5.7953902854942525 1434 5.7819131965454655
+		 1435 5.7600968150063263 1436 5.730469222729524 1437 5.6935585015677441 1438 5.6498927333736733
+		 1439 5.6 1440 5.4906765919811322 1441 5.2784787735849052 1442 4.9785745872641503
+		 1443 4.606132075471697 1444 4.1763192806603762 1445 3.7043042452830179 1446 3.2052550117924521
+		 1447 2.6943396226415088 1448 2.1867261202830179 1449 1.6975825471698109 1450 1.2420769457547167
+		 1451 0.83537735849056582 1452 0.49265182783018852 1453 0.22906839622641501 1454 0.059795106132075448
+		 1455 0 1460 0 1461 0 1462 0 1463 0 1464 0 1465 0 1466 0 1467 0 1468 0 1469 0 1470 0
+		 1471 0 1472 0 1473 0 1474 0 1475 0 1476 0 1477 0 1478 0 1479 0 1480 0 1481 0 1482 0
+		 1483 0 1484 0 1485 0 1486 0 1487 0 1488 0 1489 0 1490 0 1491 0 1492 0 1493 0 1494 0
+		 1495 0 1496 0 1497 0 1498 0 1499 0 1500 0 1501 0 1506 0 1507 0 1508 0 1509 0 1510 0
+		 1511 0 1512 0 1513 0 1514 0 1515 0 1516 0 1517 0 1518 0 1519 0 1520 0 1521 0 1522 0
+		 1523 0 1524 0 1525 0 1526 0 1527 0 1528 0 1529 0 1530 0 1531 0 1532 0 1533 0 1534 0
+		 1535 0 1536 0 1537 0 1538 0 1539 0 1540 0 1541 0 1542 0 1543 0 1544 0 1545 0 1546 0
+		 1547 0;
 createNode animCurveTU -n "LoafBone_scaleX";
-	rename -uid "55EB0575-4F9E-CB73-0961-C18804ED9757";
+	rename -uid "AE0FA3EC-493B-4181-0C26-A0A184A88129";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0.001 1 0.001 2 0.001 3 0.001 4 0.001 5 0.001 6 0.001
 		 7 0.001 8 0.001 9 0.001 10 0.001 11 0.001 12 0.001 13 0.001 14 0.001 15 0.001 16 0.001
 		 17 0.001 18 0.001 19 0.001 20 0.001 21 0.001 22 0.001 23 0.001 24 0.001 25 0.001
@@ -30613,7 +30520,7 @@ createNode animCurveTU -n "LoafBone_scaleX";
 		 1321 0.001 1322 0.001 1323 0.001 1324 0.001 1325 0.001 1326 0.001 1327 0.001 1328 0.001
 		 1329 0.001 1330 0.001 1331 0.001 1332 0.001 1333 0.001 1338 0.001 1339 0.001 1340 0.001
 		 1341 0.001 1342 0.001 1343 0.001 1344 0.001 1345 0.001;
-	setAttr ".ktv[1250:1449]" 1346 0.001 1347 0.001 1348 0.001 1349 0.001 1350 0.001
+	setAttr ".ktv[1250:1439]" 1346 0.001 1347 0.001 1348 0.001 1349 0.001 1350 0.001
 		 1351 0.001 1352 0.001 1353 0.001 1354 0.001 1355 0.001 1356 0.001 1357 0.001 1358 0.001
 		 1359 0.001 1360 0.001 1361 0.001 1362 0.001 1363 0.001 1364 0.001 1365 0.001 1366 0.001
 		 1367 0.001 1368 0.001 1369 0.001 1370 0.001 1371 0.001 1372 0.001 1373 0.001 1374 0.001
@@ -30626,24 +30533,23 @@ createNode animCurveTU -n "LoafBone_scaleX";
 		 1427 0.001 1428 0.001 1429 0.001 1430 0.001 1431 0.001 1432 0.001 1433 0.001 1434 0.001
 		 1435 0.001 1436 0.001 1437 0.001 1438 0.001 1439 0.001 1440 0.001 1441 0.001 1442 0.001
 		 1443 0.001 1444 0.001 1445 0.001 1446 0.001 1447 0.001 1448 0.001 1449 0.001 1450 0.001
-		 1451 0.001 1452 0.001 1453 0.001 1454 0.001 1455 0.001 1456 0.001 1457 0.001 1458 0.001
-		 1459 0.001 1460 0.001 1461 0.001 1462 0.001 1463 0.001 1464 0.001 1465 0.001 1470 0.001
+		 1451 0.001 1452 0.001 1453 0.001 1454 0.001 1455 0.001 1460 0.001 1461 0.001 1462 0.001
+		 1463 0.001 1464 0.001 1465 0.001 1466 0.001 1467 0.001 1468 0.001 1469 0.001 1470 0.001
 		 1471 0.001 1472 0.001 1473 0.001 1474 0.001 1475 0.001 1476 0.001 1477 0.001 1478 0.001
 		 1479 0.001 1480 0.001 1481 0.001 1482 0.001 1483 0.001 1484 0.001 1485 0.001 1486 0.001
 		 1487 0.001 1488 0.001 1489 0.001 1490 0.001 1491 0.001 1492 0.001 1493 0.001 1494 0.001
-		 1495 0.001 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1502 0.001
-		 1503 0.001 1504 0.001 1505 0.001 1506 0.001 1507 0.001 1508 0.001 1509 0.001 1510 0.001
-		 1511 0.001 1516 0.001 1517 0.001 1518 0.001 1519 0.001 1520 0.001 1521 0.001 1522 0.001
+		 1495 0.001 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1506 0.001
+		 1507 0.001 1508 0.001 1509 0.001 1510 0.001 1511 0.001 1512 0.001 1513 0.001 1514 0.001
+		 1515 0.001 1516 0.001 1517 0.001 1518 0.001 1519 0.001 1520 0.001 1521 0.001 1522 0.001
 		 1523 0.001 1524 0.001 1525 0.001 1526 0.001 1527 0.001 1528 0.001 1529 0.001 1530 0.001
 		 1531 0.001 1532 0.001 1533 0.001 1534 0.001 1535 0.001 1536 0.001 1537 0.001 1538 0.001
 		 1539 0.001 1540 0.001 1541 0.001 1542 0.001 1543 0.001 1544 0.001 1545 0.001 1546 0.001
-		 1547 0.001 1548 0.001 1549 0.001 1550 0.001 1551 0.001 1552 0.001 1553 0.001 1554 0.001
-		 1555 0.001 1556 0.001 1557 0.001;
+		 1547 0.001;
 createNode animCurveTU -n "LoafBone_scaleY";
-	rename -uid "ECEBCCE6-4E51-B1E1-2753-B2AACF60758E";
+	rename -uid "4A16227A-43E0-E929-74FB-86B13B8442B3";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0.001 1 0.001 2 0.001 3 0.001 4 0.001 5 0.001 6 0.001
 		 7 0.001 8 0.001 9 0.001 10 0.001 11 0.001 12 0.001 13 0.001 14 0.001 15 0.001 16 0.001
 		 17 0.001 18 0.001 19 0.001 20 0.001 21 0.001 22 0.001 23 0.001 24 0.001 25 0.001
@@ -30781,7 +30687,7 @@ createNode animCurveTU -n "LoafBone_scaleY";
 		 1321 0.001 1322 0.001 1323 0.001 1324 0.001 1325 0.001 1326 0.001 1327 0.001 1328 0.001
 		 1329 0.001 1330 0.001 1331 0.001 1332 0.001 1333 0.001 1338 0.001 1339 0.001 1340 0.001
 		 1341 0.001 1342 0.001 1343 0.001 1344 0.001 1345 0.001;
-	setAttr ".ktv[1250:1449]" 1346 0.001 1347 0.001 1348 0.001 1349 0.001 1350 0.001
+	setAttr ".ktv[1250:1439]" 1346 0.001 1347 0.001 1348 0.001 1349 0.001 1350 0.001
 		 1351 0.001 1352 0.001 1353 0.001 1354 0.001 1355 0.001 1356 0.001 1357 0.001 1358 0.001
 		 1359 0.001 1360 0.001 1361 0.001 1362 0.001 1363 0.001 1364 0.001 1365 0.001 1366 0.001
 		 1367 0.001 1368 0.001 1369 0.001 1370 0.001 1371 0.001 1372 0.001 1373 0.001 1374 0.001
@@ -30794,24 +30700,23 @@ createNode animCurveTU -n "LoafBone_scaleY";
 		 1427 0.001 1428 0.001 1429 0.001 1430 0.001 1431 0.001 1432 0.001 1433 0.001 1434 0.001
 		 1435 0.001 1436 0.001 1437 0.001 1438 0.001 1439 0.001 1440 0.001 1441 0.001 1442 0.001
 		 1443 0.001 1444 0.001 1445 0.001 1446 0.001 1447 0.001 1448 0.001 1449 0.001 1450 0.001
-		 1451 0.001 1452 0.001 1453 0.001 1454 0.001 1455 0.001 1456 0.001 1457 0.001 1458 0.001
-		 1459 0.001 1460 0.001 1461 0.001 1462 0.001 1463 0.001 1464 0.001 1465 0.001 1470 0.001
+		 1451 0.001 1452 0.001 1453 0.001 1454 0.001 1455 0.001 1460 0.001 1461 0.001 1462 0.001
+		 1463 0.001 1464 0.001 1465 0.001 1466 0.001 1467 0.001 1468 0.001 1469 0.001 1470 0.001
 		 1471 0.001 1472 0.001 1473 0.001 1474 0.001 1475 0.001 1476 0.001 1477 0.001 1478 0.001
 		 1479 0.001 1480 0.001 1481 0.001 1482 0.001 1483 0.001 1484 0.001 1485 0.001 1486 0.001
 		 1487 0.001 1488 0.001 1489 0.001 1490 0.001 1491 0.001 1492 0.001 1493 0.001 1494 0.001
-		 1495 0.001 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1502 0.001
-		 1503 0.001 1504 0.001 1505 0.001 1506 0.001 1507 0.001 1508 0.001 1509 0.001 1510 0.001
-		 1511 0.001 1516 0.001 1517 0.001 1518 0.001 1519 0.001 1520 0.001 1521 0.001 1522 0.001
+		 1495 0.001 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1506 0.001
+		 1507 0.001 1508 0.001 1509 0.001 1510 0.001 1511 0.001 1512 0.001 1513 0.001 1514 0.001
+		 1515 0.001 1516 0.001 1517 0.001 1518 0.001 1519 0.001 1520 0.001 1521 0.001 1522 0.001
 		 1523 0.001 1524 0.001 1525 0.001 1526 0.001 1527 0.001 1528 0.001 1529 0.001 1530 0.001
 		 1531 0.001 1532 0.001 1533 0.001 1534 0.001 1535 0.001 1536 0.001 1537 0.001 1538 0.001
 		 1539 0.001 1540 0.001 1541 0.001 1542 0.001 1543 0.001 1544 0.001 1545 0.001 1546 0.001
-		 1547 0.001 1548 0.001 1549 0.001 1550 0.001 1551 0.001 1552 0.001 1553 0.001 1554 0.001
-		 1555 0.001 1556 0.001 1557 0.001;
+		 1547 0.001;
 createNode animCurveTU -n "LoafBone_scaleZ";
-	rename -uid "1B0D79B0-441A-723E-CD4A-33A934DA9B2C";
+	rename -uid "3E6B9E31-4F19-C470-BF15-D48671D3B3D1";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0.001 1 0.001 2 0.001 3 0.001 4 0.001 5 0.001 6 0.001
 		 7 0.001 8 0.001 9 0.001 10 0.001 11 0.001 12 0.001 13 0.001 14 0.001 15 0.001 16 0.001
 		 17 0.001 18 0.001 19 0.001 20 0.001 21 0.001 22 0.001 23 0.001 24 0.001 25 0.001
@@ -30949,7 +30854,7 @@ createNode animCurveTU -n "LoafBone_scaleZ";
 		 1321 0.001 1322 0.001 1323 0.001 1324 0.001 1325 0.001 1326 0.001 1327 0.001 1328 0.001
 		 1329 0.001 1330 0.001 1331 0.001 1332 0.001 1333 0.001 1338 0.001 1339 0.001 1340 0.001
 		 1341 0.001 1342 0.001 1343 0.001 1344 0.001 1345 0.001;
-	setAttr ".ktv[1250:1449]" 1346 0.001 1347 0.001 1348 0.001 1349 0.001 1350 0.001
+	setAttr ".ktv[1250:1439]" 1346 0.001 1347 0.001 1348 0.001 1349 0.001 1350 0.001
 		 1351 0.001 1352 0.001 1353 0.001 1354 0.001 1355 0.001 1356 0.001 1357 0.001 1358 0.001
 		 1359 0.001 1360 0.001 1361 0.001 1362 0.001 1363 0.001 1364 0.001 1365 0.001 1366 0.001
 		 1367 0.001 1368 0.001 1369 0.001 1370 0.001 1371 0.001 1372 0.001 1373 0.001 1374 0.001
@@ -30962,24 +30867,23 @@ createNode animCurveTU -n "LoafBone_scaleZ";
 		 1427 0.001 1428 0.001 1429 0.001 1430 0.001 1431 0.001 1432 0.001 1433 0.001 1434 0.001
 		 1435 0.001 1436 0.001 1437 0.001 1438 0.001 1439 0.001 1440 0.001 1441 0.001 1442 0.001
 		 1443 0.001 1444 0.001 1445 0.001 1446 0.001 1447 0.001 1448 0.001 1449 0.001 1450 0.001
-		 1451 0.001 1452 0.001 1453 0.001 1454 0.001 1455 0.001 1456 0.001 1457 0.001 1458 0.001
-		 1459 0.001 1460 0.001 1461 0.001 1462 0.001 1463 0.001 1464 0.001 1465 0.001 1470 0.001
+		 1451 0.001 1452 0.001 1453 0.001 1454 0.001 1455 0.001 1460 0.001 1461 0.001 1462 0.001
+		 1463 0.001 1464 0.001 1465 0.001 1466 0.001 1467 0.001 1468 0.001 1469 0.001 1470 0.001
 		 1471 0.001 1472 0.001 1473 0.001 1474 0.001 1475 0.001 1476 0.001 1477 0.001 1478 0.001
 		 1479 0.001 1480 0.001 1481 0.001 1482 0.001 1483 0.001 1484 0.001 1485 0.001 1486 0.001
 		 1487 0.001 1488 0.001 1489 0.001 1490 0.001 1491 0.001 1492 0.001 1493 0.001 1494 0.001
-		 1495 0.001 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1502 0.001
-		 1503 0.001 1504 0.001 1505 0.001 1506 0.001 1507 0.001 1508 0.001 1509 0.001 1510 0.001
-		 1511 0.001 1516 0.001 1517 0.001 1518 0.001 1519 0.001 1520 0.001 1521 0.001 1522 0.001
+		 1495 0.001 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1506 0.001
+		 1507 0.001 1508 0.001 1509 0.001 1510 0.001 1511 0.001 1512 0.001 1513 0.001 1514 0.001
+		 1515 0.001 1516 0.001 1517 0.001 1518 0.001 1519 0.001 1520 0.001 1521 0.001 1522 0.001
 		 1523 0.001 1524 0.001 1525 0.001 1526 0.001 1527 0.001 1528 0.001 1529 0.001 1530 0.001
 		 1531 0.001 1532 0.001 1533 0.001 1534 0.001 1535 0.001 1536 0.001 1537 0.001 1538 0.001
 		 1539 0.001 1540 0.001 1541 0.001 1542 0.001 1543 0.001 1544 0.001 1545 0.001 1546 0.001
-		 1547 0.001 1548 0.001 1549 0.001 1550 0.001 1551 0.001 1552 0.001 1553 0.001 1554 0.001
-		 1555 0.001 1556 0.001 1557 0.001;
+		 1547 0.001;
 createNode animCurveTU -n "SlipBone_scaleX";
-	rename -uid "8F395EBD-4316-6B2D-FAC0-2DB4ECF910CF";
+	rename -uid "8FA81F4E-4E16-79AF-FE11-DBAC5ADE63A9";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0.001 1 0.001 2 0.001 3 0.001 4 0.001 5 0.001 6 0.001
 		 7 0.001 8 0.001 9 0.001 10 0.001 11 0.001 12 0.001 13 0.001 14 0.001 15 0.001 16 0.001
 		 17 0.001 18 0.001 19 0.001 20 0.001 21 0.001 22 0.001 23 0.001 24 0.001 25 0.001
@@ -31124,7 +31028,7 @@ createNode animCurveTU -n "SlipBone_scaleX";
 		 1321 0.001 1322 0.001 1323 0.001 1324 0.001 1325 0.001 1326 0.001 1327 0.001 1328 0.001
 		 1329 0.001 1330 0.001 1331 0.001 1332 0.001 1333 0.001 1338 0.001 1339 0.001 1340 0.001
 		 1341 0.001 1342 0.001 1343 0.001 1344 0.001 1345 0.001;
-	setAttr ".ktv[1250:1449]" 1346 0.001 1347 0.001 1348 0.001 1349 0.001 1350 0.001
+	setAttr ".ktv[1250:1439]" 1346 0.001 1347 0.001 1348 0.001 1349 0.001 1350 0.001
 		 1351 0.001 1352 0.001 1353 0.001 1354 0.001 1355 0.001 1356 0.001 1357 0.001 1358 0.001
 		 1359 0.001 1360 0.001 1361 0.001 1362 0.001 1363 0.001 1364 0.001 1365 0.001 1366 0.001
 		 1367 0.001 1368 0.001 1369 0.001 1370 0.001 1371 0.001 1372 0.001 1373 0.001 1374 0.001
@@ -31137,24 +31041,23 @@ createNode animCurveTU -n "SlipBone_scaleX";
 		 1427 0.001 1428 0.001 1429 0.001 1430 0.001 1431 0.001 1432 0.001 1433 0.001 1434 0.001
 		 1435 0.001 1436 0.001 1437 0.001 1438 0.001 1439 0.001 1440 0.001 1441 0.001 1442 0.001
 		 1443 0.001 1444 0.001 1445 0.001 1446 0.001 1447 0.001 1448 0.001 1449 0.001 1450 0.001
-		 1451 0.001 1452 0.001 1453 0.001 1454 0.001 1455 0.001 1456 0.001 1457 0.001 1458 0.001
-		 1459 0.001 1460 0.001 1461 0.001 1462 0.001 1463 0.001 1464 0.001 1465 0.001 1470 0.001
+		 1451 0.001 1452 0.001 1453 0.001 1454 0.001 1455 0.001 1460 0.001 1461 0.001 1462 0.001
+		 1463 0.001 1464 0.001 1465 0.001 1466 0.001 1467 0.001 1468 0.001 1469 0.001 1470 0.001
 		 1471 0.001 1472 0.001 1473 0.001 1474 0.001 1475 0.001 1476 0.001 1477 0.001 1478 0.001
 		 1479 0.001 1480 0.001 1481 0.001 1482 0.001 1483 0.001 1484 0.001 1485 0.001 1486 0.001
 		 1487 0.001 1488 0.001 1489 0.001 1490 0.001 1491 0.001 1492 0.001 1493 0.001 1494 0.001
-		 1495 0.001 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1502 0.001
-		 1503 0.001 1504 0.001 1505 0.001 1506 0.001 1507 0.001 1508 0.001 1509 0.001 1510 0.001
-		 1511 0.001 1516 0.001 1517 0.001 1518 0.001 1519 0.001 1520 0.001 1521 0.001 1522 0.001
+		 1495 0.001 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1506 0.001
+		 1507 0.001 1508 0.001 1509 0.001 1510 0.001 1511 0.001 1512 0.001 1513 0.001 1514 0.001
+		 1515 0.001 1516 0.001 1517 0.001 1518 0.001 1519 0.001 1520 0.001 1521 0.001 1522 0.001
 		 1523 0.001 1524 0.001 1525 0.001 1526 0.001 1527 0.001 1528 0.001 1529 0.001 1530 0.001
 		 1531 0.001 1532 0.001 1533 0.001 1534 0.001 1535 0.001 1536 0.001 1537 0.001 1538 0.001
 		 1539 0.001 1540 0.001 1541 0.001 1542 0.001 1543 0.001 1544 0.001 1545 0.001 1546 0.001
-		 1547 0.001 1548 0.001 1549 0.001 1550 0.001 1551 0.001 1552 0.001 1553 0.001 1554 0.001
-		 1555 0.001 1556 0.001 1557 0.001;
+		 1547 0.001;
 createNode animCurveTU -n "SlipBone_scaleY";
-	rename -uid "8B819D54-4F98-6A77-6CCB-609B6B255C03";
+	rename -uid "F161C70C-43E6-5FA2-44DD-D1B376F9EF62";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0.001 1 0.001 2 0.001 3 0.001 4 0.001 5 0.001 6 0.001
 		 7 0.001 8 0.001 9 0.001 10 0.001 11 0.001 12 0.001 13 0.001 14 0.001 15 0.001 16 0.001
 		 17 0.001 18 0.001 19 0.001 20 0.001 21 0.001 22 0.001 23 0.001 24 0.001 25 0.001
@@ -31299,7 +31202,7 @@ createNode animCurveTU -n "SlipBone_scaleY";
 		 1321 0.001 1322 0.001 1323 0.001 1324 0.001 1325 0.001 1326 0.001 1327 0.001 1328 0.001
 		 1329 0.001 1330 0.001 1331 0.001 1332 0.001 1333 0.001 1338 0.001 1339 0.001 1340 0.001
 		 1341 0.001 1342 0.001 1343 0.001 1344 0.001 1345 0.001;
-	setAttr ".ktv[1250:1449]" 1346 0.001 1347 0.001 1348 0.001 1349 0.001 1350 0.001
+	setAttr ".ktv[1250:1439]" 1346 0.001 1347 0.001 1348 0.001 1349 0.001 1350 0.001
 		 1351 0.001 1352 0.001 1353 0.001 1354 0.001 1355 0.001 1356 0.001 1357 0.001 1358 0.001
 		 1359 0.001 1360 0.001 1361 0.001 1362 0.001 1363 0.001 1364 0.001 1365 0.001 1366 0.001
 		 1367 0.001 1368 0.001 1369 0.001 1370 0.001 1371 0.001 1372 0.001 1373 0.001 1374 0.001
@@ -31312,24 +31215,23 @@ createNode animCurveTU -n "SlipBone_scaleY";
 		 1427 0.001 1428 0.001 1429 0.001 1430 0.001 1431 0.001 1432 0.001 1433 0.001 1434 0.001
 		 1435 0.001 1436 0.001 1437 0.001 1438 0.001 1439 0.001 1440 0.001 1441 0.001 1442 0.001
 		 1443 0.001 1444 0.001 1445 0.001 1446 0.001 1447 0.001 1448 0.001 1449 0.001 1450 0.001
-		 1451 0.001 1452 0.001 1453 0.001 1454 0.001 1455 0.001 1456 0.001 1457 0.001 1458 0.001
-		 1459 0.001 1460 0.001 1461 0.001 1462 0.001 1463 0.001 1464 0.001 1465 0.001 1470 0.001
+		 1451 0.001 1452 0.001 1453 0.001 1454 0.001 1455 0.001 1460 0.001 1461 0.001 1462 0.001
+		 1463 0.001 1464 0.001 1465 0.001 1466 0.001 1467 0.001 1468 0.001 1469 0.001 1470 0.001
 		 1471 0.001 1472 0.001 1473 0.001 1474 0.001 1475 0.001 1476 0.001 1477 0.001 1478 0.001
 		 1479 0.001 1480 0.001 1481 0.001 1482 0.001 1483 0.001 1484 0.001 1485 0.001 1486 0.001
 		 1487 0.001 1488 0.001 1489 0.001 1490 0.001 1491 0.001 1492 0.001 1493 0.001 1494 0.001
-		 1495 0.001 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1502 0.001
-		 1503 0.001 1504 0.001 1505 0.001 1506 0.001 1507 0.001 1508 0.001 1509 0.001 1510 0.001
-		 1511 0.001 1516 0.001 1517 0.001 1518 0.001 1519 0.001 1520 0.001 1521 0.001 1522 0.001
+		 1495 0.001 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1506 0.001
+		 1507 0.001 1508 0.001 1509 0.001 1510 0.001 1511 0.001 1512 0.001 1513 0.001 1514 0.001
+		 1515 0.001 1516 0.001 1517 0.001 1518 0.001 1519 0.001 1520 0.001 1521 0.001 1522 0.001
 		 1523 0.001 1524 0.001 1525 0.001 1526 0.001 1527 0.001 1528 0.001 1529 0.001 1530 0.001
 		 1531 0.001 1532 0.001 1533 0.001 1534 0.001 1535 0.001 1536 0.001 1537 0.001 1538 0.001
 		 1539 0.001 1540 0.001 1541 0.001 1542 0.001 1543 0.001 1544 0.001 1545 0.001 1546 0.001
-		 1547 0.001 1548 0.001 1549 0.001 1550 0.001 1551 0.001 1552 0.001 1553 0.001 1554 0.001
-		 1555 0.001 1556 0.001 1557 0.001;
+		 1547 0.001;
 createNode animCurveTU -n "SlipBone_scaleZ";
-	rename -uid "69D13615-4A32-0461-6B6B-04994C01DBDE";
+	rename -uid "E17001DC-49C2-FF5C-CB6D-DA9E3E2E9B2A";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0.001 1 0.001 2 0.001 3 0.001 4 0.001 5 0.001 6 0.001
 		 7 0.001 8 0.001 9 0.001 10 0.001 11 0.001 12 0.001 13 0.001 14 0.001 15 0.001 16 0.001
 		 17 0.001 18 0.001 19 0.001 20 0.001 21 0.001 22 0.001 23 0.001 24 0.001 25 0.001
@@ -31474,7 +31376,7 @@ createNode animCurveTU -n "SlipBone_scaleZ";
 		 1321 0.001 1322 0.001 1323 0.001 1324 0.001 1325 0.001 1326 0.001 1327 0.001 1328 0.001
 		 1329 0.001 1330 0.001 1331 0.001 1332 0.001 1333 0.001 1338 0.001 1339 0.001 1340 0.001
 		 1341 0.001 1342 0.001 1343 0.001 1344 0.001 1345 0.001;
-	setAttr ".ktv[1250:1449]" 1346 0.001 1347 0.001 1348 0.001 1349 0.001 1350 0.001
+	setAttr ".ktv[1250:1439]" 1346 0.001 1347 0.001 1348 0.001 1349 0.001 1350 0.001
 		 1351 0.001 1352 0.001 1353 0.001 1354 0.001 1355 0.001 1356 0.001 1357 0.001 1358 0.001
 		 1359 0.001 1360 0.001 1361 0.001 1362 0.001 1363 0.001 1364 0.001 1365 0.001 1366 0.001
 		 1367 0.001 1368 0.001 1369 0.001 1370 0.001 1371 0.001 1372 0.001 1373 0.001 1374 0.001
@@ -31487,24 +31389,23 @@ createNode animCurveTU -n "SlipBone_scaleZ";
 		 1427 0.001 1428 0.001 1429 0.001 1430 0.001 1431 0.001 1432 0.001 1433 0.001 1434 0.001
 		 1435 0.001 1436 0.001 1437 0.001 1438 0.001 1439 0.001 1440 0.001 1441 0.001 1442 0.001
 		 1443 0.001 1444 0.001 1445 0.001 1446 0.001 1447 0.001 1448 0.001 1449 0.001 1450 0.001
-		 1451 0.001 1452 0.001 1453 0.001 1454 0.001 1455 0.001 1456 0.001 1457 0.001 1458 0.001
-		 1459 0.001 1460 0.001 1461 0.001 1462 0.001 1463 0.001 1464 0.001 1465 0.001 1470 0.001
+		 1451 0.001 1452 0.001 1453 0.001 1454 0.001 1455 0.001 1460 0.001 1461 0.001 1462 0.001
+		 1463 0.001 1464 0.001 1465 0.001 1466 0.001 1467 0.001 1468 0.001 1469 0.001 1470 0.001
 		 1471 0.001 1472 0.001 1473 0.001 1474 0.001 1475 0.001 1476 0.001 1477 0.001 1478 0.001
 		 1479 0.001 1480 0.001 1481 0.001 1482 0.001 1483 0.001 1484 0.001 1485 0.001 1486 0.001
 		 1487 0.001 1488 0.001 1489 0.001 1490 0.001 1491 0.001 1492 0.001 1493 0.001 1494 0.001
-		 1495 0.001 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1502 0.001
-		 1503 0.001 1504 0.001 1505 0.001 1506 0.001 1507 0.001 1508 0.001 1509 0.001 1510 0.001
-		 1511 0.001 1516 0.001 1517 0.001 1518 0.001 1519 0.001 1520 0.001 1521 0.001 1522 0.001
+		 1495 0.001 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1506 0.001
+		 1507 0.001 1508 0.001 1509 0.001 1510 0.001 1511 0.001 1512 0.001 1513 0.001 1514 0.001
+		 1515 0.001 1516 0.001 1517 0.001 1518 0.001 1519 0.001 1520 0.001 1521 0.001 1522 0.001
 		 1523 0.001 1524 0.001 1525 0.001 1526 0.001 1527 0.001 1528 0.001 1529 0.001 1530 0.001
 		 1531 0.001 1532 0.001 1533 0.001 1534 0.001 1535 0.001 1536 0.001 1537 0.001 1538 0.001
 		 1539 0.001 1540 0.001 1541 0.001 1542 0.001 1543 0.001 1544 0.001 1545 0.001 1546 0.001
-		 1547 0.001 1548 0.001 1549 0.001 1550 0.001 1551 0.001 1552 0.001 1553 0.001 1554 0.001
-		 1555 0.001 1556 0.001 1557 0.001;
+		 1547 0.001;
 createNode animCurveTU -n "BladeBone_scaleX";
-	rename -uid "84BCFB17-4E71-F3C1-D92D-FC9ACDAD3A3C";
+	rename -uid "6DB32B38-47C9-63BD-DA58-87B8AEBBE501";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0.001 1 0.001 2 0.001 3 0.001 4 0.001 5 0.001 6 0.001
 		 7 0.001 8 0.001 9 0.001 10 0.001 11 0.001 12 0.001 13 0.001 14 0.001 15 0.001 16 0.001
 		 17 0.001 18 0.001 19 0.001 20 0.001 21 0.001 22 0.001 23 0.001 24 0.001 25 0.001
@@ -31648,7 +31549,7 @@ createNode animCurveTU -n "BladeBone_scaleX";
 		 1314 1 1315 1 1316 1 1317 1 1318 1 1319 1 1320 1 1321 1 1322 1 1323 1 1324 1 1325 1
 		 1326 1 1327 1 1328 1 1329 1 1330 1 1331 1 1332 1 1333 1 1338 1 1339 1 1340 1 1341 1
 		 1342 1 1343 1 1344 1 1345 1;
-	setAttr ".ktv[1250:1449]" 1346 1 1347 1 1348 1 1349 1 1350 1 1351 1 1352 1 1353 1
+	setAttr ".ktv[1250:1439]" 1346 1 1347 1 1348 1 1349 1 1350 1 1351 1 1352 1 1353 1
 		 1354 1 1355 1 1356 1 1357 1 1358 1 1359 1 1360 1 1361 1 1362 1 1363 1 1364 1 1365 1
 		 1366 1 1367 1 1368 1 1369 1 1370 1 1371 1 1372 1 1373 1 1374 1 1375 1 1376 1 1377 1
 		 1378 1 1379 1 1380 1 1381 1 1382 1 1383 1 1384 1 1385 1 1386 1 1387 1 1388 1 1389 1
@@ -31657,21 +31558,20 @@ createNode animCurveTU -n "BladeBone_scaleX";
 		 1418 1 1419 1 1420 1 1421 1 1422 1 1423 1 1424 1 1425 1 1426 1 1427 1 1428 1 1429 1
 		 1430 1 1431 1 1432 1 1433 1 1434 1 1435 1 1436 1 1437 1 1438 1 1439 1 1440 1 1441 1
 		 1442 1 1443 1 1444 1 1445 1 1446 1 1447 1 1448 1 1449 1 1450 1 1451 1 1452 1 1453 1
-		 1454 1 1455 1 1456 1 1457 1 1458 1 1459 1 1460 1 1461 1 1462 1 1463 1 1464 1 1465 1
+		 1454 1 1455 1 1460 1 1461 1 1462 1 1463 1 1464 1 1465 1 1466 1 1467 1 1468 1 1469 1
 		 1470 1 1471 1 1472 1 1473 1 1474 1 1475 1 1476 1 1477 1 1478 1 1479 1 1480 1 1481 1
-		 1482 1 1483 1 1484 1 1485 1 1486 1 1487 1 1488 1 1489 1 1490 1 1491 1 1492 1 1493 1
-		 1494 1 1495 1 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1502 0.001
-		 1503 0.001 1504 0.001 1505 0.001 1506 0.001 1507 0.001 1508 0.001 1509 0.001 1510 0.001
-		 1511 0.001 1516 1 1517 1 1518 1 1519 1 1520 1 1521 1 1522 1 1523 1 1524 1 1525 1
-		 1526 1 1527 1 1528 1 1529 1 1530 1 1531 1 1532 1 1533 1 1534 1 1535 1 1536 1 1537 1
-		 1538 1 1539 1 1540 1 1541 1 1542 0.001 1543 0.001 1544 0.001 1545 0.001 1546 0.001
-		 1547 0.001 1548 0.001 1549 0.001 1550 0.001 1551 0.001 1552 0.001 1553 0.001 1554 0.001
-		 1555 0.001 1556 0.001 1557 0.001;
+		 1482 1 1483 1 1484 1 1485 1 1486 0.001 1487 0.001 1488 0.001 1489 0.001 1490 0.001
+		 1491 0.001 1492 0.001 1493 0.001 1494 0.001 1495 0.001 1496 0.001 1497 0.001 1498 0.001
+		 1499 0.001 1500 0.001 1501 0.001 1506 1 1507 1 1508 1 1509 1 1510 1 1511 1 1512 1
+		 1513 1 1514 1 1515 1 1516 1 1517 1 1518 1 1519 1 1520 1 1521 1 1522 1 1523 1 1524 1
+		 1525 1 1526 1 1527 1 1528 1 1529 1 1530 1 1531 1 1532 0.001 1533 0.001 1534 0.001
+		 1535 0.001 1536 0.001 1537 0.001 1538 0.001 1539 0.001 1540 0.001 1541 0.001 1542 0.001
+		 1543 0.001 1544 0.001 1545 0.001 1546 0.001 1547 0.001;
 createNode animCurveTU -n "BladeBone_scaleY";
-	rename -uid "FB1A5DF2-402C-74FE-87CD-B4B8E1572E49";
+	rename -uid "148620D3-4B07-808B-5DF3-A78E29FC1022";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0.001 1 0.001 2 0.001 3 0.001 4 0.001 5 0.001 6 0.001
 		 7 0.001 8 0.001 9 0.001 10 0.001 11 0.001 12 0.001 13 0.001 14 0.001 15 0.001 16 0.001
 		 17 0.001 18 0.001 19 0.001 20 0.001 21 0.001 22 0.001 23 0.001 24 0.001 25 0.001
@@ -31815,7 +31715,7 @@ createNode animCurveTU -n "BladeBone_scaleY";
 		 1314 1 1315 1 1316 1 1317 1 1318 1 1319 1 1320 1 1321 1 1322 1 1323 1 1324 1 1325 1
 		 1326 1 1327 1 1328 1 1329 1 1330 1 1331 1 1332 1 1333 1 1338 1 1339 1 1340 1 1341 1
 		 1342 1 1343 1 1344 1 1345 1;
-	setAttr ".ktv[1250:1449]" 1346 1 1347 1 1348 1 1349 1 1350 1 1351 1 1352 1 1353 1
+	setAttr ".ktv[1250:1439]" 1346 1 1347 1 1348 1 1349 1 1350 1 1351 1 1352 1 1353 1
 		 1354 1 1355 1 1356 1 1357 1 1358 1 1359 1 1360 1 1361 1 1362 1 1363 1 1364 1 1365 1
 		 1366 1 1367 1 1368 1 1369 1 1370 1 1371 1 1372 1 1373 1 1374 1 1375 1 1376 1 1377 1
 		 1378 1 1379 1 1380 1 1381 1 1382 1 1383 1 1384 1 1385 1 1386 1 1387 1 1388 1 1389 1
@@ -31824,21 +31724,20 @@ createNode animCurveTU -n "BladeBone_scaleY";
 		 1418 1 1419 1 1420 1 1421 1 1422 1 1423 1 1424 1 1425 1 1426 1 1427 1 1428 1 1429 1
 		 1430 1 1431 1 1432 1 1433 1 1434 1 1435 1 1436 1 1437 1 1438 1 1439 1 1440 1 1441 1
 		 1442 1 1443 1 1444 1 1445 1 1446 1 1447 1 1448 1 1449 1 1450 1 1451 1 1452 1 1453 1
-		 1454 1 1455 1 1456 1 1457 1 1458 1 1459 1 1460 1 1461 1 1462 1 1463 1 1464 1 1465 1
+		 1454 1 1455 1 1460 1 1461 1 1462 1 1463 1 1464 1 1465 1 1466 1 1467 1 1468 1 1469 1
 		 1470 1 1471 1 1472 1 1473 1 1474 1 1475 1 1476 1 1477 1 1478 1 1479 1 1480 1 1481 1
-		 1482 1 1483 1 1484 1 1485 1 1486 1 1487 1 1488 1 1489 1 1490 1 1491 1 1492 1 1493 1
-		 1494 1 1495 1 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1502 0.001
-		 1503 0.001 1504 0.001 1505 0.001 1506 0.001 1507 0.001 1508 0.001 1509 0.001 1510 0.001
-		 1511 0.001 1516 1 1517 1 1518 1 1519 1 1520 1 1521 1 1522 1 1523 1 1524 1 1525 1
-		 1526 1 1527 1 1528 1 1529 1 1530 1 1531 1 1532 1 1533 1 1534 1 1535 1 1536 1 1537 1
-		 1538 1 1539 1 1540 1 1541 1 1542 0.001 1543 0.001 1544 0.001 1545 0.001 1546 0.001
-		 1547 0.001 1548 0.001 1549 0.001 1550 0.001 1551 0.001 1552 0.001 1553 0.001 1554 0.001
-		 1555 0.001 1556 0.001 1557 0.001;
+		 1482 1 1483 1 1484 1 1485 1 1486 0.001 1487 0.001 1488 0.001 1489 0.001 1490 0.001
+		 1491 0.001 1492 0.001 1493 0.001 1494 0.001 1495 0.001 1496 0.001 1497 0.001 1498 0.001
+		 1499 0.001 1500 0.001 1501 0.001 1506 1 1507 1 1508 1 1509 1 1510 1 1511 1 1512 1
+		 1513 1 1514 1 1515 1 1516 1 1517 1 1518 1 1519 1 1520 1 1521 1 1522 1 1523 1 1524 1
+		 1525 1 1526 1 1527 1 1528 1 1529 1 1530 1 1531 1 1532 0.001 1533 0.001 1534 0.001
+		 1535 0.001 1536 0.001 1537 0.001 1538 0.001 1539 0.001 1540 0.001 1541 0.001 1542 0.001
+		 1543 0.001 1544 0.001 1545 0.001 1546 0.001 1547 0.001;
 createNode animCurveTU -n "BladeBone_scaleZ";
-	rename -uid "B4A3851D-43CB-9D23-3477-B3AAE12F3371";
+	rename -uid "E7D6D9EE-4712-3C1F-1112-A59266251A87";
 	setAttr ".tan" 2;
 	setAttr ".wgt" no;
-	setAttr -s 1450 ".ktv";
+	setAttr -s 1440 ".ktv";
 	setAttr ".ktv[0:249]"  0 0.001 1 0.001 2 0.001 3 0.001 4 0.001 5 0.001 6 0.001
 		 7 0.001 8 0.001 9 0.001 10 0.001 11 0.001 12 0.001 13 0.001 14 0.001 15 0.001 16 0.001
 		 17 0.001 18 0.001 19 0.001 20 0.001 21 0.001 22 0.001 23 0.001 24 0.001 25 0.001
@@ -31982,7 +31881,7 @@ createNode animCurveTU -n "BladeBone_scaleZ";
 		 1314 1 1315 1 1316 1 1317 1 1318 1 1319 1 1320 1 1321 1 1322 1 1323 1 1324 1 1325 1
 		 1326 1 1327 1 1328 1 1329 1 1330 1 1331 1 1332 1 1333 1 1338 1 1339 1 1340 1 1341 1
 		 1342 1 1343 1 1344 1 1345 1;
-	setAttr ".ktv[1250:1449]" 1346 1 1347 1 1348 1 1349 1 1350 1 1351 1 1352 1 1353 1
+	setAttr ".ktv[1250:1439]" 1346 1 1347 1 1348 1 1349 1 1350 1 1351 1 1352 1 1353 1
 		 1354 1 1355 1 1356 1 1357 1 1358 1 1359 1 1360 1 1361 1 1362 1 1363 1 1364 1 1365 1
 		 1366 1 1367 1 1368 1 1369 1 1370 1 1371 1 1372 1 1373 1 1374 1 1375 1 1376 1 1377 1
 		 1378 1 1379 1 1380 1 1381 1 1382 1 1383 1 1384 1 1385 1 1386 1 1387 1 1388 1 1389 1
@@ -31991,23 +31890,22 @@ createNode animCurveTU -n "BladeBone_scaleZ";
 		 1418 1 1419 1 1420 1 1421 1 1422 1 1423 1 1424 1 1425 1 1426 1 1427 1 1428 1 1429 1
 		 1430 1 1431 1 1432 1 1433 1 1434 1 1435 1 1436 1 1437 1 1438 1 1439 1 1440 1 1441 1
 		 1442 1 1443 1 1444 1 1445 1 1446 1 1447 1 1448 1 1449 1 1450 1 1451 1 1452 1 1453 1
-		 1454 1 1455 1 1456 1 1457 1 1458 1 1459 1 1460 1 1461 1 1462 1 1463 1 1464 1 1465 1
+		 1454 1 1455 1 1460 1 1461 1 1462 1 1463 1 1464 1 1465 1 1466 1 1467 1 1468 1 1469 1
 		 1470 1 1471 1 1472 1 1473 1 1474 1 1475 1 1476 1 1477 1 1478 1 1479 1 1480 1 1481 1
-		 1482 1 1483 1 1484 1 1485 1 1486 1 1487 1 1488 1 1489 1 1490 1 1491 1 1492 1 1493 1
-		 1494 1 1495 1 1496 0.001 1497 0.001 1498 0.001 1499 0.001 1500 0.001 1501 0.001 1502 0.001
-		 1503 0.001 1504 0.001 1505 0.001 1506 0.001 1507 0.001 1508 0.001 1509 0.001 1510 0.001
-		 1511 0.001 1516 1 1517 1 1518 1 1519 1 1520 1 1521 1 1522 1 1523 1 1524 1 1525 1
-		 1526 1 1527 1 1528 1 1529 1 1530 1 1531 1 1532 1 1533 1 1534 1 1535 1 1536 1 1537 1
-		 1538 1 1539 1 1540 1 1541 1 1542 0.001 1543 0.001 1544 0.001 1545 0.001 1546 0.001
-		 1547 0.001 1548 0.001 1549 0.001 1550 0.001 1551 0.001 1552 0.001 1553 0.001 1554 0.001
-		 1555 0.001 1556 0.001 1557 0.001;
+		 1482 1 1483 1 1484 1 1485 1 1486 0.001 1487 0.001 1488 0.001 1489 0.001 1490 0.001
+		 1491 0.001 1492 0.001 1493 0.001 1494 0.001 1495 0.001 1496 0.001 1497 0.001 1498 0.001
+		 1499 0.001 1500 0.001 1501 0.001 1506 1 1507 1 1508 1 1509 1 1510 1 1511 1 1512 1
+		 1513 1 1514 1 1515 1 1516 1 1517 1 1518 1 1519 1 1520 1 1521 1 1522 1 1523 1 1524 1
+		 1525 1 1526 1 1527 1 1528 1 1529 1 1530 1 1531 1 1532 0.001 1533 0.001 1534 0.001
+		 1535 0.001 1536 0.001 1537 0.001 1538 0.001 1539 0.001 1540 0.001 1541 0.001 1542 0.001
+		 1543 0.001 1544 0.001 1545 0.001 1546 0.001 1547 0.001;
 createNode script -n "uiConfigurationScriptNode";
-	rename -uid "E0A869F7-4120-21F5-2C5F-CE99E830164B";
+	rename -uid "E9DA8496-47AD-E615-1CC2-2C87407FEC0E";
 	setAttr ".b" -type "string" "// Maya Mel UI Configuration File.\n// No UI generated in batch mode.\n";
 	setAttr ".st" 3;
 createNode script -n "sceneConfigurationScriptNode";
-	rename -uid "CC944DCC-429E-2E35-098D-86B4355B9E62";
-	setAttr ".b" -type "string" "playbackOptions -min 0 -max 1562 -ast 0 -aet 1562 ";
+	rename -uid "2723C6BB-4A02-32C8-A22E-91AFDF607B7C";
+	setAttr ".b" -type "string" "playbackOptions -min 0 -max 1552 -ast 0 -aet 1552 ";
 	setAttr ".st" 6;
 select -ne :time1;
 	setAttr ".o" 0;
