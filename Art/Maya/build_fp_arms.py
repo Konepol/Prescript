@@ -498,28 +498,6 @@ def sword(p, blade, back, pole):
 
 # Held in both hands: the right just under the guard, the left lower on the grip (see two_hands).
 READY = sword((-8.0, -11.0, 40.0), (0.25, 0.62, 0.74), (-0.5, 0.6, -0.6), (-1.0, -1.0, -0.3))
-# The raised guard and the wind-up: the sword over the right shoulder, turning in one plane (edge leading) as the
-# wrists cock it further back.
-SW_FROM, SW_TO = vnorm((0.1, 0.8, -0.6)), vnorm((0.75, -0.35, 0.56))
-SW_AXIS = (SW_FROM ^ SW_TO).normal()
-W_HIGH, W_BACK = V(-19.0, -2.0, 34.0), V(-21.0, 1.0, 30.0)
-
-
-def rotate(v, axis, deg):
-    a = math.radians(deg)
-    return v * math.cos(a) + (axis ^ v) * math.sin(a) + axis * ((axis * v) * (1 - math.cos(a)))
-
-
-def slash(deg, wrist, pole_t=0.0):
-    """The sword at `deg` along the shoulder plane (0 raised, negative cocked back), the right wrist at `wrist`."""
-    d = rotate(SW_FROM, SW_AXIS, deg)
-    pole = tuple(lerp(a, b, pole_t) for a, b in zip((-0.6, -1.0, -0.5), (-0.7, -1.0, -0.4)))   # the elbow hangs, never winged out
-    return sword(tuple(wrist), tuple(d), tuple(-SW_AXIS), pole)
-
-
-RAISED = slash(0.0, W_HIGH)
-
-
 # The cut itself is an overhead cut down the centre line. The blade turns in the vertical plane through the eye:
 # `phi` is its angle from straight up (negative leans back over the head, 90 is level, past 90 points down).
 # The back of the right hand faces right the whole way, so the edge always leads.
@@ -539,9 +517,14 @@ def vertical(phi, wrist, pole=(-0.5, -1.0, -0.4)):
 
 # The hands rise out of the top of the view over the head, then bring the sword down a hand's width right of the
 # eye (straight down the eye's own line it would be seen edge-on, a thin line).
-W_OVER, W_HIT, W_DIP, W_END = V(-11.0, 12.0, 33.0), V(-11.0, -6.0, 47.0), V(-10.0, -9.0, 47.0), V(-10.0, -9.0, 46.0)
-STRUCK = vertical(72.0, W_END)    # the tip comes back up to point at what it cut, at eye height
+# The raised guard, the wind-up and the cut all turn the blade in this one plane: raised it stands just behind
+# upright with the hands before the forehead; the wind-up tips it further back over the head as the hands rise;
+# the cut brings it forward and down. It never changes direction sideways.
+W_RAISE, W_OVER = V(-11.0, 4.0, 34.0), V(-11.0, 13.0, 28.0)
+W_HIT, W_DIP, W_END = V(-11.0, -6.0, 47.0), V(-10.0, -9.0, 47.0), V(-10.0, -9.0, 46.0)
 POLE_UP, POLE_CUT = (-0.9, -0.15, -0.3), (-0.5, -1.0, -0.4)     # elbows out beside the head overhead; hanging in the cut
+RAISED = vertical(-12.0, W_RAISE, (-0.8, -0.5, -0.4))
+STRUCK = vertical(72.0, W_END)    # the tip comes back up to point at what it cut, at eye height
 
 
 def shifted(a, dp=(0, 0, 0), **over):
@@ -709,25 +692,17 @@ clip("Raise", 20, [K(0, R=READY, blade=1, two=1.0), K(4, R=shifted(READY, (0.5, 
                    K(16, R=shifted(RAISED, (-1.0, 1.2, -1.0)), blade=1, two=1.0), K(20, R=RAISED, blade=1, two=1.0)])
 clip("RaisedHold", 60, [K(0, R=RAISED, blade=1, two=1.0), K(60, R=RAISED, blade=1, two=1.0)], loop=True, breath=0.6, squirm=0.12)
 def strike_keys():
-    """The wind-up stays as it was: over the right shoulder, the wrists cock further back, a beat's hold. Then an
-    overhead cut: the body moves first and the hands come to the middle above the forehead while the blade barely
-    turns; the blade accelerates down the centre line as the arms extend forward and lands with the tip at head
-    height, checks just past it and settles pointing at what it cut (from the eye the tip falls from the top of the
-    view to its middle; a blade carried level or lower hides behind the fists)."""
-    back = slash(-18.0, W_BACK + V(-0.5, 0.6, -0.6))
-    keys = [K(0, R=RAISED, blade=1, two=1.0), K(10, R=slash(-14.0, W_BACK), blade=1, two=1.0),
-            K(14, R=back, blade=1, two=1.0)]
-    # 1. the hands carry the sword to the middle, over the head (slow; the blade hardly turns)
-    b0 = perp(vnorm(back["b"]), vnorm(back["f"])).normal()
-    d0 = b0 ^ vnorm(back["f"])                      # the blade line (the hand's local X)
-    for i in range(1, 7):
-        u = smooth(i / 6.0)
-        w = V(*back["p"]) * (1 - u) + W_OVER * u
-        d = (vnorm(d0) * (1 - u) + cut_dir(-50.0) * u).normal()
-        b = (b0 * (1 - u) + V(-math.cos(math.radians(CUT_ROLL)), math.sin(math.radians(CUT_ROLL)), 0.0) * u).normal()
-        pole = tuple(lerp(a, c, u) for a, c in zip((-0.6, -1.0, -0.5), POLE_UP))
-        keys.append(K(14 + i, R=sword(tuple(w), tuple(d), tuple(b), pole), blade=1, two=1.0,
-                      V=dict(p=(0, 0.6 * u, -0.6 * u), r=(-1.5 * u, 0, 0))))
+    """An overhead cut, every part in one plane. The wind-up: from the raised guard the hands rise and draw back
+    while the blade tips further back over the head, and it holds there a beat. The cut: the blade accelerates
+    forward and down the centre line as the arms push out, lands with the tip at head height, checks just past it
+    and settles pointing at what it cut (from the eye the tip falls from the top of the view to its middle; a
+    blade carried level or lower hides behind the fists)."""
+    keys = [K(0, R=RAISED, blade=1, two=1.0),
+            K(10, R=vertical(-38.0, W_RAISE * 0.3 + W_OVER * 0.7, (-0.85, -0.3, -0.35)), blade=1, two=1.0,
+              V=dict(p=(0, 0.4, -0.4), r=(-1.0, 0, 0))),
+            K(14, R=vertical(-48.0, W_OVER, POLE_UP), blade=1, two=1.0, V=dict(p=(0, 0.6, -0.6), r=(-1.5, 0, 0))),
+            K(18, R=vertical(-50.0, W_OVER + V(0.0, 0.4, -0.3), POLE_UP), blade=1, two=1.0,     # the beat's hold
+              V=dict(p=(0, 0.6, -0.6), r=(-1.5, 0, 0)))]
     # 2. the cut: speeding up, the hands push out and down, the blade sweeps from over the head to level
     cut = 12
     q = W_OVER * 0.2 + W_HIT * 0.2 + V(-11.0, 14.0, 46.0) * 0.6      # the hands push out high before they come down
@@ -742,20 +717,20 @@ def strike_keys():
             pole = tuple(lerp(a, c, smooth(t / 0.55)) for a, c in zip(POLE_UP, POLE_OUT))
         else:
             pole = tuple(lerp(a, c, smooth((t - 0.55) / 0.45)) for a, c in zip(POLE_OUT, POLE_CUT))
-        keys.append(K(20 + i, R=vertical(phi, w, pole), blade=1, two=1.0, V=view))
+        keys.append(K(18 + i, R=vertical(phi, w, pole), blade=1, two=1.0, V=view))
     # 3. the stop: the grip squeezes, the blade checks just past level, then the tip settles to point at the target
-    hit = 20 + cut
+    hit = 18 + cut
     for i in range(1, 4):
         e = 1 - (1 - i / 3.0) ** 2.5
         w = W_HIT * (1 - e) + W_DIP * e
         keys.append(K(hit + i, R=vertical(78.0 + 4.0 * e, w), blade=1, two=1.0,
                       V=dict(p=(0, -1.2 - 0.6 * e, 4.4 + 0.4 * e), r=(5.5 + 1.0 * e, 0, 0))))
     keys.append(K(hit + 10, R=STRUCK, V=dict(p=(0, -1.0, 3.6), r=(4.0, 0, 0)), blade=1, two=1.0))
-    keys.append(K(64, R=STRUCK, V=EYE, blade=1, two=1.0))
+    keys.append(K(62, R=STRUCK, V=EYE, blade=1, two=1.0))
     return keys
 
 
-clip("Strike", 64, strike_keys(), events={"Struck": 32}, tempo=1.0)
+clip("Strike", 62, strike_keys(), events={"Struck": 30}, tempo=1.0)
 clip("Sheathe", 24, [K(0, R=shifted(STRUCK, (0.5, -1.0, 0)), blade=1, two=1.0), K(5, R=shifted(STRUCK, (0, 1.0, -2.0)), blade=1, two=0.0),
                      K(13, R=HIP_R, blade=1), K(15, R=HIP_R, blade=0), K(24, "out", R=REST_R)])
 clip("SheatheReady", 24, [K(0, R=READY, blade=1, two=1.0), K(5, R=shifted(READY, (0, -2.0, -2.0)), blade=1, two=0.0),
