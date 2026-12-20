@@ -22,32 +22,32 @@
   {
    "name": "Wave",
    "start": 136,
-   "frames": 23,
+   "frames": 39,
    "loop": false,
    "speed": 0.0,
    "events": [
     {
      "name": "Waved",
-     "frame": 11
+     "frame": 19
     }
    ]
   },
   {
    "name": "TakeSlip",
-   "start": 164,
-   "frames": 32,
+   "start": 180,
+   "frames": 54,
    "loop": false,
    "speed": 0.0,
    "events": [
     {
      "name": "Taken",
-     "frame": 15
+     "frame": 26
     }
    ]
   },
   {
    "name": "ReadSlip",
-   "start": 201,
+   "start": 239,
    "frames": 60,
    "loop": true,
    "speed": 0.0,
@@ -55,20 +55,20 @@
   },
   {
    "name": "TakeLoaf",
-   "start": 266,
-   "frames": 24,
+   "start": 304,
+   "frames": 41,
    "loop": false,
    "speed": 0.0,
    "events": [
     {
      "name": "Taken",
-     "frame": 14
+     "frame": 24
     }
    ]
   },
   {
    "name": "HoldLoaf",
-   "start": 295,
+   "start": 350,
    "frames": 60,
    "loop": true,
    "speed": 0.0,
@@ -76,15 +76,15 @@
   },
   {
    "name": "Offer",
-   "start": 360,
-   "frames": 14,
+   "start": 415,
+   "frames": 24,
    "loop": false,
    "speed": 0.0,
    "events": []
   },
   {
    "name": "OfferHold",
-   "start": 379,
+   "start": 444,
    "frames": 40,
    "loop": true,
    "speed": 0.0,
@@ -92,45 +92,45 @@
   },
   {
    "name": "Give",
-   "start": 424,
-   "frames": 18,
+   "start": 489,
+   "frames": 31,
    "loop": false,
    "speed": 0.0,
    "events": [
     {
      "name": "Given",
-     "frame": 5
+     "frame": 8
     }
    ]
   },
   {
    "name": "Eat",
-   "start": 447,
-   "frames": 84,
+   "start": 525,
+   "frames": 109,
    "loop": false,
    "speed": 0.0,
    "events": [
     {
      "name": "Bite",
-     "frame": 20
+     "frame": 26
     },
     {
      "name": "Bite2",
-     "frame": 38
+     "frame": 49
     }
    ]
   },
   {
    "name": "Kneel",
-   "start": 536,
-   "frames": 28,
+   "start": 639,
+   "frames": 48,
    "loop": false,
    "speed": 0.0,
    "events": []
   },
   {
    "name": "KneelHold",
-   "start": 569,
+   "start": 692,
    "frames": 60,
    "loop": true,
    "speed": 0.0,
@@ -138,41 +138,41 @@
   },
   {
    "name": "Pet",
-   "start": 634,
-   "frames": 21,
+   "start": 757,
+   "frames": 36,
    "loop": false,
    "speed": 0.0,
    "events": [
     {
      "name": "Petted",
-     "frame": 11
+     "frame": 19
     }
    ]
   },
   {
    "name": "Rise",
-   "start": 660,
-   "frames": 26,
+   "start": 798,
+   "frames": 44,
    "loop": false,
    "speed": 0.0,
    "events": []
   },
   {
    "name": "LiftDog",
-   "start": 691,
-   "frames": 42,
+   "start": 847,
+   "frames": 71,
    "loop": false,
    "speed": 0.0,
    "events": [
     {
      "name": "Lifted",
-     "frame": 14
+     "frame": 24
     }
    ]
   },
   {
    "name": "CarryDog",
-   "start": 738,
+   "start": 923,
    "frames": 40,
    "loop": true,
    "speed": 0.0,
@@ -180,28 +180,28 @@
   },
   {
    "name": "PutDownDog",
-   "start": 783,
-   "frames": 36,
+   "start": 968,
+   "frames": 61,
    "loop": false,
    "speed": 0.0,
    "events": [
     {
      "name": "Released",
-     "frame": 15
+     "frame": 26
     }
    ]
   },
   {
    "name": "KneelBow",
-   "start": 824,
-   "frames": 34,
+   "start": 1034,
+   "frames": 58,
    "loop": false,
    "speed": 0.0,
    "events": []
   },
   {
    "name": "BowHold",
-   "start": 863,
+   "start": 1097,
    "frames": 60,
    "loop": true,
    "speed": 0.0,
@@ -209,74 +209,74 @@
   },
   {
    "name": "Blow",
-   "start": 928,
-   "frames": 18,
+   "start": 1162,
+   "frames": 25,
    "loop": false,
    "speed": 0.0,
    "events": []
   },
   {
    "name": "Draw",
-   "start": 951,
-   "frames": 14,
+   "start": 1192,
+   "frames": 37,
    "loop": false,
    "speed": 0.0,
    "events": [
     {
      "name": "Drawn",
-     "frame": 6
+     "frame": 14
     }
    ]
   },
   {
    "name": "Ready",
-   "start": 970,
-   "frames": 40,
+   "start": 1234,
+   "frames": 60,
    "loop": true,
    "speed": 0.0,
    "events": []
   },
   {
    "name": "Raise",
-   "start": 1015,
-   "frames": 16,
+   "start": 1299,
+   "frames": 34,
    "loop": false,
    "speed": 0.0,
    "events": []
   },
   {
    "name": "RaisedHold",
-   "start": 1036,
-   "frames": 40,
+   "start": 1338,
+   "frames": 60,
    "loop": true,
    "speed": 0.0,
    "events": []
   },
   {
    "name": "Strike",
-   "start": 1081,
-   "frames": 14,
+   "start": 1403,
+   "frames": 46,
    "loop": false,
    "speed": 0.0,
    "events": [
     {
      "name": "Struck",
-     "frame": 6
+     "frame": 24
     }
    ]
   },
   {
    "name": "Sheathe",
-   "start": 1100,
-   "frames": 18,
+   "start": 1454,
+   "frames": 41,
    "loop": false,
    "speed": 0.0,
    "events": []
   },
   {
    "name": "SheatheReady",
-   "start": 1123,
-   "frames": 18,
+   "start": 1500,
+   "frames": 41,
    "loop": false,
    "speed": 0.0,
    "events": []

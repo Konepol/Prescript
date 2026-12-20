@@ -721,8 +721,8 @@ namespace Prescript.EditorTools
                         float ct = clip.isLooping ? t % clip.length : Mathf.Min(t, clip.length);
                         clip.SampleAnimation(rig, ct);
                         float up = a[0] == "CarryDog" ? 1f
-                                 : a[0] == "LiftDog" ? Mathf.SmoothStep(0f, 1f, (ct * 30f - 16f) / 18f)
-                                 : a[0] == "PutDownDog" ? 1f - Mathf.SmoothStep(0f, 1f, ct * 30f / 15f) : 0f;
+                                 : a[0] == "LiftDog" ? Mathf.SmoothStep(0f, 1f, (ct / clip.length - 16f / 42f) / (18f / 42f))
+                                 : a[0] == "PutDownDog" ? 1f - Mathf.SmoothStep(0f, 1f, ct / clip.length / (15f / 36f)) : 0f;
                         if (withDog)
                         {
                             var carryRot = Quaternion.LookRotation(view.right, view.up);

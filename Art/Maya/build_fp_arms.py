@@ -487,12 +487,21 @@ EYE = dict(p=(0.0, 0.0, 0.0), r=(0.0, 0.0, 0.0))
 KNEEL_V = dict(p=(0.0, -66.0, 14.0), r=(18.0, 0.0, 0.0))
 LEAN_V = dict(p=(0.0, -72.0, 18.0), r=(28.0, 0.0, 0.0))
 BOW_V = dict(p=(0.0, -66.0, 7.0), r=(62.0, 0.0, 0.0))
-D_READY, B_READY = (0.3, 0.7, 0.65), (-0.35, 0.45, -0.82)
-READY = arm((-13.5, -19.5, 40.0), blade_hand(D_READY, B_READY), B_READY, (-1.0, -1.0, -0.3), 1.0)
-D_HIGH, B_HIGH = (0.18, 1.0, -0.15), (-0.8, 0.0, 0.6)
-RAISED = arm((-21.0, -7.0, 26.0), blade_hand(D_HIGH, B_HIGH), B_HIGH, (-1.0, 0.0, -0.6), 1.0)
-D_LOW, B_LOW = (0.35, -0.75, 0.6), (-0.6, 0.55, 0.6)
-STRUCK = arm((-3.0, -38.0, 40.0), blade_hand(D_LOW, B_LOW), B_LOW, (-1.0, -0.6, -0.5), 1.0)
+def sword(p, blade, back, pole):
+    """The right fist closed on the grip with the blade along `blade`; the flat of the blade faces `back`
+    (the back of the hand), so the edge leads where the knuckles point."""
+    d = vnorm(blade)
+    b = perp(vnorm(back), d).normal()
+    f = d ^ b
+    return arm(p, tuple(f), tuple(b), pole, 1.0)
+
+
+# Held in both hands: the right just under the guard, the left lower on the grip (see two_hands).
+READY = sword((-8.0, -11.0, 40.0), (0.25, 0.62, 0.74), (-0.5, 0.6, -0.6), (-1.0, -1.0, -0.3))
+RAISED = sword((-12.0, -4.0, 38.0), (0.3, 0.85, -0.43), (-0.94, 0.285, -0.09), (-1.0, -0.2, -0.6))
+RAISED_BACK = sword((-14.0, -1.0, 34.0), (0.22, 0.7, -0.68), (-0.95, 0.25, -0.1), (-1.0, -0.1, -0.7))
+SWING = sword((-5.0, -13.0, 47.0), (0.35, 0.2, 0.92), (-0.7, 0.7, -0.1), (-1.0, -0.6, -0.3))
+STRUCK = sword((2.0, -25.0, 44.0), (0.5, -0.55, 0.67), (-0.6, 0.7, 0.3), (-1.0, -0.6, -0.5))
 
 
 def shifted(a, dp=(0, 0, 0), **over):
@@ -540,11 +549,19 @@ def interp(a, b, t):
 CLIPS = []
 
 
-def clip(name, n, keys, loop=False, breath=0.35, squirm=0.0, events=None):
-    CLIPS.append(dict(name=name, frames=n, keys=keys, loop=loop, breath=breath, squirm=squirm, events=events or {}))
+TEMPO = 1.7     # the keys below were blocked fast; every one-shot clip is played out this much longer
 
 
-BASE = dict(R=REST_R, L=LOW_L, V=EYE, loaf=0, slip=0, blade=0)
+def clip(name, n, keys, loop=False, breath=0.35, squirm=0.0, events=None, tempo=None):
+    if tempo is None:
+        tempo = 1.0 if loop else TEMPO
+    sc = lambda x: int(round(x * tempo))
+    keys = [(sc(kf), ease, st) for (kf, ease, st) in keys]
+    CLIPS.append(dict(name=name, frames=sc(n), keys=keys, loop=loop, breath=breath, squirm=squirm,
+                      events={k: sc(v) for k, v in (events or {}).items()}))
+
+
+BASE = dict(R=REST_R, L=LOW_L, V=EYE, loaf=0, slip=0, blade=0, two=0.0)
 
 
 def K(f, ease="io", **state):
@@ -605,7 +622,7 @@ clip("Eat", 84, [K(0, L=HOLD_LOAF, loaf=1), K(4, L=shifted(HOLD_LOAF, (0, -1.5, 
                  K(58, "io", L=shifted(HOLD_LOAF, (0, 2, 2)), V=dict(p=(0, 0, 0), r=(-1.5, 0, 0)), loaf=1),
                  K(66, L=HOLD_LOAF, V=dict(p=(0, 0, 0), r=(1.0, 0, 0)), loaf=1),
                  K(76, V=dict(p=(0, 0, 0), r=(-1.0, 0, 0)), L=HOLD_LOAF, loaf=1), K(84, L=HOLD_LOAF, V=EYE, loaf=1)],
-     events={"Bite": 20, "Bite2": 38})
+     events={"Bite": 20, "Bite2": 38}, tempo=1.3)
 # --- kneeling by the dog, one pet, rising
 clip("Kneel", 28, [K(0), K(5, V=dict(p=(0, 2.0, -1.0), r=(-2.0, 0, 0)), R=shifted(REST_R, (0, 1, 0))),
                    K(18, "in", V=dict(p=(0, -66.0, 5.5), r=(9.0, 0, 0)), R=shifted(REST_R, (0, 3, 0))),
@@ -640,46 +657,117 @@ clip("BowHold", 60, [K(0, V=BOW_V, R=BOW_R, L=BOW_L), K(60, V=BOW_V, R=BOW_R, L=
 clip("Blow", 18, [K(0), K(2, "snap", V=dict(p=(3.0, -2.0, -5.0), r=(-6.0, 9.0, -8.0)), R=shifted(REST_R, (1.0, 4.0, -3.0), g=1.0)),
                   K(6, V=dict(p=(-0.8, -0.5, -1.0), r=(1.5, -2.0, 2.0)), R=shifted(REST_R, (0.0, -3.5, -1.0), g=0.95)),
                   K(11, V=dict(p=(0.3, 0, 0), r=(-0.5, 0.6, -0.6)), R=shifted(REST_R, (0.0, -1.0, 0.0), g=0.85)),
-                  K(18, R=shifted(REST_R, g=0.8))])
+                  K(18, R=shifted(REST_R, g=0.8))], tempo=1.4)
 # --- the blade: drawn from the left hip, held ready, raised, the strike, sheathed again
 HIP_R = arm((12.0, -55.0, 12.0), (-0.3, -0.7, 0.6), (-0.6, 0.3, 0.7), (-1.0, -0.2, -1.0), 0.95)
-clip("Draw", 14, [K(0), K(4, R=shifted(HIP_R, g=0.3)), K(6, R=HIP_R, blade=1),
-                  K(11, "out", R=shifted(READY, (-1.0, 2.0, 2.0)), blade=1), K(14, R=READY, blade=1)], events={"Drawn": 6})
-clip("Ready", 40, [K(0, R=READY, blade=1), K(40, R=READY, blade=1)], loop=True, breath=0.3)
-clip("Raise", 16, [K(0, R=READY, blade=1), K(3, R=shifted(READY, (0, -2.0, 1.0)), blade=1),
-                   K(12, "out", R=shifted(RAISED, (-1.0, 1.5, -1.0)), blade=1), K(16, R=RAISED, blade=1)])
-clip("RaisedHold", 40, [K(0, R=RAISED, blade=1), K(40, R=RAISED, blade=1)], loop=True, breath=0.55, squirm=0.25)
-clip("Strike", 14, [K(0, R=RAISED, blade=1), K(2, R=shifted(RAISED, (-1.0, 2.0, -2.0)), blade=1),
-                    K(6, "in", R=STRUCK, V=dict(p=(0, -1.0, 1.5), r=(3.0, -2.0, 0)), blade=1),
-                    K(8, R=shifted(STRUCK, (1.5, -3.0, 0)), V=dict(p=(0, -1.4, 1.8), r=(4.0, -2.0, 0)), blade=1),
-                    K(14, R=shifted(STRUCK, (0, -1.0, 0)), V=EYE, blade=1)], events={"Struck": 6})
-clip("Sheathe", 18, [K(0, R=shifted(STRUCK, (0, -1.0, 0)), blade=1), K(8, "io", R=HIP_R, blade=1), K(10, R=HIP_R, blade=0),
-                     K(18, "out", R=REST_R)])
-clip("SheatheReady", 18, [K(0, R=READY, blade=1), K(8, "io", R=HIP_R, blade=1), K(10, R=HIP_R, blade=0), K(18, "out", R=REST_R)])
+DRAWING = sword((-2.0, -30.0, 30.0), (0.55, 0.3, 0.78), (-0.4, 0.8, -0.3), (-1.0, -1.0, -0.4))
+clip("Draw", 22, [K(0), K(5, R=shifted(HIP_R, g=0.3)), K(8, R=HIP_R, blade=1),
+                  K(14, R=DRAWING, blade=1), K(19, R=shifted(READY, (-1.0, 1.5, 1.5)), blade=1, two=1.0),
+                  K(22, R=READY, blade=1, two=1.0)], events={"Drawn": 8})
+clip("Ready", 60, [K(0, R=READY, blade=1, two=1.0), K(60, R=READY, blade=1, two=1.0)], loop=True, breath=0.35)
+clip("Raise", 20, [K(0, R=READY, blade=1, two=1.0), K(4, R=shifted(READY, (0.5, -2.0, 1.0)), blade=1, two=1.0),
+                   K(16, R=shifted(RAISED, (-1.0, 1.2, -1.0)), blade=1, two=1.0), K(20, R=RAISED, blade=1, two=1.0)])
+clip("RaisedHold", 60, [K(0, R=RAISED, blade=1, two=1.0), K(60, R=RAISED, blade=1, two=1.0)], loop=True, breath=0.6, squirm=0.12)
+clip("Strike", 27, [K(0, R=RAISED, blade=1, two=1.0), K(8, R=RAISED_BACK, blade=1, two=1.0),
+                    K(13, "in", R=SWING, V=dict(p=(0, -0.5, 1.0), r=(2.0, -1.5, 0)), blade=1, two=1.0),
+                    K(15, R=STRUCK, V=dict(p=(0, -1.2, 1.6), r=(4.0, -2.5, 0)), blade=1, two=1.0),
+                    K(19, "out", R=shifted(STRUCK, (1.5, -2.5, 1.0)), V=dict(p=(0, -1.3, 1.6), r=(4.5, -2.5, 0)), blade=1, two=1.0),
+                    K(27, R=shifted(STRUCK, (0.5, -1.0, 0)), V=EYE, blade=1, two=1.0)], events={"Struck": 14})
+clip("Sheathe", 24, [K(0, R=shifted(STRUCK, (0.5, -1.0, 0)), blade=1, two=1.0), K(5, R=shifted(STRUCK, (0, 1.0, -2.0)), blade=1, two=0.0),
+                     K(13, R=HIP_R, blade=1), K(15, R=HIP_R, blade=0), K(24, "out", R=REST_R)])
+clip("SheatheReady", 24, [K(0, R=READY, blade=1, two=1.0), K(5, R=shifted(READY, (0, -2.0, -2.0)), blade=1, two=0.0),
+                          K(13, R=HIP_R, blade=1), K(15, R=HIP_R, blade=0), K(24, "out", R=REST_R)])
+
+
+NUM_PARTS = [(side, k) for side in ("R", "L") for k in ("p", "f", "b", "pole", "g")] + [("V", "p"), ("V", "r"), ("two", None)]
+
+
+def flat(st):
+    out = []
+    for side, k in NUM_PARTS:
+        v = st[side] if k is None else st[side][k]
+        out.extend(v if isinstance(v, tuple) else (v,))
+    return out
+
+
+def unflat(vals, like):
+    out = {k: (dict(v) if isinstance(v, dict) else v) for k, v in like.items()}
+    i = 0
+    for side, k in NUM_PARTS:
+        v = like[side] if k is None else like[side][k]
+        n = len(v) if isinstance(v, tuple) else 1
+        piece = tuple(vals[i:i + n]) if isinstance(v, tuple) else vals[i]
+        if k is None:
+            out[side] = piece
+        else:
+            out[side][k] = piece
+        i += n
+    return out
+
+
+def key_states(c):
+    if "_states" not in c:
+        cur = dict(BASE)
+        states = []
+        for (kf, ease, st) in c["keys"]:
+            cur = dict(cur); cur.update(st)
+            states.append((kf, ease, cur, flat(cur)))
+        c["_states"] = states
+    return c["_states"]
+
+
+def tangents(c):
+    """Per key and per channel slope: the average of the neighbouring slopes, flattened to zero where the curve
+    turns back (so nothing overshoots a key that is a peak or a hold). Loops wrap; one-shots start and end still."""
+    if "_tan" in c:
+        return c["_tan"]
+    st = key_states(c)
+    n, m = len(st), len(st[0][3])
+    tan = [[0.0] * m for _ in range(n)]
+    for i in range(n):
+        if (i == 0 or i == n - 1) and not c["loop"]:
+            continue
+        if c["loop"] and (i == 0 or i == n - 1):
+            ia, ib = n - 2, 1
+            ta, tb = st[ia][0] - c["frames"], st[ib][0]
+            ti = 0.0
+        else:
+            ia, ib = i - 1, i + 1
+            ta, tb, ti = st[ia][0], st[ib][0], st[i][0]
+        for j in range(m):
+            ya, yi, yb = st[ia][3][j], st[i if not (c["loop"] and i == n - 1) else 0][3][j], st[ib][3][j]
+            d0, d1 = (yi - ya) / max(ti - ta, 1e-3), (yb - yi) / max(tb - ti, 1e-3)
+            tan[i][j] = 0.0 if d0 * d1 <= 0 else (2 * d0 * d1) / (d0 + d1)   # harmonic mean keeps it monotone
+    c["_tan"] = tan
+    return tan
 
 
 def evaluate(c, f):
-    """The state at frame f of a clip, keys filled forward from the base, eased, plus the moving hold."""
-    keys = c["keys"]
-    states = []
-    cur = dict(BASE)
-    for (kf, ease, st) in keys:
-        cur = dict(cur); cur.update(st)
-        states.append((kf, ease, cur))
-    if f <= states[0][0]:
-        out = dict(states[0][2])
-    elif f >= states[-1][0]:
-        out = dict(states[-1][2])
+    """The state at frame f (may be fractional) of a clip, plus the moving hold."""
+    if c["loop"]:
+        f = f % c["frames"]
+    st = key_states(c)
+    tan = tangents(c)
+    if f <= st[0][0]:
+        out = dict(st[0][2])
+    elif f >= st[-1][0]:
+        out = dict(st[-1][2])
     else:
-        for (f0, _, s0), (f1, ease, s1) in zip(states, states[1:]):
+        for i in range(len(st) - 1):
+            f0, f1 = st[i][0], st[i + 1][0]
             if f0 <= f <= f1:
-                t = EASE[ease]((f - f0) / float(max(f1 - f0, 1)))
-                out = {}
-                for k in s0:
-                    if k in ("loaf", "slip", "blade"):
-                        out[k] = s1[k] if f >= f1 else s0[k]
-                    else:
-                        out[k] = interp(s0[k], s1[k], t)
+                h = float(max(f1 - f0, 1))
+                u = (f - f0) / h
+                ease = st[i + 1][1]
+                if ease != "io":
+                    u = EASE[ease](u)
+                h00, h10 = 2 * u ** 3 - 3 * u ** 2 + 1, u ** 3 - 2 * u ** 2 + u
+                h01, h11 = -2 * u ** 3 + 3 * u ** 2, u ** 3 - u ** 2
+                y0, y1 = st[i][3], st[i + 1][3]
+                vals = [h00 * a + h10 * h * ta + h01 * b + h11 * h * tb for a, b, ta, tb in zip(y0, y1, tan[i], tan[i + 1])]
+                out = unflat(vals, st[i][2])
+                for k in ("loaf", "slip", "blade"):
+                    out[k] = st[i + 1][2][k] if f >= f1 else st[i][2][k]
                 break
     # moving hold: breath on the view and a slow drift of the hands; the dog squirms in the arms
     n = c["frames"]
@@ -687,21 +775,40 @@ def evaluate(c, f):
     br = c["breath"]
     v = dict(out["V"]); v["p"] = (v["p"][0], v["p"][1] + br * 0.6 * math.sin(ph), v["p"][2])
     out["V"] = v
+    sq = 2 * math.pi * f / (n if c["loop"] else 40.0)
     for tag, k in (("R", 1.0), ("L", -1.0)):
         a = dict(out[tag])
-        dx = br * 0.5 * math.sin(ph + 1.1 * k) + c["squirm"] * (1.6 * math.sin(f * 0.9 + k) + 0.8 * math.sin(f * 1.7))
-        dy = br * math.sin(ph + 0.6) + c["squirm"] * 1.2 * math.sin(f * 1.3 + 2 * k)
+        dx = br * 0.5 * math.sin(ph + 1.1 * k) + c["squirm"] * (1.6 * math.sin(2 * sq + k) + 0.8 * math.sin(3 * sq + 0.5))
+        dy = br * math.sin(ph + 0.6) + c["squirm"] * 1.2 * math.sin(2 * sq + 2 * k)
         a["p"] = (a["p"][0] + dx, a["p"][1] + dy, a["p"][2])
         out[tag] = a
     return out
 
 
-def finger_turns(tag, g, f, lag=0):
-    """Per finger joint rotations (x curls toward the palm) for grip g; outer fingers close a little later."""
+def two_hands(r):
+    """The left hand closed on the grip below the right: same blade line, backs of both hands the same way."""
+    fR = vnorm(r["f"])
+    bR = perp(vnorm(r["b"]), fR).normal()
+    d = (bR ^ fR).normal()
+    palm_r = V(*r["p"]) + fR * 5.2 - bR * 1.8
+    palm_l = palm_r - d * 9.5
+    fL = ((-d) ^ bR).normal()
+    wrist = palm_l - fL * 5.2 + bR * 1.8
+    return arm(tuple(wrist), tuple(fL), tuple(bR), (1.0, -1.0, -0.4), 1.0)
+
+
+def blend_arm(a, b, w):
+    return {k: interp(a[k], b[k], w) for k in a}
+
+
+def finger_turns(tag, gs):
+    """Per finger joint rotations (x curls toward the palm); gs holds each finger's grip, index to little finger,
+    then the thumb's: each was read a little later on the clip, so the fingers close one after another."""
     s = SIDES[tag]
     out = {}
+    g = gs[4]
     for k, (fname, *_rest) in enumerate(finger_layout(s)):
-        gk = min(1.0, max(0.0, g * (1.0 + 0.06 * k) - 0.02 * k))
+        gk = min(1.0, max(0.0, gs[k]))
         spread = (1.0 - g) * (k - 1.5) * 3.0 * s
         out[fname + tag + "1"] = euler_q(12 + 72 * gk, spread, 0)
         out[fname + tag + "2"] = euler_q(10 + 75 * gk, 0, 0)
@@ -730,15 +837,24 @@ for c in CLIPS:
         vq = euler_q(*st["V"]["r"])
         POS_KEYS["View"].append((T, V(*st["V"]["p"])))
         ROT_KEYS["View"].append((T, vq))
+        lag = lambda d: evaluate(c, f - d if c["loop"] else max(0.0, f - d))
+        hand_lag, finger_lag = lag(2.0), [lag(d) for d in (2.5, 3.2, 3.9, 4.6, 2.0)]
         for tag in SIDES:
-            a = st[tag]
-            # the hand drags: its target lags a frame behind the forearm in fast moves
+            a = dict(st[tag])
+            # follow-through: the hand turns a beat after the forearm moves, the fingers after the hand
+            a["f"], a["b"] = hand_lag[tag]["f"], hand_lag[tag]["b"]
+            gs = [x[tag]["g"] for x in finger_lag]
+            if tag == "L" and st["two"] > 0.001:
+                r = dict(st["R"]); r["f"], r["b"] = hand_lag["R"]["f"], hand_lag["R"]["b"]
+                held = two_hands(r)
+                a = blend_arm(a, held, smooth(st["two"]))
+                gs = [lerp(g, 1.0, smooth(st["two"])) for g in gs]
             q_s, q_e, q_h = solve_arm(tag, a["p"], a["f"], a["b"], a["pole"], vq)
             # locals: shoulder's parent is View (identity in view space), elbow under shoulder, hand under elbow
             ROT_KEYS["Shoulder" + tag].append((T, q_s * om.MQuaternion()))
             ROT_KEYS["Elbow" + tag].append((T, q_e * q_s.inverse()))
             ROT_KEYS["Hand" + tag].append((T, q_h * q_e.inverse()))
-            for jn, q in finger_turns(tag, a["g"], f).items():
+            for jn, q in finger_turns(tag, gs).items():
                 ROT_KEYS[jn].append((T, q))
         for prop, bone in (("loaf", "LoafBone"), ("slip", "SlipBone"), ("blade", "BladeBone")):
             SCALE_KEYS[bone].append((T, 1.0 if st[prop] else 0.001))
