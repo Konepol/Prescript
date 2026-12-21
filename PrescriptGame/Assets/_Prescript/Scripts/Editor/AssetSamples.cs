@@ -39,8 +39,8 @@ namespace Prescript.EditorTools
             BuildProselyte(new Vector3(0.9f, 0f, -1.5f), 192f);
             BuildPip(new Vector3(2.7f, 0f, -1.6f), 186f);
             BuildPipMaya(new Vector3(10.5f, 0f, -1.5f), 180f);
-            // The same Pip moved only by keyed Maya clips (stand, walk, run), with no springs on the cloak or hair.
-            AnimClips.Apply(MayaPip(null, "PipMayaAnim", new Vector3(12.7f, 0f, -1.5f), 180f).torso.parent.gameObject, "Pip");
+            // The same Pip in motion: keyed Maya clips for the body and hair, cloth for the cloak.
+            MayaPip(null, "PipMayaAnim", new Vector3(12.7f, 0f, -1.5f), 180f);
             BuildCeline(new Vector3(4.6f, 0f, -1.7f), 192f);
             MayaCeline(null, "CelineMaya", new Vector3(6.8f, 0f, -1.7f), 186f);
             BuildThumb("ThumbSoldier", new Vector3(-5.6f, 0f, -1.3f), 168f, false);
@@ -577,7 +577,7 @@ namespace Prescript.EditorTools
         /// Films a character's clips from a script of steps separated by ';': "walk:secs:speed", "turn:secs:degrees",
         /// "play:Name", "hold:Name:secs", "stand:secs", "base:Name:secs", "wait:secs". Frames go to film/{prefix}_###.jpg.
         /// </summary>
-        public static string MotionFilm(string person, string steps, string prefix = "new", float eye = 1.55f, float side = 4.2f, float camYaw = 0f)
+        public static string MotionFilm(string person, string steps, string prefix = "new", float eye = 1.55f, float side = 4.2f, float camYaw = 0f, int width = 480, int height = 360, int from = 0)
         {
             var who = GameObject.Find(person).transform;
             var motion = who.GetComponent<ClipMotion>();
@@ -589,6 +589,8 @@ namespace Prescript.EditorTools
             Quaternion homeRot = who.rotation;
             who.SetPositionAndRotation(new Vector3(-10f, 0f, -7f), Quaternion.Euler(0f, 90f, 0f));
             motion.Build();
+            var cloak = who.GetComponentInChildren<CloakSway>();
+            if (cloak) { motion.Tick(0f); cloak.Init(); }
             const float dt = 1f / 30f;
             float speed = 0f, yaw = 90f, yawVel = 0f, targetYaw = 90f;
             Vector3 camDir = Quaternion.Euler(0f, camYaw, 0f) * -who.right;
@@ -616,8 +618,9 @@ namespace Prescript.EditorTools
                     who.rotation = Quaternion.Euler(0f, yaw, 0f);
                     who.position += who.forward * speed * dt;
                     motion.Tick(dt);
+                    if (cloak) cloak.Tick(dt);
                     Vector3 at = who.position + Vector3.up * (eye * 0.55f);
-                    BakedShot(who, $"film/{prefix}_{f:000}", at + camDir * side + Vector3.up * 0.4f, at, 42f, 480, 360);
+                    if (f >= from) BakedShot(who, $"film/{prefix}_{f:000}", at + camDir * side + Vector3.up * 0.4f, at, 42f, width, height);
                 }
             }
             motion.enabled = false;

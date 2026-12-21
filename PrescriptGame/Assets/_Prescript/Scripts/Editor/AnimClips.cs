@@ -16,10 +16,14 @@ namespace Prescript.EditorTools
         const string AnimDir = "Assets/_Prescript/Models/Characters/Anim";
         const string ClipDir = "Assets/_Prescript/Animations";
 
+        /// <summary>Characters whose cloak is cloth (<see cref="CloakSway"/>): their clips don't key the cape bones.</summary>
+        static readonly HashSet<string> ClothCloaks = new HashSet<string> { "Pip", "Proselyte", "Celine" };
+
         [System.Serializable] class Clip { public string name; public int start, frames; public bool loop; public float speed; }
         [System.Serializable] class Spec { public int fps; public float walkSpeed, runSpeed; public Clip[] clips; }
 
-        class Imported { public System.DateTime stamp; public Spec spec; public Dictionary<string, AnimationClip> clips; }
+        class Imported { public System.DateTime stamp; public int version; public Spec spec; public Dictionary<string, AnimationClip> clips; }
+        const int Version = 2;          // bump when the copying rules change, so cached clips are written again
         static readonly Dictionary<string, Imported> cache = new Dictionary<string, Imported>();
 
         /// <summary>Imports the timeline and writes the clips; returns them by name. Cached until the Maya export changes.</summary>
@@ -28,7 +32,7 @@ namespace Prescript.EditorTools
             string fbx = $"{AnimDir}/{who}_Anim.fbx";
             string jsonPath = $"{AnimDir}/{who}_Anim.json";
             var stamp = File.GetLastWriteTimeUtc(fbx);
-            if (cache.TryGetValue(who, out var hit) && hit.stamp == stamp && hit.clips.Count > 0)
+            if (cache.TryGetValue(who, out var hit) && hit.stamp == stamp && hit.clips.Count > 0 && hit.version == Version)
             {
                 bool alive = true;
                 foreach (var c in hit.clips.Values) alive &= c;
@@ -60,7 +64,8 @@ namespace Prescript.EditorTools
                 {
                     bool turn = b.propertyName.StartsWith("m_LocalRotation");
                     bool move = b.propertyName.StartsWith("m_LocalPosition") && (b.path == "Torso" || b.path == "Torso/Head");
-                    if (turn || move) AnimationUtility.SetEditorCurve(clip, b, AnimationUtility.GetEditorCurve(src, b));
+                    bool cape = ClothCloaks.Contains(who) && b.path.Contains("/Cape_");
+                    if ((turn || move) && !cape) AnimationUtility.SetEditorCurve(clip, b, AnimationUtility.GetEditorCurve(src, b));
                 }
                 var settings = AnimationUtility.GetAnimationClipSettings(clip);
                 settings.loopTime = loops[src.name];
@@ -72,16 +77,11 @@ namespace Prescript.EditorTools
                 result[src.name] = clip;
             }
             AssetDatabase.SaveAssets();
-            var imported = new Imported { stamp = stamp, spec = spec, clips = result };
+            var imported = new Imported { stamp = stamp, version = Version, spec = spec, clips = result };
             cache[who] = imported;
             return imported;
         }
 
-        /// <summary>
-        /// Moves a character by its keyed clips instead of the code walk and the cloak and hair springs: removes the
-        /// springs, adds an Animator and the clip player with every clip the character has.
-        /// </summary>
-        public static ClipMotion Apply(GameObject root, string who)
         /// <summary>
         /// Adds the named clips (newly keyed in Maya) to a character that already moves by its clips, leaving the rest
         /// of its setup alone. Returns how many were added. Import the clips before opening a scene that uses them
@@ -117,6 +117,11 @@ namespace Prescript.EditorTools
             return added;
         }
 
+        /// <summary>
+        /// Moves a character by its keyed clips instead of the code walk and the cloak and hair springs: removes the
+        /// springs, adds an Animator and the clip player with every clip the character has.
+        /// </summary>
+        public static ClipMotion Apply(GameObject root, string who)
         {
             var imported = Import(who);
             foreach (var c in root.GetComponentsInChildren<CloakSway>(true)) Object.DestroyImmediate(c);

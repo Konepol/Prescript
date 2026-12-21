@@ -952,7 +952,11 @@ namespace Prescript.EditorTools
                     }
         }
 
-        static void MayaCape(GameObject go, Body b, float depth)
+        /// <summary>
+        /// Hangs a Maya cloak on the cloth simulation. A long cape is heavier and slower than the short capelet: it
+        /// springs back less, swings longer and the air flares it less.
+        /// </summary>
+        static CloakSway MayaCape(GameObject go, Body b, float depth, bool longCape, Vector2 slit)
         {
             var sway = go.AddComponent<CloakSway>();
             sway.body = b.torso;
@@ -960,7 +964,31 @@ namespace Prescript.EditorTools
             for (int i = 0; i < 16; i++) chains.Add(b.torso.Find($"Cape_{i:00}"));
             sway.chains = chains.ToArray();
             sway.depth = depth;
+            sway.slit = slit;
             sway.arms = new[] { b.armL, b.armR };
+            sway.armRadius = 0.05f;
+            sway.legRadius = 0.075f;
+            if (longCape)
+                (sway.stiffness, sway.damping, sway.drag, sway.flutter, sway.maxSwing, sway.maxBend, sway.maxReach, sway.maxSpeed) = (0.0018f, 0.018f, 0.03f, 0.9f, 45f, 30f, 0.5f, 3.5f);
+            else
+                (sway.stiffness, sway.damping, sway.drag, sway.flutter, sway.maxSwing, sway.maxBend, sway.maxReach, sway.maxSpeed) = (0.007f, 0.03f, 0.05f, 1.2f, 70f, 40f, 0.3f, 4f);
+            return sway;
+        }
+
+        /// <summary>
+        /// Gives a placed Maya person in an open scene the cloth cloak the builder would give them (Pip and the
+        /// Proselytes the short capelet, Celine the long cape), replacing any cloth already there. False if the
+        /// person has no cape bones.
+        /// </summary>
+        public static bool AddClothCape(GameObject go, string who)
+        {
+            var torso = go.transform.Find("Torso");
+            if (!torso || !torso.Find("Cape_00")) return false;
+            foreach (var old in go.GetComponents<CloakSway>()) Object.DestroyImmediate(old);
+            var b = new Body { torso = torso, armL = torso.Find("ArmL"), armR = torso.Find("ArmR") };
+            if (who == "Celine") MayaCape(go, b, 1.4f, true, new Vector2(-30f, 30f));
+            else MayaCape(go, b, 0.8f, false, new Vector2(-34f, -14f));
+            return true;
         }
 
         static void MayaCollider(GameObject go, float h)
@@ -989,6 +1017,7 @@ namespace Prescript.EditorTools
             wearer.hair = b.hair;
             MayaCollider(go, h);
             AnimClips.Apply(go, "Pip");
+            MayaCape(go, b, 0.8f, false, new Vector2(-34f, -14f));     // the cloak is cloth; the clips leave it alone
             wearer.Wear(true);
             return b;
         }
@@ -1008,6 +1037,7 @@ namespace Prescript.EditorTools
             SheathedSword(b, h);
             MayaCollider(go, h);
             AnimClips.Apply(go, "Proselyte");
+            MayaCape(go, b, 0.8f, false, new Vector2(-34f, -14f));     // the cloak is cloth; the clips leave it alone
             return b;
         }
 
@@ -1085,6 +1115,7 @@ namespace Prescript.EditorTools
             MayaCollider(go, h);
             b.face.SetMood(FaceMood.Neutral);
             AnimClips.Apply(go, "Celine");
+            MayaCape(go, b, 1.4f, true, new Vector2(-30f, 30f));     // the cloak is cloth; the clips leave it alone
             return b;
         }
 
