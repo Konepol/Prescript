@@ -78,6 +78,65 @@ namespace Prescript
             SetBlack(0f, outSeconds);
         }
 
+        RectTransform lidTop, lidBottom;
+
+        /// <summary>
+        /// The eyes close: dark lids come down from the top and up from the bottom, slowly, falter half open once,
+        /// then shut. Ends black (the black layer takes over, so <see cref="SetBlack"/> can open it again).
+        /// </summary>
+        public IEnumerator CloseEyes(float seconds = 3.2f)
+        {
+            if (!black) yield break;
+            if (!lidTop)
+            {
+                lidTop = Lid("LidTop", 1f);
+                lidBottom = Lid("LidBottom", 0f);
+            }
+            // Down most of the way, a heavy flutter back up, then closed.
+            float[] keyT = { 0f, 0.45f, 0.58f, 1f };
+            float[] keyV = { 0f, 0.72f, 0.55f, 1.02f };
+            for (float t = 0f; t < seconds; t += Time.deltaTime)
+            {
+                float u = t / seconds;
+                int i = 0;
+                while (i < keyT.Length - 2 && u > keyT[i + 1]) i++;
+                float k = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(keyT[i], keyT[i + 1], u));
+                SetLids(Mathf.Lerp(keyV[i], keyV[i + 1], k));
+                yield return null;
+            }
+            SetLids(1.02f);
+            blackAlpha = blackTarget = 1f;
+            Apply();
+            SetLids(0f);
+        }
+
+        RectTransform Lid(string name, float anchorY)
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            var rt = (RectTransform)go.transform;
+            rt.SetParent(black.transform.parent, false);
+            rt.SetSiblingIndex(black.transform.GetSiblingIndex());
+            rt.anchorMin = new Vector2(0f, anchorY);
+            rt.anchorMax = new Vector2(1f, anchorY);
+            rt.pivot = new Vector2(0.5f, anchorY);
+            rt.anchoredPosition = Vector2.zero;
+            var img = go.GetComponent<Image>();
+            img.color = Palette.Shadow;
+            img.raycastTarget = false;
+            go.SetActive(false);
+            return rt;
+        }
+
+        void SetLids(float closed)
+        {
+            float h = ((RectTransform)black.transform.parent).rect.height * 0.5f * closed;
+            foreach (var lid in new[] { lidTop, lidBottom })
+            {
+                lid.gameObject.SetActive(closed > 0.001f);
+                lid.sizeDelta = new Vector2(0f, h);
+            }
+        }
+
         void Update()
         {
             float dt = Time.deltaTime;

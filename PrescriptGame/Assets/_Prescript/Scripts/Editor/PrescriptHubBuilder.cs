@@ -2139,6 +2139,8 @@ namespace Prescript.EditorTools
             refs.celineSword.localPosition = new Vector3(0.3f, 1.0f, 0.32f);
             refs.celineSword.localRotation = Quaternion.Euler(-80f, 0f, 0f);
             refs.celineSword.gameObject.SetActive(false); // drawn only for the chase
+            SwordArmsInstaller.AddGrip(refs.celine.transform);
+            SwordArmsInstaller.AddGrip(refs.pip.transform);
             refs.celineSteps = refs.celine.gameObject.AddComponent<AudioSource>();
             refs.celineSteps.playOnAwake = false;
             refs.celineSteps.spatialBlend = 1f;
@@ -2319,6 +2321,7 @@ namespace Prescript.EditorTools
             Wire(arms, "rightArm", right);
             Wire(arms, "player", fpc);
             Wire(arms, "heldLoaf", held.gameObject);
+            SwordArmsInstaller.Install(camGo.transform, arms);
             return fpc;
         }
 

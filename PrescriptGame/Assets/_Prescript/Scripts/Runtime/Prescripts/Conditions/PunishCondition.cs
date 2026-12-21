@@ -5,7 +5,9 @@ namespace Prescript
 {
     /// <summary>
     /// "Punish the one who spoke after dark." (P5, One-sided: punish) and its replacements.
-    /// Strike (base): every step toward Hwan is a held press while he pleads; reach him and hold Attack.
+    /// Strike (base): every step toward Hwan is a held press while he pleads; reach him and raise the blade with the
+    /// gauge (<see cref="BladeDraw"/>), letting go at the top to strike. Lowered all the way, it is not done; left
+    /// standing twenty seconds, Celine steps in and does it while the eyes close.
     /// Find (Tier 1): he hides in the bakery; search the marked spots, then strike.
     /// Deliver (Tier 2): take him to the Proxy, who carries it out as shadows on a wall.
     /// The hit is never shown: white gauze, a muffled thud, his voice cut off mid-word, the warm light dying.
@@ -39,11 +41,14 @@ namespace Prescript
         public float blackSeconds = 1.6f;
 
         public float strikeRange = 1.9f;
-        public float raiseSeconds = 1f;
         public float perfectSeconds = 20f;
         public float pleadInterval = 3.4f;
         public DialogueLine[] pleading = new DialogueLine[0];
-        public string strikePrompt = "[Hold Mouse] Draw, release to strike";
+        public string dragPrompt = "[Hold Mouse] Drag up to raise the blade, let go at the top to strike";
+        [Tooltip("Left standing this long with the blade offered, the Proxy does it instead.")]
+        public float idleSeconds = 20f;
+        [Tooltip("Where the Proxy steps in beside you, from you toward him: sideways (m) and along (share of the way).")]
+        public float proxySide = 1.3f;
         public string searchPrompt = "[E] Search";
         [Tooltip("Found, he runs this far before the bakery's walls stop him.")]
         public float boltDistance = 3f;
@@ -52,10 +57,10 @@ namespace Prescript
         bool bolting;
         public string takePrompt = "[E] Take him";
 
-        readonly AttackHold hold = new AttackHold();
+        readonly BladeDraw draw = new BladeDraw();
         float elapsed, nextPlea, struckAt;
         int plea;
-        bool found, taken, done, inRange;
+        bool found, taken, done, inRange, abandoned;
         Interactable hiddenIn;
 
         public override bool Perfect => struckAt <= perfectSeconds;
@@ -65,7 +70,7 @@ namespace Prescript
             get
             {
                 if (done) return null;
-                if (mode != Mode.Deliver && found && inRange) return strikePrompt;
+                if (mode != Mode.Deliver && found && inRange && draw.Progress < 0.995f) return dragPrompt;
                 return null;
             }
         }
@@ -73,7 +78,9 @@ namespace Prescript
         public override void Begin(PrescriptContext ctx)
         {
             base.Begin(ctx);
-            hold.Reset();
+            draw.Reset();
+            draw.idleSeconds = idleSeconds;
+            abandoned = false;
             elapsed = 0f;
             struckAt = 999f;
             plea = 0;
@@ -191,19 +198,33 @@ namespace Prescript
                 target.Cower();
             }
             inRange = found && Vector3.Distance(Flat(target.transform.position), Flat(Ctx.PlayerPosition)) <= strikeRange;
-            float raise = hold.Update(Ctx, raiseSeconds, inRange ? dt : 0f);
-            if (!inRange) Ctx.Arms.BladeRaise = 0f;
-            if (inRange && hold.Struck)
+            draw.Update(Ctx, dt, inRange);
+            draw.Present(Ctx, inRange);
+            if (draw.Struck)
             {
                 struckAt = elapsed;
                 done = true;
                 return ConditionStatus.Success;
+            }
+            if (draw.Lowered)
+            {
+                FailReason = "The blade was lowered.";
+                done = true;
+                return ConditionStatus.Fail;
+            }
+            if (draw.Abandoned)
+            {
+                FailReason = "Stood still; the Proxy did it.";
+                abandoned = done = true;
+                return ConditionStatus.Fail;
             }
             return ConditionStatus.Running;
         }
 
         public override void End(bool success)
         {
+            draw.Close(Ctx);
+            if (!success && Ctx.Arms.Sword) Ctx.Arms.Sword.Lower();
             Ctx.Arms.BladeRaise = 0f;
             Ctx.Player.Style = FirstPersonController.MoveStyle.Free;
             foreach (var s in hidingSpots)
@@ -260,6 +281,36 @@ namespace Prescript
                     yield return new WaitForSeconds(0.7f);
                 }
                 yield return new WaitForSeconds(1.2f);
+                Ctx.Player.MoveLocked = false;
+                yield break;
+            }
+
+            if (abandoned && proxy)
+            {
+                // Celine steps in at your side, draws and winds up at him; the eyes close before it falls.
+                Vector3 me = Flat(Ctx.PlayerPosition), him = Flat(target.transform.position);
+                Vector3 along = (him - me).normalized;
+                Vector3 side = Vector3.Cross(Vector3.up, along);
+                Vector3 at = me + along * Vector3.Distance(me, him) * 0.35f + side * proxySide;
+                at.y = target.transform.position.y;
+                proxy.Show();
+                proxy.Place(at, Quaternion.LookRotation(him - at).eulerAngles.y);
+                yield return BladeDraw.TakenFromYou(Ctx, proxy, target.transform);
+                if (Ctx.Shell) Ctx.Shell.CutOff();
+                Sfx.Play(Sfx.Thud, 0.5f);
+                target.Hide();
+                if (aftermath)
+                {
+                    aftermath.transform.position = target.transform.position + Vector3.up * 0.02f;
+                    aftermath.SetActive(true);
+                }
+                if (warmLight) warmLight.enabled = false;
+                proxy.Sheathe();
+                proxy.Mood(proxy.restMood);
+                Ctx.Player.LookTarget = null;
+                yield return new WaitForSeconds(1.4f);
+                Ctx.Fx.SetBlack(0f, 2.2f);
+                yield return new WaitForSeconds(2f);
                 Ctx.Player.MoveLocked = false;
                 yield break;
             }

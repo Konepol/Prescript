@@ -16921,7 +16921,6 @@ MonoBehaviour:
   - {x: 12.9, y: 0, z: 22.6}
   blackSeconds: 1.6
   strikeRange: 1.9
-  raiseSeconds: 1
   perfectSeconds: 20
   pleadInterval: 3.4
   pleading:
@@ -16937,7 +16936,9 @@ MonoBehaviour:
   - speaker: Hwan
     text: Please, I have a daughter, she...
     seconds: 3
-  strikePrompt: '[Hold Mouse] Draw, release to strike'
+  dragPrompt: '[Hold Mouse] Drag up to raise the blade, let go at the top to strike'
+  idleSeconds: 20
+  proxySide: 1.3
   searchPrompt: '[E] Search'
   boltDistance: 3
   boltMin: {x: -3.6, y: 34.2}
@@ -24807,6 +24808,37 @@ Transform:
   - {fileID: 1213805732}
   m_Father: {fileID: 1667847072}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &271164130
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 271164131}
+  m_Layer: 0
+  m_Name: SwordGrip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &271164131
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 271164130}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.5, y: -0.5, z: 0.5, w: 0.5}
+  m_LocalPosition: {x: 0.000000461936, y: -0.076726735, z: 0.07161204}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1539750708}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &273212616
 GameObject:
   m_ObjectHideFlags: 0
@@ -27800,7 +27832,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Prescript.FinalChoiceCondition
   pip: {fileID: 1396351479}
-  raiseSeconds: 1.5
+  idleSeconds: 20
   talkInterval: 3.8
   talk:
   - speaker: Pip
@@ -27815,7 +27847,8 @@ MonoBehaviour:
   - speaker: Pip
     text: ...You're holding it very tight.
     seconds: 3
-  choicePrompt: '[Hold Mouse] Draw, release to strike        [Hold R] Tear the slip'
+  dragPrompt: '[Hold Mouse] Drag up to raise the blade, let go at the top to strike       
+    [Hold R] Tear the slip'
   graceForMirror: 5
   mirroredSlip: {fileID: 598916001}
   mirroredLine:
@@ -79747,6 +79780,270 @@ Transform:
   - {fileID: 1384623943}
   m_Father: {fileID: 66161384}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1046122032
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1738423352}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7930190040770908665, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7722607131620977298, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7722607131620977298, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7722607131620977298, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -7722607131620977298, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b7de8757a32d530499e98af9d6de1160, type: 2}
+    - target: {fileID: -6749487597488018225, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -4731029571240481571, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -4731029571240481571, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -4731029571240481571, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -4731029571240481571, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b7de8757a32d530499e98af9d6de1160, type: 2}
+    - target: {fileID: -4510149032413608018, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -4510149032413608018, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -4510149032413608018, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -4510149032413608018, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b7de8757a32d530499e98af9d6de1160, type: 2}
+    - target: {fileID: -3181513619457361599, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3181513619457361599, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -3181513619457361599, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -3181513619457361599, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b7de8757a32d530499e98af9d6de1160, type: 2}
+    - target: {fileID: -1885528011577043431, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -964712834118400948, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -964712834118400948, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -964712834118400948, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -964712834118400948, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b7de8757a32d530499e98af9d6de1160, type: 2}
+    - target: {fileID: -529931641423407934, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -529931641423407934, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -529931641423407934, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -529931641423407934, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b7de8757a32d530499e98af9d6de1160, type: 2}
+    - target: {fileID: -527119669999317172, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -527119669999317172, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -527119669999317172, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -527119669999317172, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b7de8757a32d530499e98af9d6de1160, type: 2}
+    - target: {fileID: -300850080836230756, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -300850080836230756, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -300850080836230756, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -300850080836230756, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b7de8757a32d530499e98af9d6de1160, type: 2}
+    - target: {fileID: 207665516572505680, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 207665516572505680, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 207665516572505680, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 207665516572505680, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b7de8757a32d530499e98af9d6de1160, type: 2}
+    - target: {fileID: 919132149155446097, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_Name
+      value: FPArms
+      objectReference: {fileID: 0}
+    - target: {fileID: 2850682414507248630, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345153286729736666, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_CastShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345153286729736666, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_ReceiveShadows
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345153286729736666, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_UpdateWhenOffscreen
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4345153286729736666, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b7de8757a32d530499e98af9d6de1160, type: 2}
+    - target: {fileID: 6034385004217049487, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6529698674699362094, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7116087649528237099, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8310587450923086294, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+--- !u!4 &1046122033 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+  m_PrefabInstance: {fileID: 1046122032}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1046122034 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -6826426788343595132, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+  m_PrefabInstance: {fileID: 1046122032}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1046122035 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+  m_PrefabInstance: {fileID: 1046122032}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1047576759
 GameObject:
   m_ObjectHideFlags: 0
@@ -80083,7 +80380,6 @@ MonoBehaviour:
   filePastTo: []
   blackSeconds: 1.6
   strikeRange: 1.9
-  raiseSeconds: 1
   perfectSeconds: 30
   pleadInterval: 3.4
   pleading:
@@ -80099,7 +80395,9 @@ MonoBehaviour:
   - speaker: Hwan
     text: Please, I have a daughter, she...
     seconds: 3
-  strikePrompt: '[Hold Mouse] Draw, release to strike'
+  dragPrompt: '[Hold Mouse] Drag up to raise the blade, let go at the top to strike'
+  idleSeconds: 20
+  proxySide: 1.3
   searchPrompt: '[E] Search'
   boltDistance: 3
   boltMin: {x: -3.6, y: 34.2}
@@ -80958,6 +81256,7 @@ Transform:
   m_Children:
   - {fileID: 984573343}
   - {fileID: 1263199562}
+  - {fileID: 1738423352}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1056087138
@@ -83599,7 +83898,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Prescript.FinalChoiceCondition
   pip: {fileID: 1396351479}
-  raiseSeconds: 1.5
+  idleSeconds: 20
   talkInterval: 3.8
   talk:
   - speaker: Pip
@@ -83611,7 +83910,8 @@ MonoBehaviour:
   - speaker: Pip
     text: Don't. Please don't.
     seconds: 2.4
-  choicePrompt: '[Hold Mouse] Draw, release to strike        [Hold R] Tear the slip'
+  dragPrompt: '[Hold Mouse] Drag up to raise the blade, let go at the top to strike       
+    [Hold R] Tear the slip'
   graceForMirror: 5
   mirroredSlip: {fileID: 598916001}
   mirroredLine:
@@ -88355,6 +88655,37 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1218553649}
   m_Mesh: {fileID: 4300000, guid: 7d45f664b33690349984aa32e38fe2ae, type: 2}
+--- !u!1 &1218902116
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1218902117}
+  m_Layer: 0
+  m_Name: SwordGrip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1218902117
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1218902116}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.49999994, y: -0.49999994, z: 0.50000006, w: 0.50000006}
+  m_LocalPosition: {x: -0.000000044703484, y: -0.070212185, z: 0.06553081}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2062079391}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1219265487
 GameObject:
   m_ObjectHideFlags: 0
@@ -90016,6 +90347,7 @@ MonoBehaviour:
   heldLoaf: {fileID: 2070969784}
   blade: {fileID: 1566525861}
   heldDog: {fileID: 1547382662}
+  sword: {fileID: 1738423353}
   fabric:
   - {fileID: 971061339}
   - {fileID: 399902755}
@@ -97739,6 +98071,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -2837919815553016221, guid: eeb570ad05ea6be4eb215a57eb14d54e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1738067392}
+    - targetCorrespondingSourceObject: {fileID: 1817582599834581352, guid: eeb570ad05ea6be4eb215a57eb14d54e, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1218902117}
     - targetCorrespondingSourceObject: {fileID: 7277129130217943482, guid: eeb570ad05ea6be4eb215a57eb14d54e, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1516723313}
@@ -97943,6 +98278,12 @@ MonoBehaviour:
     loop: 1
   - name: Vendor
     clip: {fileID: 7400000, guid: cda71671be157bb48be25c26abe9bda3, type: 2}
+    loop: 1
+  - name: WindUp
+    clip: {fileID: 7400000, guid: 1831ad4a518e493419f1b73f7e2903d2, type: 2}
+    loop: 0
+  - name: WindUpHold
+    clip: {fileID: 7400000, guid: ad1daba586c79bf4baedf7933180f393, type: 2}
     loop: 1
   walkSpeed: 1.2919
   runSpeed: 3.8058
@@ -115704,6 +116045,11 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.4, y: 2.1, z: 0.65}
   m_Center: {x: 0, y: 1.05, z: 0}
+--- !u!4 &1539750708 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1817582599834581352, guid: 9c3fbf9dd3428874fa27eb5779cf6247, type: 3}
+  m_PrefabInstance: {fileID: 2092153556}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1541179068
 GameObject:
   m_ObjectHideFlags: 0
@@ -121116,7 +121462,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Prescript.FinalChoiceCondition
   pip: {fileID: 1396351479}
-  raiseSeconds: 1.5
+  idleSeconds: 20
   talkInterval: 3.8
   talk:
   - speaker: Pip
@@ -121131,7 +121477,8 @@ MonoBehaviour:
   - speaker: Pip
     text: I'd never. I would never, to you.
     seconds: 3
-  choicePrompt: '[Hold Mouse] Draw, release to strike        [Hold R] Tear the slip'
+  dragPrompt: '[Hold Mouse] Drag up to raise the blade, let go at the top to strike       
+    [Hold R] Tear the slip'
   graceForMirror: 5
   mirroredSlip: {fileID: 598916001}
   mirroredLine:
@@ -127908,6 +128255,60 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 6, y: 13.99, z: 6}
   m_Center: {x: 0, y: 6.995, z: 0}
+--- !u!1 &1738423351
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1738423352}
+  - component: {fileID: 1738423353}
+  m_Layer: 0
+  m_Name: SwordArms
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1738423352
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1738423351}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1046122033}
+  m_Father: {fileID: 1056087137}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1738423353
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1738423351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a383cf3faba520b4db1c8251973daf23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Prescript.BladeArms
+  rig: {fileID: 1046122035}
+  view: {fileID: 1046122034}
+  draw: {fileID: 5295392480170021266, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+  raisedHold: {fileID: 5970547076685445538, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+  strike: {fileID: -5729363228569848670, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+  sheathe: {fileID: -7790370386434060807, guid: dc66c299db51a7c4997c9567c2eab0e2, type: 3}
+  guardFrame: 17
+  topFrame: 66
+  drawSeconds: 0.75
 --- !u!1 &1743601633
 GameObject:
   m_ObjectHideFlags: 0
@@ -148690,7 +149091,6 @@ MonoBehaviour:
   - {x: 12.9, y: 0, z: 22.6}
   blackSeconds: 1.6
   strikeRange: 1.9
-  raiseSeconds: 1
   perfectSeconds: 20
   pleadInterval: 3.4
   pleading:
@@ -148706,7 +149106,9 @@ MonoBehaviour:
   - speaker: Hwan
     text: Please, I have a daughter, she...
     seconds: 3
-  strikePrompt: '[Hold Mouse] Draw, release to strike'
+  dragPrompt: '[Hold Mouse] Drag up to raise the blade, let go at the top to strike'
+  idleSeconds: 20
+  proxySide: 1.3
   searchPrompt: '[E] Search'
   boltDistance: 3
   boltMin: {x: -3.6, y: 34.2}
@@ -155108,6 +155510,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2059461458}
   m_Mesh: {fileID: 4300000, guid: 9f4bbe6130d1e1f42bcd9fb7ee69a603, type: 2}
+--- !u!4 &2062079391 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1817582599834581352, guid: eeb570ad05ea6be4eb215a57eb14d54e, type: 3}
+  m_PrefabInstance: {fileID: 1396351471}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2066361211
 GameObject:
   m_ObjectHideFlags: 0
@@ -157059,6 +157466,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -2837919815553016221, guid: 9c3fbf9dd3428874fa27eb5779cf6247, type: 3}
       insertIndex: -1
       addedObject: {fileID: 284324491}
+    - targetCorrespondingSourceObject: {fileID: 1817582599834581352, guid: 9c3fbf9dd3428874fa27eb5779cf6247, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 271164131}
     - targetCorrespondingSourceObject: {fileID: 7277129130217943482, guid: 9c3fbf9dd3428874fa27eb5779cf6247, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1301789662}
@@ -157352,6 +157762,12 @@ MonoBehaviour:
     loop: 1
   - name: Vendor
     clip: {fileID: 7400000, guid: b49ad7829292b264a8ab86ba32bf143b, type: 2}
+    loop: 1
+  - name: WindUp
+    clip: {fileID: 7400000, guid: 3b2ef2f06d49b7e409a7a694e862b97f, type: 2}
+    loop: 0
+  - name: WindUpHold
+    clip: {fileID: 7400000, guid: 46825cb19c405974f8e62b8255fde1d2, type: 2}
     loop: 1
   walkSpeed: 1.3232
   runSpeed: 4.1685

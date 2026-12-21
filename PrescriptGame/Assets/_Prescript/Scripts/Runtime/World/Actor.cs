@@ -140,6 +140,61 @@ namespace Prescript
             nod = 1f;
             if (motion) motion.Play("Nod", 0.1f);
         }
+        /// <summary>
+        /// Draws the sword from the hip into both hands and winds up for a cut, slowly, and holds it there.
+        /// The blade sits on the "SwordGrip" mark in the right hand (placed in the editor; move it there to adjust).
+        /// </summary>
+        public void WindUp()
+        {
+            if (motion) motion.Hold("WindUp", 0.25f);
+            if (!sword) sword = FindDeep(transform, "SheathedSword");
+            if (!grip) grip = FindDeep(transform, "SwordGrip");
+            if (sword && grip && sword.parent != grip)
+            {
+                swordHome = sword.parent;
+                swordPos = sword.localPosition;
+                swordRot = sword.localRotation;
+                StartCoroutine(TakeSword());
+            }
+            ShowMood();
+        }
+
+        IEnumerator TakeSword()
+        {
+            // The hand reaches the hilt at the hip a third of a second in; the blade leaves the sheath with it.
+            yield return new WaitForSeconds(0.35f);
+            if (!sword || !grip) yield break;
+            sword.SetParent(grip, false);
+            sword.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            Sfx.Play(Sfx.Draw, 0.5f);
+        }
+
+        /// <summary>The sword back in its sheath, and standing.</summary>
+        public void Sheathe()
+        {
+            if (sword && swordHome && sword.parent != swordHome)
+            {
+                sword.SetParent(swordHome, false);
+                sword.SetLocalPositionAndRotation(swordPos, swordRot);
+            }
+            Stand();
+        }
+
+        Transform sword, grip, swordHome;
+        Vector3 swordPos;
+        Quaternion swordRot;
+
+        static Transform FindDeep(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            foreach (Transform c in t)
+            {
+                var f = FindDeep(c, name);
+                if (f) return f;
+            }
+            return null;
+        }
+
         public void Hide() => gameObject.SetActive(false);
         public void Show() => gameObject.SetActive(true);
 

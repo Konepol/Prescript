@@ -82,6 +82,41 @@ namespace Prescript.EditorTools
         /// springs, adds an Animator and the clip player with every clip the character has.
         /// </summary>
         public static ClipMotion Apply(GameObject root, string who)
+        /// <summary>
+        /// Adds the named clips (newly keyed in Maya) to a character that already moves by its clips, leaving the rest
+        /// of its setup alone. Returns how many were added. Import the clips before opening a scene that uses them
+        /// (<see cref="Prepare"/>): writing them again drops the open scene's references.
+        /// </summary>
+        /// <summary>Writes the character's clips from its Maya export, if it changed.</summary>
+        public static void Prepare(string who) => Import(who);
+
+        public static int AddClips(GameObject root, string who, params string[] names)
+        {
+            var motion = root.GetComponent<ClipMotion>();
+            if (!motion) return 0;
+            var imported = Import(who);
+            // Importing writes every clip of the character again: point the player at the fresh ones.
+            motion.idle = imported.clips["Idle"];
+            motion.walk = imported.clips["Walk"];
+            motion.run = imported.clips["Run"];
+            var list = new List<ClipMotion.Named>();
+            foreach (var c in motion.clips)
+                if (c != null && imported.clips.TryGetValue(c.name, out var fresh)) list.Add(new ClipMotion.Named { name = c.name, clip = fresh, loop = c.loop });
+            int added = 0;
+            foreach (var n in names)
+            {
+                if (!imported.clips.TryGetValue(n, out var clip)) continue;
+                list.RemoveAll(c => c != null && c.name == n);
+                bool loop = false;
+                foreach (var c in imported.spec.clips) if (c.name == n) loop = c.loop;
+                list.Add(new ClipMotion.Named { name = n, clip = clip, loop = loop });
+                added++;
+            }
+            motion.clips = list.ToArray();
+            EditorUtility.SetDirty(motion);
+            return added;
+        }
+
         {
             var imported = Import(who);
             foreach (var c in root.GetComponentsInChildren<CloakSway>(true)) Object.DestroyImmediate(c);

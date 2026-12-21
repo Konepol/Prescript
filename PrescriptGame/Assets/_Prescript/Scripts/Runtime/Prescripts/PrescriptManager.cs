@@ -185,6 +185,12 @@ namespace Prescript
                     yield return Ending(endings.Severed(EndingDirector.Cause.Hunted));
                     yield break;
                 }
+                if (step.isFinal && outcome != Outcome.Success && step.condition is FinalChoiceCondition fc && fc.TakenByPip)
+                {
+                    // Pip carried out their own slip; the eyes have closed. No chase: the night is over.
+                    run.EndRun("SEVERED", "");
+                    yield break;
+                }
                 if (step.isFinal)
                 {
                     yield return Ending(outcome == Outcome.Success

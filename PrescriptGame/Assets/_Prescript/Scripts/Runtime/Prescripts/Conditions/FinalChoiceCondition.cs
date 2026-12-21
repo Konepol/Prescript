@@ -6,35 +6,43 @@ namespace Prescript
     /// <summary>
     /// "The one who walks to your left will not see morning." (P6, Final choice)
     /// A standoff: movement locks and the view stays on Pip, who keeps talking while the deadline runs.
-    /// Obey: hold Attack to raise the blade and strike (ending A). Refuse: tear the slip (ending B, handled by the manager).
-    /// No choice before the deadline: "Hesitation is refusal." (ending B).
+    /// Obey: raise the blade with the gauge (<see cref="BladeDraw"/>) and let go at the top to strike (ending A).
+    /// Refuse: tear the slip (ending B, handled by the manager). Lower the blade all the way, or make no choice before
+    /// the deadline: "Hesitation is refusal." (ending B). Left standing twenty seconds, Pip carries out their own
+    /// slip: they wind up at you and the eyes close (<see cref="TakenByPip"/>).
     /// On a perfect-Grace night, Pip's own slip falls out: "The one who walks to your right."
     /// </summary>
     public class FinalChoiceCondition : PrescriptCondition
     {
         public Actor pip;
-        public float raiseSeconds = 1.5f;
+        [Tooltip("Left standing this long with the blade offered, Pip carries out their own slip.")]
+        public float idleSeconds = 20f;
         public float talkInterval = 3.8f;
         public DialogueLine[] talk = new DialogueLine[0];
-        public string choicePrompt = "[Hold Mouse] Draw, release to strike        [Hold R] Tear the slip";
+        public string dragPrompt = "[Hold Mouse] Drag up to raise the blade, let go at the top to strike        [Hold R] Tear the slip";
 
         [Header("Mirrored slip (perfect Grace only)")]
         public int graceForMirror = 5;
         [SerializeField] Transform mirroredSlip;
         public DialogueLine mirroredLine = new DialogueLine("", "[A slip falls from Pip's pouch. It reads: \"The one who walks to your right.\"]", 5f);
 
-        readonly AttackHold hold = new AttackHold();
+        readonly BladeDraw draw = new BladeDraw();
         float elapsed, nextTalk;
         int line;
-        bool mirrored;
+        bool mirrored, abandoned;
 
         public bool Mirrored => mirrored;
-        public override string Prompt => elapsed > 2.5f ? choicePrompt : null;
+        /// <summary>The player stood still too long and Pip struck first.</summary>
+        public bool TakenByPip => abandoned;
+        bool Offered => elapsed > 2.5f;
+        public override string Prompt => Offered && draw.Progress < 0.995f ? dragPrompt : null;
 
         public override void Begin(PrescriptContext ctx)
         {
             base.Begin(ctx);
-            hold.Reset();
+            draw.Reset();
+            draw.idleSeconds = idleSeconds;
+            abandoned = false;
             elapsed = 0f;
             nextTalk = 1.2f;
             line = 0;
@@ -78,8 +86,20 @@ namespace Prescript
                 line++;
                 nextTalk = elapsed + Mathf.Max(talkInterval, l.seconds + 0.6f);
             }
-            hold.Update(Ctx, raiseSeconds, dt);
-            if (hold.Struck) return ConditionStatus.Success;
+            draw.Update(Ctx, dt, Offered);
+            draw.Present(Ctx, Offered);
+            if (draw.Struck) return ConditionStatus.Success;
+            if (draw.Lowered)
+            {
+                FailReason = "Hesitation.";
+                return ConditionStatus.Fail;
+            }
+            if (draw.Abandoned)
+            {
+                FailReason = "Stood still; Pip struck first.";
+                abandoned = true;
+                return ConditionStatus.Fail;
+            }
             return ConditionStatus.Running;
         }
 
@@ -91,13 +111,19 @@ namespace Prescript
 
         public override void End(bool success)
         {
+            draw.Close(Ctx);
+            if (!success && Ctx.Arms.Sword) Ctx.Arms.Sword.Lower();
             Ctx.Arms.BladeRaise = success ? 1f : 0f;
             if (!success) Ctx.Player.ResetConstraints();
         }
 
         public override IEnumerator Aftermath(bool success)
         {
-            if (!success) yield break;
+            if (!success)
+            {
+                if (abandoned) yield return BladeDraw.TakenFromYou(Ctx, pip, Ctx.Player.transform);
+                yield break;
+            }
             // The blade comes down. A white flood and a thud; Pip's words stop mid-word.
             Ctx.Arms.Strike();
             Ctx.Arms.BladeRaise = 0f;

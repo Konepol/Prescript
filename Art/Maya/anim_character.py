@@ -991,6 +991,44 @@ def clip_vendor():
     return keyed(n, keys, extra), {"loop": True}
 
 
+def windup_pose():
+    """Both hands on the hilt over the head, the elbows out, the blade laid back over the shoulders: a cut held."""
+    return {
+        "py": -2.5, "pz": -1.5, "prx": -2.0, "Rfz": -0.18 * LEG, "Lfz": 0.06 * LEG,
+        "crx": -6.0, "cry": 6.0, "hrx": 4.0, "hry": -4.0,
+        "Lax": -162.0, "Laz": 14.0, "Le": -74.0, "Lhx": 40.0,
+        "Rax": -168.0, "Raz": -14.0, "Re": -70.0, "Rhx": 40.0,
+    }
+
+
+def clip_windup():
+    # Slow: the right hand goes to the hilt at the hip and draws, both hands come together before the chest, then
+    # rise over the head and lay the blade back, the body settling into the stance a little lower at the end.
+    n = 90
+    k = windup_pose()
+    keys = {}
+    for ch, v in k.items():
+        keys[ch] = [(0, 0), (30, v * 0.35), (62, v * 1.04), (78, v * 0.99), (90, v)]
+    keys["Rax"] = [(0, 0), (10, 18.0), (22, -30.0), (40, -70.0), (64, k["Rax"] - 6.0), (80, k["Rax"] + 1.0), (90, k["Rax"])]
+    keys["Raz"] = [(0, 0), (10, -22.0), (22, 6.0), (90, k["Raz"])]
+    keys["Re"] = [(0, 0), (10, -40.0), (24, -60.0), (40, -50.0), (90, k["Re"])]
+    keys["Lax"] = [(0, 0), (20, -6.0), (34, -60.0), (64, k["Lax"] - 6.0), (80, k["Lax"] + 1.0), (90, k["Lax"])]
+    return keyed(n, keys), {}
+
+
+def clip_windup_hold():
+    # Held, ready to fall: slow breath, the blade's weight shifting a little in the hands.
+    n = 90
+
+    def extra(f, p):
+        b = wave(f, n, 2)
+        p["crx"] += 0.8 * b
+        p["py"] += 0.4 * b
+        p["Rax"] += 1.2 * wave(f, n, 1, 0.2)
+        p["Lax"] += 1.2 * wave(f, n, 1, 0.25)
+    return held(windup_pose(), n, extra), {"loop": True}
+
+
 # ---------------------------------------------------------------- build the timeline
 walk_frames, walk_speed = locomotion(C["walk"], False)
 run_frames, run_speed = locomotion(C["run"], True)
@@ -1003,7 +1041,7 @@ for name, fn in (("Stop", clip_stop), ("Bow", clip_bow), ("Receive", clip_receiv
                  ("Kneel", clip_kneel), ("KneelHold", clip_kneel_hold), ("Cower", clip_cower), ("CowerHold", clip_cower_hold),
                  ("Fall", clip_fall), ("FallHold", clip_fallen_hold), ("Lunge", clip_lunge), ("Laugh", clip_laugh),
                  ("Nod", clip_nod), ("Talk", clip_talk), ("Listen", clip_listen), ("Smoke", clip_smoke), ("Sit", clip_sit),
-                 ("Sweep", clip_sweep), ("Vendor", clip_vendor)):
+                 ("Sweep", clip_sweep), ("Vendor", clip_vendor), ("WindUp", clip_windup), ("WindUpHold", clip_windup_hold)):
     frames, opts = fn()
     CLIPS.append((name, frames, opts))
 

@@ -22,6 +22,8 @@ namespace Prescript.EditorTools
 
         public static string Start(string scenario)
         {
+            filmStrikes = scenario.EndsWith("+film");
+            scenario = scenario.Replace("+film", "");
             var s = InputSystem.settings;
             s.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             s.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
@@ -34,6 +36,7 @@ namespace Prescript.EditorTools
             IEnumerator body = scenario switch
             {
                 "Clean" => Clean(),
+                "StandStill" => StandStill(),
                 "Hunted" => Hunted(),
                 "TierOne" => TierOne(),
                 "TierTwo" => TierTwo(),
@@ -81,6 +84,22 @@ namespace Prescript.EditorTools
             yield return CheckLostGuide();
             yield return P5Strike();
             yield return P6(obey: true);
+            yield return WaitEnded(80f);
+            Shot("end_card");
+        }
+
+        /// <summary>
+        /// A clean night that freezes at both strikes: at P5 Celine steps in and does it while the eyes close; at P6
+        /// Pip carries out their own slip. Expected ending SEVERED, with no chase.
+        /// </summary>
+        static IEnumerator StandStill()
+        {
+            yield return P1(7);
+            yield return P2Give(loophole: false);
+            yield return P3Pet(loophole: false);
+            yield return P4Walk(false);
+            yield return P5Strike(standStill: true);
+            yield return P6(obey: true, standStill: true);
             yield return WaitEnded(80f);
             Shot("end_card");
         }
@@ -432,7 +451,7 @@ namespace Prescript.EditorTools
             yield return WaitResolved("P4-T2");
         }
 
-        static IEnumerator P5Strike()
+        static IEnumerator P5Strike(bool standStill = false)
         {
             yield return WaitPhase(PrescriptManager.Phase.Approach, 40f);
             player.Teleport(new Vector3(12.5f, 0.05f, 40f), 270f);
@@ -450,13 +469,24 @@ namespace Prescript.EditorTools
             Keys();
             Log($"P5 heavy approach took {t:0.0}s");
             Shot("p5_close");
+            if (standStill)
+            {
+                yield return new WaitForSeconds(21f);
+                Shot("p5_celine_turn");
+                yield return new WaitForSeconds(3.2f);
+                Shot("p5_celine_windup");
+                yield return new WaitForSeconds(2.4f);
+                Shot("p5_eyes_closing");
+                yield return WaitResolved("P5");
+                yield return new WaitForSeconds(5f);
+                Shot("p5_after_celine");
+                yield break;
+            }
             // A player whose strike doesn't land simply strikes again.
             for (int attempt = 0; attempt < 3 && mgr.CurrentPhase == PrescriptManager.Phase.Active; attempt++)
             {
                 if (attempt > 0) Log($"P5 strike retry {attempt}");
-                MouseDown(true);
-                yield return new WaitForSeconds(1.3f);
-                MouseDown(false);
+                yield return DragStrike("P5");
                 yield return new WaitForSeconds(0.45f);
                 if (attempt == 0) Shot("p5_gauze");
                 yield return new WaitForSeconds(1.2f);
@@ -490,13 +520,11 @@ namespace Prescript.EditorTools
             yield return WaitUntil(() => !slip.IsReading, 8f);
             yield return WalkTo(hwan.position, 1.5f, 10f, null);
             Shot("p5t1_found");
-            MouseDown(true);
-            yield return new WaitForSeconds(1.3f);
-            MouseDown(false);
+            yield return DragStrike("P5-T1");
             yield return WaitResolved("P5-T1");
         }
 
-        static IEnumerator P6(bool obey)
+        static IEnumerator P6(bool obey, bool standStill = false)
         {
             yield return WaitPhase(PrescriptManager.Phase.Approach, 60f);
             yield return new WaitForSeconds(1.5f);
@@ -508,11 +536,19 @@ namespace Prescript.EditorTools
             if (!mgr.Current) yield break;
             var final = (FinalChoiceCondition)mgr.Current.condition;
             Log("P6 mirrored slip=" + final.Mirrored);
+            if (standStill)
+            {
+                yield return new WaitForSeconds(15f);
+                Shot("p6_pip_turn");
+                yield return new WaitForSeconds(3.6f);
+                Shot("p6_pip_windup");
+                yield return new WaitForSeconds(2.4f);
+                Shot("p6_eyes_closing");
+                yield break;
+            }
             if (obey)
             {
-                MouseDown(true);
-                yield return new WaitForSeconds(1.8f);
-                MouseDown(false);
+                yield return DragStrike("P6");
                 yield return new WaitForSeconds(9f);
                 Shot("endingA_witness");
                 yield return new WaitForSeconds(9f);
@@ -669,6 +705,58 @@ namespace Prescript.EditorTools
             var state = new MouseState();
             if (down) state = state.WithButton(MouseButton.Left);
             InputSystem.QueueStateEvent(Mouse.current, state);
+        }
+
+        /// <summary>
+        /// Raises the blade on the gauge: holds the button and pushes the mouse up every frame until the gauge's
+        /// knob tops out (or the time runs out), then lets go to strike. Logs how long the raise took.
+        /// </summary>
+        static IEnumerator DragStrike(string id, float maxSeconds = 14f)
+        {
+            float t = 0f, nextShot = 0f;
+            int n = 0;
+            string tag = id.ToLower().Replace("-", "");
+            while (t < maxSeconds && mgr.CurrentPhase == PrescriptManager.Phase.Active)
+            {
+                var state = new MouseState { delta = new Vector2(0f, 40f) }.WithButton(MouseButton.Left);
+                InputSystem.QueueStateEvent(Mouse.current, state);
+                t += Time.deltaTime;
+                if (filmStrikes && t >= nextShot)
+                {
+                    Shot($"{tag}_film_{n++:00}");
+                    nextShot += 0.5f;
+                }
+                if (GaugeAtTop()) break;
+                yield return null;
+            }
+            Log($"{id} raise took {t:0.0}s, top={GaugeAtTop()}");
+            // The arms trail the knob a little: give them a moment to reach the hold.
+            if (filmStrikes)
+                for (int i = 0; i < 3; i++)
+                {
+                    InputSystem.QueueStateEvent(Mouse.current, new MouseState().WithButton(MouseButton.Left));
+                    yield return new WaitForSeconds(0.4f);
+                    Shot($"{tag}_film_{n++:00}");
+                }
+            Shot(tag + "_raised");
+            MouseDown(false);
+            yield return null;
+            if (filmStrikes)
+                foreach (float wait in new[] { 0.05f, 0.08f, 0.1f, 0.25f, 0.5f })
+                {
+                    yield return new WaitForSeconds(wait);
+                    Shot($"{tag}_film_{n++:00}");
+                }
+        }
+
+        /// <summary>Shots through each raise and strike, for a flipbook.</summary>
+        public static bool filmStrikes;
+
+        static bool GaugeAtTop()
+        {
+            var c = mgr.Current ? mgr.Current.condition : null;
+            var f = c ? c.GetType().GetField("draw", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance) : null;
+            return f != null && ((BladeDraw)f.GetValue(c)).AtTop;
         }
 
         static float Yaw(Vector3 from, Vector3 to)

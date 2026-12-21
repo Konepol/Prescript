@@ -15,6 +15,8 @@ namespace Prescript
         [SerializeField] GameObject heldLoaf;
         [SerializeField] GameObject blade;
         [SerializeField] GameObject heldDog;
+        [Tooltip("The Maya arms that draw, raise and swing the sword (P5, P6). The procedural arm hides while they show.")]
+        [SerializeField] BladeArms sword;
         [Tooltip("Strips of cloak fabric on the sleeve, one per perfect Prescript.")]
         [SerializeField] GameObject[] fabric = new GameObject[0];
 
@@ -78,9 +80,17 @@ namespace Prescript
             if (trim) trim.localScale = new Vector3(trim.localScale.x, trim.localScale.y, 0.022f * k);
         }
 
+        /// <summary>The Maya sword arms, if this player has them.</summary>
+        public BladeArms Sword => sword;
+
         /// <summary>The blade comes down. What it lands on is never shown.</summary>
         public void Strike()
         {
+            if (sword)
+            {
+                sword.Strike();
+                return;
+            }
             strikeT = 0f;
             Sfx.Play(Sfx.Whoosh, 0.6f);
         }
@@ -127,6 +137,11 @@ namespace Prescript
         void UpdateSheath()
         {
             if (!blade) return;
+            if (sword)
+            {
+                blade.SetActive(false);
+                return;
+            }
             bool want = BladeOut && (BladeRaise > 0.01f || strikeT < 1f);
             float before = drawn;
             drawn = Mathf.MoveTowards(drawn, want ? 1f : 0f, Time.deltaTime / (want ? 0.22f : 0.35f));
@@ -199,6 +214,7 @@ namespace Prescript
                 heldDog.transform.localRotation = heldDogRot * Quaternion.Euler(Mathf.Sin(Time.time * 19f) * 14f * w, 0f, Mathf.Sin(Time.time * 27f) * 10f * w);
             }
 
+            if (sword) rightArm.gameObject.SetActive(!sword.Shown);
             float speed = player.NormalizedSpeed;
             float walk = Mathf.Sin(Time.time * Mathf.PI * 2f * 1.7f) * 0.012f * speed;
             float idle = Mathf.Sin(Time.time * Mathf.PI * 2f * 0.22f) * 0.004f;
