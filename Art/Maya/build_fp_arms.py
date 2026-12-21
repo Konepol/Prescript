@@ -535,7 +535,7 @@ def sword(p, blade, back, pole):
 # is the hand tipping within that plane (toward the little finger, as a sword hand does to point the blade
 # forward), the elbow placed to keep it small.
 CUT_ROLL = 12.0
-THETA_UP, THETA_FINAL = 100.0, -2.0       # the wind-up (blade up, tip a little back) and the final stance (blade forward at the floor ahead)
+THETA_UP, THETA_FINAL = 160.0, -2.0       # the wind-up (the blade over the head, pointing back) and the final stance (blade forward at the floor ahead)
 ULNAR_MAX, RADIAL_MAX, ULNAR_PREF = 45.0, 12.0, 8.0
 
 
@@ -570,15 +570,22 @@ def wield(p_want, theta, roll=CUT_ROLL):
     E = P - fore * FORE
     E = S + (E - S).normal() * UPPER                      # if the arm cannot reach, the hand moves, not the wrist
     P = E + fore * FORE
-    pole = perp(E - S, (P - S).normal())
-    return arm(tuple(P), tuple(f), tuple(b), tuple(pole.normal()), 1.0)
+    pole = perp(E - S, (P - S).normal()).normal()
+    # Cocked back over the head the forearm cannot stay in the plane (the elbow would come up before the eyes): the
+    # hands go up over the head and the elbows out to the sides, as arms raised overhead do, the wrists bent back.
+    # All of it happens above the view.
+    w = smooth(min(1.0, max(0.0, (theta - 110.0) / 30.0)))
+    if w > 0.0:
+        P = V(*(lerp(P[i], p_want[i], w) for i in range(3)))
+        pole = (pole * (1.0 - w) + V(-1.0, -0.2, 0.1).normal() * w).normal()
+    return arm(tuple(P), tuple(f), tuple(b), tuple(pole), 1.0)
 
 
 def blade_path(theta):
     """Where the fist goes for each blade angle: low by the right hip below the view, at the bottom of the view with
     the blade forward-down at the floor, before the chest with it level, above the brow with it up."""
     pts = [(-40.0, (-17.0, -50.0, 30.0)), (-12.0, (-12.0, -38.0, 42.0)), (10.0, (-12.0, -26.0, 46.0)),
-           (40.0, (-11.0, -12.0, 45.0)), (75.0, (-10.0, 4.0, 41.0)), (100.0, (-10.0, 12.0, 32.0)), (115.0, (-10.0, 15.0, 27.0))]
+           (40.0, (-11.0, -12.0, 45.0)), (75.0, (-10.0, 4.0, 41.0)), (100.0, (-11.0, 14.0, 27.0)), (130.0, (-7.0, 21.0, 13.0)), (175.0, (-2.0, 24.0, 2.0))]
     if theta <= pts[0][0]:
         return pts[0][1]
     for (t0, p0), (t1, p1) in zip(pts, pts[1:]):
@@ -770,9 +777,9 @@ def sweep(f0, f1, th0, th1, ease, extra=None, step=1):
 
 
 join = lambda f0, f1: (lambda f: dict(two=smooth(min(1.0, max(0.0, (f - f0) / float(f1 - f0))))))
-clip("Draw", 44, [K(0), K(7, R=shifted(HIP_R, g=0.3)), K(10, R=HIP_R, blade=1), K(17, R=LOWERED, blade=1)]
-     + sweep(17, 38, -40.0, THETA_UP + 6.0, lambda t: 1 - (1 - smooth(t)) ** 1.4, join(26, 36), 2)
-     + [K(41, R=at(THETA_UP + 2.0), blade=1, two=1.0), K(44, R=RAISED, blade=1, two=1.0)], events={"Drawn": 10}, tempo=1.0)
+clip("Draw", 66, [K(0), K(7, R=shifted(HIP_R, g=0.3)), K(10, R=HIP_R, blade=1), K(17, R=LOWERED, blade=1)]
+     + sweep(17, 58, -40.0, THETA_UP + 4.0, smooth, join(30, 48), 2)
+     + [K(62, R=at(THETA_UP + 1.5), blade=1, two=1.0), K(66, R=RAISED, blade=1, two=1.0)], events={"Drawn": 10}, tempo=1.0)
 clip("Ready", 60, [K(0, R=READY, blade=1, two=1.0), K(60, R=READY, blade=1, two=1.0)], loop=True, breath=0.35)
 clip("Raise", 30, [K(0, R=READY, blade=1, two=1.0)] + sweep(0, 26, 30.0, THETA_UP + 4.0, smooth, lambda f: dict(two=1.0), 2)
      + [K(30, R=RAISED, blade=1, two=1.0)], tempo=1.0)
@@ -784,9 +791,9 @@ def strike_keys():
     bottom; it carries a little past and settles into the final stance. Under half a second from the hold to the
     stance; the eyes dip after the blade."""
     keys = [K(0, R=RAISED, blade=1, two=1.0)]
-    swing = 9
+    swing = 6
     for i in range(1, swing + 1):
-        u = (i / float(swing)) ** 1.8
+        u = (i / float(swing)) ** 1.6
         th = THETA_UP + (THETA_FINAL - 5.0 - THETA_UP) * u
         keys.append(K(i, "lin", R=at(th), blade=1, two=1.0, V=dict(p=(0, -2.0 * u, 4.0 * u), r=(12.0 * u, 0, 0))))
     keys.append(K(swing + 2, R=at(THETA_FINAL - 6.0), blade=1, two=1.0, V=dict(p=(0, -2.2, 4.2), r=(13.5, 0, 0))))
@@ -932,10 +939,13 @@ def two_hands(r, pole=None):
         xL = ((fL * math.sin(a) - d) * (1.0 / math.cos(a))).normal()   # the left hand's local X points to the pommel
         bL = (fL ^ xL).normal()
         wrist = palm_l - fL * 5.2 + bL * 1.8
-        E = wrist - fL * FORE
-        err = abs((E - SL).length() - UPPER) + 40.0 * max(0.0, -(E - SL).normal().x)   # an elbow out to the left
-        if best is None or err < best[0]:
-            best = (err, fL, bL, wrist, E)
+        for dk in range(-12, 46, 3):                                     # the hand may tip within its grip plane, as the right
+            dl = math.radians(dk)
+            fore = (fL * math.cos(dl) - xL * math.sin(dl)).normal()
+            E = wrist - fore * FORE
+            err = abs((E - SL).length() - UPPER) + 40.0 * max(0.0, -(E - SL).normal().x) + 0.03 * abs(dk - 8)
+            if best is None or err < best[0]:
+                best = (err, fL, bL, wrist, E)
     _, fL, bL, wrist, E = best
     pole_l = tuple(perp(E - SL, (wrist - SL).normal()).normal())
     return arm(tuple(wrist), tuple(fL), tuple(bL), pole_l, 1.0)

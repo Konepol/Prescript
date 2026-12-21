@@ -645,7 +645,7 @@ ModelImporter:
       takeName: Take 001
       internalID: 5295392480170021266
       firstFrame: 1192
-      lastFrame: 1236
+      lastFrame: 1258
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -673,8 +673,8 @@ ModelImporter:
       name: Ready
       takeName: Take 001
       internalID: 7816922862777709331
-      firstFrame: 1241
-      lastFrame: 1301
+      firstFrame: 1263
+      lastFrame: 1323
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -702,8 +702,8 @@ ModelImporter:
       name: Raise
       takeName: Take 001
       internalID: 2031056115031433330
-      firstFrame: 1306
-      lastFrame: 1336
+      firstFrame: 1328
+      lastFrame: 1358
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -731,8 +731,8 @@ ModelImporter:
       name: RaisedHold
       takeName: Take 001
       internalID: 5970547076685445538
-      firstFrame: 1341
-      lastFrame: 1401
+      firstFrame: 1363
+      lastFrame: 1423
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -760,8 +760,8 @@ ModelImporter:
       name: Strike
       takeName: Take 001
       internalID: -5729363228569848670
-      firstFrame: 1406
-      lastFrame: 1446
+      firstFrame: 1428
+      lastFrame: 1468
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -789,8 +789,8 @@ ModelImporter:
       name: Sheathe
       takeName: Take 001
       internalID: -7790370386434060807
-      firstFrame: 1451
-      lastFrame: 1485
+      firstFrame: 1473
+      lastFrame: 1507
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -818,8 +818,8 @@ ModelImporter:
       name: SheatheReady
       takeName: Take 001
       internalID: 5517900877972077738
-      firstFrame: 1490
-      lastFrame: 1530
+      firstFrame: 1512
+      lastFrame: 1552
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

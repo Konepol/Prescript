@@ -218,7 +218,7 @@
   {
    "name": "Draw",
    "start": 1192,
-   "frames": 44,
+   "frames": 66,
    "loop": false,
    "speed": 0.0,
    "events": [
@@ -230,7 +230,7 @@
   },
   {
    "name": "Ready",
-   "start": 1241,
+   "start": 1263,
    "frames": 60,
    "loop": true,
    "speed": 0.0,
@@ -238,7 +238,7 @@
   },
   {
    "name": "Raise",
-   "start": 1306,
+   "start": 1328,
    "frames": 30,
    "loop": false,
    "speed": 0.0,
@@ -246,7 +246,7 @@
   },
   {
    "name": "RaisedHold",
-   "start": 1341,
+   "start": 1363,
    "frames": 60,
    "loop": true,
    "speed": 0.0,
@@ -254,7 +254,7 @@
   },
   {
    "name": "Strike",
-   "start": 1406,
+   "start": 1428,
    "frames": 40,
    "loop": false,
    "speed": 0.0,
@@ -267,7 +267,7 @@
   },
   {
    "name": "Sheathe",
-   "start": 1451,
+   "start": 1473,
    "frames": 34,
    "loop": false,
    "speed": 0.0,
@@ -275,7 +275,7 @@
   },
   {
    "name": "SheatheReady",
-   "start": 1490,
+   "start": 1512,
    "frames": 40,
    "loop": false,
    "speed": 0.0,
