@@ -109,13 +109,13 @@ namespace Prescript
         }
 
         /// <summary>Plays an action once (or keeps looping it, if it loops), then returns to moving and standing.</summary>
-        public bool Play(string clipName, float fade = 0.15f) => Start(clipName, fade, null);
+        public bool Play(string clipName, float fade = 0.15f) => StartAction(clipName, fade, null);
 
         /// <summary>
         /// Plays an action and stays in it: its "Hold" loop after it if there is one (Kneel, then KneelHold), or its
         /// last frame. <see cref="Stand"/> lets go.
         /// </summary>
-        public bool Hold(string clipName, float fade = 0.15f) => Start(clipName, fade, Has(clipName + "Hold") ? clipName + "Hold" : clipName);
+        public bool Hold(string clipName, float fade = 0.15f) => StartAction(clipName, fade, Has(clipName + "Hold") ? clipName + "Hold" : clipName);
 
         /// <summary>Back from any action to moving and standing.</summary>
         public void Stand(float fade = 0.35f)
@@ -126,7 +126,7 @@ namespace Prescript
             actFade = fade;
         }
 
-        bool Start(string clipName, float fade, string next)
+        bool StartAction(string clipName, float fade, string next)
         {
             var c = Find(clipName);
             if (c == null || !graph.IsValid()) return false;
@@ -261,7 +261,7 @@ namespace Prescript
             if (!releasing && !c.loop && actTime[act] >= len)
             {
                 if (then == c.name) actTime[act] = len;                    // held on its last frame
-                else if (then != null) Start(then, 0.12f, then);           // into its hold loop
+                else if (then != null) StartAction(then, 0.12f, then);           // into its hold loop
                 else releasing = true;
                 c = actClip[act];
             }
