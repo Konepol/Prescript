@@ -11,6 +11,7 @@ middle, the door on its hinge, the curtain on its rod, the mailbox at the foot o
 
 The sign's words are not painted: the game sets them on the cream board, so they can be translated.
 """
+import math
 import os
 import random
 
@@ -241,8 +242,16 @@ def shopfront():
     parts.append("Awning")
     kit.paint_faces(kit.box("Valance", (0, 2.25, z - 2.21), (W - 0.2, 0.32, 0.03)), atlas, lambda where: "Awning", paint)
     parts.append("Valance")
+    # Each arm braces the awning from below: from a plate on the wall, above head height, up to the underside of the
+    # awning's front edge, so it holds the awning up instead of hanging in the air beneath it.
+    foot_y, foot_z = 2.05, z - 0.04
+    tip_z = z - 2.1
+    tip_y = 2.72 + (tip_z - (z - 1.1)) * math.tan(math.radians(15)) - 0.03
+    run, rise = foot_z - tip_z, tip_y - foot_y
+    arm = math.hypot(run, rise)
     for x in (-W / 2 + 0.25, W / 2 - 0.25):
-        cube("AwningArm", "metal", (x, 2.45, z - 1.05), (0.04, 0.04, 2.2), (-30, 0, 0))
+        cube("AwningArm", "metal", (x, (foot_y + tip_y) / 2, (foot_z + tip_z) / 2), (0.04, 0.04, arm), (math.degrees(math.atan2(rise, run)), 0, 0))
+        cube("ArmPlate", "metal", (x, foot_y, z - 0.03), (0.1, 0.16, 0.04))
         cube("AwningRail", "metal", (x, 2.9, z - 0.05), (0.1, 0.1, 0.1))
     # A bracket sign at the corner: an iron arm, a board, and a loaf carved on top.
     cube("SignArm", "metal", (W / 2 - 0.3, 3.95, z - 0.75), (0.05, 0.05, 1.3))
