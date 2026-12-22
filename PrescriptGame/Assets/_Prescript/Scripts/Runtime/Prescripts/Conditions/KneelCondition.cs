@@ -96,6 +96,7 @@ namespace Prescript
             Ctx.Player.LookLocked = true;
             Ctx.Player.PitchHold = kneelPitch;
             Ctx.Player.HeightOffset = kneelDrop;
+            Ctx.Arms.Bow(true);
             Sfx.Play(Sfx.Footstep, 0.8f);
             beaters.Begin(Ctx.Player, Ctx.Fx, -toBanner, 0.15f, knockdowns: false);
         }
@@ -111,6 +112,7 @@ namespace Prescript
         public override void End(bool success)
         {
             Ctx.Arms.BladeRaise = 0f;
+            if (kneeling) Ctx.Arms.Bow(false);
             Ctx.Player.ResetConstraints();
             spot.SetHighlighted(false);
             if (success) beaters.LaughAndStepAside();

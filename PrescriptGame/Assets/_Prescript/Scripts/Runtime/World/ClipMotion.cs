@@ -30,6 +30,8 @@ namespace Prescript
         public float walkSpeed = 1.4f, runSpeed = 4.5f;
         [Tooltip("Seconds to blend between standing, walking and running.")]
         public float blend = 0.18f;
+        [Tooltip("A bone put back at rest after every pose: the first-person arms' View, since the camera moves itself.")]
+        public Transform pinned;
 
         PlayableGraph graph;
         AnimationMixerPlayable top, loco;
@@ -250,6 +252,7 @@ namespace Prescript
             top.SetInputWeight(0, Mathf.Max(0f, 1f - wAct));
             graph.Evaluate(0f);
             if (offsetBone) offsetBone.localRotation *= offset;
+            if (pinned) pinned.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
         }
 
         void TickAction(float dt)

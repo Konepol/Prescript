@@ -78,6 +78,7 @@ namespace Prescript
                 Hits++;
                 bool heavy = knockdowns && heavyEvery > 0 && Hits % heavyEvery == 0;
                 if (fx) fx.Hit(heavy ? 1.3f : Random.Range(0.75f, 1f));
+                if (ViewArms.Current) ViewArms.Current.TakeBlow();
                 // Each blow staggers you sideways as well as back.
                 float sideSign = Random.value < 0.5f ? -1f : 1f;
                 Vector3 shove = pushDir * knockback + Flat(player.transform.position - s.transform.position).normalized * 1.2f

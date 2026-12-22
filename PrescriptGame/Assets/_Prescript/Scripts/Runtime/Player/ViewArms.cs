@@ -4,9 +4,11 @@ using UnityEngine;
 namespace Prescript
 {
     /// <summary>
-    /// The only body the player sees: a sleeve, the white cloak cuff with gold trim, a hand.
-    /// Procedural motion only (no rig yet): idle sway, walk bob, the wave gesture, a reach (pet, hand over)
-    /// and a held loaf in the other hand.
+    /// The only body the player sees: the sleeves with the white cloak cuff and gold trim, and the hands.
+    /// With the Maya arms (<see cref="motion"/>, Art/Maya/build_fp_arms.py) every gesture is a keyed clip: the wave,
+    /// taking and reading a slip, the loaf taken, held, offered, given and eaten, kneeling and petting, lifting and
+    /// carrying the dog, the bow under the banner and a blow taken. Without them, a code-built arm does a simple
+    /// version of each.
     /// </summary>
     public class ViewArms : MonoBehaviour
     {
@@ -17,6 +19,8 @@ namespace Prescript
         [SerializeField] GameObject heldDog;
         [Tooltip("The Maya arms that draw, raise and swing the sword (P5, P6). The procedural arm hides while they show.")]
         [SerializeField] BladeArms sword;
+        [Tooltip("The Maya arms' clips. When set, the code-built arm and loaf are hidden and every gesture is keyed.")]
+        [SerializeField] ClipMotion motion;
         [Tooltip("Strips of cloak fabric on the sleeve, one per perfect Prescript.")]
         [SerializeField] GameObject[] fabric = new GameObject[0];
 
@@ -107,6 +111,119 @@ namespace Prescript
         {
             reachT = 0f;
             Sfx.Play(Sfx.Whoosh, 0.2f);
+            // Holding something, the hold's own clips show it; empty-handed, the hand goes out and back.
+            if (Keyed && !HoldingLoaf && !HoldingDog && !Offering && motion.Action == null) motion.Play("Give", 0.12f);
+        }
+
+        /// <summary>The Maya arms are in use.</summary>
+        public bool Keyed => motion;
+
+        /// <summary>Down on one knee beside something (the stray), or back up.</summary>
+        public void Kneel(bool down)
+        {
+            if (!Keyed) return;
+            if (down) motion.Hold("Kneel", 0.2f);
+            else motion.Play("Rise", 0.15f);
+        }
+
+        /// <summary>One stroke down the dog's back, kneeling.</summary>
+        public void Pet()
+        {
+            if (Keyed) motion.Hold("Pet", 0.08f);
+        }
+
+        /// <summary>Kneeling under the banner with the head bowed and the hands low, or let go of it.</summary>
+        public void Bow(bool down)
+        {
+            if (!Keyed) return;
+            if (down) motion.Hold("KneelBow", 0.2f);
+            else motion.Stand(0.5f);
+        }
+
+        /// <summary>A blow lands: the arms are knocked about and come back. Not while kneeling or holding something.</summary>
+        public void TakeBlow()
+        {
+            if (Keyed && motion.Action == null) motion.Play("Blow", 0.05f);
+        }
+
+        public float readSeconds = 1.6f;
+        float readUntil = -1f;
+
+        /// <summary>A slip taken: pinched up and brought up to read, then put away.</summary>
+        public void TakeSlip()
+        {
+            if (!Keyed || HoldingLoaf || HoldingDog) return;
+            motion.Hold("TakeSlip", 0.12f);
+            readUntil = Time.time + motion.Length("TakeSlip") + readSeconds;
+        }
+
+        /// <summary>Eating the held loaf: bite after bite while true.</summary>
+        public bool Eating { get; set; }
+
+        /// <summary>How much of the held loaf is left, 0–1 (eaten down in P2 Tier 2).</summary>
+        public float LoafLeft { get; set; } = 1f;
+        Transform loafBone;
+
+        /// <summary>The player's arms in this scene.</summary>
+        public static ViewArms Current { get; private set; }
+
+        void LateUpdate()
+        {
+            if (Keyed && loafBone && LoafLeft < 0.999f) loafBone.localScale *= Mathf.Max(0.05f, LoafLeft);
+        }
+
+        enum Held { None, Loaf, Offer, Eat, Dog }
+        Held held;
+        bool raisedSword;
+
+        /// <summary>The Maya arms follow what is held, the sheath and the slip being read.</summary>
+        void UpdateKeyed()
+        {
+            rightArm.gameObject.SetActive(false);
+            if (heldLoaf) heldLoaf.SetActive(false);
+            Held want = HoldingDog ? Held.Dog : Offering ? Held.Offer : HoldingLoaf ? (Eating ? Held.Eat : Held.Loaf) : Held.None;
+            if (want != held)
+            {
+                switch (want)
+                {
+                    case Held.Dog: motion.Hold("LiftDog", 0.2f); break;
+                    case Held.Offer: motion.Hold("Offer", 0.2f); break;
+                    case Held.Eat: motion.Hold("Eat", 0.25f); break;
+                    case Held.Loaf:
+                        if (held == Held.None) motion.Hold("TakeLoaf", 0.15f);
+                        else motion.Hold("HoldLoaf", 0.3f);
+                        break;
+                    default:
+                        if (held == Held.Dog) motion.Play("PutDownDog", 0.15f);
+                        else if (held == Held.Offer) motion.Play("Give", 0.1f);
+                        else motion.Stand(0.3f);
+                        break;
+                }
+                held = want;
+            }
+            else if (held == Held.Eat && motion.Action != "Eat") motion.Hold("Eat", 0.2f);   // the next bite
+            if (readUntil > 0f && Time.time >= readUntil)
+            {
+                readUntil = -1f;
+                if (motion.Action == "TakeSlip" || motion.Action == "TakeSlipHold") motion.Stand(0.35f);
+            }
+
+            // Holding Attack where the blade may be drawn (P4 on, the promotion): the Maya sword arms draw and lift it.
+            // The gauge (P5, P6) drives them itself and never sets BladeRaise.
+            if (sword)
+            {
+                if (BladeOut && BladeRaise > 0.01f && !sword.Striking)
+                {
+                    // Out and lifted partway, never into the full wind-up: that is the gauge's alone.
+                    sword.Raise(BladeRaise * 0.5f);
+                    raisedSword = true;
+                }
+                else if (raisedSword)
+                {
+                    raisedSword = false;
+                    if (sword.Shown && !sword.Striking) sword.Lower();
+                }
+            }
         }
 
         Quaternion restRot;
@@ -117,6 +234,8 @@ namespace Prescript
 
         void Awake()
         {
+            Current = this;
+            if (motion) loafBone = Find(motion.transform, "LoafBone");
             restRot = rightArm.localRotation;
             restPos = rightArm.localPosition;
             if (blade) bladeRest = blade.transform.localPosition;
@@ -132,6 +251,17 @@ namespace Prescript
         }
 
         float drawn;
+
+        static Transform Find(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            foreach (Transform c in t)
+            {
+                var f = Find(c, name);
+                if (f) return f;
+            }
+            return null;
+        }
 
         /// <summary>Draws the blade up from the hip while Attack is held (or a strike lands); sheathes it after.</summary>
         void UpdateSheath()
@@ -166,6 +296,7 @@ namespace Prescript
                 firedThisWave = false;
                 waveT = 0f;
                 Sfx.Play(Sfx.Whoosh, 0.35f);
+                if (Keyed && motion.Action == null || Keyed && motion.Action == "Wave") motion.Play("Wave", 0.08f);
             }
 
             // Waving is done standing still, facing what you greet.
@@ -214,6 +345,11 @@ namespace Prescript
                 heldDog.transform.localRotation = heldDogRot * Quaternion.Euler(Mathf.Sin(Time.time * 19f) * 14f * w, 0f, Mathf.Sin(Time.time * 27f) * 10f * w);
             }
 
+            if (Keyed)
+            {
+                UpdateKeyed();
+                return;
+            }
             if (sword) rightArm.gameObject.SetActive(!sword.Shown);
             float speed = player.NormalizedSpeed;
             float walk = Mathf.Sin(Time.time * Mathf.PI * 2f * 1.7f) * 0.012f * speed;

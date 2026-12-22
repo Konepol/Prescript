@@ -27,9 +27,13 @@ namespace Prescript
         /// <summary>True from the moment the blade starts down until it is put away.</summary>
         public bool Striking => state == State.Striking || state == State.Sheathing;
 
+        /// <summary>The arms' everyday clips (<see cref="ViewArms"/>), paused while the sword is in hand.</summary>
+        ClipMotion motion;
+
         void Awake()
         {
-            if (rig)
+            motion = rig ? rig.GetComponent<ClipMotion>() : null;
+            if (rig && !motion)
             {
                 var anim = rig.GetComponent<Animator>();
                 if (anim) anim.enabled = false;
@@ -46,7 +50,7 @@ namespace Prescript
                 Sfx.Play(Sfx.Draw, 0.55f);
                 state = State.Drawing;
                 t = 0f;
-                rig.SetActive(true);
+                Take();
             }
             else if (state == State.Lowering) state = shownRaise > 0.001f ? State.Raising : State.Drawing;
         }
@@ -54,7 +58,7 @@ namespace Prescript
         /// <summary>The blade comes down from wherever it is raised to, then is put away.</summary>
         public void Strike()
         {
-            if (state == State.Hidden) rig.SetActive(true);
+            if (state == State.Hidden) Take();
             state = State.Striking;
             t = 0f;
             Sfx.Play(Sfx.Whoosh, 0.6f);
@@ -72,8 +76,15 @@ namespace Prescript
         public void Hide()
         {
             state = State.Hidden;
-            if (rig) rig.SetActive(false);
+            if (motion) motion.enabled = true;
+            else if (rig) rig.SetActive(false);
             shownRaise = raise = 0f;
+        }
+
+        void Take()
+        {
+            if (motion) motion.enabled = false;
+            rig.SetActive(true);
         }
 
         void LateUpdate()

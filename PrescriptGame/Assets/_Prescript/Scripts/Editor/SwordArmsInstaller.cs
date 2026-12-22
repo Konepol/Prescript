@@ -7,7 +7,8 @@ using UnityEngine.Rendering;
 namespace Prescript.EditorTools
 {
     /// <summary>
-    /// Puts the Maya sword arms (FPArms.fbx) under the player's camera and hands them to <see cref="ViewArms"/>.
+    /// Puts the Maya arms (FPArms.fbx) under the player's camera and hands them to <see cref="ViewArms"/>: their
+    /// keyed clips for every gesture (<see cref="ClipMotion"/>) and the sword (<see cref="BladeArms"/>).
     /// The hub builder calls <see cref="Install"/>; <see cref="InstallInHub"/> adds them to the saved hub without
     /// rebuilding it.
     /// </summary>
@@ -31,9 +32,9 @@ namespace Prescript.EditorTools
                 r.shadowCastingMode = ShadowCastingMode.Off;
                 r.receiveShadows = false;
                 if (r is SkinnedMeshRenderer skin) skin.updateWhenOffscreen = true;
-                // Only the arms and the blade belong to the sword; the loaf, slip and extra fabric stay hidden.
-                string n = r.gameObject.name;
-                if (n.StartsWith("Loaf") || n.StartsWith("Slip") || n.StartsWith("Fabric")) r.gameObject.SetActive(false);
+                // The loaf and the slip show and hide with their bones' scale in the clips; the fabric strips are
+                // the promotion's, shown one per Grace.
+                if (r.gameObject.name.StartsWith("Fabric")) r.gameObject.SetActive(false);
             }
             var clips = AssetDatabase.LoadAllAssetsAtPath(Fbx).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToDictionary(c => c.name);
             var blade = holder.gameObject.AddComponent<BladeArms>();
@@ -45,11 +46,38 @@ namespace Prescript.EditorTools
             so.FindProperty("strike").objectReferenceValue = clips["Strike"];
             so.FindProperty("sheathe").objectReferenceValue = clips["Sheathe"];
             so.ApplyModifiedPropertiesWithoutUndo();
+
+            var anim = rig.GetComponent<Animator>();
+            if (!anim) anim = rig.AddComponent<Animator>();
+            anim.enabled = true;
+            anim.runtimeAnimatorController = null;
+            var motion = rig.AddComponent<ClipMotion>();
+            motion.idle = clips["Idle"];
+            motion.walk = motion.run = clips["Walk"];
+            motion.walkSpeed = 4f;      // the Proselyte's walk (FirstPersonController.walkSpeed)
+            motion.runSpeed = 8f;
+            motion.pinned = Deep(rig.transform, "View");
+            var named = new System.Collections.Generic.List<ClipMotion.Named>();
+            foreach (var c in clips.Values)
+                if (c.name != "Idle" && c.name != "Walk") named.Add(new ClipMotion.Named { name = c.name, clip = c, loop = c.isLooping });
+            // Where an action settles into a loop of another name: Hold("Pet") goes back to kneeling, and so on.
+            foreach (var (alias, loop) in new[] { ("PetHold", "KneelHold"), ("KneelBowHold", "BowHold"), ("TakeLoafHold", "HoldLoaf"),
+                         ("LiftDogHold", "CarryDog"), ("TakeSlipHold", "ReadSlip"), ("EatHold", "HoldLoaf") })
+                named.Add(new ClipMotion.Named { name = alias, clip = clips[loop], loop = true });
+            motion.clips = named.ToArray();
+
             if (arms)
             {
                 var a = new SerializedObject(arms);
                 a.FindProperty("sword").objectReferenceValue = blade;
+                a.FindProperty("motion").objectReferenceValue = motion;
+                var fabric = a.FindProperty("fabric");
+                fabric.arraySize = 6;
+                for (int i = 0; i < 6; i++) fabric.GetArrayElementAtIndex(i).objectReferenceValue = Deep(rig.transform, "Fabric" + (i + 1))?.gameObject;
                 a.ApplyModifiedPropertiesWithoutUndo();
+                // The code-built arm and loaf stay as the fallback but are never shown beside the Maya arms.
+                var codeArm = arms.transform.Find("RightArm");
+                if (codeArm) codeArm.gameObject.SetActive(false);
             }
             return blade;
         }
@@ -77,6 +105,19 @@ namespace Prescript.EditorTools
             grip.localRotation = Quaternion.LookRotation(Vector3.left, Vector3.back);
             grip.localScale = new Vector3(root.x / s.x, root.y / s.y, root.z / s.z);
             return grip;
+        }
+
+        /// <summary>The Maya arms, with all their gestures, into the saved hub without rebuilding it.</summary>
+        public static string ArmsInHub()
+        {
+            var scene = EditorSceneManager.OpenScene("Assets/_Prescript/Scenes/Hub.unity", OpenSceneMode.Single);
+            var arms = Object.FindAnyObjectByType<ViewArms>(FindObjectsInactive.Include);
+            if (!arms) return "no ViewArms";
+            var blade = Install(arms.transform.parent, arms);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            var m = blade.transform.GetComponentInChildren<ClipMotion>(true);
+            return $"arms under {arms.transform.parent.name}: {m.clips.Length} clips, pinned {m.pinned?.name}";
         }
 
         public static string InstallInHub()

@@ -123,6 +123,7 @@ namespace Prescript
         {
             Taken = true;
             Disarm();
+            if (ViewArms.Current) ViewArms.Current.TakeSlip();
             Sfx.Play(Sfx.Rustle, 0.5f);
             TakenEvent?.Invoke(this);
         }

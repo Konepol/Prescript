@@ -72,6 +72,7 @@ namespace Prescript
             done++;
             sinceLast = 0f;
             Ctx.Arms.Reach();
+            Ctx.Arms.Pet();
             onEach.Invoke();
         }
 
@@ -81,6 +82,7 @@ namespace Prescript
             sinceLast = 0f;
             Ctx.Player.MoveLocked = down;
             Ctx.Player.HeightOffset = down ? kneelHeight : 0f;
+            Ctx.Arms.Kneel(down);
             target.prompt = down ? prompt : kneelPrompt;
             if (down)
             {

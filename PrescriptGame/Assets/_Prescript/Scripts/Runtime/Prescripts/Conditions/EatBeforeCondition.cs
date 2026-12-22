@@ -63,6 +63,8 @@ namespace Prescript
             if (Ctx.Input.Interact.WasPressedThisFrame()) away += 10f;
 
             if (loafInHand) loafInHand.localScale = loafScale * Mathf.Lerp(1f, 0.15f, eaten / eatSeconds);
+            Ctx.Arms.LoafLeft = Mathf.Lerp(1f, 0.15f, eaten / eatSeconds);
+            Ctx.Arms.Eating = still && facing;
             if (elapsed >= nextChat && chatter.Length > 0)
             {
                 Ctx.Manager.Say(new[] { chatter[chat % chatter.Length] });
@@ -81,6 +83,8 @@ namespace Prescript
         {
             base.End(success);
             Ctx.Arms.Waved -= OnSound;
+            Ctx.Arms.Eating = false;
+            Ctx.Arms.LoafLeft = 1f;
             if (loafInHand && loafScale != Vector3.zero) loafInHand.localScale = loafScale;
         }
     }
