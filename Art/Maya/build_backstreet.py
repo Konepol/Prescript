@@ -545,9 +545,18 @@ class Build:
             import math as _m
             ang = _m.degrees(_m.atan2(self.fh, run))
             self.cube("FrontStair", "concrete_dark", (W / 2 - 2.2, self.fh / 2, F - 0.75), (_m.hypot(run, self.fh), 0.3, 1.0), (0, 0, ang))
-            for k in range(6):
-                self.cube("StairRail", "metal", (W / 2 - 3.8 + k * 0.62, 0.95 + k * 0.58, F - 1.22), (0.03, 0.9, 0.03))
+            # A railing up the open side: posts standing on the treads and a handrail along their tops, then round
+            # the landing.
+            x_lo, rz = W / 2 - 2.2 - run / 2, F - 1.2
+            for k in range(7):
+                t = (k + 0.5) / 7
+                self.cube("StairPost", "metal", (x_lo + t * run, t * self.fh + 0.15 + 0.45, rz), (0.04, 0.9, 0.04))
+            self.cube("StairRail", "metal", (W / 2 - 2.2, self.fh / 2 + 0.15 + 0.9, rz), (_m.hypot(run, self.fh), 0.05, 0.05), (0, 0, ang))
             self.cube("StairLanding", "concrete_dark", (W / 2 - 0.3, self.fh - 0.1, F - 0.75), (0.8, 0.2, 1.0))
+            for (px, pz) in ((W / 2 - 0.7, rz), (W / 2 + 0.08, rz), (W / 2 + 0.08, F - 0.3)):
+                self.cube("LandingPost", "metal", (px, self.fh + 0.45, pz), (0.04, 0.9, 0.04))
+            self.cube("LandingRail", "metal", (W / 2 - 0.31, self.fh + 0.9, rz), (0.82, 0.05, 0.05))
+            self.cube("LandingRail", "metal", (W / 2 + 0.08, self.fh + 0.9, F - 0.75), (0.05, 0.05, 0.95))
             self.top = y + fh
         elif kind == "turret":                                         # a round corner tower with a pointed cap
             r = sh[1]
