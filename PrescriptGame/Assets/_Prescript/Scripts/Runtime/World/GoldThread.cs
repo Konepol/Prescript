@@ -25,6 +25,7 @@ namespace Prescript
         Transform target;
         float radius, visible, targetVisible, moteClock, smoothGround;
         bool groundSeen;
+        Transform body;
         Vector3 start, end;
 
         /// <summary>A point a few metres along the thread from the player (for tests and NPC hints).</summary>
@@ -59,17 +60,17 @@ namespace Prescript
             foreach (var m in motes) if (m && m.gameObject.activeSelf != on) m.gameObject.SetActive(on);
             if (!on) return;
 
-            // The ground under the player, eased: kerbs, steps and clutter underfoot never jolt the thread, and the
-            // view's bob and sway never reach it.
-            float groundY = groundSeen ? smoothGround : origin.position.y - 1.6f;
-            if (Physics.Raycast(origin.position, Vector3.down, out var hit, 3f, ~0, QueryTriggerInteraction.Ignore)) groundY = hit.point.y;
-            smoothGround = groundSeen ? Mathf.Lerp(smoothGround, groundY, 1f - Mathf.Exp(-3f * Time.deltaTime)) : groundY;
+            // From the player's body, not the camera: the view's bob, sway and look never reach the thread, and its
+            // height eases over kerbs and steps.
+            if (!body) { var fp = origin.GetComponentInParent<FirstPersonController>(); if (!fp) fp = FindAnyObjectByType<FirstPersonController>(); body = fp ? fp.transform : origin; }
+            Vector3 at = body.position;
+            smoothGround = groundSeen ? Mathf.Lerp(smoothGround, at.y, 1f - Mathf.Exp(-3f * Time.deltaTime)) : at.y;
             groundSeen = true;
-            Vector3 feet = new Vector3(origin.position.x, smoothGround, origin.position.z);
+            Vector3 feet = new Vector3(at.x, smoothGround, at.z);
             Vector3 goal = target.position;
             Vector3 dir = new Vector3(goal.x - feet.x, 0f, goal.z - feet.z);
             float dist = dir.magnitude;
-            dir = dist > 0.01f ? dir / dist : Flat(origin.forward).normalized;
+            dir = dist > 0.01f ? dir / dist : Flat(body.forward).normalized;
 
             float length = Mathf.Clamp(dist - radius - startAhead, 0f, maxLength);
             start = feet + dir * startAhead + Vector3.up * height;
