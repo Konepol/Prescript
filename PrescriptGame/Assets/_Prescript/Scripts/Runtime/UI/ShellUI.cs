@@ -48,7 +48,7 @@ namespace Prescript
         public void Announce(string text, float seconds)
         {
             if (!announce) return;
-            announce.text = text;
+            announce.text = Lang.T(text);
             announce.alpha = 1f;
             announceUntil = Time.unscaledTime + seconds;
         }
@@ -95,9 +95,26 @@ namespace Prescript
             Lang.Changed -= ShowLanguage;
         }
 
+        // The fixed labels (title, pause, end card, HUD) with an entry in ThaiText, by their English.
+        readonly System.Collections.Generic.Dictionary<TMP_Text, string> labels = new();
+        readonly System.Collections.Generic.Dictionary<TMP_Text, float> spacing = new();
+        string promptEn;
+
         void ShowLanguage()
         {
+            if (labels.Count == 0)
+                foreach (var t in GetComponentsInChildren<TMP_Text>(true))
+                    if (t && ThaiText.Map.ContainsKey(t.text)) { labels[t] = t.text; spacing[t] = t.characterSpacing; }
+            foreach (var kv in labels)
+            {
+                if (!kv.Key) continue;
+                kv.Key.text = Lang.T(kv.Value);
+                // Wide tracking pulls Thai's vowel and tone marks off their letters.
+                kv.Key.characterSpacing = Lang.Thai ? 0f : spacing[kv.Key];
+            }
             foreach (var t in languageHints) if (t) t.text = Lang.KeyHint;
+            if (prompt && !string.IsNullOrEmpty(promptEn)) prompt.text = Lang.T(promptEn);
+            if (run && run.State == RunState.Ended) FillEndCard();
         }
 
         void Awake()
@@ -125,14 +142,16 @@ namespace Prescript
             endTitle.text = run.EndingTitle;
             // Ending name, Grace and playtime only: never how many Prescripts were carried out.
             endTitle.color = Palette.CloakWhite;
-            endStats.text = $"GRACE {run.Grace} / 6      TIME {secs / 60}:{secs % 60:00}";
+            endStats.text = Lang.Thai
+                ? $"พระคุณ {run.Grace} / 6      เวลา {secs / 60}:{secs % 60:00}"
+                : $"GRACE {run.Grace} / 6      TIME {secs / 60}:{secs % 60:00}";
             endNote.text = run.EndingNote;
         }
 
         public void SetPrompt(string text)
         {
             promptTarget = string.IsNullOrEmpty(text) ? 0f : 1f;
-            if (!string.IsNullOrEmpty(text)) prompt.text = text;
+            if (!string.IsNullOrEmpty(text)) { promptEn = text; prompt.text = Lang.T(text); }
         }
 
         Coroutine saying;
@@ -150,9 +169,10 @@ namespace Prescript
             if (lines == null) yield break;
             foreach (var line in lines)
             {
+                string said = Lang.T(line.text);
                 subtitle.text = string.IsNullOrEmpty(line.speaker)
-                    ? line.text
-                    : $"<alpha=#88><size=75%>{line.speaker.ToUpperInvariant()}</size><alpha=#FF>   {line.text}";
+                    ? said
+                    : $"<alpha=#88><size=75%>{line.speaker.ToUpperInvariant()}</size><alpha=#FF>   {said}";
                 subtitleTarget = 1f;
                 TurnToSpeaker(line);
                 yield return new WaitForSeconds(Mathf.Max(0.5f, line.seconds));
