@@ -22,6 +22,8 @@ namespace Prescript
         Vector3? destination;
         Transform follow, face;
         Vector3 followOffset;
+        float followSlack, followYaw;
+        bool catchingUp;
         float followSpeed, curSpeed, yawVel;
         Pose pose = Pose.Stand;
         Vector3 torsoBasePos;
@@ -91,13 +93,21 @@ namespace Prescript
             if (walkSpeed > 0f) speed = walkSpeed;
         }
 
-        /// <summary>Keeps to an offset in the target's own frame (x right, z forward), e.g. walking at the player's left.</summary>
-        public void Follow(Transform target, Vector3 offset, float maxSpeed = 5f)
+        /// <summary>
+        /// Keeps to an offset in the target's frame (x right, z forward), e.g. walking at the player's left, but with
+        /// slack: they stay put until the target has moved more than <paramref name="slack"/> metres from their spot,
+        /// then catch up. Turning on the spot never swings them round; the frame follows the target's heading only
+        /// while they are catching up. A slack of zero keeps to the spot exactly (a soldier stepping in to strike).
+        /// </summary>
+        public void Follow(Transform target, Vector3 offset, float maxSpeed = 5f, float slack = 1.6f)
         {
             destination = null;
             follow = target;
             followOffset = offset;
             followSpeed = maxSpeed;
+            followSlack = slack;
+            followYaw = target.eulerAngles.y;
+            catchingUp = slack <= 0f;
         }
 
         public void StopMoving()
@@ -228,9 +238,16 @@ namespace Prescript
             float s = speed;
             if (follow)
             {
-                Quaternion yaw = Quaternion.Euler(0f, follow.eulerAngles.y, 0f);
-                goal = follow.position + yaw * followOffset;
+                if (catchingUp && followSlack > 0f)
+                    followYaw = Mathf.MoveTowardsAngle(followYaw, follow.eulerAngles.y, 90f * dt);
+                goal = follow.position + Quaternion.Euler(0f, followYaw, 0f) * followOffset;
                 float dist = Vector3.Distance(Flat(goal.Value), Flat(transform.position));
+                if (followSlack > 0f)
+                {
+                    if (!catchingUp && dist > followSlack) catchingUp = true;
+                    else if (catchingUp && dist < 0.3f) catchingUp = false;
+                    if (!catchingUp) goal = null;
+                }
                 s = Mathf.Min(followSpeed, Mathf.Max(0.6f, dist * 2.2f));
             }
 
@@ -261,7 +278,12 @@ namespace Prescript
                 d.y = 0f;
                 if (d.sqrMagnitude > 0.01f) TurnTowards(d, dt);
             }
-            else if (follow && !Moving) TurnTowards(follow.forward, dt);
+            else if (follow && !Moving)
+            {
+                // Standing by: turn only to keep the player roughly in front, never to copy every turn of theirs.
+                Vector3 toward = Flat(follow.position) - Flat(transform.position);
+                if (toward.sqrMagnitude > 0.01f && Vector3.Angle(transform.forward, toward) > 70f) TurnTowards(toward, dt);
+            }
 
             Animate(dt, s);
         }

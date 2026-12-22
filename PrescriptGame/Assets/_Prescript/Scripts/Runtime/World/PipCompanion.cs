@@ -33,7 +33,7 @@ namespace Prescript
         [SerializeField] FirstPersonController player;
         [SerializeField] ShellUI shell;
         public Actor pip;
-        public Vector3 followOffset = new Vector3(-1.4f, 0f, -1.3f);
+        public Vector3 followOffset = new Vector3(-1.8f, 0f, -2.0f);
         [Tooltip("Pip's own slips, by the Proselyte's Prescript slot (0 = P1).")]
         public PipSlip[] slips = Array.Empty<PipSlip>();
 

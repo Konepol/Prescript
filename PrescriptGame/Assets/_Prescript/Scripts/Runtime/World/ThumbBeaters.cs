@@ -52,7 +52,7 @@ namespace Prescript
         {
             float angle = (i + 0.5f) / Mathf.Max(1, soldiers.Length) * 300f - 150f;
             Vector3 offset = Quaternion.Euler(0f, angle, 0f) * Vector3.forward * ringRadius;
-            soldiers[i].Follow(player.transform, offset, 5f);
+            soldiers[i].Follow(player.transform, offset, 5f, 1.2f);
             soldiers[i].Face(player.transform);
         }
 
@@ -69,7 +69,7 @@ namespace Prescript
                 Vector3 side = Flat(s.transform.position - player.transform.position);
                 if (side.sqrMagnitude < 0.01f) side = -player.transform.forward;
                 Vector3 local = Quaternion.Inverse(Quaternion.Euler(0f, player.transform.eulerAngles.y, 0f)) * side.normalized * 0.95f;
-                s.Follow(player.transform, local, 6f);
+                s.Follow(player.transform, local, 6f, 0f);
                 yield return new WaitForSeconds(0.45f);
                 if (!active) break;
                 s.Lunge();
