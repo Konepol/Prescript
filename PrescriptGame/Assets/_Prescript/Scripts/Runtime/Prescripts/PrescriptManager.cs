@@ -71,6 +71,7 @@ namespace Prescript
         public PrescriptStep Current { get; private set; }
         public int SlotIndex { get; private set; }
         public float TimeRemaining { get; private set; }
+        float heldAt = -1f;
         /// <summary>For tests: how the last Prescript ended ("Success", "Fail", "Torn").</summary>
         public string LastOutcome { get; private set; } = "";
         /// <summary>For tests: was the last Prescript carried out through its loophole.</summary>
@@ -317,6 +318,7 @@ namespace Prescript
 
             float deadline = Mathf.Max(1f, step.data.deadlineSeconds);
             TimeRemaining = deadline;
+            heldAt = -1f;
             var status = ConditionStatus.Running;
             bool torn = false;
             AskedCeline = false;
@@ -330,7 +332,21 @@ namespace Prescript
                     AskedCeline = true;
                     StartCoroutine(Interpret(step));
                 }
-                TimeRemaining = Mathf.Max(0f, TimeRemaining - dt);
+                switch (step.condition.Clock)
+                {
+                    case DeadlineClock.Running:
+                        heldAt = -1f;
+                        TimeRemaining = Mathf.Max(0f, TimeRemaining - dt);
+                        break;
+                    case DeadlineClock.Held:
+                        if (heldAt < 0f) heldAt = TimeRemaining;
+                        TimeRemaining = heldAt;
+                        break;
+                    default:
+                        if (heldAt < 0f) heldAt = TimeRemaining;
+                        TimeRemaining = Mathf.Max(0f, TimeRemaining - dt);
+                        break;
+                }
                 if (step.data.tearable && slip.Torn)
                 {
                     torn = true;

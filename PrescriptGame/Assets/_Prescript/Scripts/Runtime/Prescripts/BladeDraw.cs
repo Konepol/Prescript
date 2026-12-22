@@ -9,7 +9,8 @@ namespace Prescript
     /// <see cref="minSeconds"/>, so a full raise takes five to ten seconds however hard the mouse is pushed.
     /// Let go at the top and the blade comes down. Let go lower than <see cref="holdAbove"/> and the knob sinks back
     /// on its own; if it sinks all the way, the blade is lowered and the Prescript is not carried out. Above that it
-    /// stays where it was left. Twenty seconds without a hand on the gauge and the moment is taken from you.
+    /// stays where it was left. Twenty seconds without a hand on the gauge and the moment is taken from you; once the
+    /// pulling has begun, only the seconds the knob spends sinking count, and taking hold again starts them over.
     /// </summary>
     public class BladeDraw
     {
@@ -36,6 +37,12 @@ namespace Prescript
         /// <summary>The pull's strain, 0–1: how far the hand is ahead of the knob (for the knob's shake and sound).</summary>
         public float Strain { get; private set; }
         public bool AtTop => Progress >= 0.995f;
+        /// <summary>The player has taken hold of the gauge at least once.</summary>
+        public bool Begun => Grabbed || peak > 0.002f;
+        /// <summary>Let go below <see cref="holdAbove"/>: the knob is sinking back.</summary>
+        public bool Sinking => !Grabbed && Progress > 0f && Progress < holdAbove;
+        /// <summary>The deadline stands still from the first pull, and only runs while the knob sinks.</summary>
+        public DeadlineClock Clock => !Begun || Lowered || Abandoned ? DeadlineClock.Running : Sinking ? DeadlineClock.Draining : DeadlineClock.Held;
 
         float target, peak;
         bool blocked;
@@ -143,7 +150,7 @@ namespace Prescript
 
             // Looking about while the blade waits is still hesitating: only a hand on the gauge counts.
             bool touched = attack.IsPressed() || attack.WasReleasedThisFrame();
-            Idle = touched || !active ? 0f : Idle + dt;
+            Idle = touched || !active || (Begun && !Sinking) ? 0f : Idle + dt;
             if (Idle >= idleSeconds) Abandoned = true;
         }
     }

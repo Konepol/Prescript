@@ -65,6 +65,8 @@ namespace Prescript
 
         public override bool Perfect => struckAt <= perfectSeconds;
 
+        public override DeadlineClock Clock => draw.Clock;
+
         public override string Prompt
         {
             get

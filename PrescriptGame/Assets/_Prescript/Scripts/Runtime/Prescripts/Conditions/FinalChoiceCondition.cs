@@ -35,6 +35,8 @@ namespace Prescript
         /// <summary>The player stood still too long and Pip struck first.</summary>
         public bool TakenByPip => abandoned;
         bool Offered => elapsed > 2.5f;
+        public override DeadlineClock Clock => draw.Clock;
+
         public override string Prompt => Offered && draw.Progress < 0.995f ? dragPrompt : null;
 
         public override void Begin(PrescriptContext ctx)

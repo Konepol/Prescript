@@ -94,6 +94,8 @@ namespace Prescript
     /// Base for every Prescript check (GestureCount, InteractWith, GiveItemToNth, EndureHits, ...).
     /// The manager calls Begin, then Tick every frame until it returns Success or Fail, then End.
     /// </summary>
+    public enum DeadlineClock { Running, Held, Draining }
+
     public abstract class PrescriptCondition : MonoBehaviour
     {
         protected PrescriptContext Ctx { get; private set; }
@@ -152,6 +154,12 @@ namespace Prescript
         public abstract ConditionStatus Tick(float dt);
 
         /// <summary>Called when the deadline runs out while still running.</summary>
+        /// <summary>
+        /// How the deadline runs now. Held: it stands still. Draining: it runs from where it stood when it was first
+        /// held, and goes back there the moment it is held again.
+        /// </summary>
+        public virtual DeadlineClock Clock => DeadlineClock.Running;
+
         public virtual ConditionStatus OnDeadline()
         {
             FailReason = "The deadline passed.";
