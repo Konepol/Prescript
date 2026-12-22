@@ -303,7 +303,7 @@ namespace Prescript.EditorTools
         /// w = 2 to tell ToonShade's outline to use it. Facets facing the other way (the inside of a two-sided cloak)
         /// are kept apart.
         /// </summary>
-        static void SmoothOutlineNormals(Mesh mesh)
+        internal static void SmoothOutlineNormals(Mesh mesh)
         {
             var verts = mesh.vertices;
             var normals = mesh.normals;
@@ -2233,7 +2233,8 @@ namespace Prescript.EditorTools
             importer.textureType = TextureImporterType.Default;
             importer.alphaIsTransparency = true;
             importer.wrapMode = TextureWrapMode.Clamp;
-            importer.mipmapEnabled = true;
+            // No mipmaps: the small copies drawn far away blur the thin eye and mouth strokes until they're see-through.
+            importer.mipmapEnabled = false;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
