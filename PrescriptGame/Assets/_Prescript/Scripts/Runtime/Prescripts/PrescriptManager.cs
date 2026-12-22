@@ -41,6 +41,8 @@ namespace Prescript
         [Header("Lost guide")]
         [Tooltip("Seconds outside the current area without getting closer before the thread appears.")]
         public float lostAfterSeconds = 14f;
+        [Tooltip("The guide also shows, without waiting, once the player is this many metres beyond the area's edge.")]
+        public float farAfterMeters = 25f;
         [Tooltip("Getting this much closer to the area counts as progress.")]
         public float progressStep = 2f;
         [Tooltip("Controls hint shown at the start of the night, until the first prompt replaces it.")]
@@ -130,14 +132,16 @@ namespace Prescript
                 }
                 return;
             }
-            if (guideReached) return;
+            // Only while carrying a Prescript out does reaching the area switch the guide off for good (Thumb street is
+            // crossed end to end); looking for the next slip, it comes back if the player wanders far away again.
+            if (guideReached && CurrentPhase == Phase.Active) return;
             if (d < guideBest - progressStep)
             {
                 guideBest = d;
                 if (!guideShown) guideStuck = 0f;
             }
             else guideStuck += dt;
-            if (!guideShown && guideStuck >= lostAfterSeconds)
+            if (!guideShown && (guideStuck >= lostAfterSeconds || d > guideRadius + farAfterMeters))
             {
                 guideShown = true;
                 thread.SetTarget(guideArea, guideRadius);
