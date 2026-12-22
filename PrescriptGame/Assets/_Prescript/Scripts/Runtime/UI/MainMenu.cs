@@ -38,6 +38,12 @@ namespace Prescript
             if (group) group.alpha = Mathf.MoveTowards(group.alpha, 1f, Time.unscaledDeltaTime / fadeSeconds);
             if (ProselyteInput.KeyPressed(Key.L)) Lang.Toggle();
             else if (ProselyteInput.KeyPressed(Key.Q) || ProselyteInput.KeyPressed(Key.Escape)) Quit();
+            else if (ProselyteInput.KeyPressed(Key.Digit5) || ProselyteInput.KeyPressed(Key.Digit6))
+            {
+                // For showing the game: straight to the punishment (P5) or the final choice (P6) and its two endings.
+                PrescriptManager.StartAtSlot = ProselyteInput.KeyPressed(Key.Digit5) ? 4 : 5;
+                StartCoroutine(Begin());
+            }
             else if (ProselyteInput.KeyPressed(Key.Enter) || ProselyteInput.KeyPressed(Key.NumpadEnter) || ProselyteInput.KeyPressed(Key.Space)
                      || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
                      || (Gamepad.current != null && (Gamepad.current.buttonSouth.wasPressedThisFrame || Gamepad.current.startButton.wasPressedThisFrame)))
@@ -61,8 +67,9 @@ namespace Prescript
                 kv.Key.text = Lang.T(kv.Value.en);
                 kv.Key.characterSpacing = Lang.Thai ? 0f : kv.Value.spacing;
             }
-            if (options) options.text = Lang.Thai ? "[ENTER] เริ่ม        [Q] ออก" : "[ENTER] BEGIN        [Q] QUIT";
-            if (options) options.characterSpacing = Lang.Thai ? 0f : 18f;
+            if (options) options.text = Lang.Thai ? "[ENTER] เริ่ม    [5] ข้ามไป P5    [6] ข้ามไปตอนจบ    [Q] ออก"
+                                                  : "[ENTER] BEGIN    [5] TO P5    [6] TO THE END    [Q] QUIT";
+            if (options) options.characterSpacing = Lang.Thai ? 0f : 6f;
             if (language) language.text = Lang.KeyHint;
         }
 

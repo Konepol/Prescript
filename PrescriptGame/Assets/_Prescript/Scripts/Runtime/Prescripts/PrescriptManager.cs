@@ -34,6 +34,12 @@ namespace Prescript
 
         [Tooltip("Index of the slot where the rain starts even on a clean night (4 = P5).")]
         public int rainStartsAtSlot = 4;
+
+        /// <summary>
+        /// For showing the game: the night starts at this slot (the menu's skip keys), with no intro; the guide leads
+        /// the player there. -1 plays the whole night.
+        /// </summary>
+        public static int StartAtSlot = -1;
         [Tooltip("The fail count that makes the Proselyte the hunted.")]
         public int huntedAtFails = 3;
 
@@ -166,9 +172,13 @@ namespace Prescript
             StartCoroutine(ControlsHint());
             if (blindfold) blindfold.FadeTo(1f, 1.5f);
             yield return new WaitForSeconds(0.6f);
-            yield return shell.PlayLines(introLines);
+            int first = Mathf.Clamp(StartAtSlot, 0, slots.Length - 1);
+            bool skipped = StartAtSlot > 0;
+            StartAtSlot = -1;
+            // Skipping ahead, the player starts where the night starts and the guide leads them to that Prescript.
+            if (!skipped) yield return shell.PlayLines(introLines);
 
-            for (SlotIndex = 0; SlotIndex < slots.Length; SlotIndex++)
+            for (SlotIndex = first; SlotIndex < slots.Length; SlotIndex++)
             {
                 var slot = slots[SlotIndex];
                 var step = slot.Pick(run.FailCount);
