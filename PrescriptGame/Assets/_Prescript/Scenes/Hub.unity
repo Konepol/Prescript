@@ -2267,10 +2267,12 @@ MonoBehaviour:
   visual: {fileID: 1432205136}
   area: {fileID: 953639778}
   areaRadius: 9
+  ringRadius: 2.5
   paper: {fileID: 1432205138}
   glow: {fileID: 592236039}
   marker: {fileID: 288717414}
   highlightRadius: 8
+  markerRadius: 45
   glowIntensity: 2.2
   onArmed:
     m_PersistentCalls:
@@ -8827,7 +8829,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: 4004869083419980133, guid: 0929effd95b273547abb6f71299ab2b6, type: 3}
+  m_Mesh: {fileID: 4300000, guid: d02168ae63cec7d46814675964c5c680, type: 2}
 --- !u!1 &158513280
 GameObject:
   m_ObjectHideFlags: 0
@@ -50478,6 +50480,7 @@ MonoBehaviour:
   resolveHoldSeconds: 3.5
   lostAfterSeconds: 14
   farAfterMeters: 25
+  ringRadius: 2.5
   progressStep: 2
   controlsHint: '[WASD] Move   [Mouse] Look   [Shift] Walk slowly   [Tab] Reread
     the slip   [F] Ask Celine'
@@ -86558,10 +86561,12 @@ MonoBehaviour:
   visual: {fileID: 302390829}
   area: {fileID: 470548260}
   areaRadius: 12
+  ringRadius: 2.5
   paper: {fileID: 302390831}
   glow: {fileID: 544330903}
   marker: {fileID: 712876054}
   highlightRadius: 8
+  markerRadius: 45
   glowIntensity: 2.2
   onArmed:
     m_PersistentCalls:
@@ -89340,10 +89345,12 @@ MonoBehaviour:
   visual: {fileID: 66821614}
   area: {fileID: 1678286021}
   areaRadius: 14
+  ringRadius: 2.5
   paper: {fileID: 66821615}
   glow: {fileID: 1600281284}
   marker: {fileID: 1848992389}
   highlightRadius: 8
+  markerRadius: 45
   glowIntensity: 2.2
   onArmed:
     m_PersistentCalls:

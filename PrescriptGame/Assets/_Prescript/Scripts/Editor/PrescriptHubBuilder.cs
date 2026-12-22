@@ -1345,8 +1345,9 @@ namespace Prescript.EditorTools
             const string dir = "Assets/_Prescript/Models/Buildings/";
             const string paint = "M_BakeryPaint", png = dir + "Bakery_Paint.png";
             var house = LowPoly.MayaProp(a, "Bakery", dir + "Bakery.fbx", new Vector3(-5f, 0f, 40f), -90f, paint, png);
+            // Collides only with what reaches down to the player: the awning and its valance hang overhead.
             foreach (var mf in house.GetComponentsInChildren<MeshFilter>())
-                mf.gameObject.AddComponent<MeshCollider>().sharedMesh = mf.sharedMesh;
+                mf.gameObject.AddComponent<MeshCollider>().sharedMesh = HubPatches.WalkCollision(mf.sharedMesh, dir + "Bakery_Walk.asset");
             foreach (var t in house.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = true;
             // Its windows and bulbs are its own glow, lit by the shop's light, not one of the city's flats.
             var houseGlow = new List<Renderer>();

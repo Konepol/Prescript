@@ -37,6 +37,53 @@ namespace Prescript.EditorTools
         }
 
         /// <summary>
+        /// A building's mesh for walking into: every triangle that starts above head height is left out, so awnings,
+        /// valances, signs and their arms hang over the player instead of catching their head. Walls still reach the
+        /// ground, so nothing that matters goes. Saved next to path as an asset.
+        /// </summary>
+        public static Mesh WalkCollision(Mesh source, string path, float above = 1.5f)
+        {
+            var v = source.vertices;
+            var keep = new System.Collections.Generic.List<int>();
+            for (int sm = 0; sm < source.subMeshCount; sm++)
+            {
+                var t = source.GetTriangles(sm);
+                for (int i = 0; i < t.Length; i += 3)
+                    if (Mathf.Min(v[t[i]].y, Mathf.Min(v[t[i + 1]].y, v[t[i + 2]].y)) <= above)
+                    { keep.Add(t[i]); keep.Add(t[i + 1]); keep.Add(t[i + 2]); }
+            }
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            bool fresh = !mesh;
+            if (fresh) mesh = new Mesh();
+            mesh.Clear();
+            mesh.name = source.name + "_Walk";
+            mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.vertices = v;
+            mesh.triangles = keep.ToArray();
+            mesh.RecalculateBounds();
+            if (fresh) AssetDatabase.CreateAsset(mesh, path);
+            else EditorUtility.SetDirty(mesh);
+            AssetDatabase.SaveAssets();
+            return mesh;
+        }
+
+        /// <summary>The bakery's collider without its awning, valance and arms, in the hub as it stands.</summary>
+        public static string BakeryWalk()
+        {
+            var scene = EditorSceneManager.OpenScene("Assets/_Prescript/Scenes/Hub.unity", OpenSceneMode.Single);
+            var mc = GameObject.Find("Area_HwansBakery").transform.Find("Bakery").GetComponent<MeshCollider>();
+            var src = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/_Prescript/Models/Buildings/Bakery.fbx");
+            if (!src) foreach (var o in AssetDatabase.LoadAllAssetsAtPath("Assets/_Prescript/Models/Buildings/Bakery.fbx")) if (o is Mesh m) src = m;
+            int before = src.triangles.Length / 3;
+            Undo.RecordObject(mc, "Bakery walk");
+            mc.sharedMesh = WalkCollision(src, "Assets/_Prescript/Models/Buildings/Bakery_Walk.asset");
+            EditorUtility.SetDirty(mc);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            return $"bakery collider {before} -> {mc.sharedMesh.triangles.Length / 3} triangles";
+        }
+
+        /// <summary>
         /// Gives the bakery street's locals the builder's door-to-door rounds, in the hub as it stands, and lists any
         /// stretch of a route that runs into something solid (the last step of each, onto a doorstep, aside).
         /// </summary>
