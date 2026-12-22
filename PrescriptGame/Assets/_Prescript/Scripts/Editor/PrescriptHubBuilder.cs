@@ -1439,7 +1439,7 @@ namespace Prescript.EditorTools
             refs.paperBags.reach = 2.6f;
 
             // P5's slip waits in the bakery's mailbox, out on the street.
-            var box = LowPoly.MayaProp(a, "Mailbox", dir + "BakeryMailbox.fbx", new Vector3(6.9f, 0f, 36.4f), 90f, paint, png).transform;
+            var box = LowPoly.MayaProp(a, "Mailbox", dir + "BakeryMailbox.fbx", new Vector3(6.9f, 0f, 36.4f), 270f, paint, png).transform;     // slot and slip toward the street
             var boxCol = box.gameObject.AddComponent<BoxCollider>();
             boxCol.center = new Vector3(0f, 0.75f, 0f);
             boxCol.size = new Vector3(0.5f, 1.5f, 0.4f);
@@ -1752,6 +1752,19 @@ namespace Prescript.EditorTools
             // --- Warnings: this street belongs to someone.
             // A barricade across the north mouth with one gap in the middle, crimson cloth on both halves.
             Barricades(a, 64.2f);
+            // Red lamps flank the mouth, so the street reads from the far end of the north street as somewhere else: the
+            // only red light in the city.
+            const string lampDir = "Assets/_Prescript/Models/Props/";
+            foreach (var (x, yaw) in new[] { (105.2f, 90f), (115.8f, -90f) })
+            {
+                var lamp = LowPoly.MayaProp(a, "MouthLamp", lampDir + "StreetLamp.fbx", new Vector3(x, 0f, 66.2f), yaw, "M_StreetLampPaint", lampDir + "StreetLamp_Paint.png");
+                lamp.transform.localScale = Vector3.one * 1.3f;
+                foreach (var t in lamp.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = true;
+                var red = AddLight(lamp.transform, "Crimson", new Vector3(0f, 3.9f, -0.95f), new Color(0.95f, 0.16f, 0.12f), 70f, 16f, LightType.Spot);
+                red.transform.localRotation = Quaternion.Euler(90, 0, 0);
+                red.spotAngle = 130f;
+                red.innerSpotAngle = 60f;
+            }
             // Territory marks painted on the walls: a crimson ring struck through by a bar, our own sign for "kept".
             void Mark2(Vector3 pos, float yaw, float size)
             {
@@ -1984,13 +1997,14 @@ namespace Prescript.EditorTools
         static GameObject Figure(string name, Transform parent, Vector3 pos, float yaw, FigureKind kind, out Transform torso)
         {
             // Hwan, the Thumb and the locals are the Maya models (Art/Maya/build_character.py), placed as prefab instances.
-            if (kind is FigureKind.Baker or FigureKind.Soldier or FigureKind.Local or FigureKind.LocalAlt)
+            if (kind is FigureKind.Baker or FigureKind.Soldier or FigureKind.Local or FigureKind.LocalAlt or FigureKind.OldWoman)
             {
                 string[] localHairs = { "M_Formal", "M_Trim", "M_Rust", "M_ConcreteDark" };
                 var maya = kind switch
                 {
                     FigureKind.Baker => LowPoly.MayaHwan(parent, name, pos, yaw),
                     FigureKind.Soldier => LowPoly.MayaThumb(parent, name, pos, yaw),
+                    FigureKind.OldWoman => LowPoly.MayaLocal(parent, name, pos, yaw, M("M_Paper")),     // grey-white hair
                     _ => LowPoly.MayaLocal(parent, name, pos, yaw, M(localHairs[rng.Next(localHairs.Length)])),
                 };
                 torso = maya.torso;

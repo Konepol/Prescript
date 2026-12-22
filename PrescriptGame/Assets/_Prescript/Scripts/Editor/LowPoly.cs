@@ -2037,8 +2037,9 @@ namespace Prescript.EditorTools
             Material gold = PMat("M_GoldTrim"), black = PMat("M_Formal");
             var sheath = new GameObject("Sheath").transform;
             sheath.SetParent(b.torso, false);
-            sheath.localPosition = new Vector3(-0.25f, 0.88f * h, 0.05f);
-            sheath.localRotation = Quaternion.Euler(52f, 0f, -6f);
+            // On the left hip, the hilt forward and the scabbard sloping back and away from the leg.
+            sheath.localPosition = new Vector3(-0.24f, 0.86f * h, 0.09f);
+            sheath.localRotation = Quaternion.Euler(64f, 14f, -4f);
             var pelvis = b.torso.Find("Pelvis");                   // a Maya body hangs it from the hips, so it rides them
             if (pelvis) sheath.SetParent(pelvis, true);
             Part("Scabbard", sheath, Lathe(8, 0.45f, false, V(-0.99f, 0.03f), V(-0.5f, 0.034f), V(-0.02f, 0.038f)), black, Vector3.zero);

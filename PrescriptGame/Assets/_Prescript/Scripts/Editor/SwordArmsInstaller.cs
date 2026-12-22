@@ -68,10 +68,14 @@ namespace Prescript.EditorTools
             if (old) Object.DestroyImmediate(old.gameObject);
             var grip = new GameObject("SwordGrip").transform;
             grip.SetParent(hand, false);
-            Vector3 fwd = person.forward, right = person.right, up = person.up;
-            float h = (hand.position.y - person.position.y) / 0.86f;                // the fist hangs lower on a shorter body
-            grip.position = hand.position - up * 0.075f * h + fwd * 0.07f * h;
-            grip.rotation = Quaternion.LookRotation(-right, -fwd);
+            // Worked out in the rest pose, whatever pose the body is in now: a Maya bone at rest is turned as the body
+            // is, so in the hand's own frame forward is +Z, up +Y and right +X. The guard sits just ahead of the fist
+            // and the blade points ahead, edge down.
+            float h = person.name.StartsWith("Pip") ? 0.97f : 1.06f;
+            Vector3 s = hand.lossyScale, root = person.lossyScale;
+            grip.localPosition = new Vector3(0f, -0.075f * h * root.y / s.y, 0.07f * h * root.z / s.z);
+            grip.localRotation = Quaternion.LookRotation(Vector3.left, Vector3.back);
+            grip.localScale = new Vector3(root.x / s.x, root.y / s.y, root.z / s.z);
             return grip;
         }
 
