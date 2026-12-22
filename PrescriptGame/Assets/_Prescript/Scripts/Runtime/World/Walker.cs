@@ -80,6 +80,8 @@ namespace Prescript
                 if (errand.points.Length == 0) continue;
                 if (Inside)
                 {
+                    // Nobody steps out of thin air: wait until the door is out of the player's sight.
+                    while (Seen(errand.points[0])) yield return null;
                     transform.position = errand.points[0];
                     SetInside(false);
                 }
@@ -87,6 +89,8 @@ namespace Prescript
                     yield return WalkTo(errand.points[i], i == errand.points.Length - 1);
                 if (errand.goInside)
                 {
+                    // Nor vanishes in plain view: they linger where they are until the player looks away.
+                    while (Seen(transform.position)) yield return null;
                     SetInside(true);
                     gait?.Reset();
                     if (motion) motion.ResetMotion();
@@ -139,6 +143,18 @@ namespace Prescript
             torso.localPosition = torsoRest + stepPos;
             // While halted the body is someone else's to move (taking a loaf, a bow), so only the walk tilts it.
             if (!halted) torso.localRotation = torsoRestRot * stepTilt;
+        }
+
+        /// <summary>Whether the player's view takes in this spot, near enough to notice someone there.</summary>
+        static bool Seen(Vector3 spot)
+        {
+            var cam = Camera.main;
+            if (!cam) return false;
+            Vector3 at = spot + Vector3.up;
+            Vector3 v = cam.WorldToViewportPoint(at);
+            if (!(v.z > 0f && v.z < 45f && v.x > -0.1f && v.x < 1.1f && v.y > -0.1f && v.y < 1.1f)) return false;
+            // Behind a wall counts as out of sight.
+            return !(Physics.Linecast(cam.transform.position, at, out var hit, ~0, QueryTriggerInteraction.Ignore) && (hit.point - at).magnitude > 0.8f);
         }
 
         bool IsInFront(Vector3 p, float distance)
