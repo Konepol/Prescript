@@ -101,6 +101,17 @@ namespace Prescript
         readonly System.Collections.Generic.Dictionary<TMP_Text, string> labels = new();
         readonly System.Collections.Generic.Dictionary<TMP_Text, float> spacing = new();
         string promptEn;
+        DialogueLine current;
+
+        // The line on the subtitle, in the chosen language: switching language mid-line changes it at once.
+        void ShowLine()
+        {
+            if (string.IsNullOrEmpty(current.text)) return;
+            string said = Lang.T(current.text);
+            subtitle.text = string.IsNullOrEmpty(current.speaker)
+                ? said
+                : $"<alpha=#88><size=75%>{Lang.T(current.speaker).ToUpperInvariant()}</size><alpha=#FF>   {said}";
+        }
 
         void ShowLanguage()
         {
@@ -116,6 +127,7 @@ namespace Prescript
             }
             foreach (var t in languageHints) if (t) t.text = Lang.KeyHint;
             if (prompt && !string.IsNullOrEmpty(promptEn)) prompt.text = Lang.T(promptEn);
+            if (subtitle) ShowLine();
             if (run && run.State == RunState.Ended) FillEndCard();
         }
 
@@ -178,10 +190,8 @@ namespace Prescript
             if (lines == null) yield break;
             foreach (var line in lines)
             {
-                string said = Lang.T(line.text);
-                subtitle.text = string.IsNullOrEmpty(line.speaker)
-                    ? said
-                    : $"<alpha=#88><size=75%>{Lang.T(line.speaker).ToUpperInvariant()}</size><alpha=#FF>   {said}";
+                current = line;
+                ShowLine();
                 subtitleTarget = 1f;
                 StopVoice();
                 voice = StartCoroutine(Voices.Speak(line));
