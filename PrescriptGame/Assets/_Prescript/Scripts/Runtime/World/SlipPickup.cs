@@ -26,12 +26,14 @@ namespace Prescript
         [Tooltip("A small gold lozenge that turns above the slip.")]
         [SerializeField] Transform marker;
         public float highlightRadius = 8f;
+        [Tooltip("The lozenge shows from this far, held at the same size on screen, so it can be spotted down a street.")]
+        public float markerRadius = 45f;
         public float glowIntensity = 2.2f;
 
         static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
         MaterialPropertyBlock block;
         Transform viewer;
-        float shine, near = 1f;
+        float shine, near = 1f, seen, far = 1f;
         Vector3 markerScale;
 
         public Interactable Interactable { get; private set; }
@@ -62,15 +64,18 @@ namespace Prescript
         void Update()
         {
             if (!viewer && Camera.main) viewer = Camera.main.transform;
-            float goal = 0f;
+            float goal = 0f, seenGoal = 0f;
             if (Armed && viewer)
             {
                 float d = Vector3.Distance(viewer.position, transform.position);
+                seenGoal = Mathf.InverseLerp(markerRadius, markerRadius * 0.8f, d);
+                far = Mathf.Max(1f, d / 5f);
                 goal = Mathf.InverseLerp(highlightRadius, highlightRadius * 0.45f, d);
                 // Up close it is already found: the glow dims so the slip itself can be read, the marker stays.
                 near = Mathf.Lerp(0.3f, 1f, Mathf.InverseLerp(1.2f, 3.2f, d));
             }
             shine = Mathf.MoveTowards(shine, goal, Time.deltaTime * 2f);
+            seen = Mathf.MoveTowards(seen, seenGoal, Time.deltaTime * 2f);
             float pulse = 0.7f + 0.3f * Mathf.Sin(Time.time * 3.2f);
             if (paper)
             {
@@ -85,12 +90,13 @@ namespace Prescript
             }
             if (marker)
             {
-                bool show = shine > 0.01f;
+                bool show = seen > 0.01f;
                 if (marker.gameObject.activeSelf != show) marker.gameObject.SetActive(show);
                 if (show)
                 {
-                    marker.localScale = markerScale * shine;
-                    marker.position = transform.position + Vector3.up * (0.55f + 0.06f * Mathf.Sin(Time.time * 2f));
+                    // Past 5 m it grows with distance, so it keeps the size it has at 5 m on screen.
+                    marker.localScale = markerScale * (seen * far);
+                    marker.position = transform.position + Vector3.up * (0.45f + 0.1f * far + 0.06f * Mathf.Sin(Time.time * 2f));
                     marker.rotation = Quaternion.Euler(0f, Time.time * 90f, 45f);
                 }
             }
