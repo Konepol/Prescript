@@ -3257,9 +3257,7 @@ namespace Prescript.EditorTools
             p3.interpretLines = Read("The stray in the scrapyard. Count its legs, then add one.");
             p3t1.interpretLines = Read("Follow the stray. Keep it in sight until the bell.");
             p3t2.interpretLines = Read("Carry the stray to the scrapyard gate. Gently.");
-            p4.interpretLines = Read("Walk to the barricade at the end of Thumb street. Whatever they do, your hand stays down.");
-            p4t1.interpretLines = Read("Cross Thumb street walking backwards.");
-            p4t2.interpretLines = Read("Kneel lower than the Thumb's banner and stay down until the bell.");
+            // Thumb street (P4 and its replacements): no reading from Celine; the Proselyte is on their own there.
             p5.interpretLines = Read("The baker. You know where he lives.");
             p5t1.interpretLines = Read("The baker is hiding in his own shop. Open what can be opened.");
             p5t2.interpretLines = Read("Bring the baker to me.");

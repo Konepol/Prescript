@@ -183,6 +183,24 @@ namespace Prescript.EditorTools
             return sb.ToString();
         }
 
+        /// <summary>Thumb street's Prescripts lose Celine's reading, in the hub as it stands.</summary>
+        public static string NoReadingOnThumbStreet()
+        {
+            var scene = EditorSceneManager.OpenScene("Assets/_Prescript/Scenes/Hub.unity", OpenSceneMode.Single);
+            var sb = new System.Text.StringBuilder();
+            foreach (var step in Object.FindObjectsByType<PrescriptStep>(FindObjectsInactive.Include))
+            {
+                if (!step.name.StartsWith("P4")) continue;
+                Undo.RecordObject(step, "No reading on Thumb street");
+                sb.Append($"{step.name} {step.interpretLines.Length} -> 0; ");
+                step.interpretLines = System.Array.Empty<DialogueLine>();
+                EditorUtility.SetDirty(step);
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            return sb.ToString();
+        }
+
         /// <summary>The bug fixes of 22 Dec, on the hub as it stands.</summary>
         public static string Apply()
         {

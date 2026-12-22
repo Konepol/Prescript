@@ -773,10 +773,7 @@ MonoBehaviour:
     seconds: 3
   loopholeLines: []
   failLines: []
-  interpretLines:
-  - speaker: Celine (pager)
-    text: Kneel lower than the Thumb's banner and stay down until the bell.
-    seconds: 4
+  interpretLines: []
   onBegin:
     m_PersistentCalls:
       m_Calls:
@@ -36342,10 +36339,7 @@ MonoBehaviour:
     seconds: 3
   loopholeLines: []
   failLines: []
-  interpretLines:
-  - speaker: Celine (pager)
-    text: Cross Thumb street walking backwards.
-    seconds: 4
+  interpretLines: []
   onBegin:
     m_PersistentCalls:
       m_Calls:
@@ -94393,11 +94387,7 @@ MonoBehaviour:
     text: (whispering) Backwards, the whole way? ...That works too, I guess.
     seconds: 3.4
   failLines: []
-  interpretLines:
-  - speaker: Celine (pager)
-    text: Walk to the barricade at the end of Thumb street. Whatever they do, your
-      hand stays down.
-    seconds: 4
+  interpretLines: []
   onBegin:
     m_PersistentCalls:
       m_Calls:
