@@ -17,5 +17,17 @@ namespace Prescript
         {
             foreach (var m in members) if (m) m.Release();
         }
+
+        /// <summary>The Prescript here went right: they go home after a moment.</summary>
+        public void GoHomeSoon()
+        {
+            foreach (var m in members) if (m) m.GoHome(Random.Range(3f, 6f));
+        }
+
+        /// <summary>It went wrong: they stare a while longer, then go home.</summary>
+        public void GoHomeAfterStaring()
+        {
+            foreach (var m in members) if (m) m.GoHome(Random.Range(8f, 12f));
+        }
     }
 }
