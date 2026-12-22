@@ -5,9 +5,9 @@ using UnityEngine;
 namespace Prescript
 {
     /// <summary>
-    /// A Backstreets local running their own errands: out of one door, along the street, into another.
-    /// Each errand is one route walked once; at its end they linger (looking at a stall, waiting) or go inside
-    /// for a while before the next errand. They step round the cloak rather than walk into it: they know what it means.
+    /// A Backstreets local running their own errands: out of their front door, along the street, into a shop or a
+    /// friend's, out of that same door again and home. Each errand is one route walked once; at its end they linger
+    /// (looking at a stall, waiting) or go inside for a while before the next errand. They step round the cloak rather than walk into it: they know what it means.
     /// </summary>
     public class Walker : MonoBehaviour
     {
@@ -73,6 +73,8 @@ namespace Prescript
         {
             if (errands.Length == 0) yield break;
             if (errands[0].points.Length > 0) transform.position = errands[0].points[0];
+            // A round that ends indoors starts there too: they first step out of their own front door.
+            if (errands[^1].goInside) SetInside(true);
             yield return new WaitForSeconds(startDelay);
             for (int e = 0; ; e = (e + 1) % errands.Length)
             {
@@ -80,17 +82,20 @@ namespace Prescript
                 if (errand.points.Length == 0) continue;
                 if (Inside)
                 {
-                    // Nobody steps out of thin air: wait until the door is out of the player's sight.
-                    while (Seen(errand.points[0])) yield return null;
+                    // Out of the door they went in by: each errand starts on the doorstep the last one ended at.
                     transform.position = errand.points[0];
+                    if (errand.points.Length > 1)
+                    {
+                        Vector3 d = errand.points[1] - errand.points[0];
+                        d.y = 0f;
+                        if (d.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(d);
+                    }
                     SetInside(false);
                 }
                 for (int i = 1; i < errand.points.Length; i++)
                     yield return WalkTo(errand.points[i], i == errand.points.Length - 1);
                 if (errand.goInside)
                 {
-                    // Nor vanishes in plain view: they linger where they are until the player looks away.
-                    while (Seen(transform.position)) yield return null;
                     SetInside(true);
                     gait?.Reset();
                     if (motion) motion.ResetMotion();
@@ -100,7 +105,6 @@ namespace Prescript
             }
         }
 
-        /// <summary>Walks to a point of the route: easing in, carrying on through the corners, slowing before the last.</summary>
         IEnumerator WalkTo(Vector3 goal, bool last)
         {
             while (true)
@@ -146,26 +150,6 @@ namespace Prescript
         }
 
         /// <summary>Whether the player's view takes in this spot, near enough to notice someone there.</summary>
-        /// <summary>
-        /// True while the player could see someone standing at spot: in the view, near or far, with a clear line to
-        /// their head or their middle. Only a wall or a building that hides both counts as out of sight; a thin pole or
-        /// the person's own body does not.
-        /// </summary>
-        bool Seen(Vector3 spot)
-        {
-            var cam = Camera.main;
-            if (!cam) return false;
-            Vector3 v = cam.WorldToViewportPoint(spot + Vector3.up);
-            if (!(v.z > 0f && v.z < 250f && v.x > -0.15f && v.x < 1.15f && v.y > -0.15f && v.y < 1.15f)) return false;
-            return ClearTo(cam.transform.position, spot + Vector3.up * 1.6f) || ClearTo(cam.transform.position, spot + Vector3.up * 0.9f);
-        }
-
-        bool ClearTo(Vector3 from, Vector3 to)
-        {
-            if (!Physics.Linecast(from, to, out var hit, ~0, QueryTriggerInteraction.Ignore)) return true;
-            return (hit.point - to).magnitude < 0.8f || hit.transform.IsChildOf(transform);
-        }
-
         bool IsInFront(Vector3 p, float distance)
         {
             Vector3 to = p - transform.position;
