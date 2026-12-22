@@ -82,7 +82,7 @@ if COAT:
     CAPE_TOP = CAPE_SHOULDER = 0.93 * H    # under the belt, where the coat's painted top half meets its skirt
     CAPE_HEM = SPEC.get("hem", 0.42) * H
     CAPE_MID = (CAPE_TOP + CAPE_HEM) / 2
-    CAPE_FLARE = (6.0, 4.5)
+    CAPE_FLARE = (2.0, 1.5) if SPEC["suit"] == "thumb" else (6.0, 4.5)   # the Soldato's coat hangs close to the legs
     CAPE_RX, CAPE_RZ = 16.5 * W, 13.8 * W
 CAPE_COLS = 16
 SLIT = SPEC["slit"]                  # the cape parts here: under Pip's brooch (Maya -X is the right), or down the front

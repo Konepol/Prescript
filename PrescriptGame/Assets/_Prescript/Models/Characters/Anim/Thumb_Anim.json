@@ -156,6 +156,20 @@
    "frames": 360,
    "loop": true,
    "speed": 0.0
+  },
+  {
+   "name": "WindUp",
+   "start": 2228,
+   "frames": 90,
+   "loop": false,
+   "speed": 0.0
+  },
+  {
+   "name": "WindUpHold",
+   "start": 2327,
+   "frames": 90,
+   "loop": true,
+   "speed": 0.0
   }
  ]
 }

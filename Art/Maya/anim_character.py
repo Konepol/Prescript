@@ -146,7 +146,7 @@ for parent in (TORSO, PELVIS):
 COAT = CAPE_PARENT == PELVIS
 LONG = bool(CAPE) and (CAPE[0]["pts"][0].y - CAPE[0]["pts"][2].y) > 60.0
 CAPE_MOVE = dict(delay=3, gain=0.55, grav=0.5, max=60) if LONG else \
-    dict(delay=2, gain=0.4, grav=0.35, max=45) if COAT else dict(delay=2, gain=0.5, grav=0.45, max=55)
+    dict(delay=2, gain=0.4, grav=0.35, max=45, push=0.35 if WHO == "thumb" else 1.0) if COAT else dict(delay=2, gain=0.5, grav=0.45, max=55)
 
 HAIR_J = {}
 for name, (parent, pos) in HAIR.get(WHO, {}).items():
@@ -376,7 +376,7 @@ def follow(frames, loop, root, parent_of, chain, move, push=None):
                 need = cr * radial + rad - V(cloth.x, 0.0, cloth.z) * radial
                 if need > 0:
                     w = 1.0 - ang / 26.0
-                    extra = radial * (need * w / max(s, 0.15))
+                    extra = radial * (min(need * w / max(s, 0.15), 12.0) * move.get("push", 1.0))
                     for k in range(1, len(pts)):
                         disp[k] = disp[k] + extra * ((top.y - pts[k].y) / (top.y - end.y))
         result.append(chain_turns(pts, disp, move["max"]))
