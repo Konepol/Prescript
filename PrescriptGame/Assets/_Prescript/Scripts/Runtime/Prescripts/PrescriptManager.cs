@@ -280,7 +280,8 @@ namespace Prescript
             CurrentPhase = Phase.Arrival;
             step.pickup.Arm();
             shell.Say(step.arrivalLines);
-            SetGuide(step.pickup.area ? step.pickup.area : step.area, step.pickup.areaRadius);
+            // While a slip waits, the thread ends at a small ring round the slip itself.
+            SetGuide(step.pickup.transform, step.pickup.ringRadius);
             shell.SetSeeking(true);
             while (!step.pickup.Taken)
             {

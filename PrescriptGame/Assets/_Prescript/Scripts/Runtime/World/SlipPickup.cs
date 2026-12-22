@@ -17,6 +17,8 @@ namespace Prescript
         [Tooltip("The area the gold thread leads to if the player is lost. Not the slip itself.")]
         public Transform area;
         public float areaRadius = 12f;
+        [Tooltip("The ring the gold thread ends at while this slip waits, centred on the slip.")]
+        public float ringRadius = 2.5f;
 
         [Header("Highlight when near")]
         [SerializeField] Renderer paper;
