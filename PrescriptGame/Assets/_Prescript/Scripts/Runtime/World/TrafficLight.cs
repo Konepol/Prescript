@@ -29,7 +29,15 @@ namespace Prescript
         }
 
         /// <summary>"The broken traffic light flickers green once."</summary>
-        public void FlickerGreen() => greenUntil = Time.time + 0.9f;
+        public void FlickerGreen() => StartCoroutine(TurnGreen());
+
+        // A flicker, then it holds green for the rest of the night: the street may go on.
+        System.Collections.IEnumerator TurnGreen()
+        {
+            greenUntil = Time.time + 0.25f;
+            yield return new WaitForSeconds(0.45f);
+            greenUntil = float.MaxValue;
+        }
 
         void Update()
         {
