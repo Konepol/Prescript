@@ -146,15 +146,24 @@ namespace Prescript
         }
 
         /// <summary>Whether the player's view takes in this spot, near enough to notice someone there.</summary>
-        static bool Seen(Vector3 spot)
+        /// <summary>
+        /// True while the player could see someone standing at spot: in the view, near or far, with a clear line to
+        /// their head or their middle. Only a wall or a building that hides both counts as out of sight; a thin pole or
+        /// the person's own body does not.
+        /// </summary>
+        bool Seen(Vector3 spot)
         {
             var cam = Camera.main;
             if (!cam) return false;
-            Vector3 at = spot + Vector3.up;
-            Vector3 v = cam.WorldToViewportPoint(at);
-            if (!(v.z > 0f && v.z < 45f && v.x > -0.1f && v.x < 1.1f && v.y > -0.1f && v.y < 1.1f)) return false;
-            // Behind a wall counts as out of sight.
-            return !(Physics.Linecast(cam.transform.position, at, out var hit, ~0, QueryTriggerInteraction.Ignore) && (hit.point - at).magnitude > 0.8f);
+            Vector3 v = cam.WorldToViewportPoint(spot + Vector3.up);
+            if (!(v.z > 0f && v.z < 250f && v.x > -0.15f && v.x < 1.15f && v.y > -0.15f && v.y < 1.15f)) return false;
+            return ClearTo(cam.transform.position, spot + Vector3.up * 1.6f) || ClearTo(cam.transform.position, spot + Vector3.up * 0.9f);
+        }
+
+        bool ClearTo(Vector3 from, Vector3 to)
+        {
+            if (!Physics.Linecast(from, to, out var hit, ~0, QueryTriggerInteraction.Ignore)) return true;
+            return (hit.point - to).magnitude < 0.8f || hit.transform.IsChildOf(transform);
         }
 
         bool IsInFront(Vector3 p, float distance)
