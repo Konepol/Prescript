@@ -29,7 +29,7 @@ namespace Prescript
         static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
         MaterialPropertyBlock block;
         Transform viewer;
-        float shine;
+        float shine, near = 1f;
         Vector3 markerScale;
 
         public Interactable Interactable { get; private set; }
@@ -51,7 +51,7 @@ namespace Prescript
             {
                 // Free of the holder's scale (a dog's body, a passerby), so the lozenge never stretches.
                 marker.SetParent(null, true);
-                markerScale = new Vector3(0.09f, 0.09f, 0.02f);
+                markerScale = new Vector3(0.17f, 0.17f, 0.03f);
                 marker.gameObject.SetActive(false);
             }
             if (glow) glow.enabled = false;
@@ -65,19 +65,21 @@ namespace Prescript
             {
                 float d = Vector3.Distance(viewer.position, transform.position);
                 goal = Mathf.InverseLerp(highlightRadius, highlightRadius * 0.45f, d);
+                // Up close it is already found: the glow dims so the slip itself can be read, the marker stays.
+                near = Mathf.Lerp(0.3f, 1f, Mathf.InverseLerp(1.2f, 3.2f, d));
             }
             shine = Mathf.MoveTowards(shine, goal, Time.deltaTime * 2f);
             float pulse = 0.7f + 0.3f * Mathf.Sin(Time.time * 3.2f);
             if (paper)
             {
                 paper.GetPropertyBlock(block);
-                block.SetColor(EmissionId, Palette.HDR(Palette.Gold, 1.4f * shine * pulse));
+                block.SetColor(EmissionId, Palette.HDR(Palette.Gold, 0.9f * shine * pulse * near));
                 paper.SetPropertyBlock(block);
             }
             if (glow)
             {
                 glow.enabled = shine > 0.01f;
-                glow.intensity = glowIntensity * shine * pulse;
+                glow.intensity = glowIntensity * shine * pulse * near;
             }
             if (marker)
             {
@@ -86,7 +88,7 @@ namespace Prescript
                 if (show)
                 {
                     marker.localScale = markerScale * shine;
-                    marker.position = transform.position + Vector3.up * (0.42f + 0.05f * Mathf.Sin(Time.time * 2f));
+                    marker.position = transform.position + Vector3.up * (0.55f + 0.06f * Mathf.Sin(Time.time * 2f));
                     marker.rotation = Quaternion.Euler(0f, Time.time * 90f, 45f);
                 }
             }
