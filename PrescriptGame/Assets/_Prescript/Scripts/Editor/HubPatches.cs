@@ -36,6 +36,48 @@ namespace Prescript.EditorTools
             }
         }
 
+        /// <summary>
+        /// Gives the bakery street's locals the builder's door-to-door rounds, in the hub as it stands, and lists any
+        /// stretch of a route that runs into something solid (the last step of each, onto a doorstep, aside).
+        /// </summary>
+        public static string DoorRoutes()
+        {
+            var scene = EditorSceneManager.OpenScene("Assets/_Prescript/Scenes/Hub.unity", OpenSceneMode.Single);
+            Physics.SyncTransforms();
+            var sb = new System.Text.StringBuilder();
+            var walkers = Object.FindObjectsByType<Walker>(FindObjectsInactive.Include);
+            foreach (var sp in PrescriptHubBuilder.BreadStreetSpecs())
+            {
+                var w = System.Array.Find(walkers, x => x.name == sp.name);
+                if (!w) { sb.Append($"{sp.name} missing; "); continue; }
+                Undo.RecordObject(w, "Door routes");
+                Undo.RecordObject(w.transform, "Door routes");
+                w.errands = sp.errands;
+                w.startDelay = sp.delay;
+                var p = sp.errands[0].points;
+                w.transform.position = p[0];
+                w.transform.rotation = Quaternion.LookRotation(p[1] - p[0]);
+                EditorUtility.SetDirty(w);
+                int blocked = 0;
+                foreach (var e in sp.errands)
+                    for (int i = 2; i < e.points.Length - 1; i++)
+                        foreach (float h in new[] { 0.5f, 1.4f })
+                        {
+                            Vector3 a = e.points[i - 1] + Vector3.up * h, b = e.points[i] + Vector3.up * h;
+                            foreach (var hit in Physics.SphereCastAll(a, 0.25f, (b - a).normalized, (b - a).magnitude, ~0, QueryTriggerInteraction.Ignore))
+                            {
+                                if (hit.collider.GetComponentInParent<Walker>() || hit.collider.GetComponentInParent<FirstPersonController>()) continue;
+                                sb.Append($"{sp.name}: {e.points[i - 1].x:F1},{e.points[i - 1].z:F1} -> {e.points[i].x:F1},{e.points[i].z:F1} at {h} hits {hit.collider.name} ({hit.point.x:F1},{hit.point.z:F1}); ");
+                                blocked++;
+                            }
+                        }
+                sb.Append($"{sp.name} ok ({blocked} blocked); ");
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            return sb.ToString();
+        }
+
         /// <summary>The bug fixes of 22 Dec, on the hub as it stands.</summary>
         public static string Apply()
         {

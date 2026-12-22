@@ -1477,25 +1477,28 @@ namespace Prescript.EditorTools
         }
 
         static Walker.Errand E(float linger, bool inside, params Vector3[] pts) => new Walker.Errand { points = pts, linger = linger, goInside = inside };
-        static (string name, FigureKind kind, Walker.Errand[] errands, float speed, float delay, string carry)[] BreadStreetSpecs() => new (string, FigureKind, Walker.Errand[], float, float, string)[]
+        // Every errand runs from a doorstep to a doorstep: the first two points are the door's threshold and the step in
+        // front of it, the last two the same at the far door, so they're seen going in and coming out of real doors.
+        // A round ends where it began, through their own front door.
+        internal static (string name, FigureKind kind, Walker.Errand[] errands, float speed, float delay, string carry)[] BreadStreetSpecs() => new (string, FigureKind, Walker.Errand[], float, float, string)[]
         {
-            // Home on the east side, shopping down south, back by the north corner.
+            // Lives in the east tenement; does the shopping at the shop on the west side by the crossing.
             ("Local_Man", FigureKind.Local, new[] {
-                E(14f, true, V(15.6f, 52f), V(10f, 49f), V(10f, 14f), V(14f, 9f), V(21f, 9f)),
-                E(18f, true, V(4.4f, 20f), V(8.6f, 23f), V(8.6f, 66f), V(12f, 72f), V(17.5f, 72.5f)) }, 1.2f, 0f, "bag"),
-            // Delivers a crate from the north corner to a shop on the west side, then fetches another.
+                E(10f, true, V(15.9f, 32.3f), V(15.3f, 32.3f), V(12.2f, 30.5f), V(9.6f, 17.5f), V(8.2f, 15.3f), V(5.5f, 15.3f), V(4.9f, 15.3f)),
+                E(14f, true, V(4.9f, 15.3f), V(5.5f, 15.3f), V(8.2f, 15.6f), V(9.6f, 18f), V(12.2f, 31f), V(15.3f, 32.3f), V(15.9f, 32.3f)) }, 1.2f, 0f, "bag"),
+            // Carries a crate from the north tenement down to the shop in the stepped block on the west side, and back.
             ("Local_Porter", FigureKind.LocalAlt, new[] {
-                E(9f, true, V(12f, 73f), V(11.5f, 60f), V(11.5f, 30f), V(7f, 27.5f), V(4.4f, 27.5f)),
-                E(12f, true, V(4.4f, 62f), V(7.5f, 63f), V(11.5f, 69f), V(13f, 75f), V(17.5f, 75.5f)) }, 1.3f, 3f, "crate"),
+                E(9f, true, V(15.4f, 75.9f), V(15.4f, 75.3f), V(13f, 72.5f), V(11.5f, 66f), V(11.5f, 30f), V(8f, 27.2f), V(4.6f, 27f), V(4f, 27f)),
+                E(12f, true, V(4f, 27f), V(4.6f, 27f), V(8f, 27.6f), V(11.5f, 31f), V(11.5f, 66f), V(13f, 72.5f), V(15.4f, 75.3f), V(15.4f, 75.9f)) }, 1.3f, 3f, "crate"),
             // Walks slowly from her door to look at the bakery's bread, on to her sister's, and home again.
             ("Old_Woman", FigureKind.OldWoman, new[] {
-                E(7f, false, V(4.4f, 58f), V(8.2f, 56f), V(8.2f, 43f), V(7.2f, 41.2f)),
-                E(20f, true, V(7.2f, 41.2f), V(8.4f, 37f), V(8.4f, 22f), V(4.4f, 19f)),
-                E(25f, true, V(4.4f, 19f), V(8.4f, 22f), V(8.4f, 56f), V(4.4f, 58f)) }, 0.85f, 4f, ""),
-            // Carries a parcel up from the crossing to an office on the east side, later back down.
+                E(7f, false, V(4.1f, 52.7f), V(4.7f, 52.7f), V(8.2f, 51.5f), V(8.2f, 43f), V(7.2f, 41.2f)),
+                E(15f, true, V(7.2f, 41.2f), V(8.4f, 37f), V(8.4f, 33f), V(7.6f, 31.8f), V(4.8f, 31.6f), V(4.2f, 31.6f)),
+                E(18f, true, V(4.2f, 31.6f), V(4.8f, 31.6f), V(8.4f, 33f), V(8.4f, 51f), V(4.7f, 52.7f), V(4.1f, 52.7f)) }, 0.85f, 2f, ""),
+            // Carries a parcel from home by the crossing up to an office in the east tenement, later back down.
             ("Local_Clerk", FigureKind.Local, new[] {
-                E(16f, true, V(14f, 7f), V(12.5f, 12f), V(12.5f, 64f), V(15.6f, 66f)),
-                E(10f, true, V(15.6f, 33f), V(12.5f, 30f), V(12.5f, 10f), V(19f, 8.5f), V(23f, 8.5f)) }, 1.25f, 9f, "box"),
+                E(16f, true, V(13.7f, 4f), V(13.7f, 4.6f), V(13.4f, 8.5f), V(12.5f, 12f), V(12.5f, 35f), V(15.3f, 36.8f), V(15.9f, 36.8f)),
+                E(10f, true, V(15.9f, 36.8f), V(15.3f, 36.8f), V(12.5f, 35.5f), V(12.5f, 12f), V(13.4f, 8.5f), V(13.7f, 4.6f), V(13.7f, 4f)) }, 1.25f, 9f, "box"),
         };
 
         /// <summary>
@@ -1987,7 +1990,7 @@ namespace Prescript.EditorTools
 
         // ---------------------------------------------------------------- figures
 
-        enum FigureKind { Proselyte, Pip, Proxy, Local, LocalAlt, Baker, Soldier, OldWoman }
+        internal enum FigureKind { Proselyte, Pip, Proxy, Local, LocalAlt, Baker, Soldier, OldWoman }
 
         /// <summary>
         /// A person in the approved low-poly style (LowPoly.Person), dressed for their part and merged into one

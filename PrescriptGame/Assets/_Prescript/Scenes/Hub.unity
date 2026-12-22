@@ -12437,7 +12437,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: e42aa64cc8ecd90468d3ab903b042f00, type: 2}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 12
+      value: 15.4
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalPosition.y
@@ -12445,23 +12445,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 73
+      value: 75.9
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.019220047
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.9998153
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -12613,19 +12613,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prescript.Walker
   errands:
   - points:
-    - {x: 12, y: 0, z: 73}
-    - {x: 11.5, y: 0, z: 60}
+    - {x: 15.4, y: 0, z: 75.9}
+    - {x: 15.4, y: 0, z: 75.3}
+    - {x: 13, y: 0, z: 72.5}
+    - {x: 11.5, y: 0, z: 66}
     - {x: 11.5, y: 0, z: 30}
-    - {x: 7, y: 0, z: 27.5}
-    - {x: 4.4, y: 0, z: 27.5}
+    - {x: 8, y: 0, z: 27.2}
+    - {x: 4.6, y: 0, z: 27}
+    - {x: 4, y: 0, z: 27}
     linger: 9
     goInside: 1
   - points:
-    - {x: 4.4, y: 0, z: 62}
-    - {x: 7.5, y: 0, z: 63}
-    - {x: 11.5, y: 0, z: 69}
-    - {x: 13, y: 0, z: 75}
-    - {x: 17.5, y: 0, z: 75.5}
+    - {x: 4, y: 0, z: 27}
+    - {x: 4.6, y: 0, z: 27}
+    - {x: 8, y: 0, z: 27.6}
+    - {x: 11.5, y: 0, z: 31}
+    - {x: 11.5, y: 0, z: 66}
+    - {x: 13, y: 0, z: 72.5}
+    - {x: 15.4, y: 0, z: 75.3}
+    - {x: 15.4, y: 0, z: 75.9}
     linger: 12
     goInside: 1
   speed: 1.3
@@ -24115,7 +24121,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: e42aa64cc8ecd90468d3ab903b042f00, type: 2}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 14
+      value: 13.7
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalPosition.y
@@ -24123,23 +24129,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 7
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.9894004
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.14521325
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -24291,18 +24297,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prescript.Walker
   errands:
   - points:
-    - {x: 14, y: 0, z: 7}
+    - {x: 13.7, y: 0, z: 4}
+    - {x: 13.7, y: 0, z: 4.6}
+    - {x: 13.4, y: 0, z: 8.5}
     - {x: 12.5, y: 0, z: 12}
-    - {x: 12.5, y: 0, z: 64}
-    - {x: 15.6, y: 0, z: 66}
+    - {x: 12.5, y: 0, z: 35}
+    - {x: 15.3, y: 0, z: 36.8}
+    - {x: 15.9, y: 0, z: 36.8}
     linger: 16
     goInside: 1
   - points:
-    - {x: 15.6, y: 0, z: 33}
-    - {x: 12.5, y: 0, z: 30}
-    - {x: 12.5, y: 0, z: 10}
-    - {x: 19, y: 0, z: 8.5}
-    - {x: 23, y: 0, z: 8.5}
+    - {x: 15.9, y: 0, z: 36.8}
+    - {x: 15.3, y: 0, z: 36.8}
+    - {x: 12.5, y: 0, z: 35.5}
+    - {x: 12.5, y: 0, z: 12}
+    - {x: 13.4, y: 0, z: 8.5}
+    - {x: 13.7, y: 0, z: 4.6}
+    - {x: 13.7, y: 0, z: 4}
     linger: 10
     goInside: 1
   speed: 1.25
@@ -50442,6 +50453,7 @@ MonoBehaviour:
   huntedAtFails: 3
   resolveHoldSeconds: 3.5
   lostAfterSeconds: 14
+  farAfterMeters: 25
   progressStep: 2
   controlsHint: '[WASD] Move   [Mouse] Look   [Shift] Walk slowly   [Tab] Reread
     the slip   [F] Ask Celine'
@@ -90785,7 +90797,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: e42aa64cc8ecd90468d3ab903b042f00, type: 2}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 15.6
+      value: 15.9
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalPosition.y
@@ -90793,23 +90805,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 52
+      value: 32.3
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.w
-      value: -0.5137015
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.857969
+      value: -0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -90961,20 +90973,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prescript.Walker
   errands:
   - points:
-    - {x: 15.6, y: 0, z: 52}
-    - {x: 10, y: 0, z: 49}
-    - {x: 10, y: 0, z: 14}
-    - {x: 14, y: 0, z: 9}
-    - {x: 21, y: 0, z: 9}
-    linger: 14
+    - {x: 15.9, y: 0, z: 32.3}
+    - {x: 15.3, y: 0, z: 32.3}
+    - {x: 12.2, y: 0, z: 30.5}
+    - {x: 9.6, y: 0, z: 17.5}
+    - {x: 8.2, y: 0, z: 15.3}
+    - {x: 5.5, y: 0, z: 15.3}
+    - {x: 4.9, y: 0, z: 15.3}
+    linger: 10
     goInside: 1
   - points:
-    - {x: 4.4, y: 0, z: 20}
-    - {x: 8.6, y: 0, z: 23}
-    - {x: 8.6, y: 0, z: 66}
-    - {x: 12, y: 0, z: 72}
-    - {x: 17.5, y: 0, z: 72.5}
-    linger: 18
+    - {x: 4.9, y: 0, z: 15.3}
+    - {x: 5.5, y: 0, z: 15.3}
+    - {x: 8.2, y: 0, z: 15.6}
+    - {x: 9.6, y: 0, z: 18}
+    - {x: 12.2, y: 0, z: 31}
+    - {x: 15.3, y: 0, z: 32.3}
+    - {x: 15.9, y: 0, z: 32.3}
+    linger: 14
     goInside: 1
   speed: 1.2
   startDelay: 0
@@ -96429,7 +96445,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: e42aa64cc8ecd90468d3ab903b042f00, type: 2}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 4.4
+      value: 4.1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalPosition.y
@@ -96437,23 +96453,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 58
+      value: 52.7
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.51684314
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.8560802
+      value: 0.7071068
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: e826882a94cd001498e9164b53351aa8, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -96602,8 +96618,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Prescript.Walker
   errands:
   - points:
-    - {x: 4.4, y: 0, z: 58}
-    - {x: 8.2, y: 0, z: 56}
+    - {x: 4.1, y: 0, z: 52.7}
+    - {x: 4.7, y: 0, z: 52.7}
+    - {x: 8.2, y: 0, z: 51.5}
     - {x: 8.2, y: 0, z: 43}
     - {x: 7.2, y: 0, z: 41.2}
     linger: 7
@@ -96611,19 +96628,23 @@ MonoBehaviour:
   - points:
     - {x: 7.2, y: 0, z: 41.2}
     - {x: 8.4, y: 0, z: 37}
-    - {x: 8.4, y: 0, z: 22}
-    - {x: 4.4, y: 0, z: 19}
-    linger: 20
+    - {x: 8.4, y: 0, z: 33}
+    - {x: 7.6, y: 0, z: 31.8}
+    - {x: 4.8, y: 0, z: 31.6}
+    - {x: 4.2, y: 0, z: 31.6}
+    linger: 15
     goInside: 1
   - points:
-    - {x: 4.4, y: 0, z: 19}
-    - {x: 8.4, y: 0, z: 22}
-    - {x: 8.4, y: 0, z: 56}
-    - {x: 4.4, y: 0, z: 58}
-    linger: 25
+    - {x: 4.2, y: 0, z: 31.6}
+    - {x: 4.8, y: 0, z: 31.6}
+    - {x: 8.4, y: 0, z: 33}
+    - {x: 8.4, y: 0, z: 51}
+    - {x: 4.7, y: 0, z: 52.7}
+    - {x: 4.1, y: 0, z: 52.7}
+    linger: 18
     goInside: 1
   speed: 0.85
-  startDelay: 4
+  startDelay: 2
   walkOnStart: 1
   torso: {fileID: 1682839373}
 --- !u!114 &1682839381
