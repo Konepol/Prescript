@@ -31,6 +31,9 @@ namespace Prescript
 
         RunState stateBeforePause;
 
+        /// <summary>Set by the main menu (and by Begin again) so the hub goes straight into the night.</summary>
+        public static bool SkipTitle;
+
         void Awake()
         {
             Instance = this;
@@ -52,7 +55,8 @@ namespace Prescript
             switch (State)
             {
                 case RunState.Title:
-                    if (ProselyteInput.KeyPressed(Key.L)) Lang.Toggle();
+                    if (SkipTitle) { SkipTitle = false; BeginNight(); }
+                    else if (ProselyteInput.KeyPressed(Key.L)) Lang.Toggle();
                     else if (ProselyteInput.AnyKeyPressed()) BeginNight();
                     break;
                 case RunState.Playing:
@@ -121,11 +125,20 @@ namespace Prescript
         public void Restart()
         {
             Time.timeScale = 1f;
+            SkipTitle = true;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
+        /// <summary>Back to the main menu when the build has one in front of the hub; otherwise out of the game.</summary>
         public void Quit()
         {
+            int here = SceneManager.GetActiveScene().buildIndex;
+            if (here > 0)
+            {
+                Time.timeScale = 1f;
+                SceneManager.LoadScene(0);
+                return;
+            }
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
