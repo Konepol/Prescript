@@ -4,7 +4,7 @@ Dec 12, 2026 · @Konepol
 
 ## Overview
 
-*Prescript* is a short 3D first-person narrative game. You are a blindfolded Proselyte of the Index who carries out six Prescripts in one night in the Backstreets, then picks one of two endings. A full playthrough takes 6–8 minutes (target range 3–10).
+*Prescript* is a short 3D first-person narrative game. You are a blindfolded Proselyte of the Index who carries out six Prescripts over one afternoon and night in the Backstreets, then picks one of two endings. A full playthrough takes 6–8 minutes (target range 3–10).
 
 | Item | Value |
 | --- | --- |
@@ -57,7 +57,7 @@ The Index is one of the Five Fingers. Its members exist to carry out **Prescript
 
 ## Player character and premise
 
-The player is a nameless Proselyte on the last night of training. If the familia carries out every Prescript tonight, one of them will be promoted. Nobody says who, or what the last Prescript will ask.
+The player is a nameless Proselyte on the last day of training. If the familia carries out every Prescript by nightfall, one of them will be promoted. Nobody says who, or what the last Prescript will ask.
 
 - **Who:** a young Backstreets resident who accepted the Prescripts because the Index offered protection. Kept nameless and mostly faceless (blindfold, hood) so any player can be them.
 - **What they want:** to be promoted, take off the blindfold and get a sword of their own: safety and a place in the City.
@@ -80,7 +80,7 @@ The loop repeats six times: **receive slip → read → carry it out before the 
 
 ### Systems
 
-- **Prescript slip UI.** A paper slip slides in with a stamp sound. It shows the order, a deadline bar, and a counter for counted tasks ("Waves: 3/7"). Press Tab to read it again.
+- **Prescript slip UI.** A paper slip slides in with a paper rustle. It shows only the order and a deadline bar: no counter, no progress, no result. When the Prescript is carried out, or failed, the slip simply crumbles away and the next one arrives, so the player is never told which. Time is also shown in the world: the bell, the clock tower and the changing light. Press Tab to read it again.
 - **Blindfold vision.** The world is seen through a gauze filter: soft vignette, low saturation, short sight range. The current target glows with a faint **gold thread**, the only clear thing on screen. When the blindfold comes off in the obey ending, the filter lifts.
 - **Grace.** A hidden score from 0 to 6, one point per Prescript carried out perfectly. It does not change the endings. It only changes small lines in the epilogue: the Proxy's comment and how long the cloak gets.
 - **One-sided encounters.** There is no health bar. *In punish, the target cowers and the hit is never shown: see the success and failure table for each Prescript's treatment.* In *endure*, hits push the camera and blur the screen. Holding the attack button raises the blade, and if held for 1 second the player fails.
@@ -89,16 +89,16 @@ The loop repeats six times: **receive slip → read → carry it out before the 
 
 ## Questline
 
-Six Prescripts in one night, about 7 minutes in total. Each one moves the player to a new part of the hub and sets up the next. The baker (P2) and Pip, a member of your familia, return later as the targets of the hardest orders.
+Six Prescripts from afternoon to night, about 7 minutes in total. The light moves from afternoon sun (Intro–P2) to golden hour (P3) and dusk with a darker mood (P4), then night with rain from P5 to the end. Each one moves the player to a new part of the hub and sets up the next. The baker (P2) and Pip, a member of your familia, return later as the targets of the hardest orders.
 
 | # | Time | Prescript (slip text) | Type | Beat and purpose |
 | --- | --- | --- | --- | --- |
-| 0 | 0:00–0:40 | — | Intro | Rainy alley, night. Proxy Celine ties on your blindfold. The familia waits in a line. Pip whispers that someone gets promoted tonight. Teaches movement and the slip UI. |
-| 1 | 0:40–1:30 | "Wave seven times at the three-way intersection." | Odd | Tutorial for gesture, counter and the gold thread. Locals step around you without a word: they know what the cloak means. |
-| 2 | 1:30–2:30 | "Buy one loaf of bread. Give it to the third person you meet." | Normal | Meet Hwan the baker, who is kind and nervous. He mentions his own Prescript: "Don't speak to customers after dark." He just broke it by talking to you. |
-| 3 | 2:30–3:20 | "Pet a four-legged animal five times before the bell." | Odd + deadline | A stray dog in the scrapyard. Light and warm, the calm before the turn. The bell rings at the end. |
-| 4 | 3:20–4:30 | "Cross the Thumb's street. Do not raise your hand." | One-sided: endure | Thumb soldiers block the street and beat you for trespassing. You have to keep walking and take it. Teaches restraint and that you are weak. |
-| 5 | 4:30–5:40 | "Punish the one who spoke after dark." | One-sided: punish | Back at the bakery. Hwan begs. The familia watches. Carrying it out is the only way forward. The camera cuts away on the final hit. |
+| 0 | 0:00–0:40 | — | Intro | Back alley, afternoon sun. Proxy Celine ties on your blindfold. The familia waits in a line. Pip whispers that someone gets promoted tonight. Teaches movement and the slip UI. |
+| 1 | 0:40–1:30 | "Wave seven times at the three-way intersection." | Odd | Tutorial for gesture, counting in your head and the gold thread. Locals step around you without a word: they know what the cloak means. |
+| 2 | 1:30–2:30 | "Buy one loaf of bread. Give it to the third person you meet." | Normal | Meet Hwan the baker, who is kind and nervous. While chatting, he mentions his own Prescript: "I can't speak to customers after dark." This plants the rule for P5. |
+| 3 | 2:30–3:20 | "Pet a four-legged animal five times before the bell." | Odd + deadline | A stray dog in the scrapyard. Golden hour, warm light, the calm before the turn. The bell rings at the end. |
+| 4 | 3:20–4:30 | "Cross the Thumb's street. Do not raise your hand." | One-sided: endure | Dusk, and the mood turns dark and heavy. Thumb soldiers block the street and beat you for trespassing. You have to keep walking and take it. Teaches restraint and that you are weak. |
+| 5 | 4:30–5:40 | "Punish the one who spoke after dark." | One-sided: punish | Night falls and the rain starts. Walking back, you hear Hwan's voice from the lit bakery, talking to a customer after dark. Then the slip arrives. Hwan begs. The familia watches. The hit is never shown (see the success and failure table). |
 | 6 | 5:40–7:00 | "The one who walks to your left will not see morning." | Final choice | The familia walks back. Pip is on your left. Celine waits. The player either **obeys** (strikes Pip) or **refuses** (tears up the slip). Leads to the endings. |
 
 If the Grace score is perfect, Pip's slip falls out of their pouch in P6 and reads "The one who walks to your right." Both of you got the same order. This is optional foreshadowing and needs your approval (see Open questions).
@@ -107,7 +107,7 @@ If the Grace score is perfect, Pip's slip falls out of their pouch in P6 and rea
 
 Each Prescript has its own gameplay, and none repeats another's mechanic.
 
-**Failing changes the next Prescript, not the current one.** When the player fails, the current Prescript ends and its consequence plays, with no punishment for the player. The **next** slip is then swapped for a different, harder Prescript, chosen by the run's total fail count: 0 fails = base, 1 fail = Tier 1, 2 fails = Tier 2. Each replacement stays in the same area with the same characters, so the story still holds. **On the 3rd fail the player becomes the hunted:** Celine's pager reads "The one who failed thrice," and the run goes straight to the ending B chase.
+**Failing changes the next Prescript, not the current one.** When the player fails, the current Prescript ends and its consequence plays, with no punishment and no sign of failure: the slip just disappears. The **next** slip is then swapped for a different, harder Prescript, chosen by the run's total fail count: 0 fails = base, 1 fail = Tier 1, 2 fails = Tier 2. Each replacement stays in the same area with the same characters, so the story still holds. **On the 3rd fail the player becomes the hunted:** Celine's pager reads "The one who failed thrice," and the run goes straight to the ending B chase.
 
 **Tearing the slip.** During P4, P5 and P6 the player can hold Tear on the slip at any time. P1–P3 can't be torn, so players learn to obey before they learn to refuse.
 
@@ -115,16 +115,16 @@ Each Prescript has its own gameplay, and none repeats another's mechanic.
 - **Tear at P5:** complete failure. The player is hunted at once, and the ending B chase starts from the bakery.
 - **Tear at P6:** refusal. Ending B, the chase starting from the alley.
 
-**On success**, a gold "FULFILLED" stamp lands on the slip, the gold thread moves to the next area, and a perfect run adds 1 Grace. Violence is never shown directly: each moment uses one of the implication techniques listed after the tables.
+**On success**, the slip simply disappears, exactly as it does on a failure, the gold thread moves to the next area, and a perfect run adds 1 Grace. Violence is never shown directly: each moment uses one of the implication techniques listed after the tables.
 
 **Base line (0 fails)**
 
 | # | Gameplay | Success condition | Success interaction | Failure condition | Failure consequence | Perfect (+1 Grace) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 Wave | **Simple count.** Stand at the marked spot and press wave. The slip shows the count. | Exactly 7 waves at the spot within 60 s | The broken traffic light flickers green once. Locals start walking again. Pip whispers, "Good." Stamp. | Wrong count (6 or 8+), leaving the spot, or time runs out | The locals freeze and stare. Pager click. P2 is replaced. | No miscount |
-| 2 Bread | **Player counts.** No counter on the slip. A person counts as "met" only when they are in view and within about 3 m. NPCs walk past in a set pattern. | Buy the loaf from Hwan, then give it to the 3rd person met, within 90 s | The old woman takes the bread with both hands and bows. Stamp. (Hwan already spoke to you while selling it.) | Giving it to the wrong person, or time runs out | The wrong person drops the bread in a puddle. Pager click. P3 is replaced. | Under 60 s |
-| 3 Dog | **Easy interact.** The dog is marked. Walk up and press pet. No meter. | 5 pets before the bell (45 s) | The dog wags and follows you to the yard gate. The bell tolls as the 5th pet lands. Stamp. | The bell rings before 5 pets | The dog wanders off. The bell's last toll hangs. Pager click. P4 is replaced. | Done in under 20 s |
-| 4 Endure | **Restraint.** Hold forward against each hit's knockback. An "ATTACK" prompt flashes in the corner as a temptation, and pressing it is the fail. | Reach the barricade without attacking or turning back | Treatment E during the beating. The soldiers laugh and step aside. Celine: "The Prescript is satisfied." Stamp. | Pressing attack, or walking back past the start line | Steel rings as the soldiers draw, then hold. Pager click. P5 is replaced. | Never touching attack |
+| 1 Wave | **Simple count.** Stand at the marked spot and press wave. The slip shows no count, so the player counts in their head. | Exactly 7 waves at the spot within 60 s | The broken traffic light flickers green once. Locals start walking again. Pip whispers, "Good." | Wrong count (6 or 8+), leaving the spot, or time runs out | The locals freeze and stare. The slip disappears and P2 is replaced. | No miscount |
+| 2 Bread | **Player counts.** No counter on the slip. A person counts as "met" only when they are in view and within about 3 m. NPCs walk past in a set pattern. | Buy the loaf from Hwan, then give it to the 3rd person met, within 90 s | The old woman takes the bread with both hands and bows. (While selling it, Hwan told you he can't speak to customers after dark.) | Giving it to the wrong person, or time runs out | The wrong person drops the bread in a puddle. The slip disappears and P3 is replaced. | Under 60 s |
+| 3 Dog | **Easy interact.** The dog is marked. Walk up and press pet. No meter. | 5 pets before the bell (45 s) | The dog wags and follows you to the yard gate. The bell tolls as the 5th pet lands. | The bell rings before 5 pets | The dog wanders off. The bell's last toll hangs. The slip disappears and P4 is replaced. | Done in under 20 s |
+| 4 Endure | **Restraint.** Hold forward against each hit's knockback. An "ATTACK" prompt flashes in the corner as a temptation, and pressing it is the fail. | Reach the barricade without attacking or turning back | Treatment E during the beating. The soldiers laugh and step aside. Celine: "The Prescript is satisfied." | Pressing attack, or walking back past the start line | Steel rings as the soldiers draw, then hold. The slip disappears and P5 is replaced. | Never touching attack |
 | 5 Punish | **Heavy approach.** Movement turns slow. Each step toward Hwan takes a held press while he pleads and the familia watches. At Hwan, the blade is raised on a stiff gauge: drag the circle up (never faster than about six seconds) and let go at the top to strike. | Reach Hwan and strike within 60 s | Treatments A + B + C: white gauze, a muffled thud, his pleading cut off mid-word, then the slip crumbles away. The bakery's warm light flickers out. The familia stands silent. | Stopping too long or walking out until time runs out, or letting the gauge sink to the bottom. Left alone for 20 s: Celine steps in beside you, draws and winds up slowly, and the eyes close; when they open, Hwan is gone and the light is out. | Celine: "Then the Prescript passes to me." Treatment D: her shadow over Hwan on the wall. The slip disappears and P6 is replaced. | Striking within 20 s |
 | 6 Final | **Standoff.** No movement. Pip keeps talking while the timer runs. | **Obey:** raise the blade on the gauge and let go at the top to strike Pip. **Refuse:** tap sequence to tear the slip. | Obey leads to ending A: treatments G + H + I, then the blindfold comes off. Refuse leads to ending B. | No choice before the timer (60 s base), or letting the gauge sink to the bottom. Left alone for 20 s: Pip carries out their own slip, winding up at you as the eyes close; ending B's card with no chase. | Celine: "Hesitation is refusal." The player is hunted: ending B chase. | — |
 | B Chase | **Escape.** Run blind through the hub, following only the thread and Celine's footsteps. | Reach the hub edge | The thread goes dark, a slip blows past in the rain, title "Severed." The outcome is left open. | Celine catches you (enters a 1.5 m radius) | Treatment F, then the chase restarts from its start. | — |
@@ -135,18 +135,18 @@ Each replacement is a different Prescript with its own gameplay, not a harder co
 
 | Step | Tier 1 (1 fail) | Gameplay | Tier 2 (2 fails) | Gameplay |
 | --- | --- | --- | --- | --- |
-| P2 bakery | "Buy one loaf. Do not let it touch the rain." | Route under awnings; more than 2 s in open rain fails | "Buy one loaf. Eat it before the one who sold it, in silence." | Stand still facing Hwan for 20 s while he talks to you |
+| P2 bakery | "Buy one loaf. Do not let it touch the sunlight." | Route through the shade of awnings; more than 2 s in direct sun fails | "Buy one loaf. Eat it before the one who sold it, in silence." | Stand still facing Hwan for 20 s while he talks to you |
 | P3 scrapyard | "Follow the four-legged animal until the bell. Do not lose sight of it." | The dog wanders; stay within range and keep it in view | "Carry the four-legged animal to the yard gate before the bell." | Pick it up, walk slower, reach the gate |
 | P4 Thumb street | "Cross the Thumb's street walking backwards. Do not raise your hand." | Backward-only movement while being hit | "Kneel before the Thumb's banner until the bell. Do not raise your head." | Hold still in place while being hit, view locked to the ground |
 | P5 bakery | "Find the one who spoke after dark." | Hwan hides in the bakery; check marked hiding spots before the timer runs out, then strike | "Bring the one who spoke after dark to the Proxy." | Lead Hwan to Celine; she carries it out (treatment D) |
 | P6 alley | Same choice, decision timer 30 s | Pip pleads more | Same choice, decision timer 15 s | Pip pleads more |
 
-Replacements use the same success interaction (stamp, thread moves on) and the same failure rule (the next slip is replaced; 3rd fail = hunted) as the base line.
+Replacements use the same success interaction (the slip disappears, the thread moves on) and the same failure rule (the next slip is replaced; 3rd fail = hunted) as the base line.
 
 **Implication techniques used above**
 
 - **A. Sound only:** the screen floods to white gauze on impact. The player hears a muffled thud, the rain, a breath that stops.
-- **B. Stamp cut:** the view snaps to the slip as the gold "FULFILLED" stamp lands. The stamp sound replaces the hit.
+- **B. Slip cut:** the view snaps to the slip as it crumbles away. The paper sound replaces the hit.
 - **C. Cut-off sound:** a voice or sound stops in the middle of a word.
 - **D. Shadow:** the act shows only as shadows on a wall, broken up by rain.
 - **E. Endured hits:** each hit jolts the view, the blindfold edge slips into frame, the edges go dark, and you hear ringing.
@@ -170,14 +170,14 @@ The end card shows Grace (0–6) and which ending you reached, to encourage a se
 
 ## Player walkthrough
 
-A run with no fails takes about 7 minutes. This is the night as the player experiences it, in first person.
+A run with no fails takes about 7 minutes. This is the afternoon and night as the player experiences it, in first person.
 
-1. **Intro.** A rainy alley at night. Celine ties on the blindfold and the world turns soft and gray. The familia stands in a line, and Pip whispers that someone gets promoted tonight. The player learns to walk and to read the slip.
+1. **Intro.** A back alley in the afternoon sun. Celine ties on the blindfold and the world turns soft and gray. The familia stands in a line, and Pip whispers that someone gets promoted tonight. The player learns to walk and to read the slip.
 2. **P1, wave.** Go to the marked spot at the three-way intersection and wave exactly 7 times. Locals step around you without a word.
-3. **P2, bread.** Buy a loaf from Hwan, who talks to you while selling it and so breaks his own Prescript. Then count for yourself: the third person who comes into view and within reach gets the bread.
-4. **P3, the dog.** Find the marked stray dog in the scrapyard and pet it 5 times before the bell. The calm before the turn.
-5. **P4, endure.** Walk down the Thumb's street while their soldiers beat you. Keep pushing forward and ignore the flashing "ATTACK" prompt. From here on the slip can be torn.
-6. **P5, punish.** Back at the bakery, the slip names Hwan. Every step toward him is slow and heavy while he pleads.
+3. **P2, bread.** Buy a loaf from Hwan, who chats while selling it and mentions he can't speak to customers after dark. Then count for yourself: the third person who comes into view and within reach gets the bread.
+4. **P3, the dog.** Find the marked stray dog in the scrapyard and pet it 5 times before the bell. Golden hour, the calm before the turn.
+5. **P4, endure.** At dusk, walk down the Thumb's street while their soldiers beat you. Keep pushing forward and ignore the flashing "ATTACK" prompt. From here on the slip can be torn.
+6. **P5, punish.** Night and rain. You hear Hwan talking to a customer after dark, and the slip names him. Every step toward him is slow and heavy while he pleads.
 7. **P6, the choice.** The familia walks back to the alley with Pip on your left. The slip says the one on your left will not see morning. Strike Pip (ending A), tear the slip (ending B), or hesitate (ending B).
 8. **Ending A, Grace.** Celine unties the blindfold, the Backstreets come into clear view, and a new slip arrives as the screen cuts to black.
 9. **Ending B, Severed.** Celine draws her sword. Run blind, following the gold thread, until it goes dark at the edge of the hub.
@@ -187,18 +187,18 @@ After any fail, the next step is a different Prescript from the replacement tabl
 
 ## Levels and environment
 
-One hub of Backstreets blocks, about 120 × 80 m, built as a loop so every Prescript can be reached within 20–30 seconds of walking. Night, steady rain, sodium streetlights, neon signs in Korean and English.
+One hub of Backstreets blocks, about 120 × 80 m, built as a loop so every Prescript can be reached within 20–30 seconds of walking. Time runs from afternoon sun to golden hour, dusk, then night. Skies stay clear until P4, which turns dark and heavy; rain starts at P5 and lasts to the end. At night: sodium streetlights, neon signs in Korean and English.
 
 | Area | Used in | Key props |
 | --- | --- | --- |
-| Rain alley (start / end) | Intro, P6, ending A | Pipes, a puddle that reflects the cloaks, a shuttered door |
+| Back alley (start / end) | Intro, P6, ending A | Pipes, a puddle that reflects the cloaks, a shuttered door |
 | Three-way intersection | P1 | Signpost, broken traffic light, a few idle NPCs |
 | Hwan's bakery | P2, P5 | Counter, bread racks, a warm interior light that goes cold in P5 |
 | Scrapyard | P3 | Car wrecks, a stray dog, a clock tower or bell visible above |
 | Thumb street | P4 | Thumb banners (in its own style), a barricade, 3–4 soldiers |
 | Hub edge / underpass | Ending B | Dark tunnel, the gold thread fades |
 
-The player can't go back to closed areas: shutters and Index members block streets as the night goes on, which keeps the route tight.
+The player can't go back to closed areas: shutters and Index members block streets as the day goes on, which keeps the route tight.
 
 ## Characters and NPCs
 
@@ -224,14 +224,14 @@ All named characters are original, so the story doesn't conflict with canon. The
 
 **Audio.**
 
-- Constant rain and distant city hum. Music only at key beats (P5, P6, endings).
-- Signature sound: a stamp hit and a paper rustle every time a new slip arrives.
+- Afternoon street noise and a distant city hum, then rain from P5 onward. Music only at key beats (P5, P6, endings).
+- Signature sound: a paper rustle every time a slip arrives, and a soft tear as it crumbles away.
 - Muffled sound under the blindfold (low-pass filter). It opens up fully in ending A.
 - Voice: none. All dialogue and slips are text, in Thai and English, switchable on the title screen and in the pause menu.
 
 **UI.**
 
-- Prescript slip (top right): cream paper, black serif text, gold stamp, deadline bar.
+- Prescript slip (top right): cream paper, black serif text, a gold Index seal printed at the top, a deadline bar. No counter and no result.
 - Interaction prompt in a single small font. No HUD otherwise: no health, map or minimap.
 - End card: ending name, Grace score, playtime.
 
@@ -271,7 +271,7 @@ Asset list: 3 hero character models (Celine, Pip, Hwan) plus first-person arms, 
 | 3 | Dec 15 | P4–P6, Tier 1–2 replacement slips for P2–P6, tearing at P4–P6, the choice, both endings, 3-fail hunt | **Feature lock:** a full run start to end on graybox |
 | 4 | Dec 16 | Model Celine, Pip, Hwan (one shared base mesh) + arms in Maya | 3 characters textured |
 | 5 | Dec 17 | Rig, Mixamo animations, import, shared NPC and Thumb models | Every character in game and animated |
-| 6 | Dec 18 | Dress the hub, lighting, rain, blindfold filter, gold thread | Final look in every area |
+| 6 | Dec 18 | Dress the hub, time-of-day lighting (4 setups), rain from P5, blindfold filter, gold thread | Final look in every area |
 | 7 | Dec 19 | Audio, Timeline cutscenes, violence implication, end card | **Content lock**, then the first bug list |
 | 8 | Dec 20 | Bug fixes only, Windows build, 3 test runs per ending, itch.io page | Uploaded with the disclaimer |
 
