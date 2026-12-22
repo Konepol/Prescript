@@ -15,6 +15,8 @@ namespace Prescript
         [Tooltip("Base fog comes from the time of day; rain adds to it.")]
         [SerializeField] TimeOfDay timeOfDay;
         public Renderer[] wetSurfaces = new Renderer[0];
+        [Tooltip("Off: the streets keep their dry finish in the rain (the wet shine broke up into blotches under the lamps).")]
+        public bool shine = false;
         public Transform[] puddles = new Transform[0];
 
         [Header("Per level: dry, rain, heavy rain")]
@@ -118,7 +120,7 @@ namespace Prescript
             RenderSettings.fogDensity = (timeOfDay ? timeOfDay.FogDensity : 0.02f) + fog;
 
             for (int i = 0; i < wetMats.Length; i++)
-                wetMats[i].SetFloat(SmoothnessId, Mathf.Lerp(baseGloss[i] * dryGloss, baseGloss[i], wet));
+                wetMats[i].SetFloat(SmoothnessId, Mathf.Lerp(baseGloss[i] * dryGloss, baseGloss[i], shine ? wet : 0f));
             for (int i = 0; i < puddles.Length; i++)
             {
                 if (!puddles[i]) continue;
