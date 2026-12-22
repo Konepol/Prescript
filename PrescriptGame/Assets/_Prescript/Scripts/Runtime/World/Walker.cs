@@ -136,7 +136,8 @@ namespace Prescript
         void SetInside(bool inside)
         {
             Inside = inside;
-            if (torso) torso.gameObject.SetActive(!inside);
+            // The whole person: a Maya body's mesh is a sibling of its bones, and left on it stands in the doorway, faceless.
+            foreach (Transform c in transform) c.gameObject.SetActive(!inside);
             foreach (var c in colliders) if (c) c.enabled = !inside;
         }
 
