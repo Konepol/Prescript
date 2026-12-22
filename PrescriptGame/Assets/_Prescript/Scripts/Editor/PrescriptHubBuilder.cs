@@ -1159,10 +1159,8 @@ namespace Prescript.EditorTools
             tl.SetParent(a, false);
             tl.localPosition = new Vector3(64.8f, 0.15f, 15.2f);
             tl.localRotation = Quaternion.Euler(0, 225, 0);
-            // Low enough to read at a glance, with a pale-bordered backplate so the lamps stand out at night.
+            // Low enough to read at a glance.
             Prim(PrimitiveType.Cylinder, "Pole", tl, new Vector3(0, 1.8f, 0), new Vector3(0.16f, 1.8f, 0.16f), M("M_Metal"));
-            Box("Backplate_Border", tl, new Vector3(0, 4.0f, 0.02f), new Vector3(0.86f, 1.78f, 0.03f), M("M_Cloak"), false, isStatic: false);
-            Box("Backplate", tl, new Vector3(0, 4.0f, 0.04f), new Vector3(0.76f, 1.68f, 0.03f), M("M_Formal"), false, isStatic: false);
             Box("Housing", tl, new Vector3(0, 4.0f, 0.2f), new Vector3(0.5f, 1.45f, 0.34f), M("M_Trim"), false, isStatic: false);
             var red = Prim(PrimitiveType.Sphere, "Red", tl, new Vector3(0, 4.45f, 0.38f), Vector3.one * 0.34f, M("M_Lamp"), collider: false, isStatic: false);
             var amber = Prim(PrimitiveType.Sphere, "Amber", tl, new Vector3(0, 4.0f, 0.38f), Vector3.one * 0.34f, M("M_Lamp"), collider: false, isStatic: false);
