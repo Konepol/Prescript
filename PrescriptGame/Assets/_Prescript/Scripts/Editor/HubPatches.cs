@@ -78,6 +78,64 @@ namespace Prescript.EditorTools
             return sb.ToString();
         }
 
+        /// <summary>
+        /// The crossing's locals in the hub as it stands: their ways from their doors, the passerby kept until their slip is
+        /// taken, and P1's ending sending them home. Lists any stretch of a way that runs into something solid.
+        /// </summary>
+        public static string CrossingDoors()
+        {
+            var scene = EditorSceneManager.OpenScene("Assets/_Prescript/Scenes/Hub.unity", OpenSceneMode.Single);
+            Physics.SyncTransforms();
+            var sb = new System.Text.StringBuilder();
+            var group = Object.FindAnyObjectByType<BystanderGroup>(FindObjectsInactive.Include);
+            for (int i = 0; i < group.members.Length; i++)
+            {
+                var b = group.members[i];
+                var way = PrescriptHubBuilder.CrossingWays[i];
+                Undo.RecordObject(b, "Crossing doors");
+                b.wayOut = way;
+                var slip = b.GetComponentInChildren<SlipPickup>(true);
+                if (slip) b.keepUntilTaken = slip;
+                EditorUtility.SetDirty(b);
+                int blocked = 0;
+                for (int k = 2; k < way.Length; k++)
+                    foreach (float h in new[] { 0.5f, 1.4f })
+                    {
+                        Vector3 a = way[k - 1] + Vector3.up * h, c = way[k] + Vector3.up * h;
+                        foreach (var hit in Physics.SphereCastAll(a, 0.25f, (c - a).normalized, (c - a).magnitude, ~0, QueryTriggerInteraction.Ignore))
+                        {
+                            if (hit.collider.GetComponentInParent<Bystander>() || hit.collider.GetComponentInParent<FirstPersonController>()) continue;
+                            sb.Append($"{b.name}: segment {k} at {h} hits {hit.collider.name}; ");
+                            blocked++;
+                        }
+                    }
+                sb.Append($"{b.name} {(slip ? "keeps slip " : "")}({blocked} blocked); ");
+            }
+            var step = GameObject.Find("P1_Wave");
+            foreach (var mb in step.GetComponents<MonoBehaviour>())
+            {
+                var type = mb.GetType();
+                var ok = type.GetField("onSuccess")?.GetValue(mb) as UnityEngine.Events.UnityEvent;
+                var bad = type.GetField("onFail")?.GetValue(mb) as UnityEngine.Events.UnityEvent;
+                if (ok == null || bad == null) continue;
+                bool Has(UnityEngine.Events.UnityEvent e, string m)
+                {
+                    for (int k = 0; k < e.GetPersistentEventCount(); k++) if (e.GetPersistentMethodName(k) == m) return true;
+                    return false;
+                }
+                Undo.RecordObject(mb, "Crossing doors");
+                if (!Has(ok, nameof(BystanderGroup.GoHomeSoon)))
+                    UnityEditor.Events.UnityEventTools.AddPersistentListener(ok, new UnityEngine.Events.UnityAction(group.GoHomeSoon));
+                if (!Has(bad, nameof(BystanderGroup.GoHomeAfterStaring)))
+                    UnityEditor.Events.UnityEventTools.AddPersistentListener(bad, new UnityEngine.Events.UnityAction(group.GoHomeAfterStaring));
+                EditorUtility.SetDirty(mb);
+                sb.Append($"P1 hooked ({ok.GetPersistentEventCount()}/{bad.GetPersistentEventCount()}); ");
+            }
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            return sb.ToString();
+        }
+
         /// <summary>The bug fixes of 22 Dec, on the hub as it stands.</summary>
         public static string Apply()
         {

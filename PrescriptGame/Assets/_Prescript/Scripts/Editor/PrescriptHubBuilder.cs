@@ -1209,15 +1209,28 @@ namespace Prescript.EditorTools
             int n = 0;
             foreach (var (pos, yaw) in spots)
             {
-                var fig = Figure($"Local_{n++}", locals, pos, yaw, n % 2 == 0 ? FigureKind.Local : FigureKind.LocalAlt, out var torso);
+                var fig = Figure($"Local_{n}", locals, pos, yaw, (n + 1) % 2 == 0 ? FigureKind.Local : FigureKind.LocalAlt, out var torso);
                 var b = fig.AddComponent<Bystander>();
                 Wire(b, "body", torso);
+                b.wayOut = CrossingWays[n++];
                 members.Add(b);
             }
             refs.bystanders.members = members.ToArray();
             refs.passerby = members[1];
             return refs;
         }
+
+        /// <summary>
+        /// Each crossing local's way from their own door to their corner: the threshold, the step in front of the door,
+        /// then along the pavement. Doors of the Maya shops on either side of the crossing.
+        /// </summary>
+        internal static readonly Vector3[][] CrossingWays =
+        {
+            new[] { new Vector3(47f, 0.15f, 14.5f), new Vector3(47f, 0.15f, 13.9f), new Vector3(52f, 0.15f, 13.6f), new Vector3(57.4f, 0.15f, 15f) },
+            new[] { new Vector3(68.2f, 0.15f, 16f), new Vector3(68.2f, 0.15f, 15.4f), new Vector3(66.4f, 0.15f, 14.4f), new Vector3(64.3f, 0.15f, 14.3f), new Vector3(63f, 0.15f, 15.4f) },
+            new[] { new Vector3(59.2f, 0.15f, 4.1f), new Vector3(59.2f, 0.15f, 4.7f), new Vector3(58.6f, 0.15f, 5.4f), new Vector3(57.8f, 0.15f, 4.9f) },
+            new[] { new Vector3(68.8f, 0.15f, 4.1f), new Vector3(68.8f, 0.15f, 4.7f), new Vector3(66.5f, 0.15f, 5.3f), new Vector3(64f, 0.15f, 4.8f) },
+        };
 
         /// <summary>Text standing in the world (signs, notices). Readable from the side its yaw faces away from.</summary>
         static TextMeshPro WorldText(string name, Transform parent, Vector3 pos, float yaw, string text, Vector2 size, Color color,
@@ -2908,6 +2921,7 @@ namespace Prescript.EditorTools
             var areaThumb = Mark("Area_ThumbStreet", go.transform, new Vector3(110.5f, 0f, 60f), 0f);
             var passerbySlip = Pickup("PasserbySlip", r.intersection.passerby.transform, new Vector3(0.22f, 1.05f, 0.42f), new Vector3(0.16f, 0.22f, 0.01f),
                 new Vector3(-20f, 0f, 0f), areaCrossing, 9f, "[E] Take the slip", 2.6f);
+            r.intersection.passerby.keepUntilTaken = passerbySlip;
             r.bakery.mailboxSlip.area = areaBakery;
             r.yard.collarSlip.area = areaYard;
             var pipLoophole = new DialogueLine("Pip", "(whispering) ...That works too, I guess.", 3f);
@@ -2942,6 +2956,8 @@ namespace Prescript.EditorTools
             UnityEventTools.AddPersistentListener(p1.onSuccess, new UnityAction(r.intersection.trafficLight.FlickerGreen));
             UnityEventTools.AddPersistentListener(p1.onSuccess, new UnityAction(r.intersection.bystanders.Release));
             UnityEventTools.AddPersistentListener(p1.onFail, new UnityAction(r.intersection.bystanders.StareAtPlayer));
+            UnityEventTools.AddPersistentListener(p1.onSuccess, new UnityAction(r.intersection.bystanders.GoHomeSoon));
+            UnityEventTools.AddPersistentListener(p1.onFail, new UnityAction(r.intersection.bystanders.GoHomeAfterStaring));
 
             // --- P2: bread from the one who rises before the sun, for the one whose hands are emptiest (Normal)
             var p2Arrival = new[] { new DialogueLine("Pip", "(whispering) That local is holding something out to you.", 3.2f) };

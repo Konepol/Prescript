@@ -3443,12 +3443,36 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+      - m_Target: {fileID: 698267745}
+        m_TargetAssemblyTypeName: Prescript.BystanderGroup, Assembly-CSharp
+        m_MethodName: GoHomeSoon
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onFail:
     m_PersistentCalls:
       m_Calls:
       - m_Target: {fileID: 698267745}
         m_TargetAssemblyTypeName: Prescript.BystanderGroup, Assembly-CSharp
         m_MethodName: StareAtPlayer
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 698267745}
+        m_TargetAssemblyTypeName: Prescript.BystanderGroup, Assembly-CSharp
+        m_MethodName: GoHomeAfterStaring
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -66323,6 +66347,14 @@ MonoBehaviour:
   body: {fileID: 1176561902}
   turnSpeed: 140
   stareMood: 6
+  wayOut:
+  - {x: 47, y: 0.15, z: 14.5}
+  - {x: 47, y: 0.15, z: 13.9}
+  - {x: 52, y: 0.15, z: 13.6}
+  - {x: 57.4, y: 0.15, z: 15}
+  comeOutDistance: 38
+  walkSpeed: 1.2
+  keepUntilTaken: {fileID: 0}
 --- !u!114 &1176561910
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -71771,6 +71803,14 @@ MonoBehaviour:
   body: {fileID: 1274551497}
   turnSpeed: 140
   stareMood: 6
+  wayOut:
+  - {x: 68.8, y: 0.15, z: 4.1}
+  - {x: 68.8, y: 0.15, z: 4.7}
+  - {x: 66.5, y: 0.15, z: 5.3}
+  - {x: 64, y: 0.15, z: 4.8}
+  comeOutDistance: 38
+  walkSpeed: 1.2
+  keepUntilTaken: {fileID: 0}
 --- !u!114 &1274551505
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -74874,6 +74914,14 @@ MonoBehaviour:
   body: {fileID: 1332363049}
   turnSpeed: 140
   stareMood: 6
+  wayOut:
+  - {x: 59.2, y: 0.15, z: 4.1}
+  - {x: 59.2, y: 0.15, z: 4.7}
+  - {x: 58.6, y: 0.15, z: 5.4}
+  - {x: 57.8, y: 0.15, z: 4.9}
+  comeOutDistance: 38
+  walkSpeed: 1.2
+  keepUntilTaken: {fileID: 0}
 --- !u!114 &1332363057
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -87790,6 +87838,15 @@ MonoBehaviour:
   body: {fileID: 1539903250}
   turnSpeed: 140
   stareMood: 6
+  wayOut:
+  - {x: 68.2, y: 0.15, z: 16}
+  - {x: 68.2, y: 0.15, z: 15.4}
+  - {x: 66.4, y: 0.15, z: 14.4}
+  - {x: 64.3, y: 0.15, z: 14.3}
+  - {x: 63, y: 0.15, z: 15.4}
+  comeOutDistance: 38
+  walkSpeed: 1.2
+  keepUntilTaken: {fileID: 34326297}
 --- !u!114 &1539903258
 MonoBehaviour:
   m_ObjectHideFlags: 0
