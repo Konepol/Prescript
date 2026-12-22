@@ -55,6 +55,7 @@ namespace Prescript
         void Set(Renderer r, Color c, bool on)
         {
             if (!r) return;
+            block ??= new MaterialPropertyBlock();     // lost when scripts reload in Play mode
             r.GetPropertyBlock(block);
             block.SetColor(EmissionId, Palette.HDR(c, on ? lampIntensity : darkLens));
             r.SetPropertyBlock(block);
