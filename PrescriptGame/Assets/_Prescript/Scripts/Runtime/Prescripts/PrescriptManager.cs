@@ -85,6 +85,7 @@ namespace Prescript
         bool guideShown;
 
         /// <summary>For tests: is the lost-guide thread showing now.</summary>
+        bool guideReached;
         public bool GuideShown => guideShown;
 
         /// <summary>Points the lost guide at an area. The thread stays hidden until the player is lost.</summary>
@@ -96,6 +97,7 @@ namespace Prescript
             guideBest = float.MaxValue;
             guideStuck = 0f;
             guideShown = false;
+            guideReached = false;
             thread.Clear();
         }
 
@@ -116,7 +118,9 @@ namespace Prescript
             float d = Flat(guideArea.position - player.transform.position).magnitude;
             if (d <= guideRadius)
             {
-                // In the area: the riddle is the navigation from here.
+                // In the area: the riddle is the navigation from here, for the rest of this Prescript. (Thumb street
+                // is crossed end to end; the guide must not call the player back to where they came in.)
+                guideReached = true;
                 guideBest = d;
                 guideStuck = 0f;
                 if (guideShown)
@@ -126,6 +130,7 @@ namespace Prescript
                 }
                 return;
             }
+            if (guideReached) return;
             if (d < guideBest - progressStep)
             {
                 guideBest = d;
