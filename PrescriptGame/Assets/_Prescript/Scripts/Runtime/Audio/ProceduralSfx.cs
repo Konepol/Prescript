@@ -449,5 +449,50 @@ namespace Prescript
             Normalize(d, 0.5f);
             return Make("Draw", d);
         }
+        // Vowel formants (F1, F2) for the spoken syllables: a, e, i, o, u.
+        static readonly Vector2[] Vowels = { new(800, 1200), new(450, 1900), new(320, 2300), new(520, 920), new(360, 820) };
+
+        /// <summary>
+        /// One spoken syllable: a voiced pulse at pitch hz through two vowel formants, or breath through them when
+        /// whispered. Short and soft, so a run of them reads as speech without words.
+        /// </summary>
+        public static AudioClip Syllable(float hz, int vowel, bool whisper, int seed)
+        {
+            float seconds = whisper ? 0.11f : 0.09f;
+            int n = (int)(Rate * seconds);
+            var d = new float[n];
+            var rng = new System.Random(seed);
+            var f = Vowels[((vowel % Vowels.Length) + Vowels.Length) % Vowels.Length];
+            float phase = 0f, glide = (float)(rng.NextDouble() * 0.16 - 0.08);
+            float a1 = 0f, a2 = 0f, b1 = 0f, b2 = 0f;
+            Resonator(f.x, 90f, out float ca1, out float ca2);
+            Resonator(f.y, 140f, out float cb1, out float cb2);
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)n;
+                float src;
+                if (whisper) src = (float)(rng.NextDouble() * 2.0 - 1.0);
+                else
+                {
+                    phase += hz * (1f + glide * t) / Rate;
+                    phase -= Mathf.Floor(phase);
+                    src = phase < 0.12f ? 1f - phase / 0.06f : -0.12f;
+                    src += (float)(rng.NextDouble() * 2.0 - 1.0) * 0.04f;
+                }
+                float ya = src + ca1 * a1 - ca2 * a2; a2 = a1; a1 = ya;
+                float yb = src + cb1 * b1 - cb2 * b2; b2 = b1; b1 = yb;
+                float env = Mathf.Clamp01(t / 0.12f) * Mathf.Clamp01((1f - t) / 0.35f);
+                d[i] = (ya + yb * 0.6f) * env;
+            }
+            Normalize(d, whisper ? 0.22f : 0.35f);
+            return Make(whisper ? "Whisper" : "Syllable", d);
+        }
+
+        static void Resonator(float hz, float bandwidth, out float c1, out float c2)
+        {
+            float r = Mathf.Exp(-Mathf.PI * bandwidth / Rate);
+            c1 = 2f * r * Mathf.Cos(2f * Mathf.PI * hz / Rate);
+            c2 = r * r;
+        }
     }
 }

@@ -67,6 +67,7 @@ namespace Prescript
         {
             if (saying != null) StopCoroutine(saying);
             saying = null;
+            StopVoice();
             subtitleTarget = 0f;
         }
 
@@ -75,6 +76,7 @@ namespace Prescript
         {
             if (saying != null) StopCoroutine(saying);
             saying = null;
+            StopVoice();
             subtitle.alpha = 0f;
             subtitleTarget = 0f;
         }
@@ -154,13 +156,20 @@ namespace Prescript
             if (!string.IsNullOrEmpty(text)) { promptEn = text; prompt.text = Lang.T(text); }
         }
 
-        Coroutine saying;
+        Coroutine saying, voice;
+
+        void StopVoice()
+        {
+            if (voice != null) StopCoroutine(voice);
+            voice = null;
+        }
 
         /// <summary>Plays lines without blocking; a newer call cuts off the one still playing.</summary>
         public void Say(DialogueLine[] lines)
         {
             if (lines == null || lines.Length == 0) return;
             if (saying != null) StopCoroutine(saying);
+            StopVoice();
             saying = StartCoroutine(PlayLines(lines));
         }
 
@@ -174,6 +183,8 @@ namespace Prescript
                     ? said
                     : $"<alpha=#88><size=75%>{line.speaker.ToUpperInvariant()}</size><alpha=#FF>   {said}";
                 subtitleTarget = 1f;
+                StopVoice();
+                voice = StartCoroutine(Voices.Speak(line));
                 TurnToSpeaker(line);
                 yield return new WaitForSeconds(Mathf.Max(0.5f, line.seconds));
                 subtitleTarget = 0f;
