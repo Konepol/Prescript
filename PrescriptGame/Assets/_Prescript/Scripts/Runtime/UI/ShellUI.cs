@@ -141,7 +141,7 @@ namespace Prescript
         void FillEndCard()
         {
             int secs = Mathf.FloorToInt(run.PlayTime);
-            endTitle.text = run.EndingTitle;
+            endTitle.text = Lang.T(run.EndingTitle);
             // Ending name, Grace and playtime only: never how many Prescripts were carried out.
             endTitle.color = Palette.CloakWhite;
             endStats.text = Lang.Thai
@@ -181,7 +181,7 @@ namespace Prescript
                 string said = Lang.T(line.text);
                 subtitle.text = string.IsNullOrEmpty(line.speaker)
                     ? said
-                    : $"<alpha=#88><size=75%>{line.speaker.ToUpperInvariant()}</size><alpha=#FF>   {said}";
+                    : $"<alpha=#88><size=75%>{Lang.T(line.speaker).ToUpperInvariant()}</size><alpha=#FF>   {said}";
                 subtitleTarget = 1f;
                 StopVoice();
                 voice = StartCoroutine(Voices.Speak(line));

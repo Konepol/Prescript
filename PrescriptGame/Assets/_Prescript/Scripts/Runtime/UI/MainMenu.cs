@@ -44,8 +44,23 @@ namespace Prescript
                 StartCoroutine(Begin());
         }
 
+        // The menu's fixed labels (the disclaimer) with an entry in ThaiText, by their English.
+        readonly System.Collections.Generic.Dictionary<TMP_Text, (string en, float spacing)> labels = new();
+
         void Show()
         {
+            if (labels.Count == 0)
+                foreach (var t in GetComponentsInChildren<TMP_Text>(true))
+                    if (t && t != options && t != language && ThaiText.Map.ContainsKey(t.text)) labels[t] = (t.text, t.characterSpacing);
+            if (labels.Count == 0 && group)
+                foreach (var t in group.GetComponentsInChildren<TMP_Text>(true))
+                    if (t && t != options && t != language && ThaiText.Map.ContainsKey(t.text)) labels[t] = (t.text, t.characterSpacing);
+            foreach (var kv in labels)
+            {
+                if (!kv.Key) continue;
+                kv.Key.text = Lang.T(kv.Value.en);
+                kv.Key.characterSpacing = Lang.Thai ? 0f : kv.Value.spacing;
+            }
             if (options) options.text = Lang.Thai ? "[ENTER] เริ่ม        [Q] ออก" : "[ENTER] BEGIN        [Q] QUIT";
             if (options) options.characterSpacing = Lang.Thai ? 0f : 18f;
             if (language) language.text = Lang.KeyHint;
