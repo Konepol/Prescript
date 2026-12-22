@@ -60,7 +60,7 @@ namespace Prescript
         readonly BladeDraw draw = new BladeDraw();
         float elapsed, nextPlea, struckAt;
         int plea;
-        bool found, taken, done, inRange, abandoned;
+        bool found, taken, done, inRange, abandoned, held;
         Interactable hiddenIn;
 
         public override bool Perfect => struckAt <= perfectSeconds;
@@ -82,7 +82,7 @@ namespace Prescript
             base.Begin(ctx);
             draw.Reset();
             draw.idleSeconds = idleSeconds;
-            abandoned = false;
+            abandoned = held = false;
             elapsed = 0f;
             struckAt = 999f;
             plea = 0;
@@ -200,6 +200,12 @@ namespace Prescript
                 target.Cower();
             }
             inRange = found && Vector3.Distance(Flat(target.transform.position), Flat(Ctx.PlayerPosition)) <= strikeRange;
+            // Once the blade is offered the Proselyte stands where they are: no walking about with the prompt up.
+            if (inRange != held)
+            {
+                held = inRange;
+                Ctx.Player.MoveLocked = held;
+            }
             draw.Update(Ctx, dt, inRange);
             draw.Present(Ctx, inRange);
             if (draw.Struck)
@@ -226,6 +232,7 @@ namespace Prescript
         public override void End(bool success)
         {
             draw.Close(Ctx);
+            if (held) Ctx.Player.MoveLocked = held = false;
             if (!success && Ctx.Arms.Sword) Ctx.Arms.Sword.Lower();
             Ctx.Arms.BladeRaise = 0f;
             Ctx.Player.Style = FirstPersonController.MoveStyle.Free;
