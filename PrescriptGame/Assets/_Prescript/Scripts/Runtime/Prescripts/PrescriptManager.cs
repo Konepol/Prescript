@@ -43,6 +43,8 @@ namespace Prescript
         public float lostAfterSeconds = 14f;
         [Tooltip("The guide also shows, without waiting, once the player is this many metres beyond the area's edge.")]
         public float farAfterMeters = 25f;
+        [Tooltip("The ring the guide ends at is never wider than this; reaching the area still counts at its full size.")]
+        public float ringRadius = 2.5f;
         [Tooltip("Getting this much closer to the area counts as progress.")]
         public float progressStep = 2f;
         [Tooltip("Controls hint shown at the start of the night, until the first prompt replaces it.")]
@@ -144,7 +146,7 @@ namespace Prescript
             if (!guideShown && (guideStuck >= lostAfterSeconds || d > guideRadius + farAfterMeters))
             {
                 guideShown = true;
-                thread.SetTarget(guideArea, guideRadius);
+                thread.SetTarget(guideArea, Mathf.Min(guideRadius, ringRadius));
             }
         }
 
