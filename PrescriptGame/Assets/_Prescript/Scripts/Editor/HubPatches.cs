@@ -42,14 +42,14 @@ namespace Prescript.EditorTools
             var scene = EditorSceneManager.OpenScene("Assets/_Prescript/Scenes/Hub.unity", OpenSceneMode.Single);
             var sb = new System.Text.StringBuilder();
             int carried = 0;
-            foreach (var w in Object.FindObjectsByType<Walker>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { CarryInHand(w.transform); carried++; }
+            foreach (var w in Object.FindObjectsByType<Walker>(FindObjectsInactive.Include)) { CarryInHand(w.transform); carried++; }
             sb.Append($"walkers {carried}; ");
             int gone = 0;
-            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
                 if (t && (t.name == "SteamVent" || ((t.name == "Backplate" || t.name == "Backplate_Border") && t.parent && t.parent.name == "TrafficLight")))
                 { Object.DestroyImmediate(t.gameObject); gone++; }
             sb.Append($"removed {gone}; ");
-            foreach (var pc in Object.FindObjectsByType<PipCompanion>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var pc in Object.FindObjectsByType<PipCompanion>(FindObjectsInactive.Include))
             { pc.followOffset = new Vector3(-1.8f, 0f, -2.0f); EditorUtility.SetDirty(pc); sb.Append("pip offset; "); }
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
