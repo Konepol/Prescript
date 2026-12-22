@@ -1534,6 +1534,7 @@ namespace Prescript.EditorTools
                 var person = fig.AddComponent<Person>();
                 Wire(person, "torso", torso);
                 Wire(person, "heldLoaf", loaf.transform);
+                HubPatches.CarryInHand(fig.transform);
                 var w = fig.AddComponent<Walker>();
                 w.errands = sp.errands;
                 w.walkOnStart = true;
