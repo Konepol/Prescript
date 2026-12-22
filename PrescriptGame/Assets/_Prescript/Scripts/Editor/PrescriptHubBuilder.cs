@@ -808,10 +808,10 @@ namespace Prescript.EditorTools
                 StreetProp(g, pos, facing, along, props++);
             }
 
-            // Steam from a few drains in the road.
+            // Steam from drains in the road: off for now (the puffs broke into pale blotches round the covers).
             var steamMat = SteamMat();
             int vents = 0;
-            foreach (var p in new[] { V(40, 10), V(86, 9), V(60, 30), V(61, 56), V(44, 70), V(82, 71), V(10, 30), V(10, 62) })
+            foreach (var p in new Vector3[0])
             {
                 var root = new GameObject("SteamVent").transform;
                 root.SetParent(g, false);
